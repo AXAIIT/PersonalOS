@@ -1,0 +1,161 @@
+import hashlib
+import os
+import tempfile
+import uuid
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from bs4 import BeautifulSoup
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.utils import timezone
+from PIL import Image, UnidentifiedImageError
+
+from .models import Asset, Change, Operation, Record, Revision
+
+
+class Conflict(Exception):
+    pass
+
+
+def safe_url(value):
+    try:
+        url = urlsplit(value)
+        return bool(url.scheme in {"http", "https"} and url.hostname)
+    except ValueError:
+        return False
+
+
+def rich_html(value, render=False):
+    soup = BeautifulSoup(value or "", "html.parser")
+    allowed = {"p", "br", "ul", "ol", "li", "b", "strong", "em", "i", "u", "blockquote",
+               "pre", "code", "h2", "h3", "a", "img", "div"}
+    for tag in list(soup.find_all(True)):
+        if not tag.name:
+            continue
+        if tag.name in {"script", "style", "iframe", "object"}:
+            tag.decompose()
+            continue
+        if tag.name not in allowed:
+            tag.unwrap()
+            continue
+        attrs = dict(tag.attrs)
+        tag.attrs.clear()
+        ref = attrs.get("data-asset")
+        if tag.name in {"a", "img"} and ref:
+            try:
+                key = str(uuid.UUID(ref))
+            except (ValueError, TypeError):
+                raise ValidationError("正文中包含无效文件编号。")
+            tag["data-asset"] = key
+            if render:
+                tag["src" if tag.name == "img" else "href"] = f"/files/{key}/"
+        elif tag.name == "img":
+            tag.decompose()
+        elif tag.name == "a" and safe_url(attrs.get("href", "")):
+            tag["href"] = attrs["href"]
+            tag["rel"] = "noopener noreferrer"
+    return str(soup)
+
+
+def references(data):
+    if not data:
+        return set()
+    refs = set(data.get("files", ()))
+    if "data-asset" in data.get("body", ""):
+        soup = BeautifulSoup(data["body"], "html.parser")
+        refs.update(t["data-asset"] for t in soup.select("[data-asset]"))
+    return refs
+
+
+def blob_path(digest):
+    if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+        raise ValidationError("无效文件摘要。")
+    return settings.MEDIA_ROOT / digest[:2] / digest
+
+
+def store_blob(chunks):
+    root = settings.MEDIA_ROOT
+    root.mkdir(parents=True, exist_ok=True)
+    digest, size = hashlib.sha256(), 0
+    with tempfile.NamedTemporaryFile(dir=root, delete=False) as out:
+        tmp = Path(out.name)
+    try:
+        with tmp.open("wb") as out:
+            for chunk in chunks:
+                size += len(chunk)
+                if size > settings.MAX_ASSET_BYTES:
+                    raise ValidationError("单个附件上限为 32 MB。")
+                out.write(chunk)
+                digest.update(chunk)
+        sha = digest.hexdigest()
+        dest = blob_path(sha)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        os.replace(tmp, dest)
+        return sha, size
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def image_type(digest):
+    try:
+        with Image.open(blob_path(digest)) as im:
+            im.verify()
+            return {"PNG": "image/png", "JPEG": "image/jpeg", "GIF": "image/gif",
+                    "WEBP": "image/webp"}.get(im.format, "application/octet-stream")
+    except (UnidentifiedImageError, OSError, SyntaxError, Image.DecompressionBombError):
+        return "application/octet-stream"
+
+
+def ensure_files(data):
+    ids = references(data)
+    assets = {str(a.pk): a for a in Asset.objects.filter(pk__in=ids)}
+    missing = [key for key in ids if key not in assets or not blob_path(assets[key].digest).is_file()]
+    if missing:
+        raise ValidationError("附件缺失或还未传输完成：" + "、".join(missing))
+    if data and "data-asset" in data.get("body", ""):
+        for tag in BeautifulSoup(data["body"], "html.parser").select("img[data-asset]"):
+            if not assets[tag["data-asset"]].is_image:
+                raise ValidationError("正文中的图片引用必须是图片文件。")
+
+
+@transaction.atomic
+def write(key, kind, draft, live, deleted, expected, action, *, queue=True, remote_version=None):
+    rec = Record.objects.filter(pk=key).first()
+    if rec is None:
+        rec = Record(id=key, kind=kind)
+    if rec.version != expected or rec.kind != kind:
+        raise Conflict("内容已有新版本，请保留当前输入并对照最新版本。")
+    if rec.live != live:
+        if live is None:
+            rec.live_updated = None
+        else:
+            rec.live_updated = rec.updated or timezone.now()
+    rec.draft, rec.live, rec.deleted = draft, live, deleted
+    rec.title = draft.get("title") or draft.get("name") or kind
+    rec.version += 1
+    if remote_version is not None:
+        rec.remote_version = remote_version
+    rec.save()
+    snapshot = rec.snapshot()
+    Revision.objects.create(record=rec, number=rec.version, title=rec.title, data=snapshot)
+    Change.objects.create(record=rec, version=rec.version, data=snapshot)
+    if queue and not settings.PROFILE.startswith("peer-"):
+        last = Operation.objects.filter(record=rec).order_by("-seq").first()
+        if last and last.action == action == "draft" and last.state == "pending" and last.base is None:
+            last.data = snapshot
+            last.save(update_fields=["data"])
+        else:
+            Operation.objects.create(record=rec, seq=rec.version, action=action, data=snapshot)
+    return rec
+
+
+@transaction.atomic
+def register_asset(name, category, digest, size, key=None):
+    key = key or uuid.uuid4()
+    asset = Asset.objects.create(id=key, name=name, category=category, digest=digest,
+                                 size=size, mime=image_type(digest))
+    meta = {"name": name, "category": category, "digest": digest, "size": size, "mime": asset.mime}
+    write(key, "asset", meta, None, False, 0, "create")
+    return asset

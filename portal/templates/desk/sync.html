@@ -1,0 +1,37 @@
+{% extends "desk/base.html" %}
+{% block title %}数据同步{% endblock %}
+{% block sync_nav %}aria-current="page"{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>数据同步</h1>
+  <form method="post" action="/admin/sync/">{% csrf_token %}<input type="hidden" name="action" value="run"><button class="primary" type="submit"{% if not status.configured %} disabled{% endif %}>立即同步</button></form>
+</div>
+<div class="panel summary-grid">
+  <div><span>同步连接</span><strong>{% if status.paused %}已暂停{% elif status.configured %}已配置{% else %}未配置{% endif %}</strong></div>
+  <div><span>待同步操作</span><strong>{{ status.pending|default:"0" }}</strong></div>
+  <div><span>待处理冲突</span><strong>{{ status.conflicts|default:"0" }}</strong></div>
+  <div><span>上次同步</span><strong class="stamp">{% if status.last_sync %}{{ status.last_sync|date:"Y-m-d H:i"|default:status.last_sync }}{% else %}暂无记录{% endif %}</strong></div>
+</div>
+{% if status.message %}<p class="notice" role="status">{{ status.message }}</p>{% endif %}
+{% if status.paused %}<section class="panel form-panel reconcile">
+  <h2>恢复后核对数据</h2><p>远端状态发生变化。核对两端数据后，再处理系统列出的差异。</p>
+  <form method="post" action="/admin/sync/">{% csrf_token %}<input type="hidden" name="action" value="reconcile">
+    <button type="submit">开始对账</button>
+  </form>
+</section>{% endif %}
+<h2 class="section-title">同步队列</h2>
+{% if queue %}<ul class="queue-list">
+{% for op in queue %}
+<li class="panel queue-row">
+  <div class="queue-top"><strong>{% firstof op.record.title op.title op.record_id %}</strong>
+    <span class="pill muted">{% if op.state == 'conflict' %}有冲突{% elif op.state == 'pending' %}待同步{% elif op.state == 'sending' %}发送中{% elif op.state == 'waiting' %}等待兼容版本{% elif op.state == 'paused' %}已暂停{% elif op.state == 'blocked' %}等待处理{% else %}{{ op.state }}{% endif %}</span>
+  </div>
+  {% if op.message %}<p>{{ op.message }}</p>{% endif %}
+  {% if op.state == 'conflict' %}
+  <div class="conflict-pair"><div><h3>本地修改</h3><pre>{{ op.local|default_if_none:"" }}</pre></div><div><h3>远端版本</h3><pre>{{ op.remote|default_if_none:"" }}</pre></div></div>
+  <form method="post" action="/admin/sync/" class="actions" data-confirm="按所选版本解决这次冲突？">{% csrf_token %}
+    <input type="hidden" name="action" value="resolve"><input type="hidden" name="op" value="{{ op.id }}">
+    <button type="submit" name="choice" value="local">保留本地修改</button><button type="submit" name="choice" value="remote">采用远端版本</button>
+  </form>{% endif %}
+</li>
+{% endfor %}</ul>{% else %}<div class="empty"><p>当前没有待处理的同步操作。</p></div>{% endif %}
+{% endblock %}

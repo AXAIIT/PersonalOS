@@ -1,0 +1,71 @@
+import json
+import secrets
+import threading
+import webbrowser
+from urllib.request import ProxyHandler, build_opener
+
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.core.management import BaseCommand, CommandError, call_command
+from django.db import transaction
+from waitress.server import create_server
+
+from personalos.wsgi import application
+from portal.seed import seed_demo
+from portal.sync import worker
+
+
+class Command(BaseCommand):
+    help = "初始化并运行本机 PersonalOS 网站。"
+    requires_system_checks = []
+
+    def add_arguments(self, parser):
+        parser.add_argument("--no-browser", action="store_true")
+        parser.add_argument("--port", type=int)
+
+    def handle(self, *args, **options):
+        port = options["port"] or settings.PORT
+        url = f"http://127.0.0.1:{port}/"
+        opener = build_opener(ProxyHandler({}))
+        try:
+            with opener.open(url + "health/", timeout=1) as response:
+                running = json.load(response)
+        except (OSError, ValueError):
+            running = {}
+        if running.get("service") == "PersonalOS" and running.get("profile") == settings.PROFILE:
+            self.stdout.write(f"{settings.PROFILE_LABEL} 已在运行：{url}")
+            if not options["no_browser"]:
+                webbrowser.open(url)
+            return
+        try:
+            server = create_server(application, host="127.0.0.1", port=port, threads=6)
+        except OSError as exc:
+            raise CommandError(f"端口 {port} 已被占用：{exc}") from exc
+        stop = threading.Event()
+        try:
+            call_command("check")
+            call_command("migrate", interactive=False, verbosity=0)
+            call_command("collectstatic", interactive=False, verbosity=0)
+            user_model = get_user_model()
+            with transaction.atomic():
+                if not user_model.objects.filter(is_superuser=True).exists():
+                    password = secrets.token_urlsafe(20)
+                    user_model.objects.create_superuser("admin", password=password)
+                    credentials = settings.DATA_ROOT / "首次登录.txt"
+                    credentials.write_text(f"管理员：admin\n初始密码：{password}\n登录后可修改密码。\n", encoding="utf-8")
+            if settings.PROFILE == "test":
+                seed_demo()
+            if not settings.PROFILE.startswith("peer-"):
+                threading.Thread(target=worker, args=(stop,), daemon=True).start()
+            self.stdout.write(f"PersonalOS {settings.RELEASE} · {settings.PROFILE_LABEL}  {url}\n"
+                              f"后台：{url}admin/\n初始账号文件：{settings.DATA_ROOT / '首次登录.txt'}\n"
+                              "在此窗口按 Ctrl+C 可停止服务。")
+            self.stdout.flush()
+            if not options["no_browser"]:
+                threading.Timer(0.7, lambda: webbrowser.open(url)).start()
+            server.run()
+        except KeyboardInterrupt:
+            pass
+        finally:
+            stop.set()
+            server.close()

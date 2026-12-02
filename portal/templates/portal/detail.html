@@ -1,0 +1,25 @@
+{% extends "portal/base.html" %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block crumbs %}{% if module.url %}<a href="{{ module.url }}">{{ module.title }}</a><span aria-hidden="true">/</span>{% endif %}<span class="crumb-current" aria-current="page">{{ item.title }}</span>{% endblock %}
+{% block content %}
+<article class="reading-page theme-{{ item.kind }}">
+  {% if preview %}<p class="preview-info">草稿预览{% if profile_label %} · {{ profile_label }}{% endif %}</p>{% endif %}
+  <header class="reading-head">
+    {% if item.category %}<p class="entry-category">{{ item.category }}</p>{% endif %}
+    <h1>{{ item.title }}</h1>
+    {% if item.summary %}<p class="reading-summary">{{ item.summary }}</p>{% endif %}
+    {% if item.tags or item.updated or item.skill_version %}<div class="reading-meta">{% if item.skill_version %}<span>版本 {{ item.skill_version }}</span>{% endif %}{% if item.tags %}<span>{{ item.tags }}</span>{% endif %}{% if item.updated %}<time>更新于 {{ item.updated|date:"Y.m.d"|default:item.updated }}</time>{% endif %}</div>{% endif %}
+  </header>
+  {% if item.kind == "recipes" %}
+    {% if item.servings or item.duration %}<dl class="recipe-facts">{% if item.servings %}<div><dt>份量</dt><dd>{{ item.servings }}</dd></div>{% endif %}{% if item.duration %}<div><dt>用时</dt><dd>{{ item.duration }}</dd></div>{% endif %}</dl>{% endif %}
+    {% if item.ingredients %}<section class="reading-section"><h2>食材与用量</h2><div class="lines ingredient-lines">{{ item.ingredients }}</div></section>{% endif %}
+    {% if item.steps %}<section class="reading-section"><h2>制作步骤</h2><div class="lines">{{ item.steps }}</div></section>{% endif %}
+  {% endif %}
+  {% if item.body %}<div class="rich-text">{{ item.body|safe }}</div>{% endif %}
+  {% if item.example %}<section class="reading-section"><div class="sample-head"><h2>使用示例</h2><button class="copy-button" type="button" data-copy-id="skill-example" aria-live="polite">复制示例</button></div><pre id="skill-example" class="code-example">{{ item.example }}</pre></section>{% endif %}
+  {% if item.source_url %}<p class="source-row"><a class="button primary" href="{{ item.source_url }}" target="_blank" rel="noopener noreferrer">{% if item.kind == "bookmarks" %}访问网站{% else %}查看来源{% endif %}<span class="sr-only">（新标签页打开）</span></a></p>{% endif %}
+  {% if item.files %}<section class="reading-section"><h2>附件</h2><ul class="download-list">
+    {% for file in item.files %}<li><a href="{{ file.url }}" download><i class="glyph" data-kind="documents" aria-hidden="true"></i><span>{{ file.name }}</span><small>下载</small></a></li>{% endfor %}
+  </ul></section>{% endif %}
+</article>
+{% endblock %}

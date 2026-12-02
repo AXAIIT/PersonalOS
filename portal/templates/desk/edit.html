@@ -1,0 +1,61 @@
+{% extends "desk/base.html" %}
+{% block title %}{% if record %}编辑内容{% else %}新建内容{% endif %}{% endblock %}
+{% block content_nav %}aria-current="page"{% endblock %}
+{% block content %}
+<a class="back" href="/admin/">返回内容管理</a>
+<div class="page-heading"><h1>{% if record %}编辑内容{% else %}新建内容{% endif %}</h1>
+  {% if record %}<span class="pill{% if not record.live %} muted{% endif %}">{% if record.deleted %}已删除{% elif record.live %}已有公开版本{% else %}仅草稿{% endif %}</span>{% endif %}
+</div>
+<div class="edit-grid">
+<form method="post" enctype="multipart/form-data" class="panel form-panel content-form" id="entry-form">
+  {% csrf_token %}
+  {% for hidden in form.hidden_fields %}{{ hidden }}{{ hidden.errors }}{% endfor %}
+  {{ form.non_field_errors }}
+  {% for field in form.visible_fields %}
+    <div class="field"{% if field.name == 'body' %} data-rich-field{% endif %}>
+      <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required" aria-hidden="true"> *</span>{% endif %}</label>
+      {{ field }}
+      {% if field.name == 'body' %}<div class="rich-ui" hidden>
+        <div class="rich-toolbar" role="toolbar" aria-label="正文格式">
+          <button type="button" data-command="bold" aria-label="粗体"><b>粗体</b></button>
+          <button type="button" data-command="italic" aria-label="斜体"><i>斜体</i></button>
+          <button type="button" data-command="heading">标题</button>
+          <button type="button" data-command="paragraph">正文</button>
+          <button type="button" data-command="link">链接</button>
+          <button type="button" data-command="insertUnorderedList">项目列表</button>
+          <button type="button" data-command="insertOrderedList">编号列表</button>
+        </div>
+        <div class="rich-surface" contenteditable="true" role="textbox" aria-label="{{ field.label }}" aria-multiline="true"></div>
+        {% if asset_choices %}<div class="asset-insert">
+          <label>插入文件<select class="asset-select"><option value="">选择文件</option>{% for asset in asset_choices %}<option value="{% firstof asset.uuid asset.id %}" data-image="{% if asset.is_image %}yes{% else %}no{% endif %}">{{ asset.name }}</option>{% endfor %}</select></label>
+          <button type="button" class="insert-button">插入正文</button>
+        </div>{% endif %}
+      </div>{% endif %}
+      {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+      {{ field.errors }}
+    </div>
+  {% endfor %}
+  <div class="actions"><button class="primary" type="submit">保存草稿</button><a href="/admin/">返回列表</a></div>
+</form>
+<aside class="edit-aside">
+  {% if record %}
+  <section class="panel side-panel"><h2>发布</h2>
+    <p>保存当前修改后可预览，确认后再公开。</p>
+    {% if preview_url %}<a class="button primary" href="{{ preview_url }}">预览与发布</a>{% else %}<a class="button primary" href="/admin/preview/{{ record.id }}/">预览与发布</a>{% endif %}
+    {% if record.live %}<form action="/admin/action/{{ record.id }}/unpublish/" method="post" data-confirm="撤回后，访客将无法打开该内容。确认撤回？">
+      {% csrf_token %}<input type="hidden" name="base_version" value="{{ record.version }}"><button type="submit">撤回公开版本</button>
+    </form>{% endif %}
+  </section>
+  {% if history %}<section class="panel side-panel"><h2>历史版本</h2><ol class="history-list">
+  {% for revision in history %}<li><div><strong>版本 {{ revision.number }}</strong>{% if revision.title %}<span>{{ revision.title }}</span>{% endif %}<small>{{ revision.created|date:"Y-m-d H:i" }}</small></div>
+    <form action="/admin/action/{{ record.id }}/restore/" method="post" data-confirm="将此版本恢复为新的草稿？">{% csrf_token %}
+      <input type="hidden" name="base_version" value="{{ record.version }}"><input type="hidden" name="revision" value="{{ revision.id }}"><button type="submit" class="small">恢复草稿</button>
+    </form></li>{% endfor %}
+  </ol></section>{% endif %}
+  {% if not record.deleted %}<form class="panel side-panel" action="/admin/action/{{ record.id }}/delete/" method="post" data-confirm="确定删除这条内容？">
+    {% csrf_token %}<input type="hidden" name="base_version" value="{{ record.version }}"><button type="submit" class="danger">删除内容</button>
+  </form>{% endif %}
+  {% else %}<section class="panel side-panel"><h2>草稿</h2><p>首次保存后，可预览页面并选择是否发布。</p></section>{% endif %}
+</aside>
+</div>
+{% endblock %}

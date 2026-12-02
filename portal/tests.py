@@ -1,0 +1,117 @@
+import re
+from io import BytesIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from uuid import uuid4
+
+from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import Client, TestCase, override_settings
+from PIL import Image
+
+from .content import write
+from .models import Asset, Operation, Record, Revision
+from .sync import state, token
+
+
+class LocalWebsiteTest(TestCase):
+    def setUp(self):
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        root = Path(directory.name)
+        override = override_settings(DATA_ROOT=root, MEDIA_ROOT=root / "files")
+        override.enable()
+        self.addCleanup(override.disable)
+        self.client.force_login(get_user_model().objects.create_superuser("owner", password="test-only"))
+        self.visitor = Client()
+
+    def new_document(self, title, **fields):
+        response = self.client.post("/admin/new/documents/", {"title": title, "base_version": 0, **fields})
+        self.assertEqual(response.status_code, 302)
+        return Record.objects.get(title=title)
+
+    def preview_ticket(self, record):
+        response = self.client.get(f"/admin/preview/{record.id}/")
+        return re.search(r'name="ticket" value="([^"]+)"', response.content.decode())[1]
+
+    def publish(self, record):
+        record.refresh_from_db()
+        return self.client.post(f"/admin/action/{record.id}/publish/", {
+            "ticket": self.preview_ticket(record), "base_version": record.version,
+        })
+
+    def test_draft_preview_publish_and_shared_file(self):
+        data = BytesIO()
+        Image.new("RGB", (3, 3), "green").save(data, format="PNG")
+        response = self.client.post("/admin/assets/", {
+            "file": SimpleUploadedFile("test.png", data.getvalue(), content_type="image/png"),
+        })
+        self.assertEqual(response.status_code, 302)
+        asset = Asset.objects.get()
+        file_url = f"/files/{asset.id}/"
+        first = self.new_document("甲", body=f'<h2>标题</h2><img data-asset="{asset.id}">', files=[asset.id])
+        second = self.new_document("乙", files=[asset.id])
+        url = f"/documents/{first.id}/"
+        self.assertEqual(self.visitor.get(url).status_code, 404)
+        self.assertEqual(self.visitor.get(file_url).status_code, 404)
+        preview = self.client.get(f"/admin/preview/{first.id}/?page=1")
+        self.assertContains(preview, file_url)
+        self.assertEqual(preview.headers["X-Frame-Options"], "SAMEORIGIN")
+        self.publish(first)
+        self.publish(second)
+        self.assertContains(self.visitor.get(url), file_url)
+        self.visitor.get(file_url).close()
+        first.refresh_from_db()
+        self.client.post(f"/admin/edit/{first.id}/", {"title": "甲的草稿", "base_version": first.version})
+        self.assertNotContains(self.visitor.get(url), "甲的草稿")
+        first.refresh_from_db()
+        rev = Revision.objects.filter(record=first).order_by("number").first()
+        self.client.post(f"/admin/action/{first.id}/restore/", {"revision": rev.id, "base_version": first.version})
+        self.assertContains(self.client.get(f"/admin/preview/{first.id}/?page=1"), file_url)
+        for record in (first, second):
+            record.refresh_from_db()
+            self.client.post(f"/admin/action/{record.id}/unpublish/", {"base_version": record.version})
+            self.assertEqual(self.visitor.get(f"/documents/{record.id}/").status_code, 404)
+            response = self.visitor.get(file_url)
+            self.assertEqual(response.status_code, 200 if record == first else 404)
+            response.close()
+
+    def test_preview_ticket_is_invalidated_and_changes_keep_a_history(self):
+        record = self.new_document("草稿一")
+        ticket = self.preview_ticket(record)
+        for i in range(2, 5):
+            record.refresh_from_db()
+            self.client.post(f"/admin/edit/{record.id}/", {"title": f"草稿{i}", "base_version": record.version})
+        response = self.client.post(f"/admin/action/{record.id}/publish/", {"ticket": ticket, "base_version": 1})
+        self.assertRedirects(response, f"/admin/preview/{record.id}/")
+        record.refresh_from_db()
+        self.assertIsNone(record.live)
+        self.assertEqual(Revision.objects.filter(record=record).count(), 4)
+        self.assertEqual(Operation.objects.filter(record=record).count(), 1)
+        self.assertEqual(Operation.objects.get(record=record).local["title"], "草稿4")
+
+    def test_public_portal_and_anonymous_permissions(self):
+        self.assertContains(self.visitor.get("/finance/"), "该板块暂未开放")
+        self.assertEqual(self.visitor.get("/admin/").status_code, 302)
+        self.assertEqual(self.visitor.post("/admin/new/documents/", {"title": "公开写入"}).status_code, 302)
+        self.assertFalse(Record.objects.exists())
+
+    @override_settings(PROFILE="peer-test", RELEASE="0.1.0")
+    def test_peer_conflict_and_idempotent_retry(self):
+        request = {"epoch": str(state().epoch), "op": str(uuid4()), "base": 0, "action": "draft",
+                   "release": "0.1.0", "data": {"id": str(uuid4()), "kind": "documents",
+                   "draft": {"title": "第一次保存"}, "live": None, "deleted": False}}
+        headers = {"Authorization": "Bearer " + token()}
+
+        def post():
+            return self.visitor.post("/sync/v1/push/", request, content_type="application/json", headers=headers)
+
+        self.assertEqual(post().json(), {"version": 1})
+        self.assertEqual(post().json(), {"version": 1})
+        rec = Record.objects.get()
+        self.assertEqual(rec.version, 1)
+        write(rec.id, rec.kind, {"title": "线上修改"}, None, False, 1, "draft")
+        request["op"] = str(uuid4())
+        request["base"] = 1
+        self.assertEqual(post().status_code, 409)
+        self.assertEqual(post().json()["remote"]["data"]["draft"]["title"], "线上修改")

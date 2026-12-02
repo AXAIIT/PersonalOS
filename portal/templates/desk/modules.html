@@ -1,0 +1,32 @@
+{% extends "desk/base.html" %}
+{% block title %}导航设置{% endblock %}
+{% block modules_nav %}aria-current="page"{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>导航设置</h1></div>
+<div class="module-list">
+{% for module in modules %}
+  <section class="panel module-row">
+    <form class="module-form" method="post" action="/admin/modules/">{% csrf_token %}
+      <input type="hidden" name="key" value="{{ module.key }}">
+      <label>入口名称<input type="text" name="title" value="{{ module.title }}" required></label>
+      <label>排序<input type="number" name="position" value="{{ module.position }}" required></label>
+      {% if module.external_url %}<label class="external-field">目标网址<input name="external_url" type="url" value="{{ module.external_url }}" required></label>{% endif %}
+      <label class="check"><input type="checkbox" name="enabled"{% if module.enabled %} checked{% endif %}>启用入口</label>
+      <button type="submit">保存</button>
+    </form>
+    {% if module.external_url %}<form method="post" action="/admin/modules/" data-confirm="删除这个外链入口？">{% csrf_token %}
+      <input type="hidden" name="action" value="delete"><input type="hidden" name="key" value="{{ module.key }}"><button class="danger small" type="submit">删除入口</button>
+    </form>{% endif %}
+  </section>
+{% endfor %}
+</div>
+<section class="panel form-panel new-module"><h2>新增外链入口</h2>
+<form class="module-form" method="post" action="/admin/modules/">{% csrf_token %}
+  <input type="hidden" name="action" value="add">
+  <label>入口名称<input type="text" name="title" required></label>
+  <label>排序<input type="number" name="position" value="100" required></label>
+  <label class="external-field">目标网址<input name="external_url" type="url" placeholder="https://" required></label>
+  <label class="check"><input type="checkbox" name="enabled" checked>启用入口</label>
+  <button class="primary" type="submit">添加入口</button>
+</form></section>
+{% endblock %}

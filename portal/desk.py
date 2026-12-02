@@ -1,0 +1,177 @@
+import re
+import uuid
+from pathlib import Path
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth.decorators import user_passes_test
+from django.core import signing
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.http import Http404, HttpResponseBadRequest
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.views.decorators.cache import never_cache
+from django.views.decorators.clickjacking import xframe_options_sameorigin
+from django.views.decorators.http import require_POST
+
+from . import public
+from .catalog import CONTENT, DEFAULTS, module_id, modules
+from .content import Conflict, ensure_files, references, register_asset, safe_url, store_blob, write
+from .forms import AssetForm, EditorForm
+from .models import Asset, Record, Revision
+
+admin = user_passes_test(lambda u: u.is_active and u.is_superuser, login_url="/admin/login/")
+
+
+@admin
+def index(request):
+    rows = Record.objects.filter(kind__in=CONTENT, deleted=False).order_by("-updated")
+    q, kind = request.GET.get("q", "").strip(), request.GET.get("kind", "")
+    if q:
+        rows = rows.filter(title__icontains=q)
+    if kind:
+        rows = rows.filter(kind=kind)
+    kinds = [{"key": k, "title": t} for k, t in CONTENT.items()]
+    return render(request, "desk/index.html", {"rows": rows, "kinds": kinds, "q": q, "kind": kind})
+
+
+@admin
+@never_cache
+def edit(request, key=None, kind=None):
+    rec = get_object_or_404(Record, pk=key, kind__in=CONTENT, deleted=False) if key else None
+    kind = rec.kind if rec else kind
+    if kind not in CONTENT:
+        raise Http404
+    initial = dict(rec.draft if rec else {}, base_version=rec.version if rec else 0)
+    form = EditorForm(kind, request.POST if request.method == "POST" else None, initial=initial)
+    if request.method == "POST" and form.is_valid():
+        data = form.payload()
+        if kind == "bookmarks" and any(other.draft.get("source_url") == data["source_url"]
+                for other in Record.objects.filter(kind=kind, deleted=False).exclude(pk=key)):
+            messages.warning(request, "已有收藏使用同一网址。")
+        try:
+            rec = write(key or uuid.uuid4(), kind, data, rec.live if rec else None, False,
+                        form.cleaned_data["base_version"], "draft")
+            messages.success(request, "草稿已保存。")
+            return redirect("desk-edit", key=rec.pk)
+        except Conflict as exc:
+            form.add_error(None, str(exc))
+    history = Revision.objects.filter(record=rec).order_by("-number") if rec else []
+    return render(request, "desk/edit.html", {"form": form, "record": rec, "kind": kind,
+                  "kind_title": CONTENT[kind], "history": history,
+                  "preview_url": reverse("desk-preview", args=[key]) if rec else None,
+                  "asset_choices": Asset.objects.filter(archived=False).order_by("name")})
+
+
+def preview_signature(rec):
+    return {"id": str(rec.pk), "version": rec.version, "render": settings.RELEASE}
+
+
+@admin
+@never_cache
+@xframe_options_sameorigin
+def preview(request, key):
+    rec = get_object_or_404(Record, pk=key, kind__in=CONTENT, deleted=False)
+    context = public.detail_context(rec, rec.draft, preview=True)
+    context.update({"record": rec, "ticket": signing.dumps(preview_signature(rec), salt="publish")})
+    if "page" in request.GET:
+        return render(request, "portal/detail.html", context)
+    return render(request, "desk/preview.html", context)
+
+
+@admin
+@require_POST
+@transaction.atomic
+def action(request, key, action):
+    rec = get_object_or_404(Record, pk=key, kind__in=CONTENT, deleted=False)
+    draft, live, deleted = rec.draft, rec.live, False
+    try:
+        expected = int(request.POST.get("base_version", "-1"))
+        if action == "publish":
+            ticket = signing.loads(request.POST.get("ticket", ""), salt="publish", max_age=86400)
+            if ticket != preview_signature(rec):
+                raise Conflict("预览后内容已变更，请重新预览。")
+            ensure_files(draft)
+            live = draft
+        elif action == "unpublish":
+            live = None
+        elif action == "delete":
+            deleted, live = True, None
+        elif action == "restore":
+            rev = get_object_or_404(Revision, pk=request.POST.get("revision"), record=rec)
+            draft = rev.data["draft"]
+        else:
+            raise Http404
+        write(key, rec.kind, draft, live, deleted, expected, action)
+    except (Conflict, ValueError, ValidationError, signing.BadSignature) as exc:
+        messages.error(request, str(exc))
+        return redirect("desk-preview" if action == "publish" else "desk-edit", key=key)
+    messages.success(request, {"publish": "已发布到当前站点。", "unpublish": "已撤回。", "delete": "已删除。",
+                               "restore": "历史内容已恢复成新草稿。"}[action])
+    return redirect("desk-index") if deleted else redirect("desk-edit", key=key)
+
+
+@admin
+def assets(request):
+    form = AssetForm(request.POST or None, request.FILES or None)
+    if request.method == "POST" and form.is_valid():
+        upload = form.cleaned_data["file"]
+        name = Path(form.cleaned_data["label"] or upload.name).name[:240]
+        try:
+            digest, size = store_blob(upload.chunks())
+            register_asset(name, form.cleaned_data["category"], digest, size)
+            messages.success(request, "文件已存入资料库。")
+            return redirect("desk-assets")
+        except ValidationError as exc:
+            form.add_error("file", exc)
+    q = request.GET.get("q", "").strip()
+    rows = Asset.objects.filter(archived=False).order_by("-created")
+    if q:
+        from django.db.models import Q
+        rows = rows.filter(Q(name__icontains=q) | Q(category__icontains=q))
+    return render(request, "desk/assets.html", {"form": form, "assets": rows, "q": q})
+
+
+@admin
+@require_POST
+@transaction.atomic
+def delete_asset(request, key):
+    asset = get_object_or_404(Asset, pk=key, archived=False)
+    if any(str(key) in references(snapshot) for r in Record.objects.filter(kind__in=CONTENT, deleted=False)
+           for snapshot in (r.draft, r.live)):
+        messages.error(request, "文件正被正文或草稿引用，请先移除引用。")
+    else:
+        rec = Record.objects.get(pk=key)
+        write(key, "asset", rec.draft, None, True, rec.version, "delete")
+        asset.archived = True
+        asset.save(update_fields=["archived"])
+    return redirect("desk-assets")
+
+
+@admin
+@transaction.atomic
+def navigation(request):
+    if request.method == "POST":
+        action = request.POST.get("action", "save")
+        key = request.POST.get("key", "")
+        if action == "add":
+            key = "link-" + uuid.uuid4().hex[:12]
+        if key not in DEFAULTS and not re.fullmatch("link-[a-f0-9]{12}", key):
+            return HttpResponseBadRequest("模块标识无效")
+        ident = module_id(key)
+        old = Record.objects.filter(pk=ident).first()
+        if action == "delete" and key not in DEFAULTS and old:
+            write(ident, "navigation", old.draft, None, True, old.version, "delete")
+        else:
+            try:
+                title = request.POST.get("title", "").strip()[:100]
+                url = "" if key in DEFAULTS else request.POST.get("external_url", "").strip()
+                if not title or (key not in DEFAULTS and not safe_url(url)):
+                    raise ValueError("请填写名称与有效的外链。")
+                data = {"key": key, "title": title, "position": int(request.POST.get("position") or 50),
+                        "enabled": bool(request.POST.get("enabled")), "external_url": url}
+                write(ident, "navigation", data, None, False, old.version if old else 0, "settings")
+            except ValueError as exc:
+                messages.error(request, str(exc))
+        return redirect("desk-modules")
+    return render(request, "desk/modules.html", {"modules": modules()})

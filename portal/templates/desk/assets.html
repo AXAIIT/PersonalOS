@@ -1,0 +1,20 @@
+{% extends "desk/base.html" %}
+{% block title %}文件库{% endblock %}
+{% block assets_nav %}aria-current="page"{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>文件库</h1></div>
+<div class="assets-grid">
+<section class="panel form-panel"><h2>上传文件</h2>
+  <form action="/admin/assets/" method="post" enctype="multipart/form-data">{% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{{ field.errors }}</div>{% endfor %}
+    <button class="primary" type="submit">上传</button>
+  </form>
+</section>
+<section><form class="filters compact" method="get"><label class="grow">查找文件<input type="search" name="q" value="{{ request.GET.q }}" placeholder="文件名或分类"></label><button type="submit">搜索</button>{% if request.GET.q %}<a class="subtle" href="/admin/assets/">清除</a>{% endif %}</form>
+{% if assets %}<ul class="panel file-list">
+{% for asset in assets %}<li><div class="file-info"><a href="/files/{{ asset.id }}/">{{ asset.name }}</a><small>{% if asset.category %}{{ asset.category }} · {% endif %}{{ asset.size|filesizeformat }}</small></div>
+  <form method="post" action="/admin/assets/{{ asset.id }}/delete/" data-confirm="确定删除这个文件？">{% csrf_token %}<button type="submit" class="danger small">删除</button></form></li>{% endfor %}
+</ul>{% else %}<div class="empty"><p>{% if request.GET.q %}没有找到匹配的文件。{% else %}文件库为空，可上传图片、文档或技能包。{% endif %}</p></div>{% endif %}
+</section></div>
+{% endblock %}

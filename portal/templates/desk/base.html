@@ -1,0 +1,39 @@
+{% load static %}<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}内容管理{% endblock %} · PersonalOS</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{% static 'desk/workspace.css' %}">
+  <script defer src="{% static 'desk/workspace.js' %}"></script>
+</head>
+<body>
+<a class="skip" href="#workspace">跳到工作区</a>
+<header class="mast">
+  <div class="mast-inner">
+    <a class="brand" href="/admin/" aria-label="PersonalOS 后台首页"><span class="brand-shape" aria-hidden="true"></span><span>Personal<span class="brand-os">OS</span></span></a>
+    <span class="brand-divider" aria-hidden="true"></span><span class="mast-title">管理后台</span>
+    <div class="mast-actions">
+      {% if profile_label %}<span class="environment">{{ profile_label }}</span>{% endif %}
+      <a href="/">查看前台</a>
+      <a href="{% url 'wagtailadmin_account' %}">账户</a>
+      <form method="post" action="/admin/logout/">{% csrf_token %}<button class="text-button" type="submit">退出</button></form>
+    </div>
+  </div>
+</header>
+<div class="shell">
+  <nav class="tabs" aria-label="后台导航">
+    <a href="/admin/" {% block content_nav %}{% endblock %}>内容管理</a>
+    <a href="/admin/assets/" {% block assets_nav %}{% endblock %}>文件库</a>
+    <a href="/admin/modules/" {% block modules_nav %}{% endblock %}>导航设置</a>
+    <a href="/admin/sync/" {% block sync_nav %}{% endblock %}>数据同步</a>
+  </nav>
+  <main id="workspace" tabindex="-1">
+    {% if messages %}<div class="notices" aria-live="polite">{% for message in messages %}<p class="notice {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

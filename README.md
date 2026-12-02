@@ -1,22 +1,45 @@
 # PersonalOS
 
-个人网站方案见 [PersonalOS_个人网站方案.md](./PersonalOS_个人网站方案.md)。当前可在 Windows 本地验证 Django、Wagtail、SQLite 和 Waitress 的运行环境。
+PersonalOS 是 Windows 本地个人网站。你可以匿名浏览菜谱、Skill、网站收藏和公开文档，或登录后台编辑、上传附件、预览、发布和恢复历史版本。侧栏的金融入口显示预留页。详见 [个人网站方案](./PersonalOS_个人网站方案.md)。
 
-## 准备本地环境
+## 一键启动
 
-在项目根目录打开 PowerShell，使用 Windows x64 Python 3.13 创建虚拟环境。下面直接调用项目解释器，无需激活环境或修改 PowerShell 执行策略。
+需要 Windows x64、Git 和 Miniforge 或其他 Conda 发行版。双击启动脚本，首次启动会按需要创建名为 `PersonalOS` 的 Conda 环境、安装锁定依赖、初始化 SQLite 和创建管理员。网站只监听本机回环地址。已有环境和依赖时可以离线启动。
+
+| 入口 | 地址 | 使用方式 |
+|---|---|---|
+| [启动PersonalOS.cmd](./启动PersonalOS.cmd) | http://127.0.0.1:8780/ | 日常部署版。从最新的本地稳定标签启动，安装副本置于 `%LOCALAPPDATA%\PersonalOS\releases`，首次使用为空库。 |
+| [启动测试版.cmd](./启动测试版.cmd) | http://127.0.0.1:8781/ | 运行当前工作目录中的代码，首次启动加入示例。依赖在 `PersonalOS` 解释器创建的测试虚拟环境中独立安装。 |
+| [启动测试同步站.cmd](./启动测试同步站.cmd) | http://127.0.0.1:8783/ | 为测试版开启独立的回环同步站，并自动配对。可用它验证两端同步。 |
+
+各环境的数据库、附件和本地配置分别保存在 `%LOCALAPPDATA%\PersonalOS\data\<环境>`。管理员为 `admin`，随机生成的初始密码见对应目录的 `首次登录.txt`。进入对应站点的 `/admin/` 登录。关闭启动窗口或在窗口中按 Ctrl+C 可停止服务。
+
+GitHub 克隆版以稳定标签确定日常部署版本，更新用 `git fetch --tags` 后停止旧服务并重新启动。开发者可在 PowerShell 中为日常版指定一个已有提交或标签：
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt -c requirements-windows-py313.lock
+.\启动PersonalOS.cmd -Revision v0.1.0
 ```
 
-虚拟环境使用创建它的基础 Python，自行管理项目依赖。保留基础解释器；移动项目或更换 Python 后请重建虚拟环境。Git 管理依赖清单，虚拟环境、SQLite 数据和上传文件保存在本机。
+## 编辑与同步
 
-## 验证启动
+保存草稿后打开“预览与发布”。公开页面使用同一详情模板。再次修改草稿后需重新预览确认。恢复旧版会创建草稿，访客继续看到原公开内容。同一附件仍有公开引用时，访客可继续下载；撤回最后一条引用后，匿名请求旧链接会被拒绝。
+
+打开测试版和测试同步站，可在 8781 和 8783 分别登录。同步每隔数秒运行，在“数据同步”页也可手动触发。关闭同步站后继续在测试版编辑，再启动同步站即可观察补传；两端同时改一条时，可以查看本地稿和目标版本，保留任一版。选择本地稿会保留目标站当前公开内容，合并后的新稿可在后台再次编辑和发布。
+
+当前版本提供本机回环同步演练。正式网络部署仍需独立的主机、HTTPS、存储配置和跨版本验证。本地跨版本同步遇到目标站不支持的字段或发布版本时，会保留修改并显示等待原因。
+
+备份时先停止相应站点，再复制其整个数据目录。若恢复同步站的旧备份，先运行 `markrestored` 命令更新恢复标识，再启动同步站。客户端检测恢复后暂停推送，管理员从“数据同步”页查看并确认差异。
 
 ```powershell
-.\.venv\Scripts\python.exe scripts\check_environment.py
+$env:PERSONALOS_PROFILE = 'peer-test'
+conda run -n PersonalOS python manage.py markrestored
+Remove-Item Env:PERSONALOS_PROFILE
 ```
 
-验证脚本创建临时 Wagtail 项目，检查依赖、执行 SQLite 迁移并用 Waitress 在回环地址启动服务。首页和后台登录页均返回 HTTP 200 后，脚本关闭服务并清理临时站点。此过程只使用临时数据库。
+## 验证
+
+```powershell
+conda run -n PersonalOS python -I -m pip check
+conda run -n PersonalOS python -s manage.py check
+conda run -n PersonalOS python -s manage.py test portal
+```

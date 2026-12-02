@@ -1,0 +1,30 @@
+from django.conf import settings
+from django.contrib.auth.views import LoginView, LogoutView
+from django.urls import include, path, re_path
+from django.views.static import serve
+from wagtail.admin import urls as wagtail_urls
+
+from portal import desk, public, sync
+from portal.forms import AdminLoginForm
+
+urlpatterns = [
+    path("", public.home, name="home"), path("health/", public.health),
+    path("finance/", public.finance), path("files/<uuid:key>/", public.file_view),
+    path("admin/", desk.index, name="desk-index"), path("admin/new/<slug:kind>/", desk.edit),
+    path("admin/edit/<uuid:key>/", desk.edit, name="desk-edit"),
+    path("admin/action/<uuid:key>/<slug:action>/", desk.action, name="desk-action"),
+    path("admin/preview/<uuid:key>/", desk.preview, name="desk-preview"),
+    path("admin/assets/", desk.assets, name="desk-assets"),
+    path("admin/assets/<uuid:key>/delete/", desk.delete_asset),
+    path("admin/modules/", desk.navigation, name="desk-modules"),
+    path("admin/sync/", sync.dashboard, name="desk-sync"),
+    path("admin/login/", LoginView.as_view(template_name="desk/login.html",
+                                          authentication_form=AdminLoginForm), name="desk-login"),
+    path("admin/logout/", LogoutView.as_view(next_page="/")),
+    path("admin/", include(wagtail_urls)),
+    path("sync/v1/info/", sync.info), path("sync/v1/changes/", sync.changes),
+    path("sync/v1/inventory/", sync.inventory), path("sync/v1/push/", sync.push),
+    path("sync/v1/blobs/<slug:digest>/", sync.blob),
+    re_path(r"^static/(?P<path>.+)$", serve, {"document_root": settings.STATIC_ROOT}),
+    path("<slug:kind>/", public.listing), path("<slug:kind>/<uuid:key>/", public.detail),
+]

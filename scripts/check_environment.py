@@ -21,11 +21,11 @@ server.run()
 
 
 def main():
-    if sys.prefix == sys.base_prefix:
-        raise SystemExit("请使用项目 .venv 中的 Python 运行环境验证。")
+    if sys.prefix == sys.base_prefix and Path(sys.prefix).name.casefold() != "personalos":
+        raise SystemExit("请使用 PersonalOS 环境中的 Python 运行验证。")
 
     python = sys.executable
-    subprocess.run([python, "-m", "pip", "check"], check=True)
+    subprocess.run([python, "-I", "-m", "pip", "check"], check=True)
     with TemporaryDirectory(prefix="personalos-check-") as temp:
         subprocess.run(
             [python, "-m", "wagtail.bin.wagtail", "start", "envcheck"],

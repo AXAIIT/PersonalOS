@@ -1,0 +1,33 @@
+from types import SimpleNamespace
+from uuid import NAMESPACE_URL, uuid5
+
+from .models import Record
+
+
+CONTENT = {"recipes": "菜谱", "skills": "Skill", "bookmarks": "网站收藏", "documents": "文档"}
+DEFAULTS = {"recipes": ("菜谱", 10), "skills": ("Skill", 20), "bookmarks": ("网站收藏", 30),
+            "finance": ("金融", 40)}
+FIELDS = {
+    "recipes": ("servings", "duration", "ingredients", "steps"),
+    "skills": ("source_url", "skill_version", "example"),
+    "bookmarks": ("source_url",), "documents": (),
+}
+
+
+def module_id(key):
+    return uuid5(NAMESPACE_URL, "personalos:module:" + key)
+
+
+def modules():
+    values = {k: {"key": k, "title": name, "enabled": True, "position": order, "external_url": ""}
+              for k, (name, order) in DEFAULTS.items()}
+    for obj in Record.objects.filter(kind="navigation", deleted=False):
+        data = obj.draft
+        values[data["key"]] = data
+    for item in values.values():
+        item["url"] = item["external_url"] or "/" + item["key"] + "/"
+    return [SimpleNamespace(**v) for v in sorted(values.values(), key=lambda v: (v["position"], v["key"]))]
+
+
+def enabled(kind):
+    return kind == "documents" or any(m.key == kind and m.enabled for m in modules())

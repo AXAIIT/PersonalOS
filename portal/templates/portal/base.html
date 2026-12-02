@@ -1,0 +1,41 @@
+{% load static %}<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}工作台{% endblock %} · PersonalOS</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{% static 'portal/site.css' %}">
+  <script defer src="{% static 'portal/site.js' %}"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳到正文</a>
+<div class="app-shell">
+  <aside class="sidebar" aria-label="站点导航">
+    <div class="brand-row">
+      <a href="/" class="brand" aria-label="PersonalOS 首页"><span class="brand-mark" aria-hidden="true"></span><span>Personal<span class="brand-os">OS</span></span></a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar-content"><span class="menu-lines" aria-hidden="true"></span><span class="sr-only">导航菜单</span></button>
+    </div>
+    <div class="sidebar-content" id="sidebar-content">
+      <nav class="rail-nav" aria-label="主导航">
+        <a href="/" class="nav-entry{% if not active or active == 'home' %} current{% endif %}" {% if not active or active == 'home' %}aria-current="page"{% endif %}><i class="glyph" data-kind="home" aria-hidden="true"></i>工作台</a>
+        {% for entry in nav %}
+          {% if entry.key != "home" %}<a href="{{ entry.url }}" class="nav-entry{% if active == entry.key %} current{% endif %}" {% if active == entry.key %}aria-current="page"{% endif %}><i class="glyph" data-kind="{{ entry.key }}" aria-hidden="true"></i><span>{{ entry.title }}</span></a>{% endif %}
+        {% endfor %}
+      </nav>
+      <div class="rail-foot">
+        {% if profile_label %}<p class="profile-label"><i aria-hidden="true"></i><span>{{ profile_label }}{% if release %} · {{ release }}{% endif %}</span></p>{% endif %}
+        <a href="/admin/" class="admin-link"><i class="glyph" data-kind="settings" aria-hidden="true"></i>{% if request.user.is_staff %}后台管理{% else %}管理员登录{% endif %}</a>
+      </div>
+    </div>
+  </aside>
+  <div class="page-frame">
+    <header class="topbar">
+      <nav class="crumbs" aria-label="面包屑"><a href="/">PersonalOS</a><span aria-hidden="true">/</span>{% block crumbs %}<span aria-current="page">工作台</span>{% endblock %}</nav>
+    </header>
+    <main id="main-content" tabindex="-1" class="main-content">{% block content %}{% endblock %}</main>
+  </div>
+</div>
+</body>
+</html>

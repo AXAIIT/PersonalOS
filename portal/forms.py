@@ -1,0 +1,63 @@
+from django import forms
+from django.contrib.auth.forms import AuthenticationForm
+from django.core.exceptions import ValidationError
+from .catalog import FIELDS
+from .content import ensure_files, rich_html, safe_url
+from .models import Asset
+
+
+class AdminLoginForm(AuthenticationForm):
+    def confirm_login_allowed(self, user):
+        super().confirm_login_allowed(user)
+        if not user.is_superuser:
+            raise ValidationError("请使用管理员账号登录。")
+
+
+class EditorForm(forms.Form):
+    base_version = forms.IntegerField(min_value=0, widget=forms.HiddenInput)
+    title = forms.CharField(label="标题", max_length=240)
+    summary = forms.CharField(label="简介 / 收藏理由", required=False, max_length=1000,
+                              widget=forms.Textarea(attrs={"rows": 2}))
+    category = forms.CharField(label="分类", max_length=100, required=False)
+    tags = forms.CharField(label="标签", required=False, help_text="多个标签用逗号分隔。")
+    servings = forms.CharField(label="人数 / 份量", required=False)
+    duration = forms.CharField(label="烹饪用时", required=False)
+    ingredients = forms.CharField(label="食材和用量", widget=forms.Textarea(attrs={"rows": 4}))
+    steps = forms.CharField(label="烹饪步骤", widget=forms.Textarea(attrs={"rows": 5}))
+    skill_version = forms.CharField(label="Skill 版本", required=False)
+    source_url = forms.URLField(label="来源网址", assume_scheme="https", required=False)
+    example = forms.CharField(label="可复制的示例", required=False, widget=forms.Textarea(attrs={"rows": 4}))
+    body = forms.CharField(label="正文 / 个人笔记", required=False, widget=forms.Textarea(attrs={"rows": 8}))
+    files = forms.MultipleChoiceField(label="附件", required=False, choices=())
+
+    def __init__(self, kind, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        special = set().union(*FIELDS.values())
+        for key in special.difference(FIELDS[kind]):
+            self.fields.pop(key)
+        if kind == "bookmarks":
+            self.fields["source_url"].required = True
+        self.fields["files"].choices = [(str(a.pk), a.name) for a in Asset.objects.filter(archived=False).order_by("name")]
+
+    def clean_body(self):
+        return rich_html(self.cleaned_data["body"])
+
+    def clean_source_url(self):
+        value = self.cleaned_data["source_url"]
+        if value and not safe_url(value):
+            raise ValidationError("请输入 HTTP 或 HTTPS 网址。")
+        return value
+
+    def clean(self):
+        data = super().clean()
+        ensure_files(data)
+        return data
+
+    def payload(self):
+        return {k: v for k, v in self.cleaned_data.items() if k != "base_version"}
+
+
+class AssetForm(forms.Form):
+    file = forms.FileField(label="选择文件")
+    label = forms.CharField(label="文件名（可选）", required=False, max_length=240)
+    category = forms.CharField(label="分类", required=False, max_length=100)

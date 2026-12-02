@@ -1,0 +1,30 @@
+{% load static %}<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>管理员登录 · PersonalOS</title>
+  <link rel="stylesheet" href="{% static 'desk/workspace.css' %}">
+  <style>
+    .login-panel { max-width: 27rem; margin: 11vh auto 0; padding: 2rem; }
+    .login-panel h1 { margin: .35rem 0 1.45rem; }
+    .login-page { padding: 0 1.15rem 2rem; }
+  </style>
+</head>
+<body class="login-page">
+<main class="panel login-panel">
+  <a class="back" href="/">返回前台</a>
+  <h1>管理员登录</h1>
+  <p>{{ profile_label }} · {{ release }}</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+    {% endfor %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="primary" type="submit">登录</button>
+  </form>
+</main>
+</body>
+</html>
