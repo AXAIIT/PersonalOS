@@ -118,10 +118,6 @@ h1, h2, h3 { line-height: 1.32; }
 .tile-icon { width: 2.55rem; height: 2.55rem; border-radius: .68rem; margin-bottom: 1rem; }
 .tile-title { font-size: 1.02rem; font-weight: 650; overflow-wrap: anywhere; }
 .tile-meta { margin-top: .14rem; color: var(--muted); font-size: .82rem; }
-.theme-recipes { --accent: #865334; --tint: #f8e9dc; }
-.theme-skills { --accent: #625080; --tint: #ede9f5; }
-.theme-bookmarks { --accent: #2c6670; --tint: #e1eff1; }
-.theme-documents { --accent: #50684e; --tint: #e7efe2; }
 .theme-finance { --accent: #56647d; --tint: #e8edf4; }
 .recent-list, .entry-list, .download-list { list-style: none; padding: 0; }
 .recent-list, .empty-box { background: white; border: 1px solid var(--line); border-radius: var(--radius); }
@@ -194,18 +190,10 @@ input::placeholder { color: #65746b; opacity: 1; }
 .download-list a { display: flex; align-items: center; gap: .8rem; padding: .7rem .3rem; }
 .download-list a:hover span { text-decoration: underline; }
 .download-list small { margin-left: auto; color: var(--accent); white-space: nowrap; }
-.glyph, .search-icon, .menu-lines { display: inline-block; position: relative; flex: none; width: 1.16rem; height: 1.16rem; }
-.glyph::before, .glyph::after, .search-icon::before, .search-icon::after, .menu-lines::before { content: ""; position: absolute; }
-.glyph::before { inset: .12rem .13rem; border: 1.6px solid currentColor; border-radius: .15rem; }
-.glyph::after { left: .35rem; top: .42rem; width: .47rem; height: 1.4px; background: currentColor; box-shadow: 0 .25rem currentColor; }
+.search-icon, .menu-lines { display: inline-block; position: relative; flex: none; width: 1.16rem; height: 1.16rem; }
+.search-icon::before, .search-icon::after, .menu-lines::before { content: ""; position: absolute; }
 .glyph[data-kind="home"]::before { inset: .08rem auto auto .08rem; width: .43rem; height: .43rem; border-radius: .09rem; background: currentColor; box-shadow: .57rem 0 currentColor, 0 .57rem currentColor, .57rem .57rem currentColor; }
 .glyph[data-kind="home"]::after { display: none; }
-.glyph[data-kind="recipes"]::before { inset: .45rem .03rem .14rem; border-radius: .1rem .1rem .64rem .64rem; }
-.glyph[data-kind="recipes"]::after { left: .39rem; top: .08rem; width: .1rem; height: .27rem; box-shadow: .28rem 0 currentColor; transform: skewX(-12deg); }
-.glyph[data-kind="skills"]::before { inset: .16rem .09rem; border-radius: .18rem; }
-.glyph[data-kind="skills"]::after { content: ">_"; left: .26rem; top: .27rem; width: auto; height: auto; box-shadow: none; background: none; font: 700 .65rem/1.1 Consolas, monospace; }
-.glyph[data-kind="bookmarks"]::before { inset: .07rem .23rem .08rem; border-radius: .13rem .13rem 0 0; border-bottom: 0; }
-.glyph[data-kind="bookmarks"]::after { left: .34rem; top: .75rem; width: .48rem; height: .48rem; transform: rotate(45deg); background: transparent; box-shadow: none; border-left: 1.6px solid currentColor; border-top: 1.6px solid currentColor; }
 .glyph[data-kind="finance"]::before { inset: .06rem auto .11rem .09rem; width: .95rem; border: 0 solid currentColor; border-width: 0 0 1.6px 1.6px; border-radius: 0; }
 .glyph[data-kind="finance"]::after { left: .37rem; top: .59rem; width: .13rem; height: .24rem; background: currentColor; box-shadow: .24rem -.14rem currentColor, .48rem -.28rem currentColor; }
 .glyph[data-kind="settings"]::before { inset: .1rem; border-radius: 37%; transform: rotate(45deg); }

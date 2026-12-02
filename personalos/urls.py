@@ -10,7 +10,7 @@ from portal.forms import AdminLoginForm
 urlpatterns = [
     path("", public.home, name="home"), path("health/", public.health),
     path("finance/", public.finance), path("files/<uuid:key>/", public.file_view),
-    path("admin/", desk.index, name="desk-index"), path("admin/new/<slug:kind>/", desk.edit),
+    path("admin/", desk.index, name="desk-index"), path("admin/new/<slug:kind>/", desk.edit, name="desk-new"),
     path("admin/edit/<uuid:key>/", desk.edit, name="desk-edit"),
     path("admin/action/<uuid:key>/<slug:action>/", desk.action, name="desk-action"),
     path("admin/preview/<uuid:key>/", desk.preview, name="desk-preview"),

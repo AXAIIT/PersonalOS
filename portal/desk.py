@@ -21,6 +21,12 @@ from .forms import AssetForm, EditorForm
 from .models import Asset, Record, Revision
 
 admin = user_passes_test(lambda u: u.is_active and u.is_superuser, login_url="/admin/login/")
+CREATION_DESCRIPTIONS = {
+    "recipes": "记录食材、用量和做法",
+    "skills": "整理使用方法和示例",
+    "bookmarks": "保存网址和收藏理由",
+    "documents": "撰写图文笔记和资料",
+}
 
 
 @admin
@@ -31,7 +37,8 @@ def index(request):
         rows = rows.filter(title__icontains=q)
     if kind:
         rows = rows.filter(kind=kind)
-    kinds = [{"key": k, "title": t} for k, t in CONTENT.items()]
+    kinds = [{"key": key, "title": title, "description": CREATION_DESCRIPTIONS.get(key)}
+             for key, title in CONTENT.items()]
     return render(request, "desk/index.html", {"rows": rows, "kinds": kinds, "q": q, "kind": kind})
 
 
