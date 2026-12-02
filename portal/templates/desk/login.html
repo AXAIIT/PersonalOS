@@ -3,28 +3,57 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
   <title>管理员登录 · PersonalOS</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="{% static 'desk/workspace.css' %}">
-  <style>
-    .login-panel { max-width: 27rem; margin: 11vh auto 0; padding: 2rem; }
-    .login-panel h1 { margin: .35rem 0 1.45rem; }
-    .login-page { padding: 0 1.15rem 2rem; }
-  </style>
+  <link rel="stylesheet" href="{% static 'desk/login.css' %}">
+  <script defer src="{% static 'desk/login.js' %}"></script>
 </head>
 <body class="login-page">
-<main class="panel login-panel">
-  <a class="back" href="/">返回前台</a>
-  <h1>管理员登录</h1>
-  <p>{{ profile_label }} · {{ release }}</p>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.non_field_errors }}
-    {% for field in form %}
-      <div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
-    {% endfor %}
-    <input type="hidden" name="next" value="{{ next }}">
-    <button class="primary" type="submit">登录</button>
-  </form>
+<header class="mast login-mast">
+  <div class="mast-inner">
+    <a class="brand" href="/" aria-label="PersonalOS 首页"><span class="brand-shape" aria-hidden="true"></span><span>Personal<span class="brand-os">OS</span></span></a>
+    <div class="mast-actions"><a href="/">返回前台</a></div>
+  </div>
+</header>
+<main class="login-stage">
+  <section class="panel login-card" aria-labelledby="login-title">
+    <div class="login-art" aria-hidden="true">
+      <div class="login-folder">
+        <span class="login-paper login-paper-back"></span>
+        <span class="login-paper login-paper-top"></span>
+        <span class="login-folder-front"></span>
+      </div>
+    </div>
+    <div class="login-content">
+      <div class="login-heading">
+        <h1 id="login-title">管理员登录</h1>
+        <p class="login-profile">{{ profile_label }}{% if release %} · {{ release }}{% endif %}</p>
+      </div>
+      <form class="login-form" method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="notice error" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="login-field">
+          {{ form.username.label_tag }}
+          {{ form.username }}
+          {{ form.username.errors }}
+        </div>
+        <div class="login-field">
+          <div class="login-field-heading">
+            {{ form.password.label_tag }}
+            <button class="login-toggle" type="button" aria-controls="{{ form.password.id_for_label }}" hidden>显示密码</button>
+          </div>
+          {{ form.password }}
+          {{ form.password.errors }}
+        </div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="primary login-submit" type="submit">登录</button>
+      </form>
+    </div>
+  </section>
 </main>
 </body>
 </html>

@@ -69,7 +69,7 @@ main { padding-block: clamp(1.5rem, 4vw, 3rem) 4rem; }
 .filters > .subtle { align-self: center; margin-top: 1.45rem; }
 label, .field { min-width: 0; }
 .filters label, .module-form label, .asset-insert label { display: grid; gap: .3rem; font-size: .875rem; color: var(--muted); }
-input[type="text"], input[type="search"], input[type="number"], input[type="url"], input[type="email"], textarea, select {
+input[type="text"], input[type="password"], input[type="search"], input[type="number"], input[type="url"], input[type="email"], textarea, select {
   width: 100%; min-width: 0; border: 1px solid #becbc3; border-radius: .4rem;
   background: var(--surface); color: var(--ink); padding: .5rem .68rem; min-height: 2.65rem; font-size: 1rem;
 }
