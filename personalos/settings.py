@@ -58,7 +58,11 @@ TIME_ZONE = "Asia/Shanghai"
 LANGUAGE_CODE = "zh-hans"
 USE_I18N = USE_TZ = True
 STATIC_URL = "/static/"
-STATIC_ROOT = DATA_ROOT / "static"
+STATIC_ROOT = DATA_ROOT / "static" / RELEASE
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"},
+}
 MEDIA_ROOT = DATA_ROOT / "private-files"
 FILE_UPLOAD_PERMISSIONS = 0o600
 MAX_ASSET_BYTES = 32 * 1024 * 1024

@@ -7,6 +7,11 @@ from wagtail.admin import urls as wagtail_urls
 from portal import desk, public, sync
 from portal.forms import AdminLoginForm
 
+
+def static_asset(request, path):
+    return serve(request, path, document_root=settings.STATIC_ROOT)
+
+
 urlpatterns = [
     path("", public.home, name="home"), path("health/", public.health),
     path("finance/", public.finance), path("files/<uuid:key>/", public.file_view),
@@ -25,6 +30,6 @@ urlpatterns = [
     path("sync/v1/info/", sync.info), path("sync/v1/changes/", sync.changes),
     path("sync/v1/inventory/", sync.inventory), path("sync/v1/push/", sync.push),
     path("sync/v1/blobs/<slug:digest>/", sync.blob),
-    re_path(r"^static/(?P<path>.+)$", serve, {"document_root": settings.STATIC_ROOT}),
+    re_path(r"^static/(?P<path>.+)$", static_asset),
     path("<slug:kind>/", public.listing), path("<slug:kind>/<uuid:key>/", public.detail),
 ]

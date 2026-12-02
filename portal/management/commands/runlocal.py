@@ -33,6 +33,12 @@ class Command(BaseCommand):
         except (OSError, ValueError):
             running = {}
         if running.get("service") == "PersonalOS" and running.get("profile") == settings.PROFILE:
+            active_release = running.get("release")
+            if active_release != settings.RELEASE:
+                raise CommandError(
+                    f"{settings.PROFILE_LABEL}仍在运行 {active_release}，"
+                    f"请在原启动窗口停止服务后再启动 {settings.RELEASE}。"
+                )
             self.stdout.write(f"{settings.PROFILE_LABEL} 已在运行：{url}")
             if not options["no_browser"]:
                 webbrowser.open(url)

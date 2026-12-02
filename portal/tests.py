@@ -5,7 +5,9 @@ from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.templatetags.static import static
 from django.test import Client, TestCase, override_settings
 from PIL import Image
 
@@ -15,6 +17,13 @@ from .sync import state, token
 
 
 class LocalWebsiteTest(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        static_directory = cls.enterClassContext(TemporaryDirectory())
+        cls.enterClassContext(override_settings(STATIC_ROOT=Path(static_directory)))
+        call_command("collectstatic", interactive=False, verbosity=0)
+
     def setUp(self):
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)
@@ -95,6 +104,15 @@ class LocalWebsiteTest(TestCase):
         self.assertEqual(self.visitor.get("/admin/").status_code, 302)
         self.assertEqual(self.visitor.post("/admin/new/documents/", {"title": "公开写入"}).status_code, 302)
         self.assertFalse(Record.objects.exists())
+
+    def test_creation_page_uses_content_hashed_layout_css(self):
+        stylesheet = static("desk/workspace.css")
+        self.assertRegex(stylesheet, r"^/static/desk/workspace\.[a-f0-9]{12}\.css$")
+        self.assertContains(self.client.get("/admin/"), stylesheet)
+        result = self.visitor.get(stylesheet)
+        self.addCleanup(result.close)
+        self.assertEqual(result.status_code, 200)
+        self.assertIn(b".creation-card", b"".join(result.streaming_content))
 
     @override_settings(PROFILE="peer-test", RELEASE="0.1.0")
     def test_peer_conflict_and_idempotent_retry(self):
