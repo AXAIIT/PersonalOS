@@ -6,7 +6,7 @@ from .models import Record
 
 CONTENT = {"recipes": "菜谱", "skills": "Skill", "bookmarks": "网站收藏", "documents": "文档"}
 DEFAULTS = {"recipes": ("菜谱", 10), "skills": ("Skill", 20), "bookmarks": ("网站收藏", 30),
-            "finance": ("金融", 40)}
+            "papers": ("论文", 35), "finance": ("金融", 40)}
 FIELDS = {
     "recipes": ("servings", "duration", "ingredients", "steps"),
     "skills": ("source_url", "skill_version", "example"),

@@ -1,7 +1,7 @@
 .theme-recipes { --accent: var(--recipe-ink); --tint: var(--recipe-tint); }
 .theme-skills { --accent: var(--skill-ink); --tint: var(--skill-tint); }
 .theme-bookmarks { --accent: var(--bookmark-ink); --tint: var(--bookmark-tint); }
-.theme-documents { --accent: var(--document-ink); --tint: var(--document-tint); }
+.theme-documents, .theme-papers { --accent: var(--document-ink); --tint: var(--document-tint); }
 
 .glyph { display: inline-block; position: relative; flex: none; width: 1.16rem; height: 1.16rem; }
 .glyph::before, .glyph::after { content: ""; position: absolute; }
@@ -13,3 +13,5 @@
 .glyph[data-kind="skills"]::after { content: ">_"; left: .26rem; top: .27rem; width: auto; height: auto; box-shadow: none; background: none; font: 700 .65rem/1.1 Consolas, monospace; }
 .glyph[data-kind="bookmarks"]::before { inset: .07rem .23rem .08rem; border-radius: .13rem .13rem 0 0; border-bottom: 0; }
 .glyph[data-kind="bookmarks"]::after { left: .34rem; top: .75rem; width: .48rem; height: .48rem; transform: rotate(45deg); background: transparent; box-shadow: none; border-left: 1.6px solid currentColor; border-top: 1.6px solid currentColor; }
+.glyph[data-kind="papers"]::before { inset: .08rem .21rem .17rem .1rem; border-radius: .12rem .26rem .12rem .12rem; box-shadow: 2px 2px var(--tint), 3px 3px currentColor; }
+.glyph[data-kind="papers"]::after { left: .29rem; top: .39rem; width: .42rem; box-shadow: 0 .21rem currentColor; }

@@ -114,6 +114,23 @@ class LocalWebsiteTest(TestCase):
         self.assertEqual(result.status_code, 200)
         self.assertIn(b".creation-card", b"".join(result.streaming_content))
 
+    def test_papers_is_an_empty_public_module_and_respects_navigation_settings(self):
+        self.assertContains(self.visitor.get("/"), 'href="/papers/"', count=2)
+        page = self.visitor.get("/papers/")
+        self.assertContains(page, "暂无论文")
+        self.assertNotContains(page, "entry-row")
+        self.assertFalse(Record.objects.exists())
+        self.assertEqual(self.client.get("/admin/new/papers/").status_code, 404)
+
+        result = self.client.post("/admin/modules/", {"key": "papers", "title": "论文笔记", "position": 35, "enabled": "on"})
+        self.assertRedirects(result, "/admin/modules/")
+        self.assertContains(self.visitor.get("/papers/"), '<h1 id="papers-title">论文笔记</h1>', html=True)
+
+        result = self.client.post("/admin/modules/", {"key": "papers", "title": "论文笔记", "position": 35})
+        self.assertRedirects(result, "/admin/modules/")
+        self.assertEqual(self.visitor.get("/papers/").status_code, 404)
+        self.assertNotContains(self.visitor.get("/"), 'href="/papers/"')
+
     @override_settings(PROFILE="peer-test", RELEASE="0.1.0")
     def test_peer_conflict_and_idempotent_retry(self):
         request = {"epoch": str(state().epoch), "op": str(uuid4()), "base": 0, "action": "draft",

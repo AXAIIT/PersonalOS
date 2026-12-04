@@ -79,6 +79,14 @@ def detail(request, kind, key):
 
 
 @require_safe
+def papers(request):
+    module = next((entry for entry in modules() if entry.key == "papers" and entry.enabled), None)
+    if module is None:
+        raise Http404
+    return render(request, "portal/papers.html", {"module": module})
+
+
+@require_safe
 def finance(request):
     if not enabled("finance"):
         raise Http404

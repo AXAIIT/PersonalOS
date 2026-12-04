@@ -1,0 +1,15 @@
+{% extends "portal/base.html" %}
+{% block title %}{{ module.title }}{% endblock %}
+{% block crumbs %}<span aria-current="page">{{ module.title }}</span>{% endblock %}
+{% block content %}
+<section class="section-page theme-papers" aria-labelledby="papers-title">
+  <header class="page-heading">
+    <span class="heading-icon" aria-hidden="true"><i class="glyph" data-kind="papers"></i></span>
+    <h1 id="papers-title">{{ module.title }}</h1>
+  </header>
+  <div class="empty-box papers-empty">
+    <h2>暂无论文</h2>
+    <p>这里将按会议、年份和研究方向整理论文笔记。</p>
+  </div>
+</section>
+{% endblock %}
