@@ -36,6 +36,14 @@
     const trigger = picker.querySelector(".theme-trigger");
     const menu = picker.querySelector(".theme-menu");
     const options = Array.from(menu.querySelectorAll("[data-theme-option]"));
+    function alignMenu() {
+      if (menu.hidden) return;
+      menu.style.removeProperty("--theme-menu-shift");
+      const {left, right} = menu.getBoundingClientRect();
+      const limit = document.documentElement.clientWidth - 12;
+      const shift = left < 12 ? 12 - left : Math.min(0, limit - right);
+      menu.style.setProperty("--theme-menu-shift", shift + "px");
+    }
     function closeMenu(restoreFocus = false) {
       menu.hidden = true;
       trigger.setAttribute("aria-expanded", "false");
@@ -44,6 +52,7 @@
     function openMenu(target) {
       menu.hidden = false;
       trigger.setAttribute("aria-expanded", "true");
+      alignMenu();
       target.focus();
     }
     trigger.addEventListener("click", () => {
@@ -94,6 +103,7 @@
     picker.addEventListener("focusout", (event) => {
       if (!menu.hidden && event.relatedTarget && !picker.contains(event.relatedTarget)) closeMenu();
     });
+    window.addEventListener("resize", alignMenu);
     picker.hidden = false;
   }
 

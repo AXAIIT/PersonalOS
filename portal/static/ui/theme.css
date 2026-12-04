@@ -147,6 +147,7 @@
   border-radius: .72rem;
   background: var(--surface);
   box-shadow: 0 .65rem 1.9rem var(--shadow);
+  transform: translateX(var(--theme-menu-shift, 0px));
 }
 
 .theme-option {

@@ -1,4 +1,6 @@
-{% extends "desk/base.html" %}{% block content %}
+{% extends "desk/base.html" %}
+{% block content_nav %}aria-current="page"{% endblock %}
+{% block content %}
 <h1>发布预览</h1><p>{{ record.title }} · 版本 {{ record.version }} · {{ profile_label }}</p>
 <p><a href="{% url 'desk-edit' record.pk %}">返回编辑</a> · <a href="?page=1" target="_blank">在单独窗口查看</a></p>
 <iframe class="preview-frame" title="公开页面预览" src="?page=1"></iframe>

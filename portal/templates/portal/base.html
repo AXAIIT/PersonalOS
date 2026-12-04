@@ -7,8 +7,8 @@
   <title>{% block title %}工作台{% endblock %} · PersonalOS</title>
   <link rel="icon" href="data:,">
   {% include "ui/theme_head.html" %}
-  <script src="{% static 'portal/site.js' %}"></script>
-  <link rel="stylesheet" href="{% static 'portal/content-icons.css' %}">
+  {% include "ui/navigation_head.html" %}
+  <script defer src="{% static 'portal/site.js' %}"></script>
   <link rel="stylesheet" href="{% static 'portal/site.css' %}">
 </head>
 <body>
@@ -17,8 +17,7 @@
   <aside class="sidebar" aria-label="站点导航">
     <div class="brand-row">
       <a href="/" class="brand" aria-label="PersonalOS 首页"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">Personal<span class="brand-os">OS</span></span></a>
-      <button class="rail-toggle" type="button" aria-label="收起侧栏" aria-expanded="true" aria-controls="sidebar-content" title="收起侧栏" hidden><span class="rail-shape" aria-hidden="true"></span></button>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar-content"><span class="menu-lines" aria-hidden="true"></span><span class="sr-only">导航菜单</span></button>
+      {% include "ui/navigation_buttons.html" %}
     </div>
     <div class="sidebar-content" id="sidebar-content">
       <nav class="rail-nav" aria-label="主导航">
