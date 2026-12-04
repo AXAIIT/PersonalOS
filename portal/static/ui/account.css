@@ -1,0 +1,54 @@
+/* Map Wagtail account controls to the PersonalOS palette. */
+:root[data-theme] {
+  --w-color-primary: var(--chrome);
+  --w-color-primary-200: var(--selected);
+  --w-color-focus: var(--focus);
+  --w-color-surface-page: var(--canvas);
+  --w-color-surface-header: var(--chrome);
+  --w-color-surface-dashboard-panel: var(--surface);
+  --w-color-surface-info-panel: var(--surface);
+  --w-color-surface-field: var(--surface);
+  --w-color-surface-field-inactive: var(--hover);
+  --w-color-surface-menus: var(--chrome);
+  --w-color-surface-menu-item-active: var(--selected);
+  --w-color-surface-button-default: var(--primary);
+  --w-color-surface-button-hover: var(--primary-hover);
+  --w-color-surface-button-outline-hover: var(--hover);
+  --w-color-surface-button-critical-hover: var(--danger-bg);
+  --w-color-border-furniture: var(--line);
+  --w-color-border-furniture-more-contrast: var(--control);
+  --w-color-border-field-default: var(--control);
+  --w-color-border-field-hover: var(--focus);
+  --w-color-border-button-outline-default: var(--control);
+  --w-color-border-button-outline-hover: var(--focus);
+  --w-color-text-context: var(--ink);
+  --w-color-text-label: var(--ink);
+  --w-color-text-meta: var(--muted);
+  --w-color-text-placeholder: var(--muted);
+  --w-color-text-label-menus-default: var(--ink);
+  --w-color-text-label-menus-active: var(--ink);
+  --w-color-text-button: var(--ink);
+  --w-color-text-button-outline-default: var(--ink);
+  --w-color-text-button-outline-hover: var(--ink);
+  --w-color-text-link-default: var(--link);
+  --w-color-text-link-info: var(--link);
+  --w-color-text-link-hover: var(--link-hover);
+  --w-color-text-error: var(--danger);
+  --w-color-icon-primary: var(--ink);
+  --w-color-icon-secondary: var(--muted);
+}
+
+:root[data-theme] body#wagtail {
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+.personalos-account-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-block: 1rem;
+}
+
+:root[data-theme] .w-field__wrapper:has([name="theme-theme"]) { display: none; }

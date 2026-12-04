@@ -1,0 +1,152 @@
+:root {
+  color-scheme: light;
+  --canvas: #faf8f4;
+  --surface: #fdfbf8;
+  --chrome: #f3efe8;
+  --hover: #f4f0e9;
+  --selected: #ece5da;
+  --primary: #ece5da;
+  --primary-hover: #e4d9cb;
+  --ink: #37332f;
+  --muted: #655e55;
+  --line: #ded7cd;
+  --control: #958577;
+  --focus: #785d46;
+  --link: #73583f;
+  --link-hover: #57422f;
+  --shadow: #3c2c1c16;
+  --code: #f0ebe3;
+  --success: #405a45;
+  --success-bg: #e9efe6;
+  --success-line: #748b75;
+  --danger: #873e36;
+  --danger-bg: #f7ebe7;
+  --danger-line: #b16a60;
+  --warning: #725a31;
+  --warning-bg: #f6eee0;
+  --art-panel: #ebe1d3;
+  --art-line: #a9947b;
+  --paper-front: #faf1df;
+  --paper-middle: #e2c9ac;
+  --paper-back: #c8b7a1;
+  --folder: #a89174;
+  --folder-edge: #c3ad90;
+  --folder-label: #eaddc9;
+  --recipe-ink: #79583d;
+  --recipe-tint: #f0e5d8;
+  --skill-ink: #645476;
+  --skill-tint: #ede7f0;
+  --bookmark-ink: #475e62;
+  --bookmark-tint: #e5edeb;
+  --document-ink: #506348;
+  --document-tint: #e9ede2;
+  --finance-ink: #586476;
+  --finance-tint: #eaebee;
+  --sans: Inter, "Segoe UI", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+  --accent: var(--link);
+  --tint: var(--hover);
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #201e1b;
+  --surface: #2b2824;
+  --chrome: #25221e;
+  --hover: #302c27;
+  --selected: #37312a;
+  --primary: #4a4035;
+  --primary-hover: #55483b;
+  --ink: #e7dfd4;
+  --muted: #bdb1a3;
+  --line: #443d35;
+  --control: #877969;
+  --focus: #c9af89;
+  --link: #cdb594;
+  --link-hover: #e6ccaa;
+  --shadow: #08070655;
+  --code: #24211e;
+  --success: #b7caac;
+  --success-bg: #333b30;
+  --success-line: #839880;
+  --danger: #edb4a8;
+  --danger-bg: #432e29;
+  --danger-line: #bf8278;
+  --warning: #ddc496;
+  --warning-bg: #3c3325;
+  --art-panel: #342e25;
+  --art-line: #76654f;
+  --paper-front: #91806a;
+  --paper-middle: #77604a;
+  --paper-back: #615543;
+  --folder: #5e4e3c;
+  --folder-edge: #79644c;
+  --folder-label: #a9987e;
+  --recipe-ink: #d8b38d;
+  --recipe-tint: #41352c;
+  --skill-ink: #cab7df;
+  --skill-tint: #3c3443;
+  --bookmark-ink: #afcac5;
+  --bookmark-tint: #333c3a;
+  --document-ink: #b7c8a5;
+  --document-tint: #373d31;
+  --finance-ink: #b9c3d4;
+  --finance-tint: #373a41;
+}
+
+.theme-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: .38rem;
+  color: var(--muted);
+  font: 500 .875rem/1.4 var(--sans);
+  white-space: nowrap;
+}
+
+.theme-picker[hidden] { display: none; }
+.theme-picker > span:last-child { position: relative; }
+.theme-picker > span:last-child::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: .72rem;
+  top: 50%;
+  width: .42rem;
+  height: .42rem;
+  border: solid var(--muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-68%) rotate(45deg);
+  pointer-events: none;
+}
+
+.theme-picker select {
+  appearance: none;
+  display: block;
+  width: auto;
+  min-height: 2.15rem;
+  margin: 0;
+  padding: .25rem 1.65rem .25rem .6rem;
+  border: 1px solid var(--control);
+  border-radius: .48rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.theme-picker select:hover { background: var(--hover); }
+.theme-picker select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+@media print {
+  :root[data-theme] {
+    color-scheme: light;
+    --canvas: #faf8f4;
+    --surface: #fdfbf8;
+    --ink: #37332f;
+    --muted: #655e55;
+    --line: #ded7cd;
+    --link: #73583f;
+    --code: #f0ebe3;
+    --tint: #f4f0e9;
+  }
+  .theme-picker { display: none; }
+}

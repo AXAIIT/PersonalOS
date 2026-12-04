@@ -1,0 +1,16 @@
+{% extends "wagtailadmin/account/account.html" %}
+{% load static %}
+
+{% block extra_css %}
+  {{ block.super }}
+  {% include "ui/theme_head.html" %}
+  <link rel="stylesheet" href="{% static 'ui/account.css' %}">
+{% endblock %}
+
+{% block before_form %}
+  {{ block.super }}
+  <div class="personalos-account-bar">
+    <a href="{% url 'desk-index' %}">返回管理后台</a>
+    {% include "ui/theme_picker.html" %}
+  </div>
+{% endblock %}

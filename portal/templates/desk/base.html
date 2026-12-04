@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
   <title>{% block title %}内容管理{% endblock %} · PersonalOS</title>
   <link rel="icon" href="data:,">
+  {% include "ui/theme_head.html" %}
   <link rel="stylesheet" href="{% static 'desk/workspace.css' %}">
   {% block styles %}{% endblock %}
   <script defer src="{% static 'desk/workspace.js' %}"></script>
@@ -18,6 +19,7 @@
     <span class="brand-divider" aria-hidden="true"></span><span class="mast-title">管理后台</span>
     <div class="mast-actions">
       {% if profile_label %}<span class="environment">{{ profile_label }}</span>{% endif %}
+      {% include "ui/theme_picker.html" %}
       <a href="/">查看前台</a>
       <a href="{% url 'wagtailadmin_account' %}">账户</a>
       <form method="post" action="/admin/logout/">{% csrf_token %}<button class="text-button" type="submit">退出</button></form>

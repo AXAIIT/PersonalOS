@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
   <title>管理员登录 · PersonalOS</title>
   <link rel="icon" href="data:,">
+  {% include "ui/theme_head.html" %}
   <link rel="stylesheet" href="{% static 'desk/workspace.css' %}">
   <link rel="stylesheet" href="{% static 'desk/login.css' %}">
   <script defer src="{% static 'desk/login.js' %}"></script>
@@ -14,7 +15,10 @@
 <header class="mast login-mast">
   <div class="mast-inner">
     <a class="brand" href="/" aria-label="PersonalOS 首页"><span class="brand-shape" aria-hidden="true"></span><span>Personal<span class="brand-os">OS</span></span></a>
-    <div class="mast-actions"><a href="/">返回前台</a></div>
+    <div class="mast-actions">
+      {% include "ui/theme_picker.html" %}
+      <a href="/">返回前台</a>
+    </div>
   </div>
 </header>
 <main class="login-stage">

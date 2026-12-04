@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
   <title>{% block title %}工作台{% endblock %} · PersonalOS</title>
   <link rel="icon" href="data:,">
+  {% include "ui/theme_head.html" %}
   <link rel="stylesheet" href="{% static 'portal/content-icons.css' %}">
   <link rel="stylesheet" href="{% static 'portal/site.css' %}">
   <script defer src="{% static 'portal/site.js' %}"></script>
@@ -26,14 +27,17 @@
         {% endfor %}
       </nav>
       <div class="rail-foot">
-        {% if profile_label %}<p class="profile-label"><i aria-hidden="true"></i><span>{{ profile_label }}{% if release %} · {{ release }}{% endif %}</span></p>{% endif %}
+        {% if profile_label %}<p class="profile-label">{{ profile_label }}{% if release %} · {{ release }}{% endif %}</p>{% endif %}
         <a href="/admin/" class="admin-link"><i class="glyph" data-kind="settings" aria-hidden="true"></i>{% if request.user.is_staff %}后台管理{% else %}管理员登录{% endif %}</a>
       </div>
     </div>
   </aside>
   <div class="page-frame">
     <header class="topbar">
-      <nav class="crumbs" aria-label="面包屑"><a href="/">PersonalOS</a><span aria-hidden="true">/</span>{% block crumbs %}<span aria-current="page">工作台</span>{% endblock %}</nav>
+      <div class="topbar-inner">
+        <nav class="crumbs" aria-label="面包屑"><a href="/">PersonalOS</a><span aria-hidden="true">/</span>{% block crumbs %}<span aria-current="page">工作台</span>{% endblock %}</nav>
+        {% include "ui/theme_picker.html" %}
+      </div>
     </header>
     <main id="main-content" tabindex="-1" class="main-content">{% block content %}{% endblock %}</main>
   </div>
