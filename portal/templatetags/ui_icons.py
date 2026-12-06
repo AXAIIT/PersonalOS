@@ -11,7 +11,7 @@ MODULE_ICONS = {
     "skills": "terminal",
     "papers": "files",
     "bookmarks": "bookmark",
-    "finance": "chart-no-axes-column-increasing",
+    "finance": "chart-candlestick",
     "documents": "file-text",
 }
 
