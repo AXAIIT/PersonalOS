@@ -1,11 +1,11 @@
-{% load static %}<!doctype html>
+{% load static ui_icons %}<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>{% block title %}内容管理{% endblock %} · PersonalOS</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" type="image/svg+xml" href="{% static 'ui/brand.svg' %}">
   {% include "ui/theme_head.html" %}
   {% include "ui/navigation_head.html" %}
   <link rel="stylesheet" href="{% static 'desk/workspace.css' %}">
@@ -16,15 +16,15 @@
 <div class="app-shell desk-shell">
   <aside class="sidebar" aria-label="后台导航">
     <div class="brand-row">
-      <a class="brand" href="{% url 'desk-index' %}" aria-label="PersonalOS 后台首页"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">Personal<span class="brand-os">OS</span></span></a>
+      <a class="brand" href="{% url 'desk-index' %}" aria-label="PersonalOS 后台首页"><img class="brand-mark" src="{% static 'ui/brand.svg' %}" width="32" height="32" alt=""><span class="brand-name">Personal<span class="brand-os">OS</span></span></a>
       {% include "ui/navigation_buttons.html" %}
     </div>
     <div class="sidebar-content" id="sidebar-content">
       <nav class="rail-nav" aria-label="后台功能">
-        <a class="nav-entry" href="{% url 'desk-index' %}" {% block content_nav %}{% endblock %}><span class="glyph" data-kind="home" aria-hidden="true"></span><span class="nav-label">内容管理</span></a>
-        <a class="nav-entry" href="{% url 'desk-assets' %}" {% block assets_nav %}{% endblock %}><span class="glyph" data-kind="files" aria-hidden="true"></span><span class="nav-label">文件库</span></a>
-        <a class="nav-entry" href="{% url 'desk-modules' %}" {% block modules_nav %}{% endblock %}><span class="glyph" data-kind="settings" aria-hidden="true"></span><span class="nav-label">导航设置</span></a>
-        <a class="nav-entry" href="{% url 'desk-sync' %}" {% block sync_nav %}{% endblock %}><span class="glyph" data-kind="sync" aria-hidden="true"></span><span class="nav-label">数据同步</span></a>
+        <a class="nav-entry" href="{% url 'desk-index' %}" {% block content_nav %}{% endblock %}>{% icon "layout-grid" %}<span class="nav-label">内容管理</span></a>
+        <a class="nav-entry" href="{% url 'desk-assets' %}" {% block assets_nav %}{% endblock %}>{% icon "folder-open" %}<span class="nav-label">文件库</span></a>
+        <a class="nav-entry" href="{% url 'desk-modules' %}" {% block modules_nav %}{% endblock %}>{% icon "settings" %}<span class="nav-label">导航设置</span></a>
+        <a class="nav-entry" href="{% url 'desk-sync' %}" {% block sync_nav %}{% endblock %}>{% icon "refresh-cw" %}<span class="nav-label">数据同步</span></a>
       </nav>
       <div class="rail-foot">
         {% if profile_label %}<p class="profile-label">{{ profile_label }}{% if release %} · {{ release }}{% endif %}</p>{% endif %}

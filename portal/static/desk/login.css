@@ -37,50 +37,19 @@
   background: repeating-radial-gradient(circle at center, transparent 0 2rem, var(--line) 2.02rem 2.06rem);
 }
 
-.login-folder {
+.login-art-frame {
   position: relative;
-  width: min(65%, 13rem);
-  aspect-ratio: 1.05;
-  transform: rotate(-6deg);
+  display: grid;
+  place-items: center;
+  width: min(46%, 9.5rem);
+  aspect-ratio: 1;
+  color: var(--link);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 31%;
+  box-shadow: 0 .7rem 1.7rem var(--shadow);
 }
-
-.login-paper {
-  position: absolute;
-  width: 62%;
-  height: 73%;
-  border: 1px solid var(--art-line);
-  border-radius: .45rem;
-}
-
-.login-paper-back { left: 27%; top: 1%; background: var(--paper-back); transform: rotate(16deg); }
-.login-paper-top { left: 5%; top: 5%; background: var(--paper-front); transform: rotate(-8deg); }
-
-.login-paper-top::after {
-  position: absolute;
-  inset: 22% 17% 40%;
-  content: "";
-  background: repeating-linear-gradient(to bottom, var(--art-line) 0 1px, transparent 1px .65rem);
-}
-
-.login-folder-front {
-  position: absolute;
-  inset: 39% 0 6%;
-  border: 1px solid var(--folder-edge);
-  border-radius: .65rem .8rem .7rem .7rem;
-  background: linear-gradient(150deg, var(--folder-edge), var(--folder) 85%);
-  box-shadow: 0 .7rem 1.7rem var(--shadow), inset 0 4px var(--folder-edge);
-}
-
-.login-folder-front::after {
-  position: absolute;
-  inset: 22% auto auto 13%;
-  width: 34%;
-  height: 16%;
-  content: "";
-  border: 1px solid var(--folder-edge);
-  border-radius: .2rem;
-  background: var(--folder-label);
-}
+.login-art-frame .ui-icon { width: 52%; height: 52%; }
 
 .login-content {
   min-width: 0;

@@ -1,6 +1,14 @@
 {% extends "wagtailadmin/account/account.html" %}
 {% load static %}
 
+{% block branding_favicon %}
+  <link rel="icon" type="image/svg+xml" href="{% static 'ui/brand.svg' %}">
+{% endblock %}
+
+{% block branding_logo %}
+  <img src="{% static 'ui/brand.svg' %}" width="40" height="40" alt="">
+{% endblock %}
+
 {% block extra_css %}
   {{ block.super }}
   {% include "ui/theme_head.html" %}

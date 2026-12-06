@@ -1,11 +1,11 @@
-{% load static %}<!doctype html>
+{% load static ui_icons %}<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>管理员登录 · PersonalOS</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" type="image/svg+xml" href="{% static 'ui/brand.svg' %}">
   {% include "ui/theme_head.html" %}
   <link rel="stylesheet" href="{% static 'desk/workspace.css' %}">
   <link rel="stylesheet" href="{% static 'desk/login.css' %}">
@@ -14,7 +14,7 @@
 <body class="login-page">
 <header class="mast login-mast">
   <div class="mast-inner">
-    <a class="brand" href="/" aria-label="PersonalOS 首页"><span class="brand-shape" aria-hidden="true"></span><span>Personal<span class="brand-os">OS</span></span></a>
+    <a class="brand" href="/" aria-label="PersonalOS 首页"><img class="brand-mark" src="{% static 'ui/brand.svg' %}" width="32" height="32" alt=""><span>Personal<span class="brand-os">OS</span></span></a>
     <div class="mast-actions">
       {% include "ui/theme_picker.html" %}
       <a href="/">返回前台</a>
@@ -24,11 +24,7 @@
 <main class="login-stage">
   <section class="panel login-card" aria-labelledby="login-title">
     <div class="login-art" aria-hidden="true">
-      <div class="login-folder">
-        <span class="login-paper login-paper-back"></span>
-        <span class="login-paper login-paper-top"></span>
-        <span class="login-folder-front"></span>
-      </div>
+      <div class="login-art-frame">{% icon "shield-check" %}</div>
     </div>
     <div class="login-content">
       <div class="login-heading">

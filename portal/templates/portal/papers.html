@@ -1,10 +1,11 @@
 {% extends "portal/base.html" %}
+{% load ui_icons %}
 {% block title %}{{ module.title }}{% endblock %}
 {% block crumbs %}<span aria-current="page">{{ module.title }}</span>{% endblock %}
 {% block content %}
 <section class="section-page theme-papers" aria-labelledby="papers-title">
   <header class="page-heading">
-    <span class="heading-icon" aria-hidden="true"><i class="glyph" data-kind="papers"></i></span>
+    <span class="heading-icon" aria-hidden="true">{% icon "files" %}</span>
     <h1 id="papers-title">{{ module.title }}</h1>
   </header>
   <div class="empty-box papers-empty">

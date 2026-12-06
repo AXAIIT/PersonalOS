@@ -1,19 +1,21 @@
+{% load ui_icons %}
 <div class="theme-picker" data-theme-picker hidden>
   <span class="theme-caption" aria-hidden="true">主题</span>
   <button class="theme-trigger" type="button" id="theme-trigger" aria-label="选择主题"
           aria-expanded="false" aria-controls="theme-options" aria-haspopup="menu">
-    <span class="theme-swatch" data-swatch="system" aria-hidden="true"></span>
+    {% icon "monitor" "theme-mode-icon" %}
     <span class="theme-current">跟随系统</span>
+    {% icon "chevron-down" "theme-chevron" %}
   </button>
   <div class="theme-menu" id="theme-options" role="menu" aria-label="页面主题" hidden>
     <button class="theme-option" type="button" role="menuitemradio" aria-checked="true" tabindex="-1" data-theme-option="system">
-      <span class="theme-swatch" data-swatch="system" aria-hidden="true"></span><span>跟随系统</span>
+      {% icon "monitor" "theme-mode-icon" %}<span class="theme-option-label">跟随系统</span>{% icon "check" "theme-check" %}
     </button>
     <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-theme-option="light">
-      <span class="theme-swatch" data-swatch="light" aria-hidden="true"></span><span>浅色</span>
+      {% icon "sun" "theme-mode-icon" %}<span class="theme-option-label">浅色</span>{% icon "check" "theme-check" %}
     </button>
     <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-theme-option="dark">
-      <span class="theme-swatch" data-swatch="dark" aria-hidden="true"></span><span>暗色</span>
+      {% icon "moon" "theme-mode-icon" %}<span class="theme-option-label">暗色</span>{% icon "check" "theme-check" %}
     </button>
   </div>
 </div>

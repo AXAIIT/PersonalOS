@@ -1,4 +1,5 @@
 {% extends "portal/base.html" %}
+{% load ui_icons %}
 {% block title %}{{ item.title }}{% endblock %}
 {% block crumbs %}{% if module.url %}<a href="{{ module.url }}">{{ module.title }}</a><span aria-hidden="true">/</span>{% endif %}<span class="crumb-current" aria-current="page">{{ item.title }}</span>{% endblock %}
 {% block content %}
@@ -19,7 +20,7 @@
   {% if item.example %}<section class="reading-section"><div class="sample-head"><h2>使用示例</h2><button class="copy-button" type="button" data-copy-id="skill-example" aria-live="polite">复制示例</button></div><pre id="skill-example" class="code-example">{{ item.example }}</pre></section>{% endif %}
   {% if item.source_url %}<p class="source-row"><a class="button primary" href="{{ item.source_url }}" target="_blank" rel="noopener noreferrer">{% if item.kind == "bookmarks" %}访问网站{% else %}查看来源{% endif %}<span class="sr-only">（新标签页打开）</span></a></p>{% endif %}
   {% if item.files %}<section class="reading-section"><h2>附件</h2><ul class="download-list">
-    {% for file in item.files %}<li><a href="{{ file.url }}" download><i class="glyph" data-kind="documents" aria-hidden="true"></i><span>{{ file.name }}</span><small>下载</small></a></li>{% endfor %}
+    {% for file in item.files %}<li><a href="{{ file.url }}" download>{% icon "download" %}<span>{{ file.name }}</span><small>下载</small></a></li>{% endfor %}
   </ul></section>{% endif %}
 </article>
 {% endblock %}

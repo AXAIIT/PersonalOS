@@ -1,14 +1,15 @@
 {% extends "desk/base.html" %}
+{% load ui_icons %}
 {% block title %}内容管理{% endblock %}
 {% block content_nav %}aria-current="page"{% endblock %}
 {% block content %}
 <div class="page-heading"><h1>内容管理</h1>
   {% if rows or q or kind %}
-  <details class="new-menu"><summary class="button primary"><span class="create-plus" aria-hidden="true"></span>新建内容</summary>
+  <details class="new-menu"><summary class="button primary">{% icon "plus" "create-plus" %}新建内容</summary>
     <ul class="menu-options">
       {% for item in kinds %}
         <li><a class="theme-{{ item.key }}" href="{% url 'desk-new' item.key %}">
-          <span class="create-icon" aria-hidden="true"><span class="glyph" data-kind="{{ item.key }}"></span></span>
+          <span class="create-icon" aria-hidden="true">{% module_icon item.key %}</span>
           {{ item.title }}
         </a></li>
       {% endfor %}
@@ -40,7 +41,7 @@
   <ul class="creation-grid">
     {% for item in kinds %}
       <li><a class="creation-card theme-{{ item.key }}" href="{% url 'desk-new' item.key %}">
-        <span class="create-icon" aria-hidden="true"><span class="glyph" data-kind="{{ item.key }}"></span></span>
+        <span class="create-icon" aria-hidden="true">{% module_icon item.key %}</span>
         <span>
           <strong>新建{% if item.key == 'skills' %} {% endif %}{{ item.title }}</strong>
           {% if item.description %}<span class="creation-description">{{ item.description }}</span>{% endif %}

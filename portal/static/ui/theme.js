@@ -23,9 +23,10 @@
         const selected = option.dataset.themeOption === preference;
         option.setAttribute("aria-checked", String(selected));
         if (selected) {
-          const label = option.textContent.trim();
+          const label = option.querySelector(".theme-option-label").textContent;
+          const icon = option.querySelector(".theme-mode-icon use").getAttribute("href");
           trigger.querySelector(".theme-current").textContent = label;
-          trigger.querySelector(".theme-swatch").dataset.swatch = preference;
+          trigger.querySelector(".theme-mode-icon use").setAttribute("href", icon);
           trigger.setAttribute("aria-label", "选择主题，当前" + label);
         }
       });

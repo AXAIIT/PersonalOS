@@ -1,11 +1,11 @@
-{% load static %}<!doctype html>
+{% load static ui_icons %}<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>{% block title %}工作台{% endblock %} · PersonalOS</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" type="image/svg+xml" href="{% static 'ui/brand.svg' %}">
   {% include "ui/theme_head.html" %}
   {% include "ui/navigation_head.html" %}
   <script defer src="{% static 'portal/site.js' %}"></script>
@@ -16,19 +16,19 @@
 <div class="app-shell">
   <aside class="sidebar" aria-label="站点导航">
     <div class="brand-row">
-      <a href="/" class="brand" aria-label="PersonalOS 首页"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">Personal<span class="brand-os">OS</span></span></a>
+      <a href="/" class="brand" aria-label="PersonalOS 首页"><img class="brand-mark" src="{% static 'ui/brand.svg' %}" width="32" height="32" alt=""><span class="brand-name">Personal<span class="brand-os">OS</span></span></a>
       {% include "ui/navigation_buttons.html" %}
     </div>
     <div class="sidebar-content" id="sidebar-content">
       <nav class="rail-nav" aria-label="主导航">
-        <a href="/" class="nav-entry{% if not active or active == 'home' %} current{% endif %}" {% if not active or active == 'home' %}aria-current="page"{% endif %}><i class="glyph" data-kind="home" aria-hidden="true"></i><span class="nav-label">工作台</span></a>
+        <a href="/" class="nav-entry" {% if not active or active == 'home' %}aria-current="page"{% endif %}>{% icon "layout-grid" %}<span class="nav-label">工作台</span></a>
         {% for entry in nav %}
-          {% if entry.key != "home" %}<a href="{{ entry.url }}" class="nav-entry{% if active == entry.key %} current{% endif %}" {% if active == entry.key %}aria-current="page"{% endif %}><i class="glyph" data-kind="{{ entry.key }}" aria-hidden="true"></i><span class="nav-label">{{ entry.title }}</span></a>{% endif %}
+          {% if entry.key != "home" %}<a href="{{ entry.url }}" class="nav-entry" {% if active == entry.key %}aria-current="page"{% endif %}>{% module_icon entry.key %}<span class="nav-label">{{ entry.title }}</span></a>{% endif %}
         {% endfor %}
       </nav>
       <div class="rail-foot">
         {% if profile_label %}<p class="profile-label">{{ profile_label }}{% if release %} · {{ release }}{% endif %}</p>{% endif %}
-        <a href="/admin/" class="admin-link"><i class="glyph" data-kind="settings" aria-hidden="true"></i><span class="nav-label">{% if request.user.is_staff %}后台管理{% else %}管理员登录{% endif %}</span></a>
+        <a href="/admin/" class="admin-link">{% icon "settings" %}<span class="nav-label">{% if request.user.is_staff %}后台管理{% else %}管理员登录{% endif %}</span></a>
       </div>
     </div>
   </aside>

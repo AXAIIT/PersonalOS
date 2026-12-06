@@ -1,4 +1,5 @@
 {% extends "portal/base.html" %}
+{% load ui_icons %}
 {% block content %}
 <section class="home-lead" aria-labelledby="dashboard-title">
   <div class="lead-copy">
@@ -6,20 +7,14 @@
     <h1 id="dashboard-title">个人工作台</h1>
     <p class="lead-caption">浏览已发布的资料与收藏。</p>
   </div>
-  <div class="index-art" aria-hidden="true">
-    <div class="art-orbit"></div>
-    <span class="index-card card-back"></span>
-    <span class="index-card card-middle"></span>
-    <span class="index-card card-front"><i></i><b></b></span>
-    <span class="folder-front"></span>
-  </div>
+  <div class="index-art" aria-hidden="true">{% icon "library-big" %}</div>
 </section>
 <section class="home-section" aria-labelledby="modules-title">
   <div class="section-heading"><h2 id="modules-title">内容索引</h2></div>
   <div class="module-grid">
     {% for section in modules %}
     <a class="module-card theme-{{ section.key }}" href="{{ section.url }}">
-      <span class="tile-icon"><i class="glyph" data-kind="{{ section.key }}" aria-hidden="true"></i></span>
+      <span class="tile-icon">{% module_icon section.key %}</span>
       <span class="tile-title">{{ section.title }}</span>
       <span class="tile-meta">{% if section.key == 'finance' %}暂未开放{% elif section.key == 'papers' %}0 篇论文{% elif section.external_url %}外部网站{% else %}{{ section.count|default:"0" }} 条内容{% endif %}</span>
     </a>
@@ -32,12 +27,12 @@
   <ul class="recent-list">
     {% for item in recent %}
       <li><a class="recent-row theme-{{ item.kind }}" href="{{ item.url }}">
-        <span class="recent-icon"><i class="glyph" data-kind="{{ item.kind }}" aria-hidden="true"></i></span>
+        <span class="recent-icon">{% module_icon item.kind %}</span>
         <span class="recent-name">{{ item.title }}{% if item.category %}<small>{{ item.category }}</small>{% endif %}</span>
         {% if item.updated %}<time>{{ item.updated|date:"Y.m.d"|default:item.updated }}</time>{% endif %}
       </a></li>
     {% endfor %}
   </ul>
-  {% else %}<div class="empty-box"><i class="glyph" data-kind="documents" aria-hidden="true"></i><p>暂无已发布的内容</p></div>{% endif %}
+  {% else %}<div class="empty-box">{% icon "file-text" %}<p>暂无已发布的内容</p></div>{% endif %}
 </section>
 {% endblock %}
