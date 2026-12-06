@@ -63,6 +63,7 @@ def references(data):
     if not data:
         return set()
     refs = set(data.get("files", ()))
+    refs.update(figure["asset"] for figure in data.get("figures", ()))
     if "data-asset" in data.get("body", ""):
         soup = BeautifulSoup(data["body"], "html.parser")
         refs.update(t["data-asset"] for t in soup.select("[data-asset]"))
@@ -114,6 +115,9 @@ def ensure_files(data):
     missing = [key for key in ids if key not in assets or not blob_path(assets[key].digest).is_file()]
     if missing:
         raise ValidationError("附件缺失或还未传输完成：" + "、".join(missing))
+    if any(not assets[figure["asset"]].is_image or assets[figure["asset"]].archived
+           for figure in (data or {}).get("figures", ())):
+        raise ValidationError("方法图须引用文件库中的可用图片。")
     if data and "data-asset" in data.get("body", ""):
         for tag in BeautifulSoup(data["body"], "html.parser").select("img[data-asset]"):
             if not assets[tag["data-asset"]].is_image:
@@ -131,7 +135,7 @@ def write(key, kind, draft, live, deleted, expected, action, *, queue=True, remo
         if live is None:
             rec.live_updated = None
         else:
-            rec.live_updated = rec.updated or timezone.now()
+            rec.live_updated = timezone.now() if kind == "papers" else rec.updated or timezone.now()
     rec.draft, rec.live, rec.deleted = draft, live, deleted
     rec.title = draft.get("title") or draft.get("name") or kind
     rec.version += 1
@@ -152,10 +156,10 @@ def write(key, kind, draft, live, deleted, expected, action, *, queue=True, remo
 
 
 @transaction.atomic
-def register_asset(name, category, digest, size, key=None):
+def register_asset(name, category, digest, size, key=None, *, queue=True):
     key = key or uuid.uuid4()
     asset = Asset.objects.create(id=key, name=name, category=category, digest=digest,
                                  size=size, mime=image_type(digest))
     meta = {"name": name, "category": category, "digest": digest, "size": size, "mime": asset.mime}
-    write(key, "asset", meta, None, False, 0, "create")
+    write(key, "asset", meta, None, False, 0, "create", queue=queue)
     return asset

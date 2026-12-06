@@ -1,0 +1,18 @@
+.paper-import { padding: 1rem; border: 1px solid var(--line); border-radius: .72rem; background: var(--chrome); }
+.paper-import-fields { display: flex; align-items: end; flex-wrap: wrap; gap: .65rem; }
+.paper-import-fields label { display: grid; gap: .35rem; flex: 1 1 15rem; }
+.paper-hint { margin-top: .65rem; color: var(--muted); font-size: .88rem; }
+.paper-editor-section { margin-top: 1.45rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.paper-editor-section h2 small { color: var(--muted); font-weight: 450; font-size: .83rem; }
+.paper-editor-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; margin-top: .9rem; }
+.paper-editor-grid .field { margin-top: 0; }
+.paper-rowset { min-inline-size: 0; margin: 1.25rem 0; padding: .85rem; border: 1px solid var(--line); border-radius: .68rem; }
+.paper-rowset legend { padding-inline: .4rem; font-weight: 650; }
+.paper-editor-row + .paper-editor-row { border-top: 1px solid var(--line); margin-top: .85rem; padding-top: .3rem; }
+.paper-rowset button { margin-top: .65rem; }
+.paper-delete-row { display: flex; align-items: center; gap: .4rem; color: var(--muted); font-size: .875rem; }
+.paper-row-removed .field { display: none; }
+#entry-form .paper-editor-section + .actions { margin-top: 1.3rem; }
+@media (max-width: 42rem) {
+  .paper-editor-grid { grid-template-columns: minmax(0, 1fr); }
+}

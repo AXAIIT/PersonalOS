@@ -4,7 +4,7 @@ from django.urls import include, path, re_path
 from django.views.static import serve
 from wagtail.admin import urls as wagtail_urls
 
-from portal import desk, public, sync
+from portal import desk, paper_views, public, sync
 from portal.forms import AdminLoginForm
 
 
@@ -14,12 +14,14 @@ def static_asset(request, path):
 
 urlpatterns = [
     path("", public.home, name="home"), path("health/", public.health),
-    path("papers/", public.papers, name="papers"),
-    path("finance/", public.finance), path("files/<uuid:key>/", public.file_view),
+    path("papers/", paper_views.index, name="papers"),
+    path("papers/<uuid:key>/", paper_views.detail, name="paper-detail"),
+    path("finance/", public.finance), path("files/<uuid:key>/", public.file_view, name="public-file"),
     path("admin/", desk.index, name="desk-index"), path("admin/new/<slug:kind>/", desk.edit, name="desk-new"),
     path("admin/edit/<uuid:key>/", desk.edit, name="desk-edit"),
     path("admin/action/<uuid:key>/<slug:action>/", desk.action, name="desk-action"),
     path("admin/preview/<uuid:key>/", desk.preview, name="desk-preview"),
+    path("admin/papers/metadata/", desk.paper_metadata, name="desk-paper-metadata"),
     path("admin/assets/", desk.assets, name="desk-assets"),
     path("admin/assets/<uuid:key>/delete/", desk.delete_asset),
     path("admin/modules/", desk.navigation, name="desk-modules"),

@@ -1,0 +1,227 @@
+// Usage: node scripts/check_papers_ui.cjs <test-url> <test-login-file> <screenshot-directory>
+const assert = require("node:assert/strict");
+const {spawn} = require("node:child_process");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+
+const [url, loginFile, output] = process.argv.slice(2);
+const origin = new URL(url);
+assert.equal(origin.hostname, "127.0.0.1");
+assert.ok(loginFile && output);
+const chromePath = process.env.PERSONALOS_CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const pause = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+async function waitFor(check, label, timeout = 10000) {
+  const end = Date.now() + timeout;
+  while (Date.now() < end) {
+    const result = await check();
+    if (result) return result;
+    await pause(125);
+  }
+  throw new Error("检查超时：" + label);
+}
+
+async function main() {
+  const health = await (await fetch(new URL("/health/", origin))).json();
+  assert.equal(health.profile, "test");
+  const password = fs.readFileSync(loginFile, "utf8").match(/初始密码：(\S+)/u)?.[1];
+  assert.ok(password, "缺少隔离测试版账号文件");
+  fs.mkdirSync(output, {recursive: true});
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "personalos-papers-cdp-"));
+  const chrome = spawn(chromePath, ["--headless=new", "--disable-gpu", "--disable-background-networking",
+    "--remote-debugging-port=0", "--user-data-dir=" + profile, "about:blank"], {windowsHide: true, stdio: "ignore"});
+  let socket;
+  try {
+    const port = await waitFor(() => {
+      const file = path.join(profile, "DevToolsActivePort");
+      return fs.existsSync(file) && Number(fs.readFileSync(file, "utf8").split("\n")[0]);
+    }, "Chrome 调试端口");
+    const targets = await (await fetch("http://127.0.0.1:" + port + "/json/list")).json();
+    socket = new WebSocket(targets.find(target => target.type === "page").webSocketDebuggerUrl);
+    await new Promise((resolve, reject) => {
+      socket.addEventListener("open", resolve, {once: true});
+      socket.addEventListener("error", reject, {once: true});
+    });
+    let next = 0;
+    const pending = new Map();
+    const errors = [];
+    socket.addEventListener("message", ({data}) => {
+      const message = JSON.parse(data);
+      if (message.method === "Runtime.exceptionThrown") errors.push(message.params.exceptionDetails);
+      if (message.method === "Page.javascriptDialogOpening") cdp("Page.handleJavaScriptDialog", {accept: true});
+      if (!pending.has(message.id)) return;
+      const {resolve, reject} = pending.get(message.id);
+      pending.delete(message.id);
+      if (message.error) reject(new Error(message.error.message));
+      else resolve(message.result);
+    });
+    function cdp(method, params = {}) {
+      return new Promise((resolve, reject) => {
+        const id = ++next;
+        pending.set(id, {resolve, reject});
+        socket.send(JSON.stringify({id, method, params}));
+      });
+    }
+    async function run(expression) {
+      const result = await cdp("Runtime.evaluate", {expression, returnByValue: true, awaitPromise: true});
+      if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
+      return result.result.value;
+    }
+    const select = (selector) => "document.querySelector(" + JSON.stringify(selector) + ")";
+    const click = selector => run(select(selector) + ".click()");
+    const set = (selector, value) => run(select(selector) + ".value=" + JSON.stringify(value));
+    const navigate = async (route) => {
+      await cdp("Page.navigate", {url: new URL(route, origin).href});
+      await waitFor(() => run("document.readyState==='complete' && location.pathname+location.search===" + JSON.stringify(route)), route);
+    };
+    const waitSelector = selector => waitFor(() => run("document.readyState==='complete' && !!" + select(selector)), selector);
+    const viewport = (width, height) => cdp("Emulation.setDeviceMetricsOverride", {
+      width, height, screenWidth: width, screenHeight: height, deviceScaleFactor: 1, mobile: width < 400,
+    });
+    const widthCheck = async (width) => {
+      const sizes = await run("[innerWidth, document.documentElement.clientWidth, document.documentElement.scrollWidth]");
+      assert.equal(sizes[0], width);
+      assert.ok(sizes[2] <= sizes[1] + 1, "页面横向溢出 " + sizes.join("/"));
+    };
+    const theme = async (mode) => {
+      await click(".theme-trigger");
+      await click('[data-theme-option="' + mode + '"]');
+      assert.equal(await run("document.documentElement.dataset.theme"), mode);
+    };
+    const shot = async name => {
+      const result = await cdp("Page.captureScreenshot", {format: "png"});
+      fs.writeFileSync(path.join(output, name + ".png"), Buffer.from(result.data, "base64"));
+    };
+    await cdp("Page.enable");
+    await cdp("Runtime.enable");
+    await cdp("Network.enable");
+    await cdp("Network.setBlockedURLs", {urls: ["https://*"]});
+    await viewport(1440, 1000);
+    await navigate("/");
+    assert.match(await run(select('.module-card[href="/papers/"]') + ".textContent"), /\d+ 篇论文/u);
+    await click('.module-card[href="/papers/"]');
+    await waitSelector("#papers-title");
+    await theme("light");
+    await widthCheck(1440);
+    await shot("论文库-桌面浅色");
+    await set('[name="q"]', "序列内的依赖关系");
+    await click('.paper-search button[type="submit"]');
+    await waitSelector(".paper-list h3 a");
+    assert.match(await run(select(".paper-list") + ".textContent"), /Attention Is All You Need/);
+    assert.ok(!(await run(select(".paper-list") + ".textContent")).includes("FlashAttention-2"));
+    await click(".paper-search .clear-link");
+    await waitSelector('.paper-tabs a[href="/papers/?view=topic"]');
+    await click('.paper-tabs a[href="/papers/?view=topic"]');
+    await waitSelector(".paper-chips a");
+    await run('[...document.querySelectorAll(".paper-chips a")].find(a=>a.textContent.includes("注意力机制")).click()');
+    await waitSelector(".paper-editions a");
+    assert.match(await run(select(".paper-editions") + ".textContent"), /NeurIPS[\s\S]*ICLR|ICLR[\s\S]*NeurIPS/);
+    await run('[...document.querySelectorAll(".paper-list h3 a")].find(a=>a.textContent==="Attention Is All You Need").click()');
+    await waitSelector(".paper-article .katex");
+    const sampleRoute = await run("location.pathname + location.search");
+    assert.equal(await run('document.querySelectorAll(".paper-article .katex").length'), 2);
+    assert.match(await run(select(".paper-evidence") + ".textContent"), /Table 2/);
+    await run(select(".paper-figure img") + ".scrollIntoView()");
+    await waitFor(() => run(select(".paper-figure img") + ".naturalWidth"), "本地方法图");
+    assert.match(await run(select(".paper-figure img") + ".alt"), /Softmax/);
+    assert.match(await run(select(".paper-back") + ".search"), /topic=/);
+    await run(select("#paper-method") + ".scrollIntoView()");
+    await shot("论文解读-图表公式");
+    for (const mode of ["light", "dark"]) {
+      await theme(mode);
+      for (const width of [1440, 1024, 768, 390, 320]) {
+        await viewport(width, 850);
+        await navigate(sampleRoute);
+        await widthCheck(width);
+        await waitSelector(".paper-article .katex");
+        assert.equal(await run("document.documentElement.dataset.theme"), mode);
+        if (width === 320) {
+          assert.ok(await run(select(".paper-table-scroll") + ".scrollWidth > " + select(".paper-table-scroll") + ".clientWidth"));
+        }
+        await navigate("/papers/?view=venue");
+        await widthCheck(width);
+      }
+    }
+    await navigate(sampleRoute);
+    await click(".menu-toggle");
+    await widthCheck(320);
+    await shot("论文解读-手机暗色");
+
+    await viewport(1440, 950);
+    await navigate("/admin/login/?next=/admin/");
+    await set('[name="username"]', "admin");
+    await set('[name="password"]', password);
+    await click(".login-submit");
+    await waitSelector("#workspace");
+    await navigate("/admin/new/papers/");
+    await widthCheck(1440);
+    const testTitle = "Chrome 论文验收 " + Date.now();
+    await set("#id_title", testTitle);
+    await set("#paper-identifier", "1706.03762v7");
+    await cdp("Network.setBlockedURLs", {urls: ["https://*", origin.origin + "/admin/papers/metadata/*"]});
+    await click("[data-import-button]");
+    await waitFor(() => run(select("[data-import-status]") + ".textContent.includes('已保留输入')"), "录入页网络故障");
+    assert.equal(await run(select("#id_title") + ".value"), testTitle);
+    await cdp("Network.setBlockedURLs", {urls: ["https://*"]});
+    await click("[data-import-button]");
+    await waitFor(() => run(select("#id_arxiv_id") + ".value === '1706.03762'"), "实时 arXiv 补全", 19000);
+    assert.equal(await run(select("#id_title") + ".value"), testTitle);
+    assert.equal(await run(select("#id_arxiv_version") + ".value"), "v7");
+    assert.equal(await run(select("[data-import-existing]") + ".hidden"), false);
+    await navigate("/admin/new/papers/");
+    await set("#id_title", testTitle);
+    await set("#paper-identifier", "10.1145/3065386");
+    await click("[data-import-button]");
+    await waitFor(() => run(select("#id_doi") + ".value === '10.1145/3065386'"), "实时 Crossref 补全", 19000);
+    assert.equal(await run(select("#id_title") + ".value"), testTitle);
+    await set("#id_doi", "");
+    await set("#id_source_url", "https://example.org/ui-check-paper");
+    await set("#id_method", "测试长公式 \\[\\frac{1}{2}\\]，也能显示行内公式 \\(x^2\\)。");
+    await set("#id_topics", "UI验收，注意力机制");
+    await click('[data-paper-rows="evidence"] [data-add-row]');
+    await click('[data-paper-rows="figures"] [data-add-row]');
+    await set("#id_evidence-0-metric", "验收指标");
+    await set("#id_evidence-0-result", "测试值");
+    await set("#id_evidence-0-unit", "无量纲");
+    await set("#id_evidence-0-baseline", "不适用");
+    await set("#id_evidence-0-conditions", "隔离测试环境");
+    await set("#id_evidence-0-location", "Table 1");
+    await run(select("#id_figures-0-asset") + ".selectedIndex=1");
+    await set("#id_figures-0-alt", "验收方法图替代文字");
+    await set("#id_figures-0-caption", "可公开的测试示意图");
+    await click('[data-paper-rows="evidence"] [data-add-row]');
+    await click('#id_evidence-1-DELETE');
+    assert.ok(await run(select("#id_evidence-1-DELETE") + ".closest('[data-editor-row]').classList.contains('paper-row-removed')"));
+    await viewport(390, 850);
+    await widthCheck(390);
+    await shot("论文后台-手机暗色");
+    await viewport(320, 850);
+    await widthCheck(320);
+    await viewport(1440, 950);
+    await click('#entry-form button[type="submit"]');
+    await waitFor(() => run("location.pathname.startsWith('/admin/edit/') && document.readyState==='complete'"), "保存带图草稿");
+    const id = (await run("location.pathname")).split("/")[3];
+    assert.equal((await fetch(new URL("/papers/" + id + "/", origin))).status, 404);
+    await click('a[href^="/admin/preview/"]');
+    await waitFor(() => run("!!document.querySelector('.preview-frame')?.contentDocument?.querySelector('.katex')"), "发布预览公式");
+    await widthCheck(1440);
+    await shot("论文后台-桌面发布预览");
+    const article = await run("document.querySelector('.preview-frame').contentDocument.querySelector('.paper-reading').innerHTML");
+    await click('form[action$="/publish/"] button');
+    await waitFor(() => run("location.pathname.startsWith('/admin/edit/')"), "确认发布");
+    await navigate("/papers/" + id + "/");
+    await waitSelector(".paper-article .katex");
+    assert.equal(await run(select(".paper-reading") + ".innerHTML"), article);
+    await navigate("/admin/edit/" + id + "/");
+    await click('form[action$="/unpublish/"] button');
+    await waitFor(async () => (await fetch(new URL("/papers/" + id + "/", origin))).status === 404, "撤回后的匿名详情");
+    assert.deepEqual(errors.map(error => error.text), []);
+    console.log("PASS: frontend search/navigation, local math/figures, 5 viewport sizes, both themes, live metadata, editor, preview/publish/unpublish.");
+  } finally {
+    socket?.close();
+    chrome.kill();
+  }
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; });

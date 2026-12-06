@@ -1,0 +1,9 @@
+<div class="paper-editor-row" data-editor-row>
+  {{ row.non_field_errors }}
+  <div class="paper-editor-grid">
+    {% for field in row.visible_fields %}
+      {% if field.name == 'DELETE' %}<label class="paper-delete-row">{{ field }} 移除这一行</label>
+      {% else %}{% include "desk/paper_field.html" %}{% endif %}
+    {% endfor %}
+  </div>
+</div>

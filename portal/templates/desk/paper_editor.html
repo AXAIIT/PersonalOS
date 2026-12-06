@@ -1,0 +1,47 @@
+{% load ui_icons %}
+<section class="paper-import" data-paper-import="{% url 'desk-paper-metadata' %}" data-current="{{ record.pk|default:'' }}" aria-labelledby="import-title">
+  <h2 id="import-title">补全书目</h2>
+  <div class="paper-import-fields">
+    <label for="paper-identifier">DOI 或 arXiv 链接<input type="text" id="paper-identifier" maxlength="800" placeholder="例如 1706.03762 或 10.1145/3065386"></label>
+    <button type="button" data-import-button hidden>{% icon "search" %}补全书目</button>
+  </div>
+  <p class="paper-hint" data-import-status role="status">有网络时可补全空字段，也可以直接手工录入。</p>
+  <a data-import-existing hidden>打开已收录论文</a>
+</section>
+{% if duplicate %}<p class="notice warning">发现{% if identifier_duplicate %}标识相同{% else %}标题相近{% endif %}的论文。<a href="{% url 'desk-edit' duplicate.pk %}">核对 {{ duplicate.title }}</a></p>{% endif %}
+<section class="paper-editor-section" aria-labelledby="bibliography-editor">
+  <h2 id="bibliography-editor">书目信息</h2>
+  {% include "desk/paper_field.html" with field=form.title %}
+  {% include "desk/paper_field.html" with field=form.authors %}
+  <div class="paper-editor-grid">
+    {% include "desk/paper_field.html" with field=form.venue %}
+    {% include "desk/paper_field.html" with field=form.publication %}
+    {% include "desk/paper_field.html" with field=form.year %}
+    {% include "desk/paper_field.html" with field=form.preprint_year %}
+    {% include "desk/paper_field.html" with field=form.doi %}
+    {% include "desk/paper_field.html" with field=form.arxiv_id %}
+    {% include "desk/paper_field.html" with field=form.arxiv_version %}
+    {% include "desk/paper_field.html" with field=form.topics %}
+    {% include "desk/paper_field.html" with field=form.source_url %}
+    {% include "desk/paper_field.html" with field=form.pdf_url %}
+    {% include "desk/paper_field.html" with field=form.code_url %}
+    {% include "desk/paper_field.html" with field=form.data_url %}
+  </div>
+  {% if form.metadata_source.value %}<p class="paper-hint">当前书目来源 · {{ form.metadata_source.value }}</p>{% endif %}
+</section>
+<section class="paper-editor-section" aria-labelledby="guide-editor">
+  <h2 id="guide-editor">公开解读 <small>可选</small></h2>
+  {% include "desk/paper_field.html" with field=form.summary %}
+  {% include "desk/paper_field.html" with field=form.problem %}
+  {% include "desk/paper_field.html" with field=form.method %}
+  {% include "desk/paper_rows.html" with rows=figures title="方法图" add_label="添加方法图" %}
+  {% include "desk/paper_rows.html" with rows=evidence title="作者报告的结果" add_label="添加实验数据" %}
+  {% include "desk/paper_field.html" with field=form.analysis %}
+  {% include "desk/paper_field.html" with field=form.limitations %}
+  {% include "desk/paper_field.html" with field=form.related %}
+</section>
+<section class="paper-editor-section" aria-labelledby="files-editor">
+  <h2 id="files-editor">附件</h2>
+  {% include "desk/paper_field.html" with field=form.files %}
+  <p class="paper-hint"><a href="{% url 'desk-assets' %}" target="_blank" rel="noopener">在新标签页打开文件库</a>。上传后先保存草稿，再重新打开编辑页以选择文件。</p>
+</section>

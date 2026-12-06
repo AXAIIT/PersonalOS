@@ -10,6 +10,7 @@
   {% include "ui/navigation_head.html" %}
   <link rel="stylesheet" href="{% static 'desk/workspace.css' %}">
   <script defer src="{% static 'desk/workspace.js' %}"></script>
+  {% block page_assets %}{% endblock %}
 </head>
 <body>
 <a class="skip" href="#workspace">跳到工作区</a>

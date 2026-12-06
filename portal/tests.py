@@ -120,7 +120,7 @@ class LocalWebsiteTest(TestCase):
         self.assertContains(page, "暂无论文")
         self.assertNotContains(page, "entry-row")
         self.assertFalse(Record.objects.exists())
-        self.assertEqual(self.client.get("/admin/new/papers/").status_code, 404)
+        self.assertContains(self.client.get("/admin/new/papers/"), "新建论文")
 
         result = self.client.post("/admin/modules/", {"key": "papers", "title": "论文笔记", "position": 35, "enabled": "on"})
         self.assertRedirects(result, "/admin/modules/")

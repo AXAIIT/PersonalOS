@@ -1,0 +1,10 @@
+{% load ui_icons %}
+<fieldset class="paper-rowset" data-paper-rows="{{ rows.prefix }}" data-maximum="{{ rows.max_num }}">
+  <legend>{{ title }}</legend>
+  {{ rows.management_form }}{{ rows.management_form.errors }}{{ rows.non_form_errors }}
+  <div data-row-list>
+    {% for row in rows %}{% include "desk/paper_row.html" %}{% endfor %}
+  </div>
+  <template>{% include "desk/paper_row.html" with row=rows.empty_form %}</template>
+  <button type="button" class="small" data-add-row hidden>{% icon "plus" %}{{ add_label }}</button>
+</fieldset>

@@ -7,24 +7,27 @@ from django.contrib.auth.decorators import user_passes_test
 from django.core import signing
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.http import Http404, HttpResponseBadRequest
+from django.http import Http404, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_POST
 
-from . import public
+from . import paper_forms, paper_views, public
 from .catalog import CONTENT, DEFAULTS, module_id, modules
 from .content import Conflict, ensure_files, references, register_asset, safe_url, store_blob, write
 from .forms import AssetForm, EditorForm
 from .models import Asset, Record, Revision
+from .paper_data import folded, matching_papers, validate_paper
+from .paper_metadata import MetadataError, lookup
 
 admin = user_passes_test(lambda u: u.is_active and u.is_superuser, login_url="/admin/login/")
 CREATION_DESCRIPTIONS = {
     "recipes": "记录食材、用量和做法",
     "skills": "整理使用方法和示例",
     "bookmarks": "保存网址和收藏理由",
+    "papers": "收录书目，撰写公开解读",
     "documents": "撰写图文笔记和资料",
 }
 
@@ -50,24 +53,77 @@ def edit(request, key=None, kind=None):
     if kind not in CONTENT:
         raise Http404
     initial = dict(rec.draft if rec else {}, base_version=rec.version if rec else 0)
-    form = EditorForm(kind, request.POST if request.method == "POST" else None, initial=initial)
-    if request.method == "POST" and form.is_valid():
+    duplicate = None
+    if kind == "papers":
+        form, evidence, figures = paper_forms.editor(request, initial)
+    else:
+        form = EditorForm(kind, request.POST if request.method == "POST" else None, initial=initial)
+    if request.method == "POST" and form.is_valid() and (kind != "papers" or all(
+            [evidence.is_valid(), figures.is_valid()])):
         data = form.payload()
         if kind == "bookmarks" and any(other.draft.get("source_url") == data["source_url"]
                 for other in Record.objects.filter(kind=kind, deleted=False).exclude(pk=key)):
             messages.warning(request, "已有收藏使用同一网址。")
         try:
-            rec = write(key or uuid.uuid4(), kind, data, rec.live if rec else None, False,
-                        form.cleaned_data["base_version"], "draft")
+            with transaction.atomic():
+                if kind == "papers":
+                    data.update(body="", evidence=paper_forms.formset_rows(evidence), figures=paper_forms.formset_rows(figures))
+                    validate_paper(data)
+                    ensure_files(data)
+                    if rec is None:
+                        duplicate = matching_papers(data).first()
+                        if duplicate:
+                            raise ValidationError("这篇论文已经收录，请在已有条目中编辑。")
+                rec = write(key or uuid.uuid4(), kind, data, rec.live if rec else None, False,
+                            form.cleaned_data["base_version"], "draft")
             messages.success(request, "草稿已保存。")
             return redirect("desk-edit", key=rec.pk)
-        except Conflict as exc:
+        except (Conflict, ValidationError) as exc:
             form.add_error(None, str(exc))
     history = Revision.objects.filter(record=rec).order_by("-number") if rec else []
+    extra = {}
+    if kind == "papers":
+        duplicate = matching_papers(rec.draft, rec.pk).first() if rec else duplicate
+        title = form["title"].value() or ""
+        candidates = Record.objects.filter(kind="papers", deleted=False, title__icontains=title).exclude(pk=key)[:12] if title else []
+        similar = next((item for item in candidates if folded(item.title) == folded(title)), None)
+        extra = {"evidence": evidence, "figures": figures, "duplicate": duplicate or similar,
+                 "identifier_duplicate": bool(duplicate)}
     return render(request, "desk/edit.html", {"form": form, "record": rec, "kind": kind,
                   "kind_title": CONTENT[kind], "history": history,
                   "preview_url": reverse("desk-preview", args=[key]) if rec else None,
-                  "asset_choices": Asset.objects.filter(archived=False).order_by("name")})
+                  "asset_choices": Asset.objects.filter(archived=False).order_by("name"), **extra})
+
+
+@admin
+@require_POST
+@never_cache
+def paper_metadata(request):
+    try:
+        data = lookup(request.POST.get("identifier", ""))
+    except ValueError as exc:
+        return JsonResponse({"error": str(exc)}, status=400)
+    except MetadataError as exc:
+        return JsonResponse({"error": str(exc)}, status=502)
+    try:
+        current = uuid.UUID(request.POST["current"]) if request.POST.get("current") else None
+    except ValueError:
+        return JsonResponse({"error": "论文编号无效。"}, status=400)
+    duplicate = matching_papers(data, current).first()
+    return JsonResponse({"fields": data,
+                         "existing": reverse("desk-edit", args=[duplicate.pk]) if duplicate else ""})
+
+
+def target_first_publication(rec):
+    return (rec.kind == "papers" and rec.live is None and not settings.PROFILE.startswith("peer-")
+            and (settings.DATA_ROOT / "sync.json").is_file())
+
+
+def validate_paper_publication(rec):
+    validate_paper(rec.draft, published=True)
+    ensure_files(rec.draft)
+    if matching_papers(rec.draft, rec.pk, published_only=True).exists():
+        raise ValidationError("已有同一 DOI 或 arXiv 编号的公开条目，请先核对重复记录。")
 
 
 def preview_signature(rec):
@@ -79,10 +135,21 @@ def preview_signature(rec):
 @xframe_options_sameorigin
 def preview(request, key):
     rec = get_object_or_404(Record, pk=key, kind__in=CONTENT, deleted=False)
-    context = public.detail_context(rec, rec.draft, preview=True)
+    template = "portal/detail.html"
+    if rec.kind == "papers":
+        module = next(m for m in modules() if m.key == "papers")
+        context = paper_views.detail_context(rec, rec.draft, module, preview=True)
+        template = "portal/paper_detail.html"
+        try:
+            validate_paper_publication(rec)
+        except ValidationError as exc:
+            context["publish_blocker"] = " ".join(exc.messages)
+    else:
+        context = public.detail_context(rec, rec.draft, preview=True)
     context.update({"record": rec, "ticket": signing.dumps(preview_signature(rec), salt="publish")})
+    context["target_first_publication"] = target_first_publication(rec)
     if "page" in request.GET:
-        return render(request, "portal/detail.html", context)
+        return render(request, template, context)
     return render(request, "desk/preview.html", context)
 
 
@@ -98,7 +165,12 @@ def action(request, key, action):
             ticket = signing.loads(request.POST.get("ticket", ""), salt="publish", max_age=86400)
             if ticket != preview_signature(rec):
                 raise Conflict("预览后内容已变更，请重新预览。")
-            ensure_files(draft)
+            if target_first_publication(rec):
+                raise ValidationError("首次公开论文请先同步草稿，再在目标站预览并发布。")
+            if rec.kind == "papers":
+                validate_paper_publication(rec)
+            else:
+                ensure_files(draft)
             live = draft
         elif action == "unpublish":
             live = None

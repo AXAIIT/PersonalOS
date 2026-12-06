@@ -1,9 +1,13 @@
 {% extends "desk/base.html" %}
-{% block title %}{% if record %}编辑内容{% else %}新建内容{% endif %}{% endblock %}
+{% load static %}
+{% block title %}{% if kind == 'papers' %}{% if record %}编辑论文{% else %}新建论文{% endif %}{% elif record %}编辑内容{% else %}新建内容{% endif %}{% endblock %}
+{% block page_assets %}
+{% if kind == 'papers' %}<link rel="stylesheet" href="{% static 'desk/paper-editor.css' %}"><script defer src="{% static 'desk/paper-editor.js' %}"></script>{% endif %}
+{% endblock %}
 {% block content_nav %}aria-current="page"{% endblock %}
 {% block content %}
 <a class="back" href="/admin/">返回内容管理</a>
-<div class="page-heading"><h1>{% if record %}编辑内容{% else %}新建内容{% endif %}</h1>
+<div class="page-heading"><h1>{% if kind == 'papers' %}{% if record %}编辑论文{% else %}新建论文{% endif %}{% elif record %}编辑内容{% else %}新建内容{% endif %}</h1>
   {% if record %}<span class="pill{% if not record.live %} muted{% endif %}">{% if record.deleted %}已删除{% elif record.live %}已有公开版本{% else %}仅草稿{% endif %}</span>{% endif %}
 </div>
 <div class="edit-grid">
@@ -11,6 +15,9 @@
   {% csrf_token %}
   {% for hidden in form.hidden_fields %}{{ hidden }}{{ hidden.errors }}{% endfor %}
   {{ form.non_field_errors }}
+  {% if kind == 'papers' %}
+    {% include "desk/paper_editor.html" %}
+  {% else %}
   {% for field in form.visible_fields %}
     <div class="field"{% if field.name == 'body' %} data-rich-field{% endif %}>
       <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required" aria-hidden="true"> *</span>{% endif %}</label>
@@ -35,6 +42,7 @@
       {{ field.errors }}
     </div>
   {% endfor %}
+  {% endif %}
   <div class="actions"><button class="primary" type="submit">保存草稿</button><a href="/admin/">返回列表</a></div>
 </form>
 <aside class="edit-aside">

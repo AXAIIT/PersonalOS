@@ -4,6 +4,11 @@
 <h1>发布预览</h1><p>{{ record.title }} · 版本 {{ record.version }} · {{ profile_label }}</p>
 <p><a href="{% url 'desk-edit' record.pk %}">返回编辑</a> · <a href="?page=1" target="_blank">在单独窗口查看</a></p>
 <iframe class="preview-frame" title="公开页面预览" src="?page=1"></iframe>
+{% if publish_blocker %}<p class="notice warning" role="status">{{ publish_blocker }}</p>{% endif %}
+{% if target_first_publication %}
+<p class="notice">首次公开论文时，请同步草稿，再到目标站预览并确认发布。</p>
+{% else %}
 <form method="post" action="{% url 'desk-action' record.pk 'publish' %}">{% csrf_token %}
 <input type="hidden" name="base_version" value="{{ record.version }}"><input type="hidden" name="ticket" value="{{ ticket }}">
-<button type="submit">确认并发布这个版本</button></form>{% endblock %}
+<button type="submit"{% if publish_blocker %} disabled{% endif %}>确认并发布这个版本</button></form>
+{% endif %}{% endblock %}

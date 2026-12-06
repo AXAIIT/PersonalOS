@@ -21,6 +21,7 @@ from .catalog import CONTENT, DEFAULTS, FIELDS, module_id
 from .content import Conflict, blob_path, ensure_files, image_type, rich_html, safe_url, store_blob, write
 from .desk import admin
 from .models import Asset, Change, Operation, Receipt, Record, SyncState
+from .paper_data import matching_papers, validate_paper
 
 PROTOCOL = 1
 LOCK = threading.Lock()
@@ -109,9 +110,11 @@ def verify_snapshot(data):
     kind = data["kind"]
     uuid.UUID(data["id"])
     if kind in CONTENT:
-        for item in (data["draft"], data["live"]):
+        for published, item in ((False, data["draft"]), (True, data["live"])):
             if item is None:
                 continue
+            if kind == "papers":
+                validate_paper(item, published=published)
             if set(item) - (COMMON | set(FIELDS[kind])):
                 raise ValidationError("等待线上升级后处理新增字段。")
             if not item.get("title") or len(item["title"]) > 240:
@@ -168,6 +171,11 @@ def push(request):
     if data["kind"] in CONTENT:
         prior_live = rec.live if rec else None
         action = req["action"]
+        if data["kind"] == "papers" and action == "publish":
+            if prior_live is None:
+                return JsonResponse({"error": "首次公开论文请在目标站预览并发布。"}, status=422)
+            if matching_papers(data["draft"], data["id"], published_only=True).exists():
+                return JsonResponse({"error": "目标站已有同一标识的公开论文。"}, status=422)
         if action == "publish" and data["live"] != data["draft"]:
             raise ValidationError("发布的版本必须与已确认的草稿一致。")
         if action in {"delete", "unpublish"} and data["live"] is not None:
@@ -279,7 +287,12 @@ def transfer_in(peer, caps):
                 rec = Record.objects.filter(pk=data["id"]).first()
                 if rec is None or event["version"] > rec.remote_version:
                     pending = Operation.objects.filter(record_id=data["id"]).order_by("seq").first()
-                    if pending:
+                    if (pending and data["kind"] == "papers" and pending.action == "publish"
+                            and pending.state == "waiting" and data == pending.data):
+                        # The target already confirmed this exact snapshot with its own renderer.
+                        pending.delete()
+                        Record.objects.filter(pk=rec.pk).update(remote_version=event["version"])
+                    elif pending:
                         pending.state, pending.remote = "conflict", event
                         pending.message = "线上版本与未发送修改需要核对。"
                         pending.save(update_fields=["state", "remote", "message"])

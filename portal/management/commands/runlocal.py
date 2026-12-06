@@ -12,6 +12,7 @@ from waitress.server import create_server
 
 from personalos.wsgi import application
 from portal.seed import seed_demo
+from portal.paper_seed import seed_papers
 from portal.sync import worker
 
 
@@ -61,6 +62,7 @@ class Command(BaseCommand):
                     credentials.write_text(f"管理员：admin\n初始密码：{password}\n登录后可修改密码。\n", encoding="utf-8")
             if settings.PROFILE == "test":
                 seed_demo()
+                seed_papers()
             if not settings.PROFILE.startswith("peer-"):
                 threading.Thread(target=worker, args=(stop,), daemon=True).start()
             self.stdout.write(f"PersonalOS {settings.RELEASE} · {settings.PROFILE_LABEL}  {url}\n"

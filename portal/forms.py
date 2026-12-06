@@ -34,7 +34,7 @@ class EditorForm(forms.Form):
         super().__init__(*args, **kwargs)
         special = set().union(*FIELDS.values())
         for key in special.difference(FIELDS[kind]):
-            self.fields.pop(key)
+            self.fields.pop(key, None)
         if kind == "bookmarks":
             self.fields["source_url"].required = True
         self.fields["files"].choices = [(str(a.pk), a.name) for a in Asset.objects.filter(archived=False).order_by("name")]

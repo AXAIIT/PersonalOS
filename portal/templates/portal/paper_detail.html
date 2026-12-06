@@ -1,0 +1,94 @@
+{% extends "portal/base.html" %}
+{% load static ui_icons %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block crumbs %}<a href="{{ back_url }}">{{ module.title }}</a><span class="paper-crumb-divider" aria-hidden="true">/</span><span class="crumb-current paper-crumb-current" aria-current="page">{{ item.title }}</span>{% endblock %}
+{% block page_assets %}
+<link rel="stylesheet" href="{% static 'portal/papers.css' %}">
+{% if sections %}
+<link rel="stylesheet" href="{% static 'vendor/katex/katex.min.css' %}">
+<script defer src="{% static 'vendor/katex/katex.min.js' %}"></script>
+<script defer src="{% static 'vendor/katex/auto-render.min.js' %}"></script>
+<script defer src="{% static 'portal/paper-math.js' %}"></script>
+{% endif %}
+{% endblock %}
+{% block content %}
+<div class="paper-shell theme-papers">
+  {% if not preview %}<a class="paper-back" href="{{ back_url }}">返回论文列表</a>{% endif %}
+  {% if preview %}<p class="preview-info">草稿预览 · {{ profile_label }}</p>{% endif %}
+  <article class="paper-reading" aria-labelledby="paper-title">
+    <header class="paper-reading-header">
+      <div class="paper-entry-meta">
+        <span class="paper-badge{% if item.has_guide %} has-guide{% endif %}">{% if item.has_guide %}有解读{% else %}仅收录{% endif %}</span>
+        {% if item.status_label %}<span>{{ item.status_label }}</span>{% endif %}
+      </div>
+      <h1 id="paper-title">{{ item.title }}</h1>
+      {% if item.authors %}<p class="paper-authors">{{ item.authors|join:"，" }}</p>{% endif %}
+      {% if item.venue or item.year or item.preprint_year or item.doi or item.arxiv_id or item.metadata_source %}
+      <dl class="paper-bibliography">
+        {% if item.venue %}<div><dt>会议或期刊</dt><dd>{{ item.venue }}</dd></div>{% endif %}
+        {% if item.year %}<div><dt>发表年份</dt><dd>{{ item.year }}</dd></div>{% endif %}
+        {% if item.preprint_year %}<div><dt>预印本年份</dt><dd>{{ item.preprint_year }}</dd></div>{% endif %}
+        {% if item.doi %}<div><dt>DOI</dt><dd>{{ item.doi }}</dd></div>{% endif %}
+        {% if item.arxiv_id %}<div><dt>arXiv</dt><dd>{{ item.arxiv_id }}{{ item.arxiv_version }}</dd></div>{% endif %}
+        {% if item.metadata_source %}<div><dt>书目来源</dt><dd>{{ item.metadata_source }}</dd></div>{% endif %}
+      </dl>
+      {% endif %}
+      {% if item.topics %}<ul class="paper-tags" aria-label="研究方向">{% for topic in item.topics %}<li>{{ topic }}</li>{% endfor %}</ul>{% endif %}
+      {% if item.source_url or item.pdf_url or item.code_url or item.data_url %}
+      <nav class="paper-sources" aria-label="论文来源">
+        {% if item.source_url %}<a class="button primary" href="{{ item.source_url }}" rel="noopener noreferrer">查看原文 {% icon "external-link" %}</a>{% endif %}
+        {% if item.pdf_url %}<a class="button" href="{{ item.pdf_url }}" rel="noopener noreferrer">PDF</a>{% endif %}
+        {% if item.code_url %}<a class="button" href="{{ item.code_url }}" rel="noopener noreferrer">代码</a>{% endif %}
+        {% if item.data_url %}<a class="button" href="{{ item.data_url }}" rel="noopener noreferrer">数据</a>{% endif %}
+      </nav>
+      {% endif %}
+    </header>
+    {% if sections %}
+    <details class="paper-toc" open>
+      <summary>解读目录</summary>
+      <nav aria-label="解读章节"><ol>{% for section in sections %}<li><a href="#paper-{{ section.key }}">{{ section.label }}</a></li>{% endfor %}</ol></nav>
+    </details>
+    <div class="paper-article" data-paper-math>
+      {% for section in sections %}
+      <section class="paper-reading-section" id="paper-{{ section.key }}" aria-labelledby="paper-{{ section.key }}-title">
+        <h2 id="paper-{{ section.key }}-title">{{ section.label }}</h2>
+        {% if section.key == 'evidence' %}
+          {% if item.evidence %}
+          <div class="paper-table-scroll" tabindex="0" role="region" aria-label="作者报告的结果">
+            <table class="paper-evidence"><caption>作者报告的结果</caption>
+              <thead><tr><th scope="col">指标</th><th scope="col">结果</th><th scope="col">单位</th><th scope="col">对照基线</th><th scope="col">实验条件</th><th scope="col">原文位置</th></tr></thead>
+              <tbody>{% for row in item.evidence %}<tr><th scope="row">{{ row.metric }}</th><td>{{ row.result }}</td><td>{{ row.unit|default:"—" }}</td><td>{{ row.baseline|default:"—" }}</td><td>{{ row.conditions }}</td><td>{{ row.location }}</td></tr>{% endfor %}</tbody>
+            </table>
+          </div>
+          {% endif %}
+          {% if item.analysis %}<h3>本站解读</h3><div class="paper-prose">{{ item.analysis|linebreaks }}</div>{% endif %}
+        {% elif section.text %}<div class="paper-prose">{{ section.text|linebreaks }}</div>{% endif %}
+        {% if section.key == 'method' %}
+          {% for figure in item.figures %}
+          <figure class="paper-figure">
+            {% if figure.file %}<img src="{% url 'public-file' figure.file.pk %}" alt="{{ figure.alt }}" loading="lazy">{% else %}<p>方法图文件待补齐。</p>{% endif %}
+            {% if figure.caption %}<figcaption>{{ figure.caption }}</figcaption>{% endif %}
+          </figure>
+          {% endfor %}
+        {% endif %}
+      </section>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if item.files %}
+    <section class="paper-reading-section"><h2>附件</h2><ul class="download-list">
+      {% for file in item.files %}<li><a href="{% url 'public-file' file.pk %}" download>{% icon "download" %}<span>{{ file.name }}</span></a></li>{% endfor %}
+    </ul></section>
+    {% endif %}
+  </article>
+  {% if previous_paper or next_paper %}
+  <nav class="paper-continuation" aria-label="连续阅读">
+    {% if previous_paper %}<a href="{{ previous_paper.reading_url }}" rel="prev"><span>上一篇</span><strong>{{ previous_paper.title }}</strong></a>{% endif %}
+    {% if next_paper %}<a href="{{ next_paper.reading_url }}" rel="next"><span>下一篇</span><strong>{{ next_paper.title }}</strong></a>{% endif %}
+  </nav>
+  {% endif %}
+  {% if related_papers %}
+  <section class="paper-related"><h2>同主题论文</h2><ul>{% for paper in related_papers %}<li><a href="{{ paper.url }}">{{ paper.title }}</a></li>{% endfor %}</ul></section>
+  {% endif %}
+</div>
+{% endblock %}

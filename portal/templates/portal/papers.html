@@ -1,16 +1,77 @@
 {% extends "portal/base.html" %}
-{% load ui_icons %}
+{% load static ui_icons %}
 {% block title %}{{ module.title }}{% endblock %}
 {% block crumbs %}<span aria-current="page">{{ module.title }}</span>{% endblock %}
+{% block page_assets %}<link rel="stylesheet" href="{% static 'portal/papers.css' %}">{% endblock %}
 {% block content %}
-<section class="section-page theme-papers" aria-labelledby="papers-title">
-  <header class="page-heading">
-    <span class="heading-icon" aria-hidden="true">{% icon "files" %}</span>
-    <h1 id="papers-title">{{ module.title }}</h1>
+<section class="paper-shell theme-papers" aria-labelledby="papers-title">
+  <header class="paper-intro">
+    <div class="paper-title-group">
+      <span class="heading-icon">{% module_icon "papers" %}</span>
+      <div><h1 id="papers-title">{{ module.title }}</h1><p>按会议、年份与研究方向浏览论文和解读。</p></div>
+    </div>
+    <div class="paper-total"><strong>{{ total }}</strong><span>篇已发布</span></div>
   </header>
-  <div class="empty-box papers-empty">
-    <h2>暂无论文</h2>
-    <p>这里将按会议、年份和研究方向整理论文笔记。</p>
-  </div>
+  <nav class="paper-tabs" aria-label="论文浏览方式">
+    {% for tab in tabs %}<a href="{{ tab.url }}"{% if tab.key == filters.view %} aria-current="page"{% endif %}>{{ tab.label }}</a>{% endfor %}
+  </nav>
+  <form class="paper-search" method="get" action="{% url 'papers' %}" role="search" aria-label="检索论文">
+    {% if filters.view != 'all' %}<input type="hidden" name="view" value="{{ filters.view }}">{% endif %}
+    <label class="search-field paper-query">
+      {% icon "search" %}<span class="sr-only">搜索论文</span>
+      <input type="search" name="q" maxlength="250" value="{{ filters.q }}" placeholder="搜索标题、作者、主题或解读">
+    </label>
+    <div class="paper-filters">
+      <label>会议或期刊<select name="venue"><option value="">全部</option>{% for name,count in venues %}<option value="{{ name }}"{% if filters.venue == name %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+      <label>年份<select name="year"><option value="">全部</option>{% for year in years %}<option value="{{ year }}"{% if filters.year == year|stringformat:"s" %} selected{% endif %}>{{ year }}</option>{% endfor %}</select></label>
+      <label>研究方向<select name="topic"><option value="">全部</option>{% for name,count in topics %}<option value="{{ name }}"{% if filters.topic == name %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+    </div>
+    <div class="paper-filter-actions"><button type="submit" class="button primary">检索</button>{% if filters.q or filters.venue or filters.year or filters.topic %}<a href="{{ clear_url }}" class="clear-link">清除筛选</a>{% endif %}</div>
+  </form>
+  {% if filters.view == 'topic' and topic_links %}
+  <section class="paper-browse" aria-labelledby="topics-title">
+    <h2 id="topics-title">研究方向</h2>
+    <ul class="paper-chips">{% for topic in topic_links %}<li><a href="{{ topic.url }}"{% if filters.topic == topic.label %} aria-current="true"{% endif %}>{{ topic.label }} <span>{{ topic.count }} 篇</span></a></li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+  {% if meetings and filters.view == 'venue' or meetings and filters.topic %}
+  <section class="paper-browse" aria-labelledby="editions-title">
+    <h2 id="editions-title">{% if filters.topic %}「{{ filters.topic }}」跨会议浏览{% else %}会议届次{% endif %}</h2>
+    <ul class="paper-editions">{% for edition in meetings %}<li><a href="{{ edition.url }}"{% if filters.venue == edition.venue and filters.year == edition.year|stringformat:"s" %} aria-current="true"{% endif %}><strong>{{ edition.venue }}{% if edition.year %} {{ edition.year }}{% endif %}</strong><span>{{ edition.count }} 篇</span></a></li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+  <section class="paper-results" aria-labelledby="paper-results-title">
+    <header><h2 id="paper-results-title">论文列表</h2>{% if result_count != total %}<p>{{ result_count }} 篇符合筛选</p>{% endif %}</header>
+    {% if page.object_list %}
+    <ol class="paper-list">
+      {% for paper in page.object_list %}
+      <li class="paper-entry">
+        <div class="paper-entry-meta">
+          {% if paper.venue or paper.sort_year %}<span>{% if paper.venue %}{{ paper.venue }}{% endif %}{% if paper.sort_year %} {{ paper.sort_year }}{% endif %}</span>{% endif %}
+          {% if paper.status_label %}<span>{{ paper.status_label }}</span>{% endif %}
+          <span class="paper-badge{% if paper.has_guide %} has-guide{% endif %}">{% if paper.has_guide %}有解读{% else %}仅收录{% endif %}</span>
+        </div>
+        <h3><a href="{{ paper.reading_url }}">{{ paper.title }}</a></h3>
+        {% if paper.authors %}<p class="paper-authors">{{ paper.authors|join:"，" }}</p>{% endif %}
+        {% if paper.summary %}<p class="paper-entry-summary">{{ paper.summary }}</p>{% endif %}
+        {% if paper.topics %}<ul class="paper-tags" aria-label="研究方向">{% for topic in paper.topics %}<li>{{ topic }}</li>{% endfor %}</ul>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+    {% if page.paginator.num_pages > 1 %}
+    <nav class="paper-pagination" aria-label="论文列表分页">
+      {% if previous_url %}<a href="{{ previous_url }}" rel="prev">上一页</a>{% endif %}
+      <span>第 {{ page.number }} / {{ page.paginator.num_pages }} 页</span>
+      {% if next_url %}<a href="{{ next_url }}" rel="next">下一页</a>{% endif %}
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="empty-box papers-empty">
+      {% module_icon "papers" %}
+      {% if total %}<h3>没有符合筛选的论文</h3><a href="{{ clear_url }}">查看全部论文</a>
+      {% else %}<h3>暂无论文</h3><p>已发布的书目和解读会显示在这里。</p>{% endif %}
+    </div>
+    {% endif %}
+  </section>
 </section>
 {% endblock %}

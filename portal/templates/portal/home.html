@@ -16,7 +16,7 @@
     <a class="module-card theme-{{ section.key }}" href="{{ section.url }}">
       <span class="tile-icon">{% module_icon section.key %}</span>
       <span class="tile-title">{{ section.title }}</span>
-      <span class="tile-meta">{% if section.key == 'finance' %}暂未开放{% elif section.key == 'papers' %}0 篇论文{% elif section.external_url %}外部网站{% else %}{{ section.count|default:"0" }} 条内容{% endif %}</span>
+      <span class="tile-meta">{% if section.key == 'finance' %}暂未开放{% elif section.key == 'papers' %}{{ section.count }} 篇论文{% elif section.external_url %}外部网站{% else %}{{ section.count|default:"0" }} 条内容{% endif %}</span>
     </a>
     {% empty %}<p class="empty-note">暂无已启用的模块。</p>{% endfor %}
   </div>

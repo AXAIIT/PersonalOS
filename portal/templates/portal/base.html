@@ -10,6 +10,7 @@
   {% include "ui/navigation_head.html" %}
   <script defer src="{% static 'portal/site.js' %}"></script>
   <link rel="stylesheet" href="{% static 'portal/site.css' %}">
+  {% block page_assets %}{% endblock %}
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳到正文</a>
