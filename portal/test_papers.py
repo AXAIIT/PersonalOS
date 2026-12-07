@@ -16,9 +16,10 @@ from PIL import Image
 import requests
 
 from .content import blob_path, write
-from .models import Asset, Operation, Record, Revision
+from .models import Asset, Change, Operation, Record, Revision
 from .paper_metadata import lookup
 from .paper_seed import seed_papers
+from .papernotes import import_catalogue, load_catalogue
 from .sync import state, token, transfer_in, transfer_out
 
 
@@ -137,6 +138,62 @@ class PaperTest(TestCase):
         self.assertEqual(parse_qs(urlsplit(detail.context["back_url"]).query)["page"], ["2"])
         self.assertEqual(parse_qs(urlsplit(detail.context["previous_paper"]["reading_url"]).query)["page"], ["1"])
         self.assertEqual(detail.context["next_paper"]["title"], second.context["page"].object_list[1]["title"])
+
+    def test_time_view_oldest_and_unknown_year(self):
+        for title, year in [("Older", 2024), ("Newer", 2026), ("Unknown", None)]:
+            data = {"title": title, "year": year, "source_url": "https://example.org/paper"}
+            write(uuid4(), "papers", data, data, False, 0, "publish", queue=False)
+        response = self.public.get("/papers/?view=time&order=oldest")
+        self.assertContains(response, "按会刊")
+        self.assertContains(response, "按年份浏览")
+        self.assertContains(response, 'class="facet-trigger"', count=3)
+        self.assertEqual([item["title"] for item in response.context["page"].object_list],
+                         ["Older", "Newer", "Unknown"])
+        self.assertEqual([group["key"] for group in response.context["time_groups"]], ["2026", "2024", "unknown"])
+        unknown = self.public.get("/papers/?view=time&year=unknown")
+        self.assertEqual([item["title"] for item in unknown.context["page"].object_list], ["Unknown"])
+
+    def test_papernotes_snapshot_deduplicates_idempotently_and_does_not_store_notes(self):
+        base = "https://papernotes.org/"
+        locations = ["ICML2026/model_compression/paper/", "ICML2026/vision/paper-more/",
+                     "ICML2026/vision/second/"]
+        (self.root / "search_index.json").write_text(json.dumps({"docs": [
+            {"location": location, "title": "Paper A", "text": "转载正文不得进入书目"} for location in locations[:2]
+        ]}), encoding="utf-8")
+        (self.root / "sitemap.xml").write_text("<urlset>" +
+            "".join(f"<url><loc>{base}{location}</loc></url>" for location in locations) + "</urlset>", encoding="utf-8")
+        (self.root / "ICML2026.html").write_text(
+            '<article><h2 id="model_compression">📦 模型压缩 (1) ¶</h2><h2 id="vision">视觉 (2) ¶</h2></article>',
+            encoding="utf-8")
+        (self.root / "missing-second.html").write_text(
+            f'<link rel="canonical" href="{base}{locations[2]}"><article><h1>Paper B</h1></article>', encoding="utf-8")
+        items, counts = load_catalogue(self.root, 2026)
+        self.assertEqual(counts["ICML"], 3)
+        self.assertEqual(len(items), 2)
+        self.assertEqual(items[0]["topics"], ["模型压缩", "视觉"])
+        self.assertNotIn("text", items[0])
+        self.assertEqual(import_catalogue(items)["ICML"], 2)
+        self.assertEqual(Record.objects.count(), 0)
+        self.assertEqual(import_catalogue(items, apply=True)["ICML"], 2)
+        self.assertEqual(import_catalogue(items, apply=True)["ICML"], 0)
+        self.assertEqual(Revision.objects.count(), 2)
+        self.assertEqual(Change.objects.count(), 2)
+        self.assertEqual(Operation.objects.count(), 0)
+        article = self.public.get(f"/papers/{Record.objects.get(title='Paper A').pk}/")
+        self.assertContains(article, "查看参考条目")
+        self.assertNotContains(article, "查看原文")
+        self.assertNotContains(article, "转载正文不得进入书目")
+
+    def test_admin_paginates_imported_papers_and_preserves_filter(self):
+        items = [{"title": f"Bulk Paper {number:02d}", "venue": "ICLR", "year": 2026,
+                  "reference_url": f"https://papernotes.org/ICLR2026/topic/paper-{number}/"}
+                 for number in range(45)]
+        import_catalogue(items, apply=True)
+        first = self.client.get("/admin/?kind=papers&q=Bulk")
+        second = self.client.get("/admin/?kind=papers&q=Bulk&page=2")
+        self.assertEqual(len(first.context["rows"]), 40)
+        self.assertEqual(len(second.context["rows"]), 5)
+        self.assertContains(first, 'href="?kind=papers&amp;q=Bulk&amp;page=2" rel="next"')
 
     def test_figures_evidence_math_preview_and_attachment_revocation(self):
         asset = self.image()

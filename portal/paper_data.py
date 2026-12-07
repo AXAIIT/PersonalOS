@@ -17,7 +17,7 @@ SECTIONS = (
 )
 FIELDS = ("source_url", "authors", "venue", "year", "preprint_year", "publication",
           "topics", "doi", "arxiv_id", "arxiv_version", "code_url", "data_url", "pdf_url",
-          "metadata_source", "problem", "method", "analysis", "limitations", "related",
+          "reference_url", "metadata_source", "problem", "method", "analysis", "limitations", "related",
           "evidence", "figures")
 EVIDENCE = {
     "metric": "指标", "result": "论文结果", "unit": "单位", "baseline": "对照基线",
@@ -106,12 +106,12 @@ def validate_paper(data, *, published=False):
             raise ValidationError("请输入四位年份。")
     if data.get("publication", "") not in {"", "preprint", "published"}:
         raise ValidationError("发表状态无效。")
-    for key in ("source_url", "code_url", "data_url", "pdf_url"):
+    for key in ("source_url", "code_url", "data_url", "pdf_url", "reference_url"):
         value = data.get(key, "")
         if not isinstance(value, str) or (value and not safe_url(value)):
             raise ValidationError("论文链接须使用有效的 HTTP 或 HTTPS 地址。")
-    if published and not data.get("source_url"):
-        raise ValidationError("公开前请填写原文入口。")
+    if published and not (data.get("source_url") or data.get("reference_url")):
+        raise ValidationError("公开前请填写原文入口或参考书目链接。")
     if data.get("doi"):
         try:
             valid_doi = identifier(data["doi"]) == ("doi", data["doi"], "")

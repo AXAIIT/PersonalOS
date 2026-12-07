@@ -21,6 +21,7 @@ class PaperForm(forms.Form):
     arxiv_version = forms.CharField(label="arXiv 版本", required=False, max_length=12,
                                     help_text="例如 v2，也可以直接填写在编号后。")
     source_url = forms.URLField(label="原文入口", required=False, assume_scheme="https")
+    reference_url = forms.URLField(label="参考书目或解读链接", required=False, assume_scheme="https")
     pdf_url = forms.URLField(label="PDF 链接", required=False, assume_scheme="https")
     code_url = forms.URLField(label="代码链接", required=False, assume_scheme="https")
     data_url = forms.URLField(label="数据链接", required=False, assume_scheme="https")
@@ -84,6 +85,8 @@ class PaperForm(forms.Form):
         data = {key: value for key, value in self.cleaned_data.items() if key != "base_version"}
         data["authors"] = [line.strip() for line in data["authors"].splitlines() if line.strip()]
         data["topics"] = split_terms(data["topics"])
+        if not data["reference_url"]:
+            data.pop("reference_url")
         return data
 
 

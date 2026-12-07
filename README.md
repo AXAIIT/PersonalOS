@@ -2,7 +2,15 @@
 
 PersonalOS 是 Windows 本地个人网站。你可以匿名浏览菜谱、Skill、网站收藏、论文和公开文档，或登录后台编辑、上传附件、预览、发布和恢复历史版本。侧栏的金融入口显示预留页。详见 [个人网站方案](./PersonalOS_个人网站方案.md)。
 
-[论文模块](./PersonalOS_论文模块首版方案.md)支持按会议、年份、方向浏览和全文检索。管理员可直接填写书目，或用 DOI、arXiv 编号补全后保存草稿。测试版含四篇示例，日常版本使用自己的论文库。[论文模块验收报告](./PersonalOS_论文模块验收报告.md)
+[论文模块](./PersonalOS_论文模块首版方案.md)支持按会刊、时间、方向浏览和全文检索。管理员可直接填写书目，或用 DOI、arXiv 编号补全后保存草稿。启动时，四篇示例只进入测试版。通过 PaperNotes 导入的书目保存在执行导入的实例中。[论文模块验收报告](./PersonalOS_论文模块验收报告.md)
+
+PaperNotes 批量收录使用该站搜索索引、站点地图和各会刊目录页的本地快照。将它们保存为同一目录下的 \`search_index.json\`、\`sitemap.xml\` 和 \`<会刊><年份>.html\`。若站点地图有搜索索引中缺少的论文，也可在同一目录保存其公开详情为 \`missing-*.html\`。运行以下命令先试算，再确认写入。已配对客户端以 \`--drafts\` 导入，在目标站完成发布。[PaperNotes](https://papernotes.org/) · [搜索索引](https://papernotes.org/search/search_index.json) · [站点地图](https://papernotes.org/sitemap.xml)
+
+\`\`\`powershell
+$env:PERSONALOS_PROFILE = 'local'
+conda run -n PersonalOS --no-capture-output python -s manage.py import_papernotes '<快照目录>'
+conda run -n PersonalOS --no-capture-output python -s manage.py import_papernotes '<快照目录>' --apply
+\`\`\`
 
 ## 一键启动
 

@@ -71,6 +71,7 @@ async function main() {
     const select = (selector) => "document.querySelector(" + JSON.stringify(selector) + ")";
     const click = selector => run(select(selector) + ".click()");
     const set = (selector, value) => run(select(selector) + ".value=" + JSON.stringify(value));
+    const key = (selector, value) => run(select(selector) + ".dispatchEvent(new KeyboardEvent('keydown',{bubbles:true,cancelable:true,key:" + JSON.stringify(value) + "}))");
     const navigate = async (route) => {
       await cdp("Page.navigate", {url: new URL(route, origin).href});
       await waitFor(() => run("document.readyState==='complete' && location.pathname+location.search===" + JSON.stringify(route)), route);
@@ -105,6 +106,25 @@ async function main() {
     await theme("light");
     await widthCheck(1440);
     await shot("论文库-桌面浅色");
+    await click('.paper-tabs a[href="/papers/?view=time"]');
+    await waitSelector("#time-title");
+    assert.match(await run(select(".paper-years") + ".textContent"), /2024/);
+    await click('.paper-order a[href*="order=oldest"]');
+    await waitFor(() => run("document.readyState==='complete' && location.search.includes('order=oldest')"), "时间升序");
+    assert.equal(await run(select(".paper-list h3 a") + ".textContent"), "Attention Is All You Need");
+    await navigate("/papers/");
+    await key("#paper-filter-venue-button", "ArrowDown");
+    assert.equal(await run(select("#paper-filter-venue-button") + ".getAttribute('aria-expanded')"), "true");
+    await key("#paper-filter-venue-button", "Escape");
+    assert.equal(await run(select("#paper-filter-venue-button") + ".getAttribute('aria-expanded')"), "false");
+    await click("#paper-filter-venue-button");
+    await shot("论文筛选-桌面浅色");
+    await click('#paper-options-venue [data-value="ICLR"]');
+    assert.equal(await run(select("#paper-filter-venue") + ".value"), "ICLR");
+    await click('.paper-search button[type="submit"]');
+    await waitFor(() => run("document.readyState==='complete' && location.search.includes('venue=ICLR')"), "会刊筛选");
+    assert.ok(await run('[...document.querySelectorAll(".paper-entry-meta")].every(e=>e.textContent.includes("ICLR"))'));
+    await navigate("/papers/");
     await set('[name="q"]', "序列内的依赖关系");
     await click('.paper-search button[type="submit"]');
     await waitSelector(".paper-list h3 a");
@@ -143,6 +163,16 @@ async function main() {
         await widthCheck(width);
       }
     }
+    await navigate("/papers/?view=time");
+    await click("#paper-filter-topic-button");
+    const bounds = await run("(() => { const {left,right}=document.querySelector('#paper-options-topic').getBoundingClientRect(); return [left,right]; })()");
+    assert.ok(bounds[0] >= 9 && bounds[1] <= 311, "手机筛选浮层超出窗口 " + bounds.join("/"));
+    if (await run("!document.querySelector('#paper-options-topic .facet-search').hidden")) {
+      await set("#paper-options-topic .facet-search", "注意力");
+      await run(select("#paper-options-topic .facet-search") + ".dispatchEvent(new Event('input'))");
+      assert.ok(await run('[...document.querySelectorAll("#paper-options-topic .facet-option:not([hidden])")].every(e=>e.textContent.includes("注意力"))'));
+    }
+    await shot("论文筛选-手机暗色");
     await navigate(sampleRoute);
     await click(".menu-toggle");
     await widthCheck(320);
@@ -217,7 +247,7 @@ async function main() {
     await click('form[action$="/unpublish/"] button');
     await waitFor(async () => (await fetch(new URL("/papers/" + id + "/", origin))).status === 404, "撤回后的匿名详情");
     assert.deepEqual(errors.map(error => error.text), []);
-    console.log("PASS: frontend search/navigation, local math/figures, 5 viewport sizes, both themes, live metadata, editor, preview/publish/unpublish.");
+    console.log("PASS: search/facet interaction, chronology, mobile picker, local math/figures, 5 viewport sizes, both themes, live metadata, editor and publication.");
   } finally {
     socket?.close();
     chrome.kill();

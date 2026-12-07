@@ -2,29 +2,45 @@
 {% load static ui_icons %}
 {% block title %}{{ module.title }}{% endblock %}
 {% block crumbs %}<span aria-current="page">{{ module.title }}</span>{% endblock %}
-{% block page_assets %}<link rel="stylesheet" href="{% static 'portal/papers.css' %}">{% endblock %}
+{% block page_assets %}<link rel="stylesheet" href="{% static 'portal/papers.css' %}">
+<script defer src="{% static 'portal/paper-filters.js' %}"></script>{% endblock %}
 {% block content %}
 <section class="paper-shell theme-papers" aria-labelledby="papers-title">
   <header class="paper-intro">
     <div class="paper-title-group">
       <span class="heading-icon">{% module_icon "papers" %}</span>
-      <div><h1 id="papers-title">{{ module.title }}</h1><p>按会议、年份与研究方向浏览论文和解读。</p></div>
+      <div><h1 id="papers-title">{{ module.title }}</h1><p>按会刊、时间与研究方向浏览论文和解读。</p></div>
     </div>
-    <div class="paper-total"><strong>{{ total }}</strong><span>篇已发布</span></div>
+    <div class="paper-total"><strong>{{ total_display }}</strong><span>篇已发布</span></div>
   </header>
   <nav class="paper-tabs" aria-label="论文浏览方式">
     {% for tab in tabs %}<a href="{{ tab.url }}"{% if tab.key == filters.view %} aria-current="page"{% endif %}>{{ tab.label }}</a>{% endfor %}
   </nav>
   <form class="paper-search" method="get" action="{% url 'papers' %}" role="search" aria-label="检索论文">
     {% if filters.view != 'all' %}<input type="hidden" name="view" value="{{ filters.view }}">{% endif %}
+    {% if filters.order %}<input type="hidden" name="order" value="{{ filters.order }}">{% endif %}
     <label class="search-field paper-query">
       {% icon "search" %}<span class="sr-only">搜索论文</span>
       <input type="search" name="q" maxlength="250" value="{{ filters.q }}" placeholder="搜索标题、作者、主题或解读">
     </label>
     <div class="paper-filters">
-      <label>会议或期刊<select name="venue"><option value="">全部</option>{% for name,count in venues %}<option value="{{ name }}"{% if filters.venue == name %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
-      <label>年份<select name="year"><option value="">全部</option>{% for year in years %}<option value="{{ year }}"{% if filters.year == year|stringformat:"s" %} selected{% endif %}>{{ year }}</option>{% endfor %}</select></label>
-      <label>研究方向<select name="topic"><option value="">全部</option>{% for name,count in topics %}<option value="{{ name }}"{% if filters.topic == name %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+      {% for facet in filter_groups %}
+      <div class="paper-facet" data-paper-facet>
+        <label id="paper-label-{{ facet.key }}" class="facet-label" for="paper-filter-{{ facet.key }}">{{ facet.label }}</label>
+        <select id="paper-filter-{{ facet.key }}" name="{{ facet.key }}"{% if not facet.options %} disabled{% endif %}>
+          <option value="">{{ facet.all }}</option>
+          {% for value,label,count in facet.options %}<option value="{{ value }}" data-count="{{ count }}"{% if value == facet.value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <button type="button" class="facet-trigger" aria-expanded="false" aria-controls="paper-options-{{ facet.key }}"
+                aria-labelledby="paper-label-{{ facet.key }} paper-value-{{ facet.key }}" hidden>
+          <span id="paper-value-{{ facet.key }}"></span>{% icon "chevron-down" %}
+        </button>
+        <div class="facet-popover" id="paper-options-{{ facet.key }}" role="group" aria-labelledby="paper-label-{{ facet.key }}" hidden>
+          <input type="search" class="facet-search" aria-label="搜索{{ facet.label }}选项" placeholder="搜索{{ facet.label }}…" hidden>
+          <div class="facet-options"></div><p class="facet-empty" hidden>没有匹配的选项</p>
+        </div>
+      </div>
+      {% endfor %}
     </div>
     <div class="paper-filter-actions"><button type="submit" class="button primary">检索</button>{% if filters.q or filters.venue or filters.year or filters.topic %}<a href="{{ clear_url }}" class="clear-link">清除筛选</a>{% endif %}</div>
   </form>
@@ -36,8 +52,21 @@
   {% endif %}
   {% if meetings and filters.view == 'venue' or meetings and filters.topic %}
   <section class="paper-browse" aria-labelledby="editions-title">
-    <h2 id="editions-title">{% if filters.topic %}「{{ filters.topic }}」跨会议浏览{% else %}会议届次{% endif %}</h2>
-    <ul class="paper-editions">{% for edition in meetings %}<li><a href="{{ edition.url }}"{% if filters.venue == edition.venue and filters.year == edition.year|stringformat:"s" %} aria-current="true"{% endif %}><strong>{{ edition.venue }}{% if edition.year %} {{ edition.year }}{% endif %}</strong><span>{{ edition.count }} 篇</span></a></li>{% endfor %}</ul>
+    <h2 id="editions-title">{% if filters.topic %}「{{ filters.topic }}」跨会刊浏览{% else %}会刊与年份{% endif %}</h2>
+    <ul class="paper-editions">{% for edition in meetings %}<li><a href="{{ edition.url }}"{% if filters.venue == edition.venue and filters.year == edition.year_key %} aria-current="true"{% endif %}><strong>{{ edition.venue }}{% if edition.year %} {{ edition.year }}{% else %} · 未标年份{% endif %}</strong><span>{{ edition.count }} 篇</span></a></li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+  {% if filters.view == 'time' and time_groups %}
+  <section class="paper-browse" aria-labelledby="time-title">
+    <div class="paper-time-header">
+      <h2 id="time-title">按年份浏览</h2>
+      <nav class="paper-order" aria-label="时间排序">
+        <a href="{{ sort_newest }}"{% if not filters.order %} aria-current="true"{% endif %}>新到旧</a>
+        <a href="{{ sort_oldest }}"{% if filters.order %} aria-current="true"{% endif %}>旧到新</a>
+      </nav>
+    </div>
+    <ul class="paper-editions paper-years">{% for time in time_groups %}<li><a href="{{ time.url }}"{% if filters.year == time.key %} aria-current="true"{% endif %}><strong>{{ time.label }}</strong><span>{{ time.count }} 篇</span></a></li>{% endfor %}</ul>
+    <p class="paper-time-note">有发表年份时按发表年份归类，否则使用预印本年份。</p>
   </section>
   {% endif %}
   <section class="paper-results" aria-labelledby="paper-results-title">

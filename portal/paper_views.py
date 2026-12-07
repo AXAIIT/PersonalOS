@@ -1,30 +1,34 @@
 from collections import Counter
+from functools import lru_cache
 from urllib.parse import urlencode
+
+from django.conf import settings
 
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, render
-from django.urls import reverse
 from django.views.decorators.http import require_safe
 
 from .content import blob_path
-from .models import Asset
+from .models import Asset, Change
 from .paper_data import SECTIONS, folded
 from .public import card, get_module, public_records
 
 
-VIEWS = {"all": "全部论文", "venue": "按会议", "topic": "按方向"}
+VIEWS = {"all": "全部论文", "venue": "按会刊", "topic": "按方向", "time": "按时间"}
 STATUS = {"preprint": "预印本", "published": "已发表"}
 PAGE_SIZE = 24
 
 
 def filters(params):
     view = params.get("view", "all")
+    year = params.get("year", "").strip()
     return {
         "view": view if view in VIEWS else "all",
         "q": params.get("q", "").strip()[:250],
         "venue": params.get("venue", "").strip()[:140],
-        "year": params.get("year", "").strip()[:4],
+        "year": year if year == "unknown" or (len(year) == 4 and year.isascii() and year.isdigit()) else "",
         "topic": params.get("topic", "").strip()[:140],
+        "order": "oldest" if params.get("order") == "oldest" else "",
     }
 
 
@@ -47,14 +51,29 @@ def paper_card(record, data):
 
 
 def catalogue():
-    items = [paper_card(record, record.live) for record in public_records("papers")]
-    return sorted(items, key=lambda item: -(item["sort_year"] or 0))
+    latest = Change.objects.order_by("-pk").values_list("pk", flat=True).first()
+    return published_catalogue(settings.DATA_ROOT, latest)
+
+
+@lru_cache(maxsize=2)
+def published_catalogue(data_root, latest_change):
+    # Separate data profiles and rebuild after publication, withdrawal or batch import.
+    records = public_records("papers").only("id", "kind", "live", "live_updated")
+    items = [paper_card(record, record.live) for record in records]
+    return tuple(sorted(items, key=lambda item: -(item["sort_year"] or 0)))
+
+
+def matching_order(items, state):
+    selected = [item for item in items if matches(item, state)]
+    if state["order"] == "oldest":
+        selected.sort(key=lambda item: item["sort_year"] or 10000)
+    return selected
 
 
 def matches(item, state):
     if state["venue"] and folded(state["venue"]) != folded(item.get("venue", "")):
         return False
-    if state["year"] and state["year"] != str(item["sort_year"]):
+    if state["year"] and state["year"] != str(item["sort_year"] or "unknown"):
         return False
     if state["topic"] and folded(state["topic"]) not in {folded(t) for t in item.get("topics", [])}:
         return False
@@ -91,25 +110,41 @@ def index(request):
     items = catalogue()
     state = filters(request.GET)
     path = module.url
-    selected = [item for item in items if matches(item, state)]
+    selected = matching_order(items, state)
     page = Paginator(selected, PAGE_SIZE).get_page(request.GET.get("page"))
-    for item in page.object_list:
-        item["reading_url"] = link(item["url"], state, page=page.number)
+    page.object_list = [dict(item, reading_url=link(item["url"], state, page=page.number))
+                        for item in page.object_list]
     conference_state = dict(state, venue="", year="")
-    editions = Counter((item["venue"], item.get("year")) for item in items
-                       if item.get("venue") and matches(item, conference_state))
+    editions = Counter((item["venue"], item["sort_year"]) for item in items
+                       if item.get("venue") and (state["view"] == "venue" or state["topic"])
+                       and matches(item, conference_state))
     ordered = sorted(editions.items(), key=lambda row: (-(row[0][1] or 0), folded(row[0][0])))
     meetings = [{"venue": venue, "year": year, "count": total,
-                 "url": link(path, state, venue=venue, year=year)}
+                 "year_key": str(year or "unknown"),
+                 "url": link(path, state, venue=venue, year=year or "unknown")}
                 for (venue, year), total in ordered]
     topics = counts(items, "topics")
+    years = Counter(item["sort_year"] for item in items)
+    year_keys = sorted(years, key=lambda year: -(year or 0))
+    year_options = [(str(year or "unknown"), str(year) if year else "未标年份", years[year]) for year in year_keys]
+    time_state = dict(state, year="")
+    timeline = Counter(item["sort_year"] for item in items if matches(item, time_state)) if state["view"] == "time" else {}
     return render(request, "portal/papers.html", {
         "module": module, "active": "papers", "filters": state, "page": page,
-        "total": len(items), "result_count": len(selected),
+        "total": len(items), "total_display": f"{len(items):,}", "result_count": len(selected),
         "tabs": [{"key": key, "label": name, "url": link(path, state, view=key)} for key, name in VIEWS.items()],
-        "venues": counts(items, "venue"),
-        "years": sorted({i["sort_year"] for i in items if i["sort_year"]}, reverse=True),
-        "topics": topics, "meetings": meetings,
+        "filter_groups": [
+            {"key": "venue", "label": "会刊", "all": "全部会刊", "value": state["venue"],
+             "options": [(name, name, count) for name, count in counts(items, "venue")]},
+            {"key": "year", "label": "年份", "all": "全部年份", "value": state["year"], "options": year_options},
+            {"key": "topic", "label": "研究方向", "all": "全部方向", "value": state["topic"],
+             "options": [(name, name, count) for name, count in topics]},
+        ],
+        "meetings": meetings,
+        "time_groups": [{"label": label, "key": key, "count": timeline[year], "url": link(path, state, year=key)}
+                        for year, (key, label, _) in zip(year_keys, year_options) if timeline.get(year)],
+        "sort_newest": link(path, state, order=""),
+        "sort_oldest": link(path, state, order="oldest"),
         "topic_links": [{"label": label, "count": count, "url": link(path, state, topic=label, venue="", year="")}
                         for label, count in topics],
         "clear_url": link(path, {}, view=state["view"]),
@@ -141,7 +176,7 @@ def detail(request, key):
     items = catalogue()
     state = filters(request.GET)
     position = int(request.GET.get("page", "0")[:8]) if request.GET.get("page", "")[:8].isdigit() else 0
-    sequence = [item for item in items if matches(item, state)]
+    sequence = matching_order(items, state)
     offset = next((index for index, item in enumerate(sequence) if item["id"] == key), None)
     if offset is not None:
         if offset:

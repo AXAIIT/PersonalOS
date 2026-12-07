@@ -6,6 +6,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import user_passes_test
 from django.core import signing
 from django.core.exceptions import ValidationError
+from django.core.paginator import Paginator
 from django.db import transaction
 from django.http import Http404, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -34,7 +35,7 @@ CREATION_DESCRIPTIONS = {
 
 @admin
 def index(request):
-    rows = Record.objects.filter(kind__in=CONTENT, deleted=False).order_by("-updated")
+    rows = Record.objects.filter(kind__in=CONTENT, deleted=False).order_by("-updated", "id")
     q, kind = request.GET.get("q", "").strip(), request.GET.get("kind", "")
     if q:
         rows = rows.filter(title__icontains=q)
@@ -42,7 +43,9 @@ def index(request):
         rows = rows.filter(kind=kind)
     kinds = [{"key": key, "title": title, "description": CREATION_DESCRIPTIONS.get(key)}
              for key, title in CONTENT.items()]
-    return render(request, "desk/index.html", {"rows": rows, "kinds": kinds, "q": q, "kind": kind})
+    page = Paginator(rows, 40).get_page(request.GET.get("page"))
+    return render(request, "desk/index.html",
+                  {"rows": page.object_list, "page": page, "kinds": kinds, "q": q, "kind": kind})
 
 
 @admin
