@@ -58,8 +58,14 @@ def listing(request):
                                      item["total"] or 10000))
     page = collection_batch(request, items, 24)
     template = "portal/recipe_batch.html" if request.GET.get("batch") == "1" else "portal/recipes.html"
+    filter_groups = [
+        {"key": "category", "label": "分类", "all": "全部分类", "value": category,
+         "options": [(name, name, None) for name in sorted(categories)]},
+        {"key": "tag", "label": "标签", "all": "全部标签", "value": tag,
+         "options": [(key, label, None) for key, label in sorted(tags.items())]},
+    ]
     return render(request, template, {**page, "module": module, "q": q, "category": category,
-                  "categories": sorted(categories), "tag": tag, "tags": sorted(tags.items()),
+                  "tag": tag, "filter_groups": filter_groups,
                   "foods": sorted(foods), "have": have, "maximum": maximum, "active": "recipes",
                   "items": page["page"].object_list})
 

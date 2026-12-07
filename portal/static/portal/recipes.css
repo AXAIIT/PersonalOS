@@ -4,19 +4,25 @@
   gap: .35rem .75rem;
   margin-block: 1rem;
 }
-/* Labels, controls and instructions share tracks across fields in each row. */
-.recipe-filters label, .recipe-filter-actions {
+/* Keep the control row aligned when a field label wraps. */
+.recipe-filters > :is(label, .filter-facet, .recipe-filter-actions) {
   display: grid;
   grid-row: span 3;
   grid-template-rows: subgrid;
+  row-gap: normal;
   min-width: 0;
 }
-.recipe-filters :is(input, select, .button) { grid-row: 2; height: 2.75rem; }
-.recipe-filters small, .recipe-filter-actions .clear-link { grid-row: 3; }
+.recipe-filters > label > input,
+.recipe-filters .filter-facet > :is(select, .facet-trigger),
+.recipe-filter-actions .button { grid-row: 2; height: 2.75rem; }
+.recipe-filters .facet-label { color: inherit; font-size: inherit; }
+.recipe-filter-note { color: var(--muted); font-size: .9em; white-space: nowrap; }
+.recipe-filters .facet-popover { grid-row: 2 / 3; }
+.recipe-filter-actions .clear-link { grid-row: 3; }
 .recipe-filter-actions .clear-link { justify-self: center; text-align: center; }
 .recipe-servings label { display: grid; gap: .3rem; min-width: 0; }
-.recipe-filters input, .recipe-filters select, .recipe-servings input, [data-custom-timer] input { min-width: 0; width: 100%; padding: .55rem; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: .5rem; }
-.recipe-filters small, .recipe-ingredients small { color: var(--muted); }
+.recipe-filters > label > input, .recipe-servings input, [data-custom-timer] input { min-width: 0; width: 100%; padding: .55rem; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: .5rem; }
+.recipe-ingredients small { color: var(--muted); }
 .recipe-actions { display: flex; align-items: end; flex-wrap: wrap; gap: .6rem; margin-block: .75rem; }
 .recipe-card img { width: clamp(3.5rem, 10vw, 7rem); aspect-ratio: 4/3; object-fit: cover; border-radius: .5rem; flex: none; }
 .recipe-cover, .recipe-step-image { display: block; max-width: 100%; height: auto; border-radius: .7rem; margin-block: .75rem; }
@@ -35,7 +41,7 @@
   .recipe-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (width >= 74rem) {
-  .recipe-filters { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.25fr) repeat(3, minmax(0, 1fr)) 6rem; }
+  .recipe-filters { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.65fr) repeat(3, minmax(0, 1fr)) 6rem; }
 }
 @media (width <= 22rem) {
   .recipe-filters { grid-template-columns: minmax(0, 1fr); }

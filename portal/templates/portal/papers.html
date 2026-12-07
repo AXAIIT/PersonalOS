@@ -2,7 +2,9 @@
 {% load static ui_icons %}
 {% block title %}{{ module.title }}{% endblock %}
 {% block crumbs %}<span aria-current="page">{{ module.title }}</span>{% endblock %}
-{% block page_assets %}<link rel="stylesheet" href="{% static 'portal/papers.css' %}">
+{% block page_assets %}<link rel="stylesheet" href="{% static 'ui/filter-facet.css' %}">
+<link rel="stylesheet" href="{% static 'portal/papers.css' %}">
+<script defer src="{% static 'ui/filter-facet.js' %}"></script>
 <script defer src="{% static 'portal/paper-filters.js' %}"></script>{% endblock %}
 {% block content %}
 <section class="paper-shell theme-papers" aria-labelledby="papers-title">
@@ -26,21 +28,7 @@
     </label>
     <div class="paper-filters">
       {% for facet in filter_groups %}
-      <div class="paper-facet" data-paper-facet>
-        <label id="paper-label-{{ facet.key }}" class="facet-label" for="paper-filter-{{ facet.key }}">{{ facet.label }}</label>
-        <select id="paper-filter-{{ facet.key }}" name="{{ facet.key }}"{% if not facet.options %} disabled{% endif %}>
-          <option value="">{{ facet.all }}</option>
-          {% for value,label,count in facet.options %}<option value="{{ value }}" data-count="{{ count }}"{% if value == facet.value %} selected{% endif %}>{{ label }}</option>{% endfor %}
-        </select>
-        <button type="button" class="facet-trigger" aria-expanded="false" aria-controls="paper-options-{{ facet.key }}"
-                aria-labelledby="paper-label-{{ facet.key }} paper-value-{{ facet.key }}" hidden>
-          <span id="paper-value-{{ facet.key }}"></span>{% icon "chevron-down" %}
-        </button>
-        <div class="facet-popover" id="paper-options-{{ facet.key }}" role="group" aria-labelledby="paper-label-{{ facet.key }}" hidden>
-          <input type="search" class="facet-search" aria-label="搜索{{ facet.label }}选项" placeholder="搜索{{ facet.label }}…" hidden>
-          <div class="facet-options"></div><p class="facet-empty" hidden>没有匹配的选项</p>
-        </div>
-      </div>
+      {% include "ui/filter_facet.html" with prefix="paper" count_unit="篇" %}
       {% endfor %}
     </div>
     <div class="paper-filter-actions"><button type="submit" class="button primary">检索</button>{% if filters.q or filters.venue or filters.year or filters.topic %}<a href="{{ clear_url }}" class="clear-link">清除筛选</a>{% endif %}</div>

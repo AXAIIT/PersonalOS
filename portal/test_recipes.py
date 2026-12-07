@@ -51,6 +51,14 @@ class RecipeWorkflowTest(TestCase):
         record.refresh_from_db()
         self.assertIsNotNone(record.live)
 
+    def test_empty_catalogue_disables_facets_and_labels_food_input(self):
+        page = self.visitor.get("/recipes/")
+        self.assertContains(page, 'name="category" disabled')
+        self.assertContains(page, 'name="tag" disabled')
+        self.assertContains(page, "我有这些食材")
+        self.assertContains(page, "（用逗号或顿号分隔）")
+        self.assertContains(page, "暂无已发布的菜谱")
+
     def test_editor_search_servings_and_legacy(self):
         legacy_data = {"title": "旧版菜谱", "ingredients": "盐 适量", "steps": "试味", "servings": "两小碗"}
         legacy = write(uuid4(), "recipes", legacy_data, legacy_data, False, 0, "publish")

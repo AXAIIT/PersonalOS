@@ -1,0 +1,18 @@
+{% load ui_icons %}
+<div class="filter-facet" data-filter-facet>
+  <label id="{{ prefix }}-label-{{ facet.key }}" class="facet-label" for="{{ prefix }}-filter-{{ facet.key }}">{{ facet.label }}</label>
+  <select id="{{ prefix }}-filter-{{ facet.key }}" name="{{ facet.key }}"{% if not facet.options %} disabled{% endif %}>
+    <option value="">{{ facet.all }}</option>
+    {% for value,label,count in facet.options %}
+    <option value="{{ value }}"{% if count %} data-count="{{ count }}{% if count_unit %} {{ count_unit }}{% endif %}"{% endif %}{% if value == facet.value %} selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button type="button" class="facet-trigger" aria-expanded="false" aria-controls="{{ prefix }}-options-{{ facet.key }}"
+          aria-labelledby="{{ prefix }}-label-{{ facet.key }} {{ prefix }}-value-{{ facet.key }}" hidden>
+    <span id="{{ prefix }}-value-{{ facet.key }}"></span>{% icon "chevron-down" %}
+  </button>
+  <div class="facet-popover" id="{{ prefix }}-options-{{ facet.key }}" role="group" aria-labelledby="{{ prefix }}-label-{{ facet.key }}" hidden>
+    <input type="search" class="facet-search" aria-label="搜索{{ facet.label }}选项" placeholder="搜索{{ facet.label }}…" hidden>
+    <div class="facet-options"></div><p class="facet-empty" hidden>没有匹配的选项</p>
+  </div>
+</div>
