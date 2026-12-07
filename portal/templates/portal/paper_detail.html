@@ -46,7 +46,7 @@
           {% for section in guide_sections %}<li><a href="#{{ section.anchor }}">{{ section.label }}</a></li>{% endfor %}
           {% if item.files %}<li><a href="#paper-files">附件</a></li>{% endif %}
           {% if previous_paper or next_paper %}<li><a href="#paper-continuation">连续阅读</a></li>{% endif %}
-          {% if guide_related or related_papers %}<li><a href="#paper-related">同主题论文</a></li>{% endif %}
+          {% if related_papers %}<li><a href="#paper-related">同主题论文</a></li>{% endif %}
           {% if sources %}<li><a href="#paper-sources">来源链接</a></li>{% endif %}
         </ol></nav>
       </details>
@@ -120,11 +120,10 @@
     {% if next_paper %}<a href="{{ next_paper.reading_url }}" rel="next"><span>下一篇</span><strong>{{ next_paper.title }}</strong></a>{% endif %}
   </nav>
   {% endif %}
-  {% if guide_related or related_papers %}
+  {% if related_papers %}
   <section class="paper-related" id="paper-related" tabindex="-1" aria-labelledby="paper-related-title">
     <h2 id="paper-related-title">同主题论文</h2>
-    {% for html in guide_related %}<div class="paper-prose" data-paper-math>{{ html|paper_markup }}</div>{% endfor %}
-    {% if related_papers %}<ul>{% for paper in related_papers %}<li><a href="{{ paper.url }}">{{ paper.title }}</a></li>{% endfor %}</ul>{% endif %}
+    <ul>{% for paper in related_papers %}<li><a href="{{ paper.url }}">{{ paper.title }}</a></li>{% endfor %}</ul>
   </section>
   {% endif %}
   {% if sources %}

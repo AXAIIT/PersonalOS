@@ -45,11 +45,10 @@ def guide_targets(year):
     return targets
 
 
-def extract_nested_related(html):
+def without_nested_recommendations(html):
     if not any(label in html for label in RELATED_LABELS):
-        return html, []
+        return html
     fragment = BeautifulSoup(html, "html.parser")
-    related = []
     for heading in fragment.find_all(["h2", "h3"]):
         if heading.get_text(strip=True) not in RELATED_LABELS:
             continue
@@ -57,26 +56,30 @@ def extract_nested_related(html):
         for sibling in heading.find_next_siblings():
             if sibling.name not in {"ul", "ol"}:
                 break
-            related.append(str(sibling.extract()))
+            sibling.decompose()
         heading.decompose()
         if wrapper.name == "div" and not wrapper.find(True) and not wrapper.get_text(strip=True):
             wrapper.decompose()
-    return str(fragment), related
+    return str(fragment)
 
 
 def guide_reading_parts(guide):
-    intro, related = extract_nested_related(guide.intro)
+    intro = without_nested_recommendations(guide.intro)
     sections = []
     for section in guide.sections:
         if section["label"] in RELATED_LABELS:
-            related.append(section["html"])
+            # Archived Markdown may have examples after the generated recommendation list.
+            fragment = BeautifulSoup(section["html"], "html.parser")
+            trailing_code = "".join(str(block) for block in fragment.find_all("pre"))
+            if sections:
+                sections[-1]["html"] += trailing_code
+            else:
+                intro += trailing_code
         else:
-            html, nested = extract_nested_related(section["html"])
+            html = without_nested_recommendations(section["html"])
             if html.strip():
                 sections.append(dict(section, html=html))
-            related.extend(nested)
-    urls = {link["href"] for html in related for link in BeautifulSoup(html, "html.parser").find_all("a", href=True)}
-    return intro, sections, related, urls
+    return intro, sections
 
 
 def valid_guide_sections(sections):

@@ -301,9 +301,8 @@ class PaperTest(TestCase):
         self.assertNotContains(response, "PaperNotes 解读")
         self.assertIsNone(article.select_one('.paper-reader-contents a[href="#paper-pn-source"]'))
         self.assertIsNotNone(article.select_one(f'footer.paper-guide-credit a[href="{url}"]'))
-        self.assertEqual(article.select_one('#paper-related h2').get_text(), "同主题论文")
-        self.assertIn("同一领域的研究。", article.select_one("#paper-related").get_text())
-        self.assertEqual(article.select_one('.paper-reader-contents a[href="#paper-related"]').get_text(), "同主题论文")
+        self.assertIsNone(article.select_one('#paper-related, .paper-reader-contents a[href="#paper-related"]'))
+        self.assertNotContains(response, "同一领域的研究。")
         self.assertIsNone(article.select_one('#paper-sources, .paper-reader-contents a[href="#paper-sources"]'))
         self.assertContains(self.public.get("/papers/"), "有解读")
 
@@ -368,8 +367,9 @@ class PaperTest(TestCase):
         result = self.public.get(f"/papers/{record.pk}/")
         article = BeautifulSoup(result.content, "html.parser").select_one(".paper-reader-main")
         urls = [link["href"] for link in article.select(".paper-reading a[href], #paper-related a[href]")]
-        for href in ("https://example.org/native", "https://example.org/project", "https://example.org/related"):
+        for href in ("https://example.org/native", "https://example.org/project"):
             self.assertIn(href, urls)
+        self.assertNotIn("https://example.org/related", urls)
         for link in article.select(".paper-reading a[href], #paper-related a[href]"):
             self.assertEqual(link.get_text(), link["href"])
             self.assertEqual(link["target"], "_blank")
@@ -390,7 +390,7 @@ class PaperTest(TestCase):
         self.assertFalse(report["complete"])
         self.assertEqual(report["invalid_urls"], [url])
 
-    def test_reader_merges_nested_papernotes_recommendations_with_local_topics(self):
+    def test_reader_shows_only_local_recommendations_with_nested_papernotes_list(self):
         source_url = "https://papernotes.org/ICML2026/llm_efficiency/sample/"
         duplicate_url = "https://papernotes.org/ICML2026/llm_efficiency/duplicate/"
         source = "PaperNotes · 书目索引"
@@ -412,10 +412,11 @@ class PaperTest(TestCase):
         self.assertEqual(len(page.select('.paper-reader-contents a[href="#paper-related"]')), 1)
         self.assertIn("保留评分", page.select_one("#paper-pn-1").get_text())
         self.assertIn("保留尾注", page.select_one("#paper-pn-1").get_text())
-        self.assertEqual([a.get_text() for a in page.select("#paper-related a")],
-                         [duplicate_url, "Local recommendation"])
-        external = page.select_one("#paper-related a[target=_blank]")
-        self.assertEqual(external["href"], duplicate_url)
+        links = page.select("#paper-related a")
+        self.assertCountEqual([a.get_text() for a in links], ["Duplicate", "Local recommendation"])
+        self.assertTrue(all(a["href"].startswith("/papers/") and not a.has_attr("target") for a in links))
+        self.assertIsNone(page.select_one(f'a[href="{duplicate_url}"]'))
+        self.assertIsNotNone(page.select_one(f'.paper-guide-credit a[href="{source_url}"]'))
 
     def test_reader_recognizes_previously_imported_mermaid_and_preserves_code(self):
         url = "https://papernotes.org/CVPR2026/vision/diagrams/"

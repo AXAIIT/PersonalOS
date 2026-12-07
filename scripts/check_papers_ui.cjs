@@ -305,7 +305,10 @@ async function main() {
       ), ["同主题论文"]);
       assert.equal(await run('document.querySelectorAll(\'.paper-reader-contents a[href="#paper-related"]\').length'), 1);
       const labels = await run('[...document.querySelectorAll("#paper-related a")].map(a=>[a.textContent.trim(),a.getAttribute("href"),a.target])');
-      assert.ok(labels.some(([text, href, target]) => text === href && href.includes("clasp_self_speculative_decoding") && target === "_blank"));
+      assert.equal(labels.length, 5);
+      assert.ok(labels.every(([text, href, target]) => text && href.startsWith("/papers/") && !target));
+      assert.equal(await run('!!document.querySelector(\'.paper-reader-main a[href*="clasp_self_speculative_decoding"]\')'), false);
+      assert.ok(await run('!!document.querySelector(\'.paper-guide-credit a[href^="https://papernotes.org/"][target="_blank"]\')'));
       assert.ok(labels.some(([text, href]) => text.includes("When Does Divide and Conquer Work") && href.startsWith("/papers/")));
       await click('.paper-reader-contents a[href="#paper-related"]');
       assert.equal(await run("document.activeElement.id"), "paper-related");
