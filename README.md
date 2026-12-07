@@ -12,6 +12,14 @@ conda run -n PersonalOS --no-capture-output python -s manage.py import_papernote
 conda run -n PersonalOS --no-capture-output python -s manage.py import_papernotes '<快照目录>' --apply
 \`\`\`
 
+已发表的 PaperNotes 书目可补入独立的阅读解读。下载 PaperNotes 某个**固定提交**的源码 ZIP。可选的 `--html-cache` 读取来自中文站的公开详情页快照，每个文件命名为其规范网址的 SHA-256 加 `.html`。导入核对标题与来源，支持重复执行。解读随目标实例的资料备份，其他部署实例可以从同一快照导入。页面保留作者、来源和相同的非商业共享许可，第三方图片保留来源链接。[PaperNotes 源码](https://github.com/zhaoyang97/Paper-Notes) · [许可证](https://github.com/zhaoyang97/Paper-Notes/blob/main/LICENSE)
+
+```powershell
+$env:PERSONALOS_PROFILE = 'local'
+conda run -n PersonalOS --no-capture-output python -s manage.py import_papernotes_guides '<源码 ZIP>' --year 2026
+conda run -n PersonalOS --no-capture-output python -s manage.py import_papernotes_guides '<源码 ZIP>' --year 2026 --apply
+```
+
 ## 一键启动
 
 需要 Windows x64、Git 和 Miniforge 或其他 Conda 发行版。双击启动脚本，首次启动会按需要创建名为 `PersonalOS` 的 Conda 环境、安装锁定依赖、初始化 SQLite 和创建管理员。网站只监听本机回环地址。已有环境和依赖时可以离线启动。

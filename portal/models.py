@@ -30,6 +30,14 @@ class Revision(models.Model):
         constraints = [models.UniqueConstraint(fields=["record", "number"], name="one_revision_number")]
 
 
+class PaperNotesGuide(models.Model):
+    source_url = models.URLField(max_length=600, primary_key=True)
+    revision = models.CharField(max_length=40, blank=True)
+    source_digest = models.CharField(max_length=64)
+    intro = models.TextField(blank=True)
+    sections = models.JSONField(default=list)
+
+
 class Asset(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=240)

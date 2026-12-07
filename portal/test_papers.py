@@ -1,10 +1,12 @@
 import json
-from io import BytesIO
+from hashlib import sha256
+from io import BytesIO, StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
+from zipfile import ZipFile
 
 from bs4 import BeautifulSoup
 from django.contrib.auth import get_user_model
@@ -16,7 +18,7 @@ from PIL import Image
 import requests
 
 from .content import blob_path, write
-from .models import Asset, Change, Operation, Record, Revision
+from .models import Asset, Change, Operation, PaperNotesGuide, Record, Revision
 from .paper_metadata import lookup
 from .paper_seed import seed_papers
 from .papernotes import import_catalogue, load_catalogue
@@ -245,6 +247,46 @@ class PaperTest(TestCase):
         self.assertContains(article, "仅收录")
         self.assertNotContains(article, "查看原文")
         self.assertNotContains(article, "转载正文不得进入书目")
+
+    def test_licensed_papernotes_archive_and_site_guide_preserve_live_records(self):
+        url = "https://papernotes.org/CVPR2026/new_direction/sample/"
+        entry = {"title": "Sample Paper", "venue": "CVPR", "year": 2026,
+                 "reference_url": url, "metadata_source": "PaperNotes · 书目索引"}
+        import_catalogue([entry], apply=True)
+        record = Record.objects.get(title=entry["title"])
+        snapshot = self.root / "notes.zip"
+        root = "Paper-Notes-" + "a" * 40
+        with ZipFile(snapshot, "w") as archive:
+            archive.writestr(f"{root}/LICENSE", "Creative Commons Attribution-NonCommercial-ShareAlike 4.0\nzhaoyang97")
+            archive.writestr(f"{root}/docs/CVPR2026/previous_direction/sample.md",
+                             "# Sample Paper\n\n## 实验关键数据\n\n带公式 $x+1$ 的示例。\n\n| 项目 | 结果 |\n|---|---|\n| 测试 | 1 |\n")
+        call_command("import_papernotes_guides", snapshot, verbosity=0, stdout=StringIO())
+        self.assertFalse(PaperNotesGuide.objects.exists())
+        call_command("import_papernotes_guides", snapshot, "--apply", verbosity=0, stdout=StringIO())
+        guide = PaperNotesGuide.objects.get(pk=url)
+        self.assertEqual(guide.revision, "a" * 40)
+        self.assertIn("paper-table-scroll", guide.sections[0]["html"])
+        self.assertIn(r"\(x+1\)", guide.sections[0]["html"])
+        cached_file = self.root / (sha256(url.encode()).hexdigest() + ".html")
+        cached_file.write_text(f'<link rel="canonical" href="{url}"><article><h1>Sample Paper</h1>'
+                               '<h2>研究背景</h2><p onclick="bad()">新版详解</p><script>alert(1)</script>'
+                               '<img src="https://example.org/chart.jpg" alt="图示"><a href="javascript:bad()">危险链接</a>'
+                               '</article>', encoding="utf-8")
+        call_command("import_papernotes_guides", snapshot, "--html-cache", self.root, "--apply", verbosity=0, stdout=StringIO())
+        guide.refresh_from_db()
+        self.assertEqual(guide.revision, "")
+        self.assertIn("https://example.org/chart.jpg", guide.sections[0]["html"])
+        for unsafe in ("<img", "onclick=", "javascript:", "<script"):
+            self.assertNotIn(unsafe, guide.sections[0]["html"])
+        record.refresh_from_db()
+        self.assertEqual(record.version, 1)
+        self.assertEqual(Revision.objects.count(), 1)
+        self.assertEqual(Change.objects.count(), 1)
+        self.assertEqual(Operation.objects.count(), 0)
+        response = self.public.get(f"/papers/{record.pk}/")
+        for label in ("有解读", "新版详解", "zhaoyang97", "CC BY-NC-SA 4.0", "#paper-pn-1"):
+            self.assertContains(response, label)
+        self.assertContains(self.public.get("/papers/"), "有解读")
 
     def test_admin_paginates_imported_papers_and_preserves_filter(self):
         items = [{"title": f"Bulk Paper {number:02d}", "venue": "ICLR", "year": 2026,

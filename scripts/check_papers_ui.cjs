@@ -180,8 +180,8 @@ async function main() {
         const openPanels = await run('[...document.querySelectorAll("[data-reader-panel]")].map(panel=>panel.open)');
         assert.deepEqual(openPanels, [width === 1440, width === 1440]);
         if (width === 1440) {
-          const columns = await run('[".paper-reader-scope", ".paper-reading", ".paper-reader-contents"].map(s=>document.querySelector(s).getBoundingClientRect().left)');
-          assert.ok(columns[0] < columns[1] && columns[1] < columns[2]);
+          const columns = await run('[".paper-back", ".paper-reader-scope", ".paper-reading", ".paper-reader-contents"].map(s=>document.querySelector(s).getBoundingClientRect().left)');
+          assert.ok(Math.abs(columns[0] - columns[1]) < 2 && columns[1] < columns[2] && columns[2] < columns[3]);
           assert.equal(await run('getComputedStyle(document.querySelector(".paper-reader-contents")).position'), "sticky");
           await shot("论文详情-桌面-" + mode);
         }
@@ -218,6 +218,32 @@ async function main() {
       assert.equal(await run(select('.paper-scope-papers [aria-current="page"]') + ".pathname"), await run("location.pathname"));
       assert.match(await run(select(".paper-back") + ".search"), /(?:^|[?&])venue=AAAI/);
     }
+    await viewport(2560, 1240);
+    await navigate("/papers/?q=dynamic+visual+slam+using+a+general+3d+prior&venue=CVPR&year=2026");
+    if (await run('!!document.querySelector(".paper-list h3 a")')) {
+      await click(".paper-list h3 a");
+      await waitSelector(".paper-reading");
+      if (await run('!!document.querySelector(".papernotes-reading")')) {
+        assert.equal(await run(select(".paper-reading .paper-badge") + ".textContent"), "有解读");
+        assert.match(await run(select(".paper-guide-credit") + ".textContent"), /zhaoyang97[\s\S]+CC BY-NC-SA 4\.0/);
+        await waitSelector(".papernotes-reading .katex");
+        assert.ok(await run('document.querySelectorAll(".papernotes-reading table").length >= 2'));
+        const bounds = await run('[".paper-back", ".paper-reader-scope"].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.left,r.top,r.bottom]})');
+        assert.ok(Math.abs(bounds[0][0] - bounds[1][0]) < 2 && bounds[0][2] < bounds[1][1]);
+        await widthCheck(2560);
+        await shot("PaperNotes-详情-2560-暗色");
+        await theme("light");
+        await shot("PaperNotes-详情-2560-浅色");
+        await click('.paper-reader-contents a[href="#paper-pn-3"]');
+        assert.equal(await run("document.activeElement.id"), "paper-pn-3");
+        await viewport(390, 850);
+        await widthCheck(390);
+        await run(select("#paper-pn-source") + ".scrollIntoView()");
+        await shot("PaperNotes-详情-手机");
+        await theme("dark");
+      }
+    }
+    await viewport(1440, 850);
     await navigate("/papers/?venue=AAAI&year=2026");
     const entryCount = () => run('document.querySelectorAll(".paper-list > li").length');
     if (await entryCount() === 24 && await run('!!document.querySelector("[data-paper-next]")')) {
@@ -339,7 +365,7 @@ async function main() {
     await click('form[action$="/unpublish/"] button');
     await waitFor(async () => (await fetch(new URL("/papers/" + id + "/", origin))).status === 404, "撤回后的匿名详情");
     assert.deepEqual(errors.map(error => error.text), []);
-    console.log("PASS: paper feed, retry and return anchor, public/admin back-to-top, tab reset, detail navigation, 5 widths, both themes, local math/figures, live metadata, editor and publication.");
+    console.log("PASS: paper feed, return alignment, heading anchors, PaperNotes sample when installed, public/admin back-to-top, 5 standard widths, both themes, local math/figures, live metadata, editor and publication.");
   } finally {
     socket?.close();
     chrome.kill();

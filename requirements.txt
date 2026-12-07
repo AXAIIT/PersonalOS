@@ -1,6 +1,8 @@
 Django==5.2.19
 Wagtail==7.4.4
 beautifulsoup4==4.15.0
+markdown-it-py==4.3.0
+mdit-py-plugins==0.7.0
 Pillow==13.0.0
 requests==2.34.2
 waitress==3.0.2

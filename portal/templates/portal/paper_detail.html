@@ -5,7 +5,7 @@
 {% block page_assets %}
 <link rel="stylesheet" href="{% static 'portal/papers.css' %}">
 <script defer src="{% static 'portal/paper-reader.js' %}"></script>
-{% if sections %}
+{% if sections or external_guide %}
 <link rel="stylesheet" href="{% static 'vendor/katex/katex.min.css' %}">
 <script defer src="{% static 'vendor/katex/katex.min.js' %}"></script>
 <script defer src="{% static 'vendor/katex/auto-render.min.js' %}"></script>
@@ -14,9 +14,9 @@
 {% endblock %}
 {% block content %}
 <div class="paper-shell paper-detail theme-papers">
-  {% if not preview %}<a class="paper-back" href="{{ back_url }}">{% icon "chevron-down" %} 返回论文列表</a>{% endif %}
   {% if preview %}<p class="preview-info">草稿预览 · {{ profile_label }}</p>{% endif %}
-  <div class="paper-reader{% if reading_scope %} has-scope{% endif %}">
+  <div class="paper-reader{% if reading_scope %} has-scope{% endif %}{% if not preview %} has-back{% endif %}">
+    {% if not preview %}<a class="paper-back" href="{{ back_url }}">{% icon "chevron-down" %} 返回论文列表</a>{% endif %}
     {% if reading_scope %}
     <aside class="paper-reader-scope" aria-label="同组论文导览">
       <details data-reader-panel>
@@ -43,6 +43,10 @@
           <li><a href="#paper-info">论文信息</a></li>
           {% if item.source_url or item.pdf_url or item.code_url or item.data_url or item.reference_url %}<li><a href="#paper-sources">来源链接</a></li>{% endif %}
           {% for section in sections %}<li><a href="#paper-{{ section.key }}">{{ section.label }}</a></li>{% endfor %}
+          {% if external_guide %}
+          <li class="paper-guide-toc"><a href="#paper-pn-source">PaperNotes 解读</a></li>
+          {% for section in external_guide.sections %}<li><a href="#{{ section.anchor }}">{{ section.label }}</a></li>{% endfor %}
+          {% endif %}
           {% if item.files %}<li><a href="#paper-files">附件</a></li>{% endif %}
           {% if previous_paper or next_paper %}<li><a href="#paper-continuation">连续阅读</a></li>{% endif %}
           {% if related_papers %}<li><a href="#paper-related">同主题论文</a></li>{% endif %}
@@ -72,7 +76,7 @@
       {% if item.source_url or item.pdf_url or item.code_url or item.data_url or item.reference_url %}
       <nav class="paper-sources" id="paper-sources" tabindex="-1" aria-label="论文来源">
         {% if item.source_url %}<a class="button primary" href="{{ item.source_url }}" rel="noopener noreferrer">查看原文 {% icon "external-link" %}</a>{% endif %}
-        {% if item.reference_url %}<a class="button{% if not item.source_url %} primary{% endif %}" href="{{ item.reference_url }}" rel="noopener noreferrer">{% if item.papernotes_guide %}在 PaperNotes 阅读解读{% else %}查看参考条目{% endif %} {% icon "external-link" %}</a>{% endif %}
+        {% if item.reference_url %}<a class="button{% if not item.source_url %} primary{% endif %}" href="{{ item.reference_url }}" rel="noopener noreferrer">{% if external_guide %}查看 PaperNotes 原文{% elif item.papernotes_guide %}在 PaperNotes 阅读解读{% else %}查看参考条目{% endif %} {% icon "external-link" %}</a>{% endif %}
         {% if item.pdf_url %}<a class="button" href="{{ item.pdf_url }}" rel="noopener noreferrer">PDF</a>{% endif %}
         {% if item.code_url %}<a class="button" href="{{ item.code_url }}" rel="noopener noreferrer">代码</a>{% endif %}
         {% if item.data_url %}<a class="button" href="{{ item.data_url }}" rel="noopener noreferrer">数据</a>{% endif %}
@@ -106,6 +110,24 @@
       </section>
       {% endfor %}
     </div>
+    {% endif %}
+    {% if external_guide %}
+    <section class="paper-article papernotes-reading" data-paper-math id="paper-pn-source" tabindex="-1" aria-labelledby="paper-pn-title">
+      <h2 id="paper-pn-title">PaperNotes 解读</h2>
+      <p class="paper-guide-credit">
+        作者 <a href="https://github.com/zhaoyang97">zhaoyang97 / AI Paper Notes</a> · <a href="{{ external_guide.source_url }}">来源页面</a> ·
+        <a href="{{ guide_license }}" rel="license">CC BY-NC-SA 4.0</a>
+        {% if external_guide.revision %} · <a href="https://github.com/zhaoyang97/Paper-Notes/tree/{{ external_guide.revision }}">源码版本</a>{% endif %}
+        <span>按 PersonalOS 版式呈现，图片保留来源链接。</span>
+      </p>
+      {% if external_guide.intro %}<div class="paper-prose">{{ external_guide.intro|safe }}</div>{% endif %}
+      {% for section in external_guide.sections %}
+      <section class="paper-reading-section" id="{{ section.anchor }}" tabindex="-1" aria-labelledby="{{ section.anchor }}-title">
+        <h2 id="{{ section.anchor }}-title">{{ section.label }}</h2>
+        <div class="paper-prose">{{ section.html|safe }}</div>
+      </section>
+      {% endfor %}
+    </section>
     {% endif %}
     {% if item.files %}
     <section class="paper-reading-section" id="paper-files" tabindex="-1"><h2>附件</h2><ul class="download-list">

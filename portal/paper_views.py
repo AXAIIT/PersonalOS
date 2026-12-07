@@ -9,8 +9,9 @@ from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_safe
 
 from .content import blob_path
-from .models import Asset, Change
+from .models import Asset, Change, PaperNotesGuide
 from .paper_data import SECTIONS, folded
+from .papernotes_guides import SITE_LICENSE, guide_reference
 from .public import card, get_module, public_records
 
 
@@ -112,7 +113,10 @@ def index(request):
     path = module.url
     selected = matching_order(items, state)
     page = Paginator(selected, PAGE_SIZE).get_page(request.GET.get("page"))
-    page.object_list = [dict(item, reading_url=link(item["url"], state, page=page.number))
+    references = [url for item in page.object_list if (url := guide_reference(item))]
+    guided = set(PaperNotesGuide.objects.filter(source_url__in=references).values_list("source_url", flat=True))
+    page.object_list = [dict(item, reading_url=link(item["url"], state, page=page.number),
+                             has_guide=item["has_guide"] or item.get("reference_url") in guided)
                         for item in page.object_list]
     batch = {
         "page": page,
@@ -163,8 +167,11 @@ def index(request):
 
 def detail_context(record, data, module, *, preview=False):
     item = paper_card(record, data)
-    item["papernotes_guide"] = (item.get("metadata_source") == "PaperNotes · 书目索引"
-                               and (item.get("reference_url") or "").startswith("https://papernotes.org/"))
+    reference = guide_reference(item)
+    item["papernotes_guide"] = bool(reference)
+    external_guide = PaperNotesGuide.objects.filter(pk=reference).first() if reference else None
+    if external_guide:
+        item["has_guide"] = True
     figures = item.get("figures", [])
     files = item.get("files", [])
     keys = set(files) | {figure["asset"] for figure in figures}
@@ -175,6 +182,7 @@ def detail_context(record, data, module, *, preview=False):
     sections = [{"key": key, "label": label, "text": item.get(key, "")} for key, label in SECTIONS
                 if item.get(key) or (key == "method" and figures) or (key == "evidence" and item.get("analysis"))]
     return {"item": item, "module": module, "active": "papers", "sections": sections,
+            "external_guide": external_guide, "guide_license": SITE_LICENSE,
             "preview": preview, "back_url": module.url}
 
 

@@ -149,13 +149,15 @@
 @media (min-width: 76rem) {
   .paper-reader {
     grid-template-columns: minmax(0, 54rem) minmax(8.2rem, .25fr);
-    column-gap: clamp(1rem, 2.1vw, 2.4rem); justify-content: center;
+    column-gap: clamp(1rem, 2.1vw, 2.4rem); row-gap: .9rem; justify-content: center;
   }
   .paper-reader.has-scope { grid-template-columns: minmax(10.5rem, .32fr) minmax(0, 54rem) minmax(8.2rem, .24fr); }
   .paper-reader-main { grid-column: 1; grid-row: 1; }
   .has-scope .paper-reader-main { grid-column: 2; }
   .paper-reader-contents { grid-column: -2; grid-row: 1; }
   .paper-reader-scope { grid-column: 1; grid-row: 1; }
+  .paper-reader > .paper-back { grid-column: 1; grid-row: 1; }
+  .paper-reader.has-back > :is(.paper-reader-main, .paper-reader-contents, .paper-reader-scope) { grid-row: 2; }
   .paper-reader-scope, .paper-reader-contents {
     position: sticky; inset-block-start: 1.15rem; max-height: calc(100vh - 2.3rem); overflow-y: auto;
     scrollbar-width: thin;
@@ -174,6 +176,19 @@
 .paper-reading-section h3 { font-size: 1.02rem; margin-top: .85rem; }
 .paper-prose { max-inline-size: 75ch; line-height: 1.77; }
 .paper-prose p + p { margin-top: .65rem; }
+.paper-guide-toc { margin-block: .55rem .15rem; }
+.paper-guide-toc a { color: var(--ink); font-weight: 650; }
+.papernotes-reading { margin-top: 1.5rem; }
+.papernotes-reading a { color: var(--link); text-decoration: underline; text-underline-offset: .18em; }
+.paper-guide-credit { margin-block: .45rem .9rem; color: var(--muted); font-size: .85rem; }
+.paper-guide-credit span { display: block; }
+.papernotes-reading .paper-prose > * + * { margin-top: .68rem; }
+.papernotes-reading .paper-prose :is(ul, ol) { padding-inline-start: 1.4rem; }
+.papernotes-reading .paper-prose :is(h3, h4, h5, h6) { margin-block: 1.2rem .35rem; }
+.papernotes-reading .paper-prose pre { padding: .75rem; max-width: 100%; overflow-x: auto; background: var(--code); border-radius: .55rem; }
+.papernotes-reading .paper-prose table { border-collapse: collapse; font-size: .88rem; }
+.papernotes-reading .paper-prose :is(th, td) { min-width: 5rem; padding: .45rem .55rem; border: 1px solid var(--line); text-align: start; }
+.papernotes-reading .paper-prose th { background: var(--tint); }
 .paper-figure { margin: .85rem 0 0; }
 .paper-figure img { display: block; max-width: 100%; max-height: 32rem; height: auto; border: 1px solid var(--line); border-radius: .65rem; }
 .paper-figure figcaption { color: var(--muted); font-size: .88rem; margin-top: .3rem; }
