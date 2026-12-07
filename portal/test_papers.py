@@ -300,9 +300,10 @@ class PaperTest(TestCase):
         article = BeautifulSoup(response.content, "html.parser")
         self.assertNotContains(response, "PaperNotes 解读")
         self.assertIsNone(article.select_one('.paper-reader-contents a[href="#paper-pn-source"]'))
-        self.assertIsNotNone(article.select_one(f'#paper-pn-2 + footer.paper-guide-credit a[href="{url}"]'))
-        self.assertEqual(article.select_one('#paper-pn-2 h2').get_text(), "同主题论文")
-        self.assertEqual(article.select_one('.paper-reader-contents a[href="#paper-pn-2"]').get_text(), "同主题论文")
+        self.assertIsNotNone(article.select_one(f'footer.paper-guide-credit a[href="{url}"]'))
+        self.assertEqual(article.select_one('#paper-related h2').get_text(), "同主题论文")
+        self.assertIn("同一领域的研究。", article.select_one("#paper-related").get_text())
+        self.assertEqual(article.select_one('.paper-reader-contents a[href="#paper-related"]').get_text(), "同主题论文")
         self.assertIsNone(article.select_one('#paper-sources, .paper-reader-contents a[href="#paper-sources"]'))
         self.assertContains(self.public.get("/papers/"), "有解读")
 
@@ -365,11 +366,11 @@ class PaperTest(TestCase):
         PaperNotesGuide.objects.create(source_url=url, source_digest="1" * 64, **guide)
         record = Record.objects.get(title="Render")
         result = self.public.get(f"/papers/{record.pk}/")
-        article = BeautifulSoup(result.content, "html.parser").select_one(".paper-reading")
-        urls = [link["href"] for link in article.select("a[href]")]
+        article = BeautifulSoup(result.content, "html.parser").select_one(".paper-reader-main")
+        urls = [link["href"] for link in article.select(".paper-reading a[href], #paper-related a[href]")]
         for href in ("https://example.org/native", "https://example.org/project", "https://example.org/related"):
             self.assertIn(href, urls)
-        for link in article.select("a[href]"):
+        for link in article.select(".paper-reading a[href], #paper-related a[href]"):
             self.assertEqual(link.get_text(), link["href"])
             self.assertEqual(link["target"], "_blank")
             self.assertIn("noopener", link["rel"])
@@ -388,6 +389,33 @@ class PaperTest(TestCase):
         report = json.loads(output.getvalue())
         self.assertFalse(report["complete"])
         self.assertEqual(report["invalid_urls"], [url])
+
+    def test_reader_merges_nested_papernotes_recommendations_with_local_topics(self):
+        source_url = "https://papernotes.org/ICML2026/llm_efficiency/sample/"
+        duplicate_url = "https://papernotes.org/ICML2026/llm_efficiency/duplicate/"
+        source = "PaperNotes · 书目索引"
+        common = {"venue": "ICML", "year": 2026, "topics": ["LLM 效率"], "metadata_source": source}
+        import_catalogue([
+            dict(common, title="Sample", reference_url=source_url),
+            dict(common, title="Duplicate", reference_url=duplicate_url),
+            dict(common, title="Local recommendation", reference_url="https://papernotes.org/ICML2026/llm_efficiency/local/"),
+        ], apply=True)
+        PaperNotesGuide.objects.create(
+            source_url=source_url, source_digest="1" * 64,
+            sections=[{"anchor": "paper-pn-1", "label": "评分", "html":
+                       '<ul><li>保留评分</li></ul><div><h2>相关论文</h2><ul>'
+                       f'<li><a href="{duplicate_url}">源站论文</a></li></ul></div><p>保留尾注</p>'}],
+        )
+        record = Record.objects.get(title="Sample")
+        page = BeautifulSoup(self.public.get(f"/papers/{record.pk}/").content, "html.parser")
+        self.assertEqual([h.get_text() for h in page.select("h2")], ["评分", "同主题论文"])
+        self.assertEqual(len(page.select('.paper-reader-contents a[href="#paper-related"]')), 1)
+        self.assertIn("保留评分", page.select_one("#paper-pn-1").get_text())
+        self.assertIn("保留尾注", page.select_one("#paper-pn-1").get_text())
+        self.assertEqual([a.get_text() for a in page.select("#paper-related a")],
+                         [duplicate_url, "Local recommendation"])
+        external = page.select_one("#paper-related a[target=_blank]")
+        self.assertEqual(external["href"], duplicate_url)
 
     def test_reader_recognizes_previously_imported_mermaid_and_preserves_code(self):
         url = "https://papernotes.org/CVPR2026/vision/diagrams/"

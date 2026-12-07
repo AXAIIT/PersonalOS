@@ -296,6 +296,30 @@ async function main() {
       }
     }
     await viewport(1440, 850);
+    await navigate("/papers/?q=skip+a+layer+or+loop+it");
+    if (await run('!!document.querySelector(".paper-list h3 a")')) {
+      await click(".paper-list h3 a");
+      await waitSelector("#paper-related");
+      assert.deepEqual(await run(
+        '[...document.querySelectorAll(".paper-reader-main h2")].map(h=>h.textContent.trim()).filter(s=>["相关论文","同主题论文"].includes(s))'
+      ), ["同主题论文"]);
+      assert.equal(await run('document.querySelectorAll(\'.paper-reader-contents a[href="#paper-related"]\').length'), 1);
+      const labels = await run('[...document.querySelectorAll("#paper-related a")].map(a=>[a.textContent.trim(),a.getAttribute("href"),a.target])');
+      assert.ok(labels.some(([text, href, target]) => text === href && href.includes("clasp_self_speculative_decoding") && target === "_blank"));
+      assert.ok(labels.some(([text, href]) => text.includes("When Does Divide and Conquer Work") && href.startsWith("/papers/")));
+      await click('.paper-reader-contents a[href="#paper-related"]');
+      assert.equal(await run("document.activeElement.id"), "paper-related");
+      await widthCheck(1440);
+      await shot("同主题论文-桌面");
+      for (const width of [390, 320]) {
+        await viewport(width, 850);
+        await widthCheck(width);
+        assert.ok(await run('document.querySelector("#paper-related").scrollWidth <= document.querySelector("#paper-related").clientWidth+1'));
+      }
+      await run(select("#paper-related") + '.scrollIntoView({block:"start"})');
+      await shot("同主题论文-手机");
+      await viewport(1440, 850);
+    }
     await navigate("/papers/?venue=AAAI&year=2026");
     const entryCount = () => run('document.querySelectorAll(".paper-list > li").length');
     if (await entryCount() === 24 && await run('!!document.querySelector("[data-feed-next]")')) {

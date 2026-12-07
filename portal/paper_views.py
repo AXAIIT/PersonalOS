@@ -11,7 +11,7 @@ from django.views.decorators.http import require_safe
 from .content import blob_path
 from .models import Asset, Change, PaperNotesGuide
 from .paper_data import SECTIONS, folded
-from .papernotes_guides import SITE_LICENSE, guide_reference
+from .papernotes_guides import SITE_LICENSE, guide_reading_parts, guide_reference
 from .public import card, get_module, public_records
 
 
@@ -171,8 +171,9 @@ def detail_context(record, data, module, *, preview=False):
     external_guide = PaperNotesGuide.objects.filter(pk=reference).first() if reference else None
     if external_guide:
         item["has_guide"] = True
-    guide_sections = [dict(section, label="同主题论文") if section["label"] == "相关论文" else section
-                      for section in external_guide.sections] if external_guide else []
+    guide_intro, guide_sections, guide_related, guide_related_urls = (
+        guide_reading_parts(external_guide) if external_guide else ("", [], [], set())
+    )
     source_labels = {"source_url": "论文原文", "pdf_url": "PDF", "code_url": "代码", "data_url": "数据"}
     if not external_guide:
         source_labels["reference_url"] = "来源页面" if reference else "参考条目"
@@ -187,7 +188,8 @@ def detail_context(record, data, module, *, preview=False):
     sections = [{"key": key, "label": label, "text": item.get(key, "")} for key, label in SECTIONS
                 if item.get(key) or (key == "method" and figures) or (key == "evidence" and item.get("analysis"))]
     return {"item": item, "module": module, "active": "papers", "sections": sections, "sources": sources,
-            "external_guide": external_guide, "guide_sections": guide_sections, "guide_license": SITE_LICENSE,
+            "external_guide": external_guide, "guide_intro": guide_intro, "guide_sections": guide_sections,
+            "guide_related": guide_related, "guide_related_urls": guide_related_urls, "guide_license": SITE_LICENSE,
             "preview": preview, "back_url": module.url}
 
 
@@ -245,9 +247,11 @@ def detail(request, key):
             context["next_paper"] = dict(following, reading_url=link(following["url"], state,
                                                                      page=(offset + 1) // PAGE_SIZE + 1))
     topics = {folded(topic) for topic in record.live.get("topics", [])}
-    if not any(section["label"] == "同主题论文" for section in context["guide_sections"]):
-        context["related_papers"] = [item for item in items if item["id"] != key
-                                     and topics.intersection(folded(topic) for topic in item.get("topics", []))][:5]
+    context["related_papers"] = [paper for paper in items if paper["id"] != key
+                                 and topics.intersection(folded(topic) for topic in paper.get("topics", []))
+                                 and context["guide_related_urls"].isdisjoint(
+                                     (paper.get("reference_url"), paper.get("source_url"))
+                                 )][:5]
     context["reading_scope"] = reading_scope(items, context["item"], module.url, state)
     context["back_url"] = link(module.url, state, page=position)
     if position:

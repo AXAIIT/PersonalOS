@@ -21,6 +21,7 @@ LIBRARY_SOURCE = "PaperNotes · 书目索引"
 SITE_LICENSE = "https://creativecommons.org/licenses/by-nc-sa/4.0/"
 FORMAT_VERSION = b"papernotes-guide-1"
 MAX_NOTE_BYTES = 2_000_000
+RELATED_LABELS = {"相关论文", "同主题论文"}
 DOC_PATH = re.compile(r"([A-Za-z]+\d{4})/([\w.-]+)/([\w.-]+)/\Z")
 FRONT_MATTER = re.compile(r"\A---\s*\n.*?\n---[ \t]*\n", re.DOTALL)
 HTML_TAGS = set("p br ul ol li b strong em i u s del sub sup blockquote pre code h1 h2 h3 h4 h5 h6 a span div table thead tbody tfoot tr th td caption hr details summary dl dt dd".split())
@@ -42,6 +43,40 @@ def guide_targets(year):
         if url and data.get("year") == year:
             targets[url] = data["title"]
     return targets
+
+
+def extract_nested_related(html):
+    if not any(label in html for label in RELATED_LABELS):
+        return html, []
+    fragment = BeautifulSoup(html, "html.parser")
+    related = []
+    for heading in fragment.find_all(["h2", "h3"]):
+        if heading.get_text(strip=True) not in RELATED_LABELS:
+            continue
+        wrapper = heading.parent
+        for sibling in heading.find_next_siblings():
+            if sibling.name not in {"ul", "ol"}:
+                break
+            related.append(str(sibling.extract()))
+        heading.decompose()
+        if wrapper.name == "div" and not wrapper.find(True) and not wrapper.get_text(strip=True):
+            wrapper.decompose()
+    return str(fragment), related
+
+
+def guide_reading_parts(guide):
+    intro, related = extract_nested_related(guide.intro)
+    sections = []
+    for section in guide.sections:
+        if section["label"] in RELATED_LABELS:
+            related.append(section["html"])
+        else:
+            html, nested = extract_nested_related(section["html"])
+            if html.strip():
+                sections.append(dict(section, html=html))
+            related.extend(nested)
+    urls = {link["href"] for html in related for link in BeautifulSoup(html, "html.parser").find_all("a", href=True)}
+    return intro, sections, related, urls
 
 
 def valid_guide_sections(sections):
