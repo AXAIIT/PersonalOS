@@ -42,10 +42,7 @@
         <nav aria-label="本页章节"><ol>
           <li><a href="#paper-info">论文信息</a></li>
           {% for section in sections %}<li><a href="#paper-{{ section.key }}">{{ section.label }}</a></li>{% endfor %}
-          {% if external_guide %}
-          <li class="paper-guide-toc"><a href="#paper-pn-source">PaperNotes 解读</a></li>
-          {% for section in external_guide.sections %}<li><a href="#{{ section.anchor }}">{{ section.label }}</a></li>{% endfor %}
-          {% endif %}
+          {% for section in guide_sections %}<li><a href="#{{ section.anchor }}">{{ section.label }}</a></li>{% endfor %}
           {% if item.files %}<li><a href="#paper-files">附件</a></li>{% endif %}
           {% if previous_paper or next_paper %}<li><a href="#paper-continuation">连续阅读</a></li>{% endif %}
           {% if related_papers %}<li><a href="#paper-related">同主题论文</a></li>{% endif %}
@@ -93,21 +90,20 @@
     </div>
     {% endif %}
     {% if external_guide %}
-    <section class="paper-article papernotes-reading" data-paper-math id="paper-pn-source" tabindex="-1" aria-labelledby="paper-pn-title">
-      <h2 id="paper-pn-title">PaperNotes 解读</h2>
-      <p class="paper-guide-credit">
-        作者 <a href="https://github.com/zhaoyang97">zhaoyang97 / AI Paper Notes</a> · <a href="{{ external_guide.source_url }}">来源页面</a> ·
-        <a href="{{ guide_license }}" rel="license">CC BY-NC-SA 4.0</a>
-        {% if external_guide.revision %} · <a href="https://github.com/zhaoyang97/Paper-Notes/tree/{{ external_guide.revision }}">源码版本</a>{% endif %}
-        <span>按 PersonalOS 版式呈现，图片保留来源链接。</span>
-      </p>
+    <section class="paper-article papernotes-reading" data-paper-math id="paper-pn-source" tabindex="-1" aria-label="论文解读">
       {% if external_guide.intro %}<div class="paper-prose">{{ external_guide.intro|safe }}</div>{% endif %}
-      {% for section in external_guide.sections %}
+      {% for section in guide_sections %}
       <section class="paper-reading-section" id="{{ section.anchor }}" tabindex="-1" aria-labelledby="{{ section.anchor }}-title">
         <h2 id="{{ section.anchor }}-title">{{ section.label }}</h2>
         <div class="paper-prose">{{ section.html|safe }}</div>
       </section>
       {% endfor %}
+      <footer class="paper-guide-credit">
+        作者 <a href="https://github.com/zhaoyang97">zhaoyang97 / AI Paper Notes</a> · <a href="{{ external_guide.origin_url|default:external_guide.source_url }}">来源页面</a> ·
+        <a href="{{ guide_license }}" rel="license">CC BY-NC-SA 4.0</a>
+        {% if external_guide.revision %} · <a href="https://github.com/zhaoyang97/Paper-Notes/tree/{{ external_guide.revision }}">源码版本</a>{% endif %}
+        <span>按 PersonalOS 版式呈现，图片保留来源链接。</span>
+      </footer>
     </section>
     {% endif %}
     {% if item.files %}

@@ -186,9 +186,8 @@
   }
 
   document.querySelectorAll("[data-rich-field]").forEach(enableEditor);
-  document.querySelectorAll("form[data-confirm]").forEach(form => {
-    form.addEventListener("submit", event => {
-      if (!window.confirm(form.dataset.confirm)) event.preventDefault();
-    });
+  document.addEventListener("submit", event => {
+    const {confirm} = event.target.dataset;
+    if (confirm && !window.confirm(confirm)) event.preventDefault();
   });
 })();

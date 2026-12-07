@@ -32,6 +32,7 @@ class Revision(models.Model):
 
 class PaperNotesGuide(models.Model):
     source_url = models.URLField(max_length=600, primary_key=True)
+    origin_url = models.URLField(max_length=600, blank=True)
     revision = models.CharField(max_length=40, blank=True)
     source_digest = models.CharField(max_length=64)
     intro = models.TextField(blank=True)

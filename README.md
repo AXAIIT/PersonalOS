@@ -20,6 +20,8 @@ conda run -n PersonalOS --no-capture-output python -s manage.py import_papernote
 conda run -n PersonalOS --no-capture-output python -s manage.py import_papernotes_guides '<源码 ZIP>' --year 2026 --apply
 ```
 
+若 PaperNotes 现行网页版比固定源码快照更新，可运行 `python manage.py backfill_papernotes_guides --year 2026 --report <核查结果.json>`，核对仍缺解读的已发布书目。在目标实例加 `--apply` 后，命令按源站抓取间隔获取正文，并核验规范地址、标题和章节。写入逐篇生效。重跑会跳过已经导入的正文，逐篇结果保存在报告同名的 `.jsonl` 文件。
+
 ## 一键启动
 
 需要 Windows x64、Git 和 Miniforge 或其他 Conda 发行版。双击启动脚本，首次启动会按需要创建名为 `PersonalOS` 的 Conda 环境、安装锁定依赖、初始化 SQLite 和创建管理员。网站只监听本机回环地址。已有环境和依赖时可以离线启动。

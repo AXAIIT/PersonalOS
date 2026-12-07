@@ -12,19 +12,7 @@
     {% if q or category %}<a class="clear-link" href="{{ module.url }}">清除筛选</a>{% endif %}
   </form>
   {% if items %}
-    <ul class="entry-list">
-    {% for item in items %}
-      <li><a class="entry-row" href="{{ item.url }}">
-        <span class="entry-copy">
-          {% if item.category %}<span class="entry-category">{{ item.category }}</span>{% endif %}
-          <strong>{{ item.title }}</strong>
-          {% if item.summary %}<span class="entry-summary">{{ item.summary }}</span>{% endif %}
-          {% if item.tags %}<span class="entry-tags">{{ item.tags }}</span>{% endif %}
-        </span>
-        {% if item.updated %}<time>{{ item.updated|date:"Y.m.d"|default:item.updated }}</time>{% endif %}
-      </a></li>
-    {% endfor %}
-    </ul>
+{% include "portal/listing_batch.html" %}
   {% elif q or category %}
     <div class="empty-box">{% icon "search" %}<p>没有找到匹配的内容</p><a href="{{ module.url }}">查看全部{{ module.title }}</a></div>
   {% else %}

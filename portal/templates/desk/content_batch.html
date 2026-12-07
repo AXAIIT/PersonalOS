@@ -1,0 +1,12 @@
+<div data-feed>
+{% if previous_url %}<a class="continuous-previous" href="{{ previous_url }}" rel="prev">浏览上一批</a>{% endif %}
+<div class="panel table-scroll"><table class="data-table"><thead><tr><th>标题</th><th>类型</th><th>公开状态</th><th>最后编辑</th></tr></thead><tbody data-feed-items>
+{% for row in rows %}<tr id="content-{{ row.id }}">
+  <td class="title-cell"><a href="/admin/edit/{{ row.id }}/">{% firstof row.title row.draft.title %}</a></td>
+  <td>{% for item in kinds %}{% if item.key == row.kind %}{{ item.title }}{% endif %}{% endfor %}</td>
+  <td>{% if row.deleted %}<span class="pill muted">已删除</span>{% elif row.live %}<span class="pill">已有公开版本</span>{% else %}<span class="pill muted">仅草稿</span>{% endif %}</td>
+  <td class="nowrap"><time>{{ row.updated|date:"Y-m-d H:i" }}</time></td>
+</tr>{% endfor %}
+</tbody></table></div>
+{% include "ui/feed_footer.html" %}
+</div>

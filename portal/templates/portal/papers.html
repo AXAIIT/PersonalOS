@@ -3,14 +3,14 @@
 {% block title %}{{ module.title }}{% endblock %}
 {% block crumbs %}<span aria-current="page">{{ module.title }}</span>{% endblock %}
 {% block page_assets %}<link rel="stylesheet" href="{% static 'portal/papers.css' %}">
-<script defer src="{% static 'portal/paper-filters.js' %}"></script>
-<script defer src="{% static 'portal/paper-feed.js' %}"></script>{% endblock %}
+<script defer src="{% static 'portal/paper-filters.js' %}"></script>{% endblock %}
 {% block content %}
 <section class="paper-shell theme-papers" aria-labelledby="papers-title">
   <header class="paper-intro">
     <div class="paper-title-group">
       <span class="heading-icon">{% module_icon "papers" %}</span>
-      <div><h1 id="papers-title">{{ module.title }}</h1><p>按会刊、时间与研究方向浏览论文和解读。</p></div>
+      <div><h1 id="papers-title">{{ module.title }}</h1><p>按会刊、时间与研究方向浏览论文和解读。</p>
+        <p class="paper-intro-credit">部分论文解读转载自 <a href="https://papernotes.org/" rel="noopener noreferrer">PaperNotes</a>。</p></div>
     </div>
     <div class="paper-total"><strong>{{ total_display }}</strong><span>篇已发布</span></div>
   </header>

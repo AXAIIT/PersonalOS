@@ -91,10 +91,13 @@ async function main() {
         const style = getComputedStyle(main);
         const frame = main.getBoundingClientRect();
         const reader = document.querySelector(".paper-reader").getBoundingClientRect();
-        return [reader.left - frame.left - parseFloat(style.paddingLeft),
-          frame.right - reader.right - parseFloat(style.paddingRight)];
+        const padding = [parseFloat(style.paddingLeft), parseFloat(style.paddingRight)];
+        return {padding, extra: [reader.left - frame.left - padding[0], frame.right - reader.right - padding[1]]};
       })()`);
-      assert.ok(gutters.every(value => Math.abs(value) < 2), "详情未用满主内容区 " + gutters.join("/"));
+      assert.ok(gutters.extra.every(value => Math.abs(value) < 2), "详情未用满主内容区 " + gutters.extra.join("/"));
+      if (await run('matchMedia("(width > 52rem)").matches')) {
+        assert.ok(gutters.padding.every(value => value <= 28), "详情两侧留白过宽 " + gutters.padding.join("/"));
+      }
       assert.equal(await run('!!document.querySelector(".paper-reading-header dl, .paper-reading-header a")'), false);
       assert.ok(await run('document.querySelector(".paper-reading-header .paper-tags").children.length > 0'));
     };
@@ -218,14 +221,26 @@ async function main() {
     if (await run('!!document.querySelector(".paper-list h3 a")')) {
       await click(".paper-list h3 a");
       await waitSelector(".paper-reader-scope");
-      assert.equal(await run(select(".paper-reading .paper-badge") + ".textContent"), "仅收录");
-      assert.equal(await run('!!document.querySelector(".paper-article")'), false);
-      assert.match(await run(select("#paper-sources a") + ".href"), /^https:\/\/papernotes\.org\//);
-      assert.match(await run(select("#paper-sources a") + ".textContent"), /在 PaperNotes 阅读解读/);
-      const nextBlock = '.paper-reader-main > :nth-child(2)';
-      const readingGap = await run(select(nextBlock) + '.getBoundingClientRect().top - ' + select('.paper-reading') + '.getBoundingClientRect().bottom');
-      assert.ok(readingGap > 0 && readingGap < 32, "仅收录详情应紧接连续阅读或相关论文");
-      await shot("论文详情-仅收录-桌面暗色");
+      if (await run('!!document.querySelector(".papernotes-reading")')) {
+        await viewport(2048, 1000);
+        await theme("light");
+        await widthCheck(2048);
+        await paperLayoutCheck();
+        assert.equal(await run(select(".paper-reading-header .paper-tags li") + ".textContent"), "自动驾驶");
+        assert.ok(await run('!document.querySelector(".paper-detail").textContent.includes("PaperNotes 解读")'));
+        assert.equal(await run(select(".papernotes-reading") + '.lastElementChild.className'), "paper-guide-credit");
+        await shot("论文详情-AAAI-2048-浅色");
+        await theme("dark");
+        await viewport(1440, 850);
+      } else {
+        assert.equal(await run(select(".paper-reading .paper-badge") + ".textContent"), "仅收录");
+        assert.match(await run(select("#paper-sources a") + ".href"), /^https:\/\/papernotes\.org\//);
+        assert.equal(await run(select("#paper-sources a") + ".textContent"), "来源页面");
+        const nextBlock = '.paper-reader-main > :nth-child(2)';
+        const readingGap = await run(select(nextBlock) + '.getBoundingClientRect().top - ' + select('.paper-reading') + '.getBoundingClientRect().bottom');
+        assert.ok(readingGap > 0 && readingGap < 32, "仅收录详情应紧接连续阅读或相关论文");
+        await shot("论文详情-仅收录-桌面暗色");
+      }
       const sibling = '.paper-scope-papers li a:not([aria-current="page"])';
       const scopedRoute = await run(select(sibling) + ".pathname + " + select(sibling) + ".search");
       await click(sibling);
@@ -265,13 +280,13 @@ async function main() {
     await viewport(1440, 850);
     await navigate("/papers/?venue=AAAI&year=2026");
     const entryCount = () => run('document.querySelectorAll(".paper-list > li").length');
-    if (await entryCount() === 24 && await run('!!document.querySelector("[data-paper-next]")')) {
+    if (await entryCount() === 24 && await run('!!document.querySelector("[data-feed-next]")')) {
       await cdp("Network.setBlockedURLs", {urls: ["https://*", "*batch=1*"]});
       await scrollToBottom();
-      await waitFor(() => run(select("[data-paper-next]") + ".textContent==='重试加载'"), "续载失败给出重试入口");
+      await waitFor(() => run(select("[data-feed-next]") + ".textContent==='重试加载'"), "续载失败给出重试入口");
       assert.equal(await entryCount(), 24);
       await cdp("Network.setBlockedURLs", {urls: ["https://*"]});
-      await click("[data-paper-next]");
+      await click("[data-feed-next]");
       await waitFor(async () => await entryCount() === 48, "手动重试追加第二批");
       await scrollToBottom();
       await waitFor(async () => await entryCount() >= 72, "滚动自动追加第三批");
@@ -290,7 +305,7 @@ async function main() {
       const previousBatch = Math.ceil(resultCount / 24) - 1;
       await navigate("/papers/?venue=AAAI&year=2026&page=" + previousBatch);
       await scrollToBottom();
-      await waitFor(() => run(select("[data-paper-next]") + ".hidden"), "自动续载至最后一批即停止");
+      await waitFor(() => run(select("[data-feed-next]") + ".hidden"), "自动续载至最后一批即停止");
       assert.equal(await entryCount(), resultCount - (previousBatch - 1) * 24);
     }
     await viewport(320, 850);
@@ -318,6 +333,16 @@ async function main() {
     await set('[name="password"]', password);
     await click(".login-submit");
     await waitSelector("#workspace");
+    await navigate("/admin/?kind=papers");
+    if (await run('!!document.querySelector("[data-feed-next]")')) {
+      assert.equal(await run('document.querySelectorAll("[data-feed-items] > tr").length'), 40);
+      assert.ok(await run('!document.querySelector("#workspace").textContent.includes("下一页")'));
+      await scrollToBottom();
+      await waitFor(() => run('document.querySelectorAll("[data-feed-items] > tr").length === 80'), "后台内容管理自动续载");
+      assert.ok(await run('new Set([...document.querySelectorAll("[data-feed-items] > tr")].map(row=>row.id)).size===80'));
+      assert.match(await run(select("[data-feed-next]") + ".search"), /kind=papers/);
+      await shot("后台内容管理-自动续载");
+    }
     await navigate("/admin/new/papers/");
     await widthCheck(1440);
     const testTitle = "Chrome 论文验收 " + Date.now();

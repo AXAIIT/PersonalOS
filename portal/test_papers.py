@@ -22,6 +22,7 @@ from .models import Asset, Change, Operation, PaperNotesGuide, Record, Revision
 from .paper_metadata import lookup
 from .paper_seed import seed_papers
 from .papernotes import import_catalogue, load_catalogue
+from .papernotes_guides import parse_guide
 from .sync import state, token, transfer_in, transfer_out
 
 
@@ -151,7 +152,7 @@ class PaperTest(TestCase):
             write(uuid4(), "papers", data, data, False, 0, "publish", queue=False)
         first = self.public.get("/papers/", {"view": "time", "venue": "AAAI", "q": "Feed", "order": "oldest"})
         page = BeautifulSoup(first.content, "html.parser")
-        next_url = page.select_one("[data-paper-next]")["href"]
+        next_url = page.select_one("[data-feed-next]")["href"]
         state = parse_qs(urlsplit(next_url).query)
         self.assertEqual(state, {"view": ["time"], "q": ["Feed"], "venue": ["AAAI"],
                                  "order": ["oldest"], "page": ["2"]})
@@ -161,7 +162,7 @@ class PaperTest(TestCase):
             self.assertNotContains(response, "下一页")
         fragment_page = BeautifulSoup(fragment.content, "html.parser")
         self.assertIsNone(fragment_page.select_one(".paper-intro"))
-        self.assertIsNone(fragment_page.select_one("[data-paper-next]"))
+        self.assertIsNone(fragment_page.select_one("[data-feed-next]"))
         self.assertEqual(fragment_page.select_one(".paper-list")["start"], "25")
         second_ids = {entry["id"] for entry in fragment_page.select(".paper-entry")}
         self.assertEqual(len(second_ids), 24)
@@ -248,13 +249,16 @@ class PaperTest(TestCase):
         self.assertEqual(Change.objects.count(), 2)
         self.assertEqual(Operation.objects.count(), 0)
         article = self.public.get(f"/papers/{Record.objects.get(title='Paper A').pk}/")
-        self.assertContains(article, "在 PaperNotes 阅读解读")
+        page = BeautifulSoup(article.content, "html.parser")
+        self.assertEqual(page.select_one("#paper-sources a").get_text(), "来源页面")
         self.assertContains(article, "仅收录")
         self.assertNotContains(article, "查看原文")
         self.assertNotContains(article, "转载正文不得进入书目")
 
     def test_licensed_papernotes_archive_and_site_guide_preserve_live_records(self):
         url = "https://papernotes.org/CVPR2026/new_direction/sample/"
+        inline_math = f'<link rel="canonical" href="{url}"><article><h1>R<span>\\(^3\\)</span>-SQL</h1><h2>总结</h2><p>正文</p></article>'
+        self.assertIsNotNone(parse_guide(inline_math.encode(), url, r"R\(^3\)-SQL", hosted=True))
         entry = {"title": "Sample Paper", "venue": "CVPR", "year": 2026,
                  "reference_url": url, "metadata_source": "PaperNotes · 书目索引"}
         import_catalogue([entry], apply=True)
@@ -276,7 +280,7 @@ class PaperTest(TestCase):
         cached_file.write_text(f'<link rel="canonical" href="{url}"><article><h1>Sample Paper</h1>'
                                '<h2>研究背景</h2><p onclick="bad()">新版详解</p><script>alert(1)</script>'
                                '<img src="https://example.org/chart.jpg" alt="图示"><a href="javascript:bad()">危险链接</a>'
-                               '</article>', encoding="utf-8")
+                               '<h2>相关论文</h2><p>同一领域的研究。</p></article>', encoding="utf-8")
         call_command("import_papernotes_guides", snapshot, "--html-cache", self.root, "--apply", verbosity=0, stdout=StringIO())
         guide.refresh_from_db()
         self.assertEqual(guide.revision, "")
@@ -292,20 +296,45 @@ class PaperTest(TestCase):
         for label in ("有解读", "新版详解", "zhaoyang97", "CC BY-NC-SA 4.0", "#paper-pn-1"):
             self.assertContains(response, label)
         article = BeautifulSoup(response.content, "html.parser")
-        self.assertIsNotNone(article.select_one(f'.paper-guide-credit a[href="{url}"]'))
+        self.assertNotContains(response, "PaperNotes 解读")
+        self.assertIsNone(article.select_one('.paper-reader-contents a[href="#paper-pn-source"]'))
+        self.assertIsNotNone(article.select_one(f'#paper-pn-2 + footer.paper-guide-credit a[href="{url}"]'))
+        self.assertEqual(article.select_one('#paper-pn-2 h2').get_text(), "同主题论文")
+        self.assertEqual(article.select_one('.paper-reader-contents a[href="#paper-pn-2"]').get_text(), "同主题论文")
         self.assertIsNone(article.select_one('#paper-sources, .paper-reader-contents a[href="#paper-sources"]'))
         self.assertContains(self.public.get("/papers/"), "有解读")
 
-    def test_admin_paginates_imported_papers_and_preserves_filter(self):
+    def test_admin_loads_content_batches_with_filters_and_permissions(self):
         items = [{"title": f"Bulk Paper {number:02d}", "venue": "ICLR", "year": 2026,
                   "reference_url": f"https://papernotes.org/ICLR2026/topic/paper-{number}/"}
                  for number in range(45)]
         import_catalogue(items, apply=True)
         first = self.client.get("/admin/?kind=papers&q=Bulk")
-        second = self.client.get("/admin/?kind=papers&q=Bulk&page=2")
+        second = self.client.get("/admin/?kind=papers&q=Bulk&page=2&batch=1")
         self.assertEqual(len(first.context["rows"]), 40)
         self.assertEqual(len(second.context["rows"]), 5)
-        self.assertContains(first, 'href="?kind=papers&amp;q=Bulk&amp;page=2" rel="next"')
+        self.assertContains(first, 'href="/admin/?kind=papers&amp;q=Bulk&amp;page=2" rel="next"')
+        self.assertNotContains(first, "下一页")
+        self.assertNotContains(second, "后台功能")
+        self.assertEqual(self.public.get("/admin/?batch=1").status_code, 302)
+
+    def test_public_and_asset_collections_load_filtered_batches(self):
+        for index in range(26):
+            data = {"title": f"Skill demo {index}", "category": "示例"}
+            write(uuid4(), "skills", data, data, False, 0, "publish", queue=False)
+        for index in range(42):
+            Asset.objects.create(name=f"Asset doc {index}", digest="1" * 64, size=32)
+        for client, route, length in ((self.public, "/skills/?category=示例&q=demo", 24),
+                                     (self.client, "/admin/assets/?q=doc", 40)):
+            first = BeautifulSoup(client.get(route).content, "html.parser")
+            next_url = first.select_one("[data-feed-next]")["href"]
+            second = BeautifulSoup(client.get(next_url + "&batch=1").content, "html.parser")
+            ids = {e["id"] for e in first.select("[data-feed-items] > [id]")}
+            more = {e["id"] for e in second.select("[data-feed-items] > [id]")}
+            self.assertEqual(len(ids), length)
+            self.assertEqual(len(more), 2)
+            self.assertTrue(ids.isdisjoint(more))
+            self.assertIsNone(second.select_one("[data-feed-next]"))
 
     def test_figures_evidence_math_preview_and_attachment_revocation(self):
         asset = self.image()

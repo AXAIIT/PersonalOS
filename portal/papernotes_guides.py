@@ -33,6 +33,16 @@ def guide_reference(item):
     return ""
 
 
+def guide_targets(year):
+    targets = {}
+    papers = Record.objects.filter(kind="papers", deleted=False, live__isnull=False)
+    for data in papers.values_list("live", flat=True).iterator():
+        url = guide_reference(data)
+        if url and data.get("year") == year:
+            targets[url] = data["title"]
+    return targets
+
+
 def katex_delimiters(value, options):
     opening, closing = (r"\[", r"\]") if options["display_mode"] else (r"\(", r"\)")
     return opening + escape(value) + closing
@@ -93,7 +103,7 @@ def parse_guide(raw, url, title, *, hosted=False):
         soup = BeautifulSoup(raw, "html.parser", from_encoding="utf-8", parse_only=SoupStrainer(["article", "link"]))
         canonical = soup.select_one('link[rel="canonical"]')
         article = soup.select_one("article")
-        if not canonical or canonical.get("href") != url or article is None:
+        if not canonical or unquote(canonical.get("href", "")) != unquote(url) or article is None:
             return None
     else:
         markdown = raw.decode("utf-8-sig")
@@ -103,7 +113,10 @@ def parse_guide(raw, url, title, *, hosted=False):
 
     clean_markup(soup, article, url)
     heading = article.find("h1", recursive=False)
-    if heading is None or folded(clean_title(heading.get_text(" ", strip=True))) != folded(title):
+    if heading is None:
+        return None
+    titles = {folded(clean_title(heading.get_text(separator))) for separator in ("", " ")}
+    if folded(title) not in titles:
         return None
 
     intro, sections = [], []
@@ -139,11 +152,7 @@ def snapshot_index(archive):
 
 
 def import_guides(snapshot, html_cache, year, *, apply=False, progress=None):
-    targets = {}
-    for data in Record.objects.filter(kind="papers", deleted=False, live__isnull=False).values_list("live", flat=True).iterator():
-        url = guide_reference(data)
-        if url and data.get("year") == year:
-            targets[url] = data["title"]
+    targets = guide_targets(year)
     existing = dict(PaperNotesGuide.objects.values_list("source_url", "source_digest"))
     totals = defaultdict(Counter)
     pending = []
@@ -180,4 +189,4 @@ def import_guides(snapshot, html_cache, year, *, apply=False, progress=None):
 
 def save_guides(items):
     PaperNotesGuide.objects.bulk_create(items, update_conflicts=True, unique_fields=["source_url"],
-                                       update_fields=["revision", "source_digest", "intro", "sections"])
+                                       update_fields=["revision", "source_digest", "intro", "sections", "origin_url"])

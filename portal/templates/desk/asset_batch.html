@@ -1,0 +1,8 @@
+<div data-feed>
+{% if previous_url %}<a class="continuous-previous" href="{{ previous_url }}" rel="prev">浏览上一批</a>{% endif %}
+<ul class="panel file-list" data-feed-items>
+{% for asset in assets %}<li id="asset-{{ asset.id }}"><div class="file-info"><a href="/files/{{ asset.id }}/">{{ asset.name }}</a><small>{% if asset.category %}{{ asset.category }} · {% endif %}{{ asset.size|filesizeformat }}</small></div>
+  <form method="post" action="/admin/assets/{{ asset.id }}/delete/" data-confirm="确定删除这个文件？">{% csrf_token %}<button type="submit" class="danger small">删除</button></form></li>{% endfor %}
+</ul>
+{% include "ui/feed_footer.html" %}
+</div>

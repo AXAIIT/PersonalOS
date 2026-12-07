@@ -25,21 +25,7 @@
 </form>
 {% endif %}
 {% if rows %}
-<div class="panel table-scroll"><table class="data-table"><thead><tr><th>标题</th><th>类型</th><th>公开状态</th><th>最后编辑</th></tr></thead><tbody>
-{% for row in rows %}<tr>
-  <td class="title-cell"><a href="/admin/edit/{{ row.id }}/">{% firstof row.title row.draft.title %}</a></td>
-  <td>{% for item in kinds %}{% if item.key == row.kind %}{{ item.title }}{% endif %}{% endfor %}</td>
-  <td>{% if row.deleted %}<span class="pill muted">已删除</span>{% elif row.live %}<span class="pill">已有公开版本</span>{% else %}<span class="pill muted">仅草稿</span>{% endif %}</td>
-  <td class="nowrap"><time>{{ row.updated|date:"Y-m-d H:i" }}</time></td>
-</tr>{% endfor %}
-</tbody></table></div>
-{% if page.paginator.num_pages > 1 %}
-<nav class="desk-pagination" aria-label="内容分页">
-  {% if page.has_previous %}<a class="button" href="{% querystring page=page.previous_page_number %}" rel="prev">上一页</a>{% endif %}
-  <span>第 {{ page.number }} / {{ page.paginator.num_pages }} 页 · {{ page.paginator.count }} 条</span>
-  {% if page.has_next %}<a class="button" href="{% querystring page=page.next_page_number %}" rel="next">下一页</a>{% endif %}
-</nav>
-{% endif %}
+{% include "desk/content_batch.html" %}
 {% elif q or kind %}
 <div class="empty"><p>没有找到符合条件的内容。</p><a href="{% url 'desk-index' %}">查看全部内容</a></div>
 {% else %}

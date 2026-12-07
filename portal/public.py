@@ -7,6 +7,7 @@ from django.views.decorators.http import require_safe
 
 from .catalog import CONTENT, enabled, modules
 from .content import blob_path, references, rich_html
+from .feeds import collection_batch
 from .models import Asset, Record
 
 
@@ -55,8 +56,10 @@ def listing(request, kind):
     fields = ("title", "summary", "ingredients", "tags", "category", "body")
     filtered = [i for i in items if (not category or i.get("category") == category)
                 and (not q or any(q.casefold() in str(i.get(k, "")).casefold() for k in fields))]
-    return render(request, "portal/listing.html", {"module": mod, "items": filtered, "q": q,
-                  "categories": categories, "category": category, "active": kind})
+    batch = collection_batch(request, filtered, 24)
+    template = "portal/listing_batch.html" if request.GET.get("batch") == "1" else "portal/listing.html"
+    return render(request, template, {**batch, "module": mod, "items": batch["page"].object_list, "q": q,
+                                      "categories": categories, "category": category, "active": kind})
 
 
 def detail_context(rec, data, preview=False):

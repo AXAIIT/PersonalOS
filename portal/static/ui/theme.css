@@ -159,6 +159,14 @@
 .theme-check { color: var(--link); visibility: hidden; }
 .theme-option[aria-checked="true"] .theme-check { visibility: visible; }
 
+.continuous-previous { display: inline-block; margin-bottom: .75rem; color: var(--link); font-size: .9rem; }
+.continuous-footer { display: grid; justify-items: center; gap: .35rem; margin-top: 1rem; overflow-anchor: none; }
+.continuous-footer p { color: var(--muted); font-size: .9rem; }
+.continuous-footer a[hidden] { display: none; }
+.continuous-footer a.button { color: var(--ink); border-color: var(--line); background: var(--surface); }
+.continuous-footer a.button:hover { border-color: var(--control); background: var(--hover); }
+.continuous-footer a[aria-disabled="true"] { opacity: .68; cursor: progress; }
+
 .back-to-top {
   position: fixed; z-index: 5;
   inset-inline-end: max(1rem, env(safe-area-inset-right));

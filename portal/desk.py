@@ -6,7 +6,6 @@ from django.contrib import messages
 from django.contrib.auth.decorators import user_passes_test
 from django.core import signing
 from django.core.exceptions import ValidationError
-from django.core.paginator import Paginator
 from django.db import transaction
 from django.http import Http404, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -18,6 +17,7 @@ from django.views.decorators.http import require_POST
 from . import paper_forms, paper_views, public
 from .catalog import CONTENT, DEFAULTS, module_id, modules
 from .content import Conflict, ensure_files, references, register_asset, safe_url, store_blob, write
+from .feeds import collection_batch
 from .forms import AssetForm, EditorForm
 from .models import Asset, Record, Revision
 from .paper_data import folded, matching_papers, validate_paper
@@ -43,9 +43,9 @@ def index(request):
         rows = rows.filter(kind=kind)
     kinds = [{"key": key, "title": title, "description": CREATION_DESCRIPTIONS.get(key)}
              for key, title in CONTENT.items()]
-    page = Paginator(rows, 40).get_page(request.GET.get("page"))
-    return render(request, "desk/index.html",
-                  {"rows": page.object_list, "page": page, "kinds": kinds, "q": q, "kind": kind})
+    batch = collection_batch(request, rows, 40)
+    template = "desk/content_batch.html" if request.GET.get("batch") == "1" else "desk/index.html"
+    return render(request, template, {**batch, "rows": batch["page"].object_list, "kinds": kinds, "q": q, "kind": kind})
 
 
 @admin
@@ -207,11 +207,13 @@ def assets(request):
         except ValidationError as exc:
             form.add_error("file", exc)
     q = request.GET.get("q", "").strip()
-    rows = Asset.objects.filter(archived=False).order_by("-created")
+    rows = Asset.objects.filter(archived=False).order_by("-created", "id")
     if q:
         from django.db.models import Q
         rows = rows.filter(Q(name__icontains=q) | Q(category__icontains=q))
-    return render(request, "desk/assets.html", {"form": form, "assets": rows, "q": q})
+    batch = collection_batch(request, rows, 40)
+    template = "desk/asset_batch.html" if request.method == "GET" and request.GET.get("batch") == "1" else "desk/assets.html"
+    return render(request, template, {**batch, "form": form, "assets": batch["page"].object_list, "q": q})
 
 
 @admin

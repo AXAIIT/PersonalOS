@@ -1,6 +1,6 @@
-<div data-paper-batch>
-  {% if previous_url %}<a class="paper-feed-previous" href="{{ previous_url }}" rel="prev">浏览上一批</a>{% endif %}
-  <ol class="paper-list" start="{{ page.start_index }}">
+<div data-feed>
+  {% if previous_url %}<a class="continuous-previous" href="{{ previous_url }}" rel="prev">浏览上一批</a>{% endif %}
+  <ol class="paper-list" data-feed-items start="{{ page.start_index }}">
     {% for paper in page.object_list %}
     <li class="paper-entry" id="paper-entry-{{ paper.id }}">
       <div class="paper-entry-meta">
@@ -15,10 +15,5 @@
     </li>
     {% endfor %}
   </ol>
-  {% if next_url %}
-  <div class="paper-feed-footer">
-    <p data-paper-feed-status role="status"></p>
-    <a class="button" data-paper-next href="{{ next_url }}" rel="next">加载更多论文</a>
-  </div>
-  {% endif %}
+  {% include "ui/feed_footer.html" %}
 </div>
