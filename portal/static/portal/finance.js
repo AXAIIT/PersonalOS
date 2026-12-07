@@ -1,0 +1,669 @@
+(() => {
+  "use strict";
+  const root = document.querySelector("[data-finance]");
+  const find = selector => root.querySelector(selector);
+  const api = "/finance/api/v1/";
+  const market = root.dataset.market;
+  const favoritesKey = "personalos.finance.favorites" + (market === "spot" ? "" : "." + market);
+  const empty = "—";
+  const formatTime = value => new Date(value).toLocaleTimeString("zh-CN", {hour12: false});
+  const marketUrl = symbol => "/finance/market/" + market + "/" + encodeURIComponent(symbol) + "/";
+  const marketsUrl = "markets/?market=" + market;
+  const stateText = {
+    unavailable: "数据暂不可用", restricted: "数据源限制访问", limited: "数据源暂时限流"
+  };
+  const changeText = value => value == null ? empty : (Number(value) > 0 ? "+" : "") + Number(value).toFixed(2) + "%";
+  const decimalDisplay = value => value == null ? empty : String(value).replace(/(\.\d*?[1-9])0+$|\.0+$/, "$1");
+  const up = value => Number(value) >= 0 ? "finance-up" : "finance-down";
+  const favorites = new Set(market === "spot" ? ["BTCUSDT", "ETHUSDT", "BNBUSDT"] : []);
+  try {
+    const saved = JSON.parse(localStorage.getItem(favoritesKey));
+    if (Array.isArray(saved)) {
+      favorites.clear();
+      saved.filter(value => typeof value === "string").forEach(value => favorites.add(value));
+    }
+  } catch { /* Use defaults when browser storage is unavailable. */ }
+
+  async function read(url) {
+    const res = await fetch(api + url, {signal: AbortSignal.timeout(20000)});
+    const result = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(result.error || (res.status === 404 ? "该交易对不可用" : "行情请求失败"));
+    return result;
+  }
+
+  function toggleFavorite(symbol) {
+    if (favorites.has(symbol)) favorites.delete(symbol);
+    else favorites.add(symbol);
+    try { localStorage.setItem(favoritesKey, JSON.stringify([...favorites])); } catch { /* Session only. */ }
+  }
+
+  function marketTicker(message) {
+    return {price: message.c, change: message.P, value: message.q, high: message.h, low: message.l, time: message.E};
+  }
+
+  function cell(row, value, className = "") {
+    const el = row.insertCell();
+    el.textContent = value;
+    el.className = className;
+    return el;
+  }
+
+  function note(text) {
+    const status = find("[data-status]");
+    if (status.textContent !== text) status.textContent = text;
+  }
+
+  function report(snapshot, connected) {
+    if (!snapshot) return;
+    const label = snapshot.state === "ok" ? (connected ? "实时连接" : "行情快照") : stateText[snapshot.state];
+    note(label + (snapshot.stale ? " · 上次数据" : "") +
+      (snapshot.time ? " · " + formatTime(snapshot.time) : ""));
+  }
+
+  function live(onMessage, onState, refresh) {
+    const backoff = [1000, 2000, 4000, 8000, 16000, 30000];
+    let socket, reconnect, offline, hidden, generation = 0, attempt = 0;
+    let desired = new Set();
+    let subscribed = new Set();
+    let nextId = 0;
+    let lastSend = 0;
+    let sendTimer;
+    let ready = false, lastPulse = 0, deadline;
+    function sync() {
+      clearTimeout(sendTimer);
+      if (socket?.readyState !== WebSocket.OPEN || document.hidden) return;
+      const remove = [...subscribed].filter(stream => !desired.has(stream));
+      const add = [...desired].filter(stream => !subscribed.has(stream));
+      const params = remove.length ? remove : add;
+      if (!params.length) return;
+      sendTimer = setTimeout(() => {
+        if (socket?.readyState !== WebSocket.OPEN || document.hidden) return;
+        socket.send(JSON.stringify({method: remove.length ? "UNSUBSCRIBE" : "SUBSCRIBE", params, id: ++nextId}));
+        for (const stream of params) {
+          if (remove.length) subscribed.delete(stream);
+          else subscribed.add(stream);
+        }
+        lastSend = performance.now();
+        sync();
+      }, Math.max(0, 300 - (performance.now() - lastSend)));
+    }
+    function start() {
+      if (document.hidden || !navigator.onLine || !desired.size || socket) return;
+      const current = ++generation;
+      const active = new WebSocket("wss://data-stream.binance.vision/stream");
+      socket = active;
+      subscribed = new Set();
+      lastPulse = performance.now();
+      clearInterval(deadline);
+      deadline = setInterval(() => {
+        if (!document.hidden && performance.now() - lastPulse > 12000) active.close();
+      }, 2000);
+      active.addEventListener("open", () => {
+        if (current !== generation) return;
+        sync();
+      });
+      active.addEventListener("message", ({data}) => {
+        if (current !== generation || document.hidden) return;
+        let packet;
+        try { packet = JSON.parse(data); } catch { return; }
+        if (!desired.has(packet.stream) || !packet.data) return;
+        lastPulse = performance.now();
+        if (!ready) {
+          ready = true;
+          attempt = 0;
+          onState(true);
+        }
+        onMessage(packet.stream, packet.data);
+      });
+      active.addEventListener("close", () => {
+        if (current !== generation) return;
+        ready = false;
+        clearInterval(deadline);
+        socket = null;
+        onState(false);
+        if (!document.hidden) retry();
+      });
+    }
+    function retry() {
+      clearTimeout(reconnect);
+      reconnect = setTimeout(async () => {
+        await refresh();
+        start();
+      }, backoff[Math.min(attempt++, backoff.length - 1)] * (1 + Math.random() * .2));
+    }
+    function stop() {
+      generation++;
+      ready = false;
+      clearTimeout(reconnect);
+      clearTimeout(sendTimer);
+      clearInterval(deadline);
+      socket?.close();
+      socket = null;
+      onState(false);
+    }
+    document.addEventListener("visibilitychange", () => {
+      clearTimeout(hidden);
+      if (document.hidden) {
+        clearTimeout(reconnect);
+        hidden = setTimeout(stop, 30000);
+      } else {
+        refresh().then(() => {
+          if (socket) sync();
+          else start();
+        });
+      }
+    });
+    offline = setInterval(() => {
+      if (!document.hidden && !ready) refresh();
+    }, 15000);
+    window.addEventListener("pagehide", () => {
+      clearTimeout(hidden);
+      clearInterval(offline);
+      stop();
+    });
+    window.addEventListener("offline", stop);
+    window.addEventListener("online", () => { refresh().then(start); });
+    window.addEventListener("pageshow", event => {
+      if (!event.persisted) return;
+      offline = setInterval(() => { if (!document.hidden && !ready) refresh(); }, 15000);
+      refresh().then(start);
+    });
+    return streams => {
+      desired = new Set(streams);
+      if (socket) sync();
+      else if (generation === 0) start();
+    };
+  }
+
+  function overview() {
+    const body = find("[data-markets]");
+    const search = find("[data-search]");
+    const quote = find("[data-quote]");
+    const sort = find("[data-sort]");
+    const only = find("[data-only-favorites]");
+    const prev = find("[data-prev]");
+    const next = find("[data-next]");
+    let pairs = [], prices = {}, priceState, connected = false, page = 0, loading = false;
+    const size = 30;
+    const rows = new Map();
+    const subscribe = live((stream, data) => {
+      prices[data.s] = marketTicker(data);
+      const item = rows.get(data.s);
+      if (item) updateRow(item);
+    }, value => { connected = value; report(priceState, connected); }, refresh);
+    function updateRow(item) {
+      const value = prices[item.symbol];
+      item.price.textContent = decimalDisplay(value?.price);
+      item.change.textContent = changeText(value?.change);
+      item.change.className = value ? up(value.change) : "";
+      item.value.textContent = value?.value != null ? Number(value.value).toLocaleString("zh-CN", {maximumFractionDigits: 2}) + " " + item.quote : empty;
+    }
+    function draw() {
+      const term = search.value.trim().toUpperCase().replace(/[ /_-]/g, "");
+      const matches = pairs.filter(pair => [pair.symbol, pair.label, pair.name].some(value =>
+        value?.toUpperCase().replace(/[ /_-]/g, "").includes(term)) && (!quote.value || pair.quote === quote.value) &&
+        (!only.checked || favorites.has(pair.symbol)));
+      matches.sort((a, b) => {
+        const metric = field => Number(prices[b.symbol]?.[field] ?? 0) - Number(prices[a.symbol]?.[field] ?? 0);
+        if (sort.value === "gain") return metric("change");
+        if (sort.value === "loss") return -metric("change");
+        if (sort.value === "value") {
+          // Quote volumes are only comparable within the same quote currency.
+          if (a.quote !== b.quote) return a.quote.localeCompare(b.quote);
+          return metric("value");
+        }
+        return a.symbol.localeCompare(b.symbol);
+      });
+      const pages = Math.max(1, Math.ceil(matches.length / size));
+      page = Math.min(page, pages - 1);
+      const visible = matches.slice(page * size, (page + 1) * size);
+      rows.clear();
+      body.replaceChildren();
+      for (const pair of visible) {
+        const row = body.insertRow();
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "自选";
+        button.setAttribute("aria-label", "自选 " + pair.symbol);
+        button.setAttribute("aria-pressed", favorites.has(pair.symbol));
+        button.addEventListener("click", () => {
+          toggleFavorite(pair.symbol);
+          if (only.checked) draw();
+          else button.setAttribute("aria-pressed", favorites.has(pair.symbol));
+        });
+        row.insertCell().append(button);
+        const link = document.createElement("a");
+        link.href = marketUrl(pair.symbol);
+        link.textContent = market === "spot" ? pair.base + "/" + pair.quote :
+          (pair.label ? pair.label + "/" + pair.quote + " · " + pair.symbol : pair.symbol);
+        row.insertCell().append(link);
+        const item = {...pair, price: cell(row, empty), change: cell(row, empty), value: cell(row, empty)};
+        rows.set(pair.symbol, item);
+        updateRow(item);
+      }
+      if (!visible.length) cell(body.insertRow(), pairs.length ? "没有符合条件的交易对" : "暂未取得交易对目录").colSpan = 5;
+      find("[data-page]").textContent = matches.length ? (page + 1) + " / " + pages + " 页 · " + matches.length + " 个交易对" : "";
+      prev.disabled = page === 0;
+      next.disabled = page + 1 >= pages;
+      if (market === "spot") subscribe(visible.map(pair => pair.symbol.toLowerCase() + "@ticker"));
+    }
+    async function refresh() {
+      if (loading) return;
+      loading = true;
+      try {
+        const result = await read(marketsUrl);
+        priceState = result.ticker || result.catalog;
+        if (result.ticker?.data) {
+          for (const [symbol, value] of Object.entries(result.ticker.data)) {
+            if (!prices[symbol] || prices[symbol].time <= value.time) prices[symbol] = value;
+          }
+        }
+        if (result.catalog.data) {
+          const initial = !pairs.length;
+          pairs = Object.values(result.catalog.data);
+          const current = quote.value;
+          const quotes = [...new Set(pairs.map(pair => pair.quote))].sort();
+          quote.replaceChildren(new Option("全部", ""), ...quotes.map(value => new Option(value, value)));
+          quote.value = initial && market === "spot" && quotes.includes("USDT") ? "USDT" : current;
+        }
+        report(priceState, connected);
+        draw();
+      } catch { note("暂时无法取得行情"); }
+      finally { loading = false; }
+    }
+    for (const input of [search, quote, sort, only]) input.addEventListener(input === search ? "input" : "change", () => { page = 0; draw(); });
+    prev.addEventListener("click", () => { page--; draw(); });
+    next.addEventListener("click", () => { page++; draw(); });
+    refresh();
+  }
+
+  function detail() {
+    const symbol = root.dataset.symbol;
+    const lower = symbol.toLowerCase();
+    const interval = find("[data-interval]");
+    const favorite = find("[data-favorite]");
+    const chartRoot = find("[data-chart]");
+    const store = {trades: [], depth: null, ticker: null, candles: new Map()};
+    let chart, candleSeries, volumeSeries, averageSeries, pair, connected = false, last, loading = false, revision = 0;
+    let centeredBook = false;
+    let threshold = null, previousPrice = null;
+    const alertMessage = find("[data-alert-message]");
+    const average = find("[data-average]");
+    const depthCanvas = find("[data-depth-chart]");
+    const depthInfo = find("[data-depth-info]");
+    let fullBook, waitingDepth = [], bookRevision = 0, bookLoading = false, bookRetry = 0;
+    const names = {markPrice: "标记价", indexPrice: "指数价", lastFundingRate: "资金费率",
+      nextFundingTime: "下次结算", markIV: "标记隐含波动率", bidIV: "买方隐含波动率",
+      askIV: "卖方隐含波动率", delta: "Delta", gamma: "Gamma", theta: "Theta", vega: "Vega",
+      name: "代币", chainName: "网络", marketCap: "市值", fdv: "完全稀释估值",
+      liquidity: "流动性", circulatingSupply: "流通量", totalSupply: "供应量", holders: "持有者",
+      expiryDate: "到期日", strikePrice: "行权价", side: "期权类型", contractType: "合约类型"};
+    const streams = () => [lower + "@ticker", lower + "@kline_" + interval.value, lower + "@depth20@100ms", lower + "@trade",
+      ...(depthCanvas.parentElement.open ? [lower + "@depth@100ms"] : [])];
+    const subscribe = live(onMarketEvent, value => {
+      connected = value;
+      if (!value) {
+        previousPrice = null;
+        resetDepthBook();
+      }
+      report(last, connected);
+    }, refresh);
+    function chartTheme() {
+      const css = getComputedStyle(root);
+      return {layout: {background: {color: css.getPropertyValue("--surface").trim()}, textColor: css.getPropertyValue("--ink").trim()},
+        grid: {vertLines: {color: css.getPropertyValue("--line").trim()}, horzLines: {color: css.getPropertyValue("--line").trim()}}};
+    }
+    function prepareChart() {
+      if (chart || !window.LightweightCharts) return;
+      const lib = window.LightweightCharts;
+      chart = lib.createChart(chartRoot, {...chartTheme(), autoSize: true,
+        timeScale: {timeVisible: true, secondsVisible: false},
+        localization: {locale: "zh-CN", timeFormatter: time => new Date(time * 1000).toLocaleString("zh-CN", {hour12: false})}});
+      candleSeries = chart.addSeries(lib.CandlestickSeries, {upColor: "#16805b", downColor: "#c34751",
+        borderVisible: false, wickUpColor: "#16805b", wickDownColor: "#c34751"});
+      volumeSeries = chart.addSeries(lib.HistogramSeries, {priceScaleId: "", priceFormat: {type: "volume"}});
+      volumeSeries.priceScale().applyOptions({scaleMargins: {top: .8, bottom: 0}});
+      averageSeries = chart.addSeries(lib.LineSeries, {color: "#ab813d", lineWidth: 2, priceLineVisible: false, visible: average.checked});
+      new MutationObserver(() => chart.applyOptions(chartTheme())).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+    }
+    function asCandle(row) {
+      const [time, open, high, low, close, volume] = row.map(Number);
+      return [{time: time / 1000, open, high, low, close}, {time: time / 1000, value: volume,
+        color: close >= open ? "#16805b80" : "#c3475180"}];
+    }
+    function drawTicker() {
+      if (!store.ticker) return;
+      for (const field of ["price", "high", "low", "value", "change"]) {
+        const el = find('[data-stat="' + field + '"]');
+        const value = store.ticker[field];
+        el.textContent = field === "change" ? changeText(value) : field === "value" && value != null
+          ? Number(value).toLocaleString("zh-CN", {maximumFractionDigits: 2}) + " " + (pair?.quote || "")
+          : decimalDisplay(value);
+        el.title = value ?? "";
+        el.className = field === "change" ? up(value) : "";
+      }
+    }
+    function drawExtra(data) {
+      const target = find("[data-extra]");
+      const values = Object.entries({...data.pair, ...data.extra?.data, ...data.token?.data})
+        .filter(([key, value]) => names[key] && value != null);
+      if (data.interest?.data != null) values.push(["interest", data.interest.data]);
+      target.hidden = !values.length;
+      target.replaceChildren(...values.map(([key, value]) => {
+        const item = document.createElement("div");
+        const title = document.createElement("dt");
+        const description = document.createElement("dd");
+        title.textContent = names[key] || "未平仓量";
+        description.textContent = ["expiryDate", "nextFundingTime"].includes(key) ? (value > 0 ? new Date(value).toLocaleString("zh-CN") : empty) :
+          (key === "lastFundingRate" ? changeText(Number(value) * 100) : value);
+        item.append(title, description);
+        return item;
+      }));
+    }
+    function drawDepth() {
+      if (!store.depth) return;
+      const target = find("[data-depth]");
+      const scroller = target.closest(".finance-scroll");
+      const position = scroller.scrollTop;
+      const askCount = Math.min(20, store.depth.asks.length);
+      const rows = [...store.depth.asks.slice(0, 20).reverse().map(row => ["卖", ...row]),
+        ...store.depth.bids.slice(0, 20).map(row => ["买", ...row])];
+      target.replaceChildren();
+      for (const [side, price, quantity] of rows) {
+        const row = target.insertRow();
+        cell(row, side, side === "买" ? "finance-up" : "finance-down");
+        cell(row, decimalDisplay(price));
+        cell(row, decimalDisplay(quantity));
+      }
+      if (!centeredBook && scroller.clientHeight && target.rows[askCount]) {
+        const spread = target.rows[askCount].getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+        scroller.scrollTop = position + spread - scroller.clientHeight / 2;
+        centeredBook = true;
+      } else {
+        scroller.scrollTop = position;
+      }
+      drawDepthPlot();
+    }
+    function drawDepthPlot() {
+      const width = depthCanvas.clientWidth;
+      if (!width || !depthCanvas.parentElement.open || !store.depth) return;
+      const height = depthCanvas.clientHeight;
+      const ratio = window.devicePixelRatio || 1;
+      depthCanvas.width = Math.round(width * ratio);
+      depthCanvas.height = Math.round(height * ratio);
+      const ctx = depthCanvas.getContext("2d");
+      ctx.scale(ratio, ratio);
+      const levelsForPlot = fullBook ? [
+        [...fullBook.bids].sort(([a], [b]) => Number(b) - Number(a)).slice(0, 1000),
+        [...fullBook.asks].sort(([a], [b]) => Number(a) - Number(b)).slice(0, 1000),
+      ] : [store.depth.bids, store.depth.asks];
+      const levels = levelsForPlot.map(side => {
+        let cumulative = 0;
+        return side.map(([price, amount]) => [Number(price), cumulative += Number(amount)]);
+      });
+      const points = levels.flat();
+      if (!points.length) return;
+      depthInfo.textContent = fullBook ? "实时累计深度 · 每侧最多 1,000 档" : "当前盘口档位";
+      const min = Math.min(...points.map(([price]) => price));
+      const max = Math.max(...points.map(([price]) => price));
+      const volume = Math.max(...points.map(([, amount]) => amount));
+      const yBase = height - 22;
+      const toX = price => 5 + (width - 10) * (price - min) / (max - min || 1);
+      const toY = quantity => yBase - (yBase - 5) * quantity / (volume || 1);
+      for (const [index, side] of levels.entries()) {
+        if (!side.length) continue;
+        const color = index === 0 ? "#16805b" : "#c34751";
+        ctx.beginPath();
+        ctx.moveTo(toX(side[0][0]), yBase);
+        for (const [price, quantity] of side) ctx.lineTo(toX(price), toY(quantity));
+        ctx.lineTo(toX(side.at(-1)[0]), yBase);
+        ctx.closePath();
+        ctx.fillStyle = color + "30";
+        ctx.strokeStyle = color;
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.fillStyle = getComputedStyle(root).getPropertyValue("--muted").trim();
+      ctx.font = "11px sans-serif";
+      ctx.fillText(String(min), 4, height - 5);
+      ctx.textAlign = "right";
+      ctx.fillText(String(max), width - 4, height - 5);
+    }
+    function drawTrades() {
+      const target = find("[data-trades]");
+      target.replaceChildren();
+      for (const trade of store.trades) {
+        const row = target.insertRow();
+        cell(row, formatTime(trade.time));
+        cell(row, decimalDisplay(trade.price), trade.sell ? "finance-down" : "finance-up");
+        cell(row, decimalDisplay(trade.quantity));
+      }
+    }
+    function mergeTrades(news) {
+      const distinct = new Map([...store.trades, ...news].map(trade => [String(trade.id), trade]));
+      store.trades = [...distinct.values()].sort((a, b) => {
+        const left = String(a.id), right = String(b.id);
+        return right.length - left.length || right.localeCompare(left);
+      }).slice(0, 50);
+    }
+    let depthPending = false, tradesPending = false;
+    function resetDepthBook() {
+      bookRevision++;
+      fullBook = null;
+      waitingDepth = [];
+      bookLoading = false;
+      bookRetry = 0;
+      drawDepthPlot();
+    }
+    function applyDepthEvent(book, event) {
+      if (event.u <= book.sequence) return true;
+      if (event.U > book.sequence + 1) return false;
+      for (const [side, changes] of [[book.bids, event.b], [book.asks, event.a]]) {
+        for (const [price, amount] of changes) {
+          if (Number(amount) === 0) side.delete(price);
+          else side.set(price, amount);
+        }
+      }
+      book.sequence = event.u;
+      return true;
+    }
+    async function syncDepthBook() {
+      if (bookLoading || Date.now() < bookRetry) return;
+      bookLoading = true;
+      const requested = bookRevision;
+      try {
+        const response = await read("depth/" + encodeURIComponent(symbol) + "/");
+        if (requested !== bookRevision) return;
+        if (response.state !== "ok" || !response.data) return;
+        const {sequence, bids, asks} = response.data;
+        const book = {sequence, bids: new Map(bids), asks: new Map(asks)};
+        if (waitingDepth.every(event => applyDepthEvent(book, event))) {
+          fullBook = book;
+          waitingDepth = [];
+          drawDepthPlot();
+        }
+      } catch { /* Keep showing the smaller available book. */ }
+      finally {
+        if (requested === bookRevision) {
+          bookLoading = false;
+          bookRetry = Date.now() + 1000;
+        }
+      }
+    }
+    function depthEvent(event) {
+      if (fullBook && applyDepthEvent(fullBook, event)) return;
+      if (fullBook || waitingDepth.length >= 300) resetDepthBook();
+      waitingDepth.push(event);
+      syncDepthBook();
+    }
+    function checkAlert(text) {
+      const price = Number(text);
+      if (!Number.isFinite(price)) return;
+      if (threshold !== null && previousPrice !== null &&
+          ((previousPrice < threshold && price >= threshold) || (previousPrice > threshold && price <= threshold))) {
+        alertMessage.textContent = formatTime(Date.now()) + " 已触及 " + threshold + "，最新价 " + text + "。";
+      }
+      previousPrice = price;
+    }
+    function onMarketEvent(stream, event) {
+      if (event.e === "24hrTicker") {
+        if (!store.ticker || store.ticker.time <= event.E) {
+          store.ticker = marketTicker(event);
+          drawTicker();
+        }
+      } else if (event.e === "kline" && event.k.i === interval.value && chart) {
+        const k = event.k;
+        const row = [k.t, k.o, k.h, k.l, k.c, k.v];
+        if (k.t < Math.max(0, ...store.candles.keys())) return;
+        store.candles.set(k.t, row);
+        if (store.candles.size > 320) {
+          store.candles.delete(Math.min(...store.candles.keys()));
+          drawCandles(false);
+        } else {
+          const [candle, volume] = asCandle(row);
+          candleSeries.update(candle);
+          volumeSeries.update(volume);
+          if (average.checked) drawAverage();
+        }
+        find('[data-state="candles"]').textContent = "";
+      } else if (event.lastUpdateId && (!store.depth || event.lastUpdateId >= store.depth.sequence)) {
+        store.depth = {sequence: event.lastUpdateId, bids: event.bids, asks: event.asks};
+        find('[data-state="depth"]').textContent = "";
+        if (!depthPending) {
+          depthPending = true;
+          requestAnimationFrame(() => { depthPending = false; drawDepth(); });
+        }
+      } else if (event.e === "depthUpdate" && depthCanvas.parentElement.open) {
+        depthEvent(event);
+      } else if (event.e === "trade") {
+        checkAlert(event.p);
+        mergeTrades([{id: event.t, price: event.p, quantity: event.q, time: event.T, sell: event.m}]);
+        find('[data-state="trades"]').textContent = "";
+        if (!tradesPending) {
+          tradesPending = true;
+          requestAnimationFrame(() => { tradesPending = false; drawTrades(); });
+        }
+      }
+    }
+    function drawCandles(fit) {
+      prepareChart();
+      if (!chart) return;
+      const values = [...store.candles.values()].sort((a, b) => a[0] - b[0]).map(asCandle);
+      chartRoot.setAttribute("aria-label", interval.value + " K 线和成交量，" + values.length + " 根");
+      candleSeries.setData(values.map(value => value[0]));
+      volumeSeries.setData(values.map(value => value[1]));
+      if (average.checked) drawAverage();
+      if (fit && values.length) chart.timeScale().fitContent();
+    }
+    function drawAverage() {
+      if (!averageSeries) return;
+      const sorted = [...store.candles.values()].sort((a, b) => a[0] - b[0]);
+      const points = [];
+      let sum = 0;
+      for (let i = 0; i < sorted.length; i++) {
+        sum += Number(sorted[i][4]);
+        if (i >= 20) sum -= Number(sorted[i - 20][4]);
+        if (i >= 19) points.push({time: sorted[i][0] / 1000, value: sum / 20});
+      }
+      averageSeries.setData(points);
+    }
+    async function refresh() {
+      if (loading) return;
+      loading = true;
+      const requested = revision;
+      try {
+        const data = await read("market/" + market + "/" + encodeURIComponent(symbol) + "/?interval=" + interval.value);
+        if (requested !== revision) return;
+        pair = data.pair;
+        find("#finance-title").textContent = market === "spot" ? pair.base + "/" + pair.quote : pair.symbol;
+        const official = {spot: "trade/" + encodeURIComponent(pair.base + "_" + pair.quote),
+          usdm: "futures/" + encodeURIComponent(symbol), coinm: "delivery/" + encodeURIComponent(symbol),
+          options: "options", alpha: "alpha"};
+        find("[data-original]").href = "https://www.binance.com/zh-CN/" + official[market];
+        last = data.ticker;
+        report(last, connected);
+        if (data.ticker.data && (!store.ticker || store.ticker.time <= data.ticker.data.time)) store.ticker = data.ticker.data;
+        drawTicker();
+        drawExtra(data);
+        for (const field of ["candles", "depth", "trades"]) {
+          const part = data[field];
+          find('[data-state="' + field + '"]').textContent = part.state === "ok" ? "" :
+            stateText[part.state] + (part.stale ? " · 上次数据 · " + formatTime(part.time) : "");
+        }
+        if (data.candles.data) {
+          const fit = !store.candles.size;
+          const combined = new Map(data.candles.data.map(row => [row[0], row]));
+          if (connected) store.candles.forEach((row, time) => combined.set(time, row));
+          store.candles = new Map([...combined].sort(([a], [b]) => a - b).slice(-320));
+          drawCandles(fit);
+        }
+        if (data.depth.data && (!store.depth || store.depth.sequence <= data.depth.data.sequence)) store.depth = data.depth.data;
+        if (data.trades.data) mergeTrades(data.trades.data);
+        drawDepth();
+        drawTrades();
+        if (market === "spot") subscribe(streams());
+      } catch (error) {
+        if (requested === revision) note(error.message || "暂时无法取得行情");
+      } finally {
+        loading = false;
+        if (requested !== revision) refresh();
+      }
+    }
+    favorite.setAttribute("aria-pressed", favorites.has(symbol));
+    favorite.addEventListener("click", () => {
+      toggleFavorite(symbol);
+      favorite.setAttribute("aria-pressed", favorites.has(symbol));
+    });
+    interval.addEventListener("change", () => {
+      revision++;
+      store.candles.clear();
+      drawCandles(false);
+      if (pair && market === "spot") subscribe(streams());
+      refresh();
+    });
+    average.addEventListener("change", () => {
+      averageSeries?.applyOptions({visible: average.checked});
+      if (average.checked) drawAverage();
+    });
+    depthCanvas.parentElement.addEventListener("toggle", () => {
+      resetDepthBook();
+      if (pair && market === "spot") subscribe(streams());
+    });
+    find("[data-alert-form]")?.addEventListener("submit", event => {
+      event.preventDefault();
+      const target = Number(find("[data-threshold]").value);
+      if (!Number.isFinite(target) || target <= 0) {
+        alertMessage.textContent = "请输入大于 0 的目标价格。";
+        return;
+      }
+      threshold = target;
+      previousPrice = null;
+      alertMessage.textContent = "正在监测 " + threshold + "。";
+    });
+    find("[data-clear-alert]")?.addEventListener("click", () => {
+      threshold = previousPrice = null;
+      find("[data-threshold]").value = "";
+      alertMessage.textContent = "价格提醒已清除。";
+    });
+    for (const button of root.querySelectorAll("[data-panel-target]")) {
+      button.addEventListener("click", () => {
+        find("[data-visible-panel]").dataset.visiblePanel = button.dataset.panelTarget;
+        for (const item of root.querySelectorAll("[data-panel-target]")) item.setAttribute("aria-pressed", item === button);
+        if (button.dataset.panelTarget === "depth") drawDepth();
+      });
+    }
+    find("[data-pair-form]").addEventListener("submit", event => {
+      event.preventDefault();
+      const code = find("[data-pair]").value.trim().replace(market === "spot" ? /[ /_-]/g : /[ /]/g, "").toUpperCase();
+      if (code) location.assign(marketUrl(code));
+    });
+    read(marketsUrl + "&catalog=1").then(data => {
+      const symbols = Object.keys(data.catalog?.data || {}).sort();
+      find("#finance-symbols").replaceChildren(...symbols.map(code => new Option(code, code)));
+    }).catch(() => {});
+    refresh();
+  }
+
+  if (root.dataset.finance === "detail") detail();
+  else overview();
+})();

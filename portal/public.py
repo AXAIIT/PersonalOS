@@ -82,13 +82,6 @@ def detail(request, kind, key):
     return render(request, "portal/detail.html", detail_context(rec, rec.live))
 
 
-@require_safe
-def finance(request):
-    if not enabled("finance"):
-        raise Http404
-    return render(request, "portal/finance.html", {"active": "finance"})
-
-
 @never_cache
 @require_safe
 def file_view(request, key):

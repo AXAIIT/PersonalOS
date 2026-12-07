@@ -100,7 +100,7 @@ class LocalWebsiteTest(TestCase):
         self.assertEqual(Operation.objects.get(record=record).local["title"], "草稿4")
 
     def test_public_portal_and_anonymous_permissions(self):
-        self.assertContains(self.visitor.get("/"), "币安官网")
+        self.assertContains(self.visitor.get("/"), "币安现货行情")
         finance = self.visitor.get("/finance/")
         self.assertContains(finance, '<h1 id="finance-title">金融</h1>', html=True)
         self.assertContains(finance, 'href="https://www.binance.com/zh-CN" target="_blank" rel="noopener noreferrer"')

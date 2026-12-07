@@ -117,13 +117,6 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .entry-category { color: var(--accent); font-size: .84rem; font-weight: 650; }
 .entry-tags, .reading-meta { color: var(--muted); font-size: .84rem; }
 .entry-summary { color: var(--muted); }
-.finance-source {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 1.5rem;
-  padding: clamp(1.1rem, 2.5vw, 2rem); border: 1px solid var(--line); border-radius: var(--radius);
-  background: var(--surface);
-}
-.finance-source h2 { font-size: 1.25rem; }
-.finance-source p { margin-top: .35rem; color: var(--muted); }
 .finance-link { gap: .5rem; min-height: 2.75rem; }
 .reading-page { background: var(--surface); border: 1px solid var(--line); border-radius: 1.15rem; padding: clamp(1.35rem, 3vw, 3rem); overflow-wrap: anywhere; }
 .reading-page > * { max-inline-size: 72ch; }

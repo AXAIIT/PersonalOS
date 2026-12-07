@@ -4,7 +4,7 @@ from django.urls import include, path, re_path
 from django.views.static import serve
 from wagtail.admin import urls as wagtail_urls
 
-from portal import desk, paper_views, public, sync
+from portal import desk, finance, finance_account, paper_views, public, sync
 from portal.forms import AdminLoginForm
 
 
@@ -17,7 +17,15 @@ urlpatterns = [
     path("papers/", paper_views.index, name="papers"),
     path("papers/diagram/", public.paper_diagram, name="paper-diagram"),
     path("papers/<uuid:key>/", paper_views.detail, name="paper-detail"),
-    path("finance/", public.finance), path("files/<uuid:key>/", public.file_view, name="public-file"),
+    path("finance/", finance.overview, name="finance"),
+    path("finance/services/", finance.services, name="finance-services"),
+    path("finance/account/", finance_account.account, name="finance-account"),
+    path("finance/api/v1/account/<slug:view>/", finance_account.account_api, name="finance-account-api"),
+    path("finance/market/<slug:market>/<str:symbol>/", finance.detail, name="finance-market"),
+    path("finance/api/v1/markets/", finance.markets_api, name="finance-api-markets"),
+    path("finance/api/v1/depth/<str:symbol>/", finance.depth_api, name="finance-api-depth"),
+    path("finance/api/v1/market/<slug:market>/<str:symbol>/", finance.detail_api, name="finance-api-market"),
+    path("files/<uuid:key>/", public.file_view, name="public-file"),
     path("admin/", desk.index, name="desk-index"), path("admin/new/<slug:kind>/", desk.edit, name="desk-new"),
     path("admin/edit/<uuid:key>/", desk.edit, name="desk-edit"),
     path("admin/action/<uuid:key>/<slug:action>/", desk.action, name="desk-action"),
