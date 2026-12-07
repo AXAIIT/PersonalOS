@@ -114,6 +114,13 @@ def index(request):
     page = Paginator(selected, PAGE_SIZE).get_page(request.GET.get("page"))
     page.object_list = [dict(item, reading_url=link(item["url"], state, page=page.number))
                         for item in page.object_list]
+    batch = {
+        "page": page,
+        "previous_url": link(path, state, page=page.previous_page_number()) if page.has_previous() else "",
+        "next_url": link(path, state, page=page.next_page_number()) if page.has_next() else "",
+    }
+    if request.GET.get("batch") == "1":
+        return render(request, "portal/paper_batch.html", batch)
     conference_state = dict(state, venue="", year="")
     editions = Counter((item["venue"], item["sort_year"]) for item in items
                        if item.get("venue") and (state["view"] == "venue" or state["topic"])
@@ -130,7 +137,7 @@ def index(request):
     time_state = dict(state, year="")
     timeline = Counter(item["sort_year"] for item in items if matches(item, time_state)) if state["view"] == "time" else {}
     return render(request, "portal/papers.html", {
-        "module": module, "active": "papers", "filters": state, "page": page,
+        **batch, "module": module, "active": "papers", "filters": state,
         "total": len(items), "total_display": f"{len(items):,}", "result_count": len(selected),
         "tabs": [{"key": key, "label": name,
                   "url": link(path, state, page=page.number if page.number > 1 else None)
@@ -151,13 +158,13 @@ def index(request):
         "topic_links": [{"label": label, "count": count, "url": link(path, state, topic=label, venue="", year="")}
                         for label, count in topics],
         "clear_url": link(path, {}, view=state["view"]),
-        "previous_url": link(path, state, page=page.previous_page_number()) if page.has_previous() else "",
-        "next_url": link(path, state, page=page.next_page_number()) if page.has_next() else "",
     })
 
 
 def detail_context(record, data, module, *, preview=False):
     item = paper_card(record, data)
+    item["papernotes_guide"] = (item.get("metadata_source") == "PaperNotes · 书目索引"
+                               and (item.get("reference_url") or "").startswith("https://papernotes.org/"))
     figures = item.get("figures", [])
     files = item.get("files", [])
     keys = set(files) | {figure["asset"] for figure in figures}
@@ -211,7 +218,8 @@ def detail(request, key):
     context = detail_context(record, record.live, module)
     items = catalogue()
     state = filters(request.GET)
-    position = int(request.GET.get("page", "0")[:8]) if request.GET.get("page", "")[:8].isdigit() else 0
+    page = request.GET.get("page", "")[:8]
+    position = int(page) if page.isascii() and page.isdigit() else 0
     sequence = matching_order(items, state)
     offset = next((index for index, item in enumerate(sequence) if item["id"] == key), None)
     if offset is not None:
@@ -228,4 +236,6 @@ def detail(request, key):
                                  and topics.intersection(folded(topic) for topic in item.get("topics", []))][:5]
     context["reading_scope"] = reading_scope(items, context["item"], module.url, state)
     context["back_url"] = link(module.url, state, page=position)
+    if position:
+        context["back_url"] += f"#paper-entry-{key}"
     return render(request, "portal/paper_detail.html", context)

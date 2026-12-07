@@ -159,7 +159,7 @@ input::placeholder { color: var(--muted); opacity: 1; }
   .home-lead { min-height: 11.25rem; }
 }
 @media (max-width: 35rem) {
-  .main-content { padding-block: 1.05rem 2rem; }
+  .main-content { padding-block: 1.05rem max(4rem, calc(3.45rem + env(safe-area-inset-bottom))); }
   .home-lead { min-height: 10.4rem; border-radius: .9rem; }
   .lead-copy { padding: 1.15rem; }
   .lead-date { font-size: .76rem; }

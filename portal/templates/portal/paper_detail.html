@@ -72,7 +72,7 @@
       {% if item.source_url or item.pdf_url or item.code_url or item.data_url or item.reference_url %}
       <nav class="paper-sources" id="paper-sources" tabindex="-1" aria-label="论文来源">
         {% if item.source_url %}<a class="button primary" href="{{ item.source_url }}" rel="noopener noreferrer">查看原文 {% icon "external-link" %}</a>{% endif %}
-        {% if item.reference_url %}<a class="button{% if not item.source_url %} primary{% endif %}" href="{{ item.reference_url }}" rel="noopener noreferrer">查看参考条目 {% icon "external-link" %}</a>{% endif %}
+        {% if item.reference_url %}<a class="button{% if not item.source_url %} primary{% endif %}" href="{{ item.reference_url }}" rel="noopener noreferrer">{% if item.papernotes_guide %}在 PaperNotes 阅读解读{% else %}查看参考条目{% endif %} {% icon "external-link" %}</a>{% endif %}
         {% if item.pdf_url %}<a class="button" href="{{ item.pdf_url }}" rel="noopener noreferrer">PDF</a>{% endif %}
         {% if item.code_url %}<a class="button" href="{{ item.code_url }}" rel="noopener noreferrer">代码</a>{% endif %}
         {% if item.data_url %}<a class="button" href="{{ item.data_url }}" rel="noopener noreferrer">数据</a>{% endif %}

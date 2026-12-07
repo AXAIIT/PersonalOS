@@ -3,7 +3,8 @@
 {% block title %}{{ module.title }}{% endblock %}
 {% block crumbs %}<span aria-current="page">{{ module.title }}</span>{% endblock %}
 {% block page_assets %}<link rel="stylesheet" href="{% static 'portal/papers.css' %}">
-<script defer src="{% static 'portal/paper-filters.js' %}"></script>{% endblock %}
+<script defer src="{% static 'portal/paper-filters.js' %}"></script>
+<script defer src="{% static 'portal/paper-feed.js' %}"></script>{% endblock %}
 {% block content %}
 <section class="paper-shell theme-papers" aria-labelledby="papers-title">
   <header class="paper-intro">
@@ -72,28 +73,7 @@
   <section class="paper-results" aria-labelledby="paper-results-title">
     <header><h2 id="paper-results-title">论文列表</h2>{% if result_count != total %}<p>{{ result_count }} 篇符合筛选</p>{% endif %}</header>
     {% if page.object_list %}
-    <ol class="paper-list">
-      {% for paper in page.object_list %}
-      <li class="paper-entry">
-        <div class="paper-entry-meta">
-          {% if paper.venue or paper.sort_year %}<span>{% if paper.venue %}{{ paper.venue }}{% endif %}{% if paper.sort_year %} {{ paper.sort_year }}{% endif %}</span>{% endif %}
-          {% if paper.status_label %}<span>{{ paper.status_label }}</span>{% endif %}
-          <span class="paper-badge{% if paper.has_guide %} has-guide{% endif %}">{% if paper.has_guide %}有解读{% else %}仅收录{% endif %}</span>
-        </div>
-        <h3><a href="{{ paper.reading_url }}">{{ paper.title }}</a></h3>
-        {% if paper.authors %}<p class="paper-authors">{{ paper.authors|join:"，" }}</p>{% endif %}
-        {% if paper.summary %}<p class="paper-entry-summary">{{ paper.summary }}</p>{% endif %}
-        {% if paper.topics %}<ul class="paper-tags" aria-label="研究方向">{% for topic in paper.topics %}<li>{{ topic }}</li>{% endfor %}</ul>{% endif %}
-      </li>
-      {% endfor %}
-    </ol>
-    {% if page.paginator.num_pages > 1 %}
-    <nav class="paper-pagination" aria-label="论文列表分页">
-      {% if previous_url %}<a href="{{ previous_url }}" rel="prev">上一页</a>{% endif %}
-      <span>第 {{ page.number }} / {{ page.paginator.num_pages }} 页</span>
-      {% if next_url %}<a href="{{ next_url }}" rel="next">下一页</a>{% endif %}
-    </nav>
-    {% endif %}
+      {% include "portal/paper_batch.html" %}
     {% else %}
     <div class="empty-box papers-empty">
       {% module_icon "papers" %}

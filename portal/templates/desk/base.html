@@ -17,7 +17,7 @@
 <div class="app-shell desk-shell">
   <aside class="sidebar" aria-label="后台导航">
     <div class="brand-row">
-      <a class="brand" href="{% url 'desk-index' %}" aria-label="PersonalOS 后台首页"><img class="brand-mark" src="{% static 'ui/brand.svg' %}" width="32" height="32" alt=""><span class="brand-name">Personal<span class="brand-os">OS</span></span></a>
+      <a class="brand" href="{% url 'desk-index' %}" aria-label="PersonalOS 后台首页" data-back-to-top-target><img class="brand-mark" src="{% static 'ui/brand.svg' %}" width="32" height="32" alt=""><span class="brand-name">Personal<span class="brand-os">OS</span></span></a>
       {% include "ui/navigation_buttons.html" %}
     </div>
     <div class="sidebar-content" id="sidebar-content">
@@ -50,5 +50,6 @@
     </main>
   </div>
 </div>
+{% include "ui/back_to_top.html" %}
 </body>
 </html>

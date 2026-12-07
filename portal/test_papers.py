@@ -135,9 +135,36 @@ class PaperTest(TestCase):
         self.assertNotContains(first, "跨会议论文")
         self.assertEqual(self.public.get("/papers/?page=2").context["page"].object_list[-1]["title"], "无年份条目")
         detail = self.public.get(second.context["page"].object_list[0]["reading_url"])
-        self.assertEqual(parse_qs(urlsplit(detail.context["back_url"]).query)["page"], ["2"])
+        back = urlsplit(detail.context["back_url"])
+        self.assertEqual(parse_qs(back.query)["page"], ["2"])
+        self.assertEqual(back.fragment, f'paper-entry-{detail.context["item"]["id"]}')
+        self.assertContains(second, f'id="{back.fragment}"')
         self.assertEqual(parse_qs(urlsplit(detail.context["previous_paper"]["reading_url"]).query)["page"], ["1"])
         self.assertEqual(detail.context["next_paper"]["title"], second.context["page"].object_list[1]["title"])
+
+    def test_paper_feed_batches_keep_filters_and_end_without_page_numbers(self):
+        for index in range(49):
+            venue = "AAAI" if index < 48 else "ICLR"
+            data = {"title": f"Feed {index}", "venue": venue, "year": 2026, "topics": ["优化"]}
+            write(uuid4(), "papers", data, data, False, 0, "publish", queue=False)
+        first = self.public.get("/papers/", {"view": "time", "venue": "AAAI", "q": "Feed", "order": "oldest"})
+        page = BeautifulSoup(first.content, "html.parser")
+        next_url = page.select_one("[data-paper-next]")["href"]
+        state = parse_qs(urlsplit(next_url).query)
+        self.assertEqual(state, {"view": ["time"], "q": ["Feed"], "venue": ["AAAI"],
+                                 "order": ["oldest"], "page": ["2"]})
+        fragment = self.public.get(next_url + "&batch=1")
+        fallback = self.public.get(next_url)
+        for response in (first, fragment, fallback):
+            self.assertNotContains(response, "下一页")
+        fragment_page = BeautifulSoup(fragment.content, "html.parser")
+        self.assertIsNone(fragment_page.select_one(".paper-intro"))
+        self.assertIsNone(fragment_page.select_one("[data-paper-next]"))
+        self.assertEqual(fragment_page.select_one(".paper-list")["start"], "25")
+        second_ids = {entry["id"] for entry in fragment_page.select(".paper-entry")}
+        self.assertEqual(len(second_ids), 24)
+        self.assertTrue(second_ids.isdisjoint(entry["id"] for entry in page.select(".paper-entry")))
+        self.assertEqual(second_ids, {entry["id"] for entry in BeautifulSoup(fallback.content, "html.parser").select(".paper-entry")})
 
     def test_time_view_oldest_and_unknown_year(self):
         for title, year in [("Older", 2024), ("Newer", 2026), ("Unknown", None)]:
@@ -214,7 +241,8 @@ class PaperTest(TestCase):
         self.assertEqual(Change.objects.count(), 2)
         self.assertEqual(Operation.objects.count(), 0)
         article = self.public.get(f"/papers/{Record.objects.get(title='Paper A').pk}/")
-        self.assertContains(article, "查看参考条目")
+        self.assertContains(article, "在 PaperNotes 阅读解读")
+        self.assertContains(article, "仅收录")
         self.assertNotContains(article, "查看原文")
         self.assertNotContains(article, "转载正文不得进入书目")
 

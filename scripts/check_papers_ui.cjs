@@ -94,6 +94,13 @@ async function main() {
       const result = await cdp("Page.captureScreenshot", {format: "png"});
       fs.writeFileSync(path.join(output, name + ".png"), Buffer.from(result.data, "base64"));
     };
+    const scrollToBottom = () => run("window.scrollTo(0, document.documentElement.scrollHeight)");
+    const backToTop = async () => {
+      await waitFor(() => run('!document.querySelector("[data-back-to-top]").hidden'), "回到顶部按钮可见");
+      await click("[data-back-to-top]");
+      await waitFor(() => run('window.scrollY === 0 && document.querySelector("[data-back-to-top]").hidden'), "回到页面顶部");
+      assert.ok(await run('document.activeElement.hasAttribute("data-back-to-top-target")'));
+    };
     await cdp("Page.enable");
     await cdp("Runtime.enable");
     await cdp("Network.enable");
@@ -199,6 +206,7 @@ async function main() {
       assert.equal(await run(select(".paper-reading .paper-badge") + ".textContent"), "仅收录");
       assert.equal(await run('!!document.querySelector(".paper-article")'), false);
       assert.match(await run(select(".paper-sources a") + ".href"), /^https:\/\/papernotes\.org\//);
+      assert.match(await run(select(".paper-sources a") + ".textContent"), /在 PaperNotes 阅读解读/);
       const nextBlock = '.paper-reader-main > :nth-child(2)';
       const readingGap = await run(select(nextBlock) + '.getBoundingClientRect().top - ' + select('.paper-reading') + '.getBoundingClientRect().bottom');
       assert.ok(readingGap > 0 && readingGap < 32, "仅收录详情应紧接连续阅读或相关论文");
@@ -209,6 +217,36 @@ async function main() {
       await waitFor(() => run("document.readyState==='complete' && location.pathname+location.search===" + JSON.stringify(scopedRoute)), "同组换篇");
       assert.equal(await run(select('.paper-scope-papers [aria-current="page"]') + ".pathname"), await run("location.pathname"));
       assert.match(await run(select(".paper-back") + ".search"), /(?:^|[?&])venue=AAAI/);
+    }
+    await navigate("/papers/?venue=AAAI&year=2026");
+    const entryCount = () => run('document.querySelectorAll(".paper-list > li").length');
+    if (await entryCount() === 24 && await run('!!document.querySelector("[data-paper-next]")')) {
+      await cdp("Network.setBlockedURLs", {urls: ["https://*", "*batch=1*"]});
+      await scrollToBottom();
+      await waitFor(() => run(select("[data-paper-next]") + ".textContent==='重试加载'"), "续载失败给出重试入口");
+      assert.equal(await entryCount(), 24);
+      await cdp("Network.setBlockedURLs", {urls: ["https://*"]});
+      await click("[data-paper-next]");
+      await waitFor(async () => await entryCount() === 48, "手动重试追加第二批");
+      await scrollToBottom();
+      await waitFor(async () => await entryCount() >= 72, "滚动自动追加第三批");
+      assert.ok(await run('new Set([...document.querySelectorAll(".paper-list > li")].map(li=>li.id)).size === document.querySelectorAll(".paper-list > li").length'));
+      assert.ok(await run('[...document.querySelectorAll(".paper-entry-meta")].every(e=>e.textContent.includes("AAAI 2026"))'));
+      await shot("论文列表-续载与回到顶部");
+      await backToTop();
+      const batchLink = ".paper-list > li:nth-child(25) h3 a";
+      const paperId = await run(select(batchLink) + '.closest("li").id');
+      await click(batchLink);
+      await waitSelector(".paper-reading");
+      await click(".paper-back");
+      await waitFor(() => run("document.readyState==='complete' && location.hash===" + JSON.stringify("#" + paperId)), "返回列表定位原论文");
+      assert.ok(await run("!!document.querySelector(location.hash)"));
+      const resultCount = await run('Number(document.querySelector(".paper-results > header p").textContent.match(/\\d+/)[0])');
+      const previousBatch = Math.ceil(resultCount / 24) - 1;
+      await navigate("/papers/?venue=AAAI&year=2026&page=" + previousBatch);
+      await scrollToBottom();
+      await waitFor(() => run(select("[data-paper-next]") + ".hidden"), "自动续载至最后一批即停止");
+      assert.equal(await entryCount(), resultCount - (previousBatch - 1) * 24);
     }
     await viewport(320, 850);
     await navigate("/papers/?view=time");
@@ -222,6 +260,9 @@ async function main() {
     }
     await shot("论文筛选-手机暗色");
     await navigate(sampleRoute);
+    await scrollToBottom();
+    await shot("论文详情-手机回到顶部");
+    await backToTop();
     await click(".menu-toggle");
     await widthCheck(320);
     await shot("论文解读-手机暗色");
@@ -273,6 +314,9 @@ async function main() {
     assert.ok(await run(select("#id_evidence-1-DELETE") + ".closest('[data-editor-row]').classList.contains('paper-row-removed')"));
     await viewport(390, 850);
     await widthCheck(390);
+    await scrollToBottom();
+    await shot("后台长表单-手机回到顶部");
+    await backToTop();
     await shot("论文后台-手机暗色");
     await viewport(320, 850);
     await widthCheck(320);
@@ -295,7 +339,7 @@ async function main() {
     await click('form[action$="/unpublish/"] button');
     await waitFor(async () => (await fetch(new URL("/papers/" + id + "/", origin))).status === 404, "撤回后的匿名详情");
     assert.deepEqual(errors.map(error => error.text), []);
-    console.log("PASS: tab reset with search retention, detail navigation and anchors, 5 viewport sizes, both themes, mobile picker, local math/figures, live metadata, editor and publication.");
+    console.log("PASS: paper feed, retry and return anchor, public/admin back-to-top, tab reset, detail navigation, 5 widths, both themes, local math/figures, live metadata, editor and publication.");
   } finally {
     socket?.close();
     chrome.kill();

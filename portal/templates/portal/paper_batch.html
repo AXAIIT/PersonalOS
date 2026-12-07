@@ -1,0 +1,24 @@
+<div data-paper-batch>
+  {% if previous_url %}<a class="paper-feed-previous" href="{{ previous_url }}" rel="prev">浏览上一批</a>{% endif %}
+  <ol class="paper-list" start="{{ page.start_index }}">
+    {% for paper in page.object_list %}
+    <li class="paper-entry" id="paper-entry-{{ paper.id }}">
+      <div class="paper-entry-meta">
+        {% if paper.venue or paper.sort_year %}<span>{% if paper.venue %}{{ paper.venue }}{% endif %}{% if paper.sort_year %} {{ paper.sort_year }}{% endif %}</span>{% endif %}
+        {% if paper.status_label %}<span>{{ paper.status_label }}</span>{% endif %}
+        <span class="paper-badge{% if paper.has_guide %} has-guide{% endif %}">{% if paper.has_guide %}有解读{% else %}仅收录{% endif %}</span>
+      </div>
+      <h3><a href="{{ paper.reading_url }}">{{ paper.title }}</a></h3>
+      {% if paper.authors %}<p class="paper-authors">{{ paper.authors|join:"，" }}</p>{% endif %}
+      {% if paper.summary %}<p class="paper-entry-summary">{{ paper.summary }}</p>{% endif %}
+      {% if paper.topics %}<ul class="paper-tags" aria-label="研究方向">{% for topic in paper.topics %}<li>{{ topic }}</li>{% endfor %}</ul>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% if next_url %}
+  <div class="paper-feed-footer">
+    <p data-paper-feed-status role="status"></p>
+    <a class="button" data-paper-next href="{{ next_url }}" rel="next">加载更多论文</a>
+  </div>
+  {% endif %}
+</div>

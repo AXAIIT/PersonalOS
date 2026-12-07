@@ -18,7 +18,8 @@
 {% block before_form %}
   {{ block.super }}
   <div class="personalos-account-bar">
-    <a href="{% url 'desk-index' %}">返回管理后台</a>
+    <a href="{% url 'desk-index' %}" data-back-to-top-target>返回管理后台</a>
     {% include "ui/theme_picker.html" %}
   </div>
+  {% include "ui/back_to_top.html" %}
 {% endblock %}

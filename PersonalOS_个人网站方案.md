@@ -128,3 +128,4 @@ PersonalOS 采用 Django + Wagtail，面向访客开放菜谱、Skill 和网站�
 - 将图标作为本地静态资源随版本发布，记录上游来源、固定版本和许可证，保留原始 SVG 图形。业务界面通过共享模板引用图标，禁止用 CSS 伪元素、字符或手写 SVG 路径绘制功能图标。第三方组件自带的控件图标由组件本身提供。
 - PersonalOS 品牌标识可原创。前台、后台、登录页和浏览器标签页共用品牌文件，验证浅色与暗色背景下的小尺寸辨识度。
 - 前后台侧栏共用当前项样式，以低饱和底色、细边框和字重区别当前页。保留 `aria-current="page"` 和独立的键盘焦点样式，验证桌面展开、折叠和手机菜单。[Primer NavList](https://primer.style/product/components/nav-list/) · [GOV.UK Service navigation](https://design-system.service.gov.uk/components/service-navigation/)
+- 长列表、长正文和长表单使用统一的「回到顶部」按钮。滚动一段距离后在右下角显示，支持键盘和手机操作，并遵循系统的减少动态效果偏好。
