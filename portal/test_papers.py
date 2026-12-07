@@ -304,6 +304,52 @@ class PaperTest(TestCase):
         self.assertIsNone(article.select_one('#paper-sources, .paper-reader-contents a[href="#paper-sources"]'))
         self.assertContains(self.public.get("/papers/"), "有解读")
 
+    def test_papernotes_backfill_recovers_from_503_and_retries_skipped_requests(self):
+        command_path = "portal.management.commands.backfill_papernotes_guides"
+        origin = "https://papernotes.org/"
+        routes = ["CVPR2026/vision/example-one/", "CVPR2026/vision/example-two/"]
+        urls = [origin + path for path in routes]
+        titles = ["Example One", "Example Two"]
+        import_catalogue([{"title": title, "venue": "CVPR", "year": 2026, "reference_url": url,
+                           "metadata_source": "PaperNotes · 书目索引"} for title, url in zip(titles, urls)], apply=True)
+
+        def response(url, body, status=200, headers=None):
+            result = requests.Response()
+            result.status_code = status
+            result.url = url
+            result._content = body.encode("utf-8")
+            result.headers.update(headers or {})
+            return result
+
+        responses = {
+            origin + "robots.txt": [response(origin, "User-agent: *\nAllow: /\nCrawl-delay: 1\n")],
+            origin + "sitemap.xml": [response(origin, "<urlset>" + "".join(f"<url><loc>{url}</loc></url>" for url in urls) + "</urlset>")],
+            origin + "search/search_index.json": [response(origin, json.dumps({"docs": [
+                {"location": path, "title": title} for path, title in zip(routes, titles)]}))],
+            urls[0]: [response(urls[0], "busy", 503, {"Retry-After": "7"})],
+            urls[1]: [requests.ConnectionError("故障")] * 4,
+        }
+        for title, url in zip(titles, urls):
+            responses[url].append(response(url, f'<link rel="canonical" href="{url}"><article>'
+                                                f'<h1>{title}</h1><h2>总结</h2><p>正文</p></article>'))
+
+        def request(url, **options):
+            event = responses[url].pop(0)
+            if isinstance(event, Exception):
+                raise event
+            return event
+
+        output = StringIO()
+        report = self.root / "backfill.json"
+        with patch(f"{command_path}.requests.Session") as session, patch(f"{command_path}.sleep") as delay:
+            session.return_value.__enter__.return_value.get.side_effect = request
+            call_command("backfill_papernotes_guides", "--apply", "--report", report, stdout=output)
+        self.assertEqual(set(PaperNotesGuide.objects.values_list("source_url", flat=True)), set(urls))
+        self.assertIn("HTTP 503 · 7 秒后重试", output.getvalue())
+        self.assertIn("第 2 轮", output.getvalue())
+        self.assertIn(7, [args[0] for args, _ in delay.call_args_list])
+        self.assertIn("仍需重试 0 篇", output.getvalue())
+
     def test_admin_loads_content_batches_with_filters_and_permissions(self):
         items = [{"title": f"Bulk Paper {number:02d}", "venue": "ICLR", "year": 2026,
                   "reference_url": f"https://papernotes.org/ICLR2026/topic/paper-{number}/"}
