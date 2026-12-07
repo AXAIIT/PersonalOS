@@ -5,6 +5,7 @@
 {% block page_assets %}
 <link rel="stylesheet" href="{% static 'portal/papers.css' %}">
 <script defer src="{% static 'portal/paper-reader.js' %}"></script>
+{% if external_guide %}<script defer src="{% static 'portal/paper-diagrams.js' %}" data-paper-diagram-url="{% url 'paper-diagram' %}"></script>{% endif %}
 {% if sections or external_guide %}
 <link rel="stylesheet" href="{% static 'vendor/katex/katex.min.css' %}">
 <script defer src="{% static 'vendor/katex/katex.min.js' %}"></script>

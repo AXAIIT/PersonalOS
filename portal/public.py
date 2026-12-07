@@ -3,6 +3,7 @@ from django.conf import settings
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.cache import never_cache
+from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_safe
 
 from .catalog import CONTENT, enabled, modules
@@ -107,3 +108,14 @@ def file_view(request, key):
 
 def health(request):
     return JsonResponse({"service": "PersonalOS", "profile": settings.PROFILE, "release": settings.RELEASE})
+
+
+@require_safe
+@xframe_options_sameorigin
+def paper_diagram(request):
+    response = render(request, "portal/paper_diagram.html")
+    response["Content-Security-Policy"] = (
+        "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; "
+        "frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
+    )
+    return response

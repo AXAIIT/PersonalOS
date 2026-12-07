@@ -1,0 +1,16 @@
+{% load static %}<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>论文图示</title>
+  <style>
+    body { margin: 0; }
+    main { display: grid; justify-items: center; padding: .75rem; }
+    svg { display: block; max-width: 100%; height: auto; }
+  </style>
+  <script defer src="{% static 'vendor/mermaid/mermaid.min.js' %}"></script>
+  <script defer src="{% static 'portal/paper-diagram-frame.js' %}"></script>
+</head>
+<body><main id="diagram"></main></body>
+</html>

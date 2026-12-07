@@ -1,0 +1,2 @@
+# Preserve the official minified distribution byte for byte.
+mermaid.min.js -text -diff

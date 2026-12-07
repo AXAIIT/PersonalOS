@@ -11,6 +11,7 @@ from markdown_it import MarkdownIt
 from mdit_py_plugins.dollarmath import dollarmath_plugin
 
 from .content import safe_url
+from .diagrams import mermaid_block
 from .models import PaperNotesGuide, Record
 from .paper_data import folded
 from .papernotes import ORIGIN, clean_title
@@ -92,7 +93,10 @@ def clean_markup(document, root, source_url):
             tag.unwrap()
             continue
         attrs = dict(tag.attrs)
+        is_diagram = tag.name == "pre" and mermaid_block(tag)
         tag.attrs.clear()
+        if is_diagram:
+            tag["data-paper-mermaid"] = ""
         if tag.name == "a":
             href = source_link(source_url, attrs.get("href"))
             if href:

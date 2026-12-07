@@ -272,6 +272,21 @@ async function main() {
         await shot("PaperNotes-详情-2560-浅色");
         await click('.paper-reader-contents a[href="#paper-pn-3"]');
         assert.equal(await run("document.activeElement.id"), "paper-pn-3");
+        if (await run('!!document.querySelector("[data-paper-mermaid]")')) {
+          const source = '[data-paper-mermaid]';
+          await run(select(source) + '.scrollIntoView({block:"center"})');
+          await waitSelector('.paper-diagram[data-ready] iframe');
+          assert.equal(await run(select(source) + '.hidden'), true);
+          assert.equal(await run(select('.paper-diagram iframe') + '.getAttribute("sandbox")'), "allow-scripts");
+          assert.ok(await run(select('.paper-diagram iframe') + '.getBoundingClientRect().height > 100'));
+          await run(select('.paper-diagram[data-ready]') + '.scrollIntoView({block:"center"})');
+          await shot("论文-Mermaid-流程图-桌面");
+          await viewport(390, 850);
+          await widthCheck(390);
+          assert.ok(await run(select('.paper-diagram[data-ready]') + '.scrollWidth > ' + select('.paper-diagram[data-ready]') + '.clientWidth'));
+          await run(select('.paper-diagram[data-ready]') + '.scrollIntoView({block:"start"})');
+          await shot("论文-Mermaid-流程图-手机");
+        }
         await viewport(390, 850);
         await widthCheck(390);
         await paperLayoutCheck();

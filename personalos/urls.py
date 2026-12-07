@@ -15,6 +15,7 @@ def static_asset(request, path):
 urlpatterns = [
     path("", public.home, name="home"), path("health/", public.health),
     path("papers/", paper_views.index, name="papers"),
+    path("papers/diagram/", public.paper_diagram, name="paper-diagram"),
     path("papers/<uuid:key>/", paper_views.detail, name="paper-detail"),
     path("finance/", public.finance), path("files/<uuid:key>/", public.file_view, name="public-file"),
     path("admin/", desk.index, name="desk-index"), path("admin/new/<slug:kind>/", desk.edit, name="desk-new"),

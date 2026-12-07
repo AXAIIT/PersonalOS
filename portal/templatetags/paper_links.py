@@ -6,6 +6,7 @@ from django.utils.html import linebreaks
 from django.utils.safestring import mark_safe
 
 from portal.content import safe_url
+from portal.diagrams import mermaid_block
 
 
 register = template.Library()
@@ -32,6 +33,9 @@ def trim_punctuation(url):
 @register.filter
 def paper_markup(html):
     soup = BeautifulSoup(html, "html.parser")
+    for block in soup.find_all("pre"):
+        if mermaid_block(block):
+            block["data-paper-mermaid"] = ""
     for paragraph in soup.find_all("p"):
         if paragraph.find_parent(["pre", "code"]):
             continue

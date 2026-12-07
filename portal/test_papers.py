@@ -389,6 +389,26 @@ class PaperTest(TestCase):
         self.assertFalse(report["complete"])
         self.assertEqual(report["invalid_urls"], [url])
 
+    def test_reader_recognizes_previously_imported_mermaid_and_preserves_code(self):
+        url = "https://papernotes.org/CVPR2026/vision/diagrams/"
+        item = {"title": "Diagrams", "year": 2026, "venue": "CVPR", "reference_url": url,
+                "metadata_source": "PaperNotes · 书目索引"}
+        import_catalogue([item], apply=True)
+        raw = b"# Diagrams\n\n## Method\n\n\x60\x60\x60mermaid\nflowchart LR\n  A --> B\n\x60\x60\x60\n"
+        parsed = parse_guide(raw, url, "Diagrams")
+        self.assertIn("data-paper-mermaid", parsed["sections"][0]["html"])
+        parsed["sections"][0]["html"] = ('<pre><code>%%{init: {}}%%\nflowchart LR\nA --&gt; B</code></pre>'
+                                         '<pre><code>print("example")</code></pre>')
+        PaperNotesGuide.objects.create(source_url=url, source_digest="1" * 64, **parsed)
+        record = Record.objects.get(title="Diagrams")
+        article = BeautifulSoup(self.public.get(f"/papers/{record.pk}/").content, "html.parser")
+        blocks = article.select(".papernotes-reading pre")
+        self.assertTrue(blocks[0].has_attr("data-paper-mermaid"))
+        self.assertFalse(blocks[1].has_attr("data-paper-mermaid"))
+        frame = self.public.get("/papers/diagram/")
+        self.assertIn("default-src 'none'", frame.headers["Content-Security-Policy"])
+        self.assertEqual(frame.headers["X-Frame-Options"], "SAMEORIGIN")
+
     def test_admin_loads_content_batches_with_filters_and_permissions(self):
         items = [{"title": f"Bulk Paper {number:02d}", "venue": "ICLR", "year": 2026,
                   "reference_url": f"https://papernotes.org/ICLR2026/topic/paper-{number}/"}

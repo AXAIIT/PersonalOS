@@ -177,6 +177,10 @@
 .papernotes-reading .paper-prose :is(ul, ol) { padding-inline-start: 1.4rem; }
 .papernotes-reading .paper-prose :is(h3, h4, h5, h6) { margin-block: 1.2rem .35rem; }
 .papernotes-reading .paper-prose pre { padding: .75rem; max-width: 100%; overflow-x: auto; background: var(--code); border-radius: .55rem; }
+.paper-diagram { min-width: 0; overflow-x: auto; margin-inline: 0; background: var(--surface); border: 1px solid var(--line); border-radius: .7rem; }
+.paper-diagram:not([data-ready]) { height: 1px; margin-block: 0; border: 0; overflow: hidden; }
+.paper-diagram iframe { display: block; width: max(100%, 32rem); height: 1px; border: 0; }
+[data-paper-mermaid][hidden] { display: none; }
 .papernotes-reading .paper-prose table { border-collapse: collapse; font-size: .88rem; }
 .papernotes-reading .paper-prose :is(th, td) { min-width: 5rem; padding: .45rem .55rem; border: 1px solid var(--line); text-align: start; }
 .papernotes-reading .paper-prose th { background: var(--tint); }
