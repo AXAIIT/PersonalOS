@@ -250,7 +250,9 @@ class PaperTest(TestCase):
         self.assertEqual(Operation.objects.count(), 0)
         article = self.public.get(f"/papers/{Record.objects.get(title='Paper A').pk}/")
         page = BeautifulSoup(article.content, "html.parser")
-        self.assertEqual(page.select_one("#paper-sources a").get_text(), "来源页面")
+        source = page.select_one("#paper-sources a")
+        self.assertEqual(source.get_text(), source["href"])
+        self.assertEqual(source["target"], "_blank")
         self.assertContains(article, "仅收录")
         self.assertNotContains(article, "查看原文")
         self.assertNotContains(article, "转载正文不得进入书目")
@@ -349,6 +351,43 @@ class PaperTest(TestCase):
         self.assertIn("第 2 轮", output.getvalue())
         self.assertIn(7, [args[0] for args, _ in delay.call_args_list])
         self.assertIn("仍需重试 0 篇", output.getvalue())
+
+    def test_paper_reader_formats_urls_and_removes_escaped_source_wrappers(self):
+        url = "https://papernotes.org/CVPR2026/vision/render/"
+        item = {"title": "Render", "venue": "CVPR", "year": 2026, "reference_url": url,
+                "metadata_source": "PaperNotes · 书目索引", "method": "代码 https://example.org/native。"}
+        import_catalogue([item], apply=True)
+        raw = ("# Render\n\n项目：[项目页](https://example.org/project)\n\n"
+               "## 评分\n\n说明。\n\n<!-- RELATED:START -->\n\n<div class=\"related-papers\" markdown=\"1\">\n\n"
+               "## 相关论文\n\n- https://example.org/related。\n\n</div>\n\n<!-- RELATED:END -->\n\n"
+               "```html\n<div>示例代码</div>\n```")
+        guide = parse_guide(raw.encode(), url, "Render")
+        PaperNotesGuide.objects.create(source_url=url, source_digest="1" * 64, **guide)
+        record = Record.objects.get(title="Render")
+        result = self.public.get(f"/papers/{record.pk}/")
+        article = BeautifulSoup(result.content, "html.parser").select_one(".paper-reading")
+        urls = [link["href"] for link in article.select("a[href]")]
+        for href in ("https://example.org/native", "https://example.org/project", "https://example.org/related"):
+            self.assertIn(href, urls)
+        for link in article.select("a[href]"):
+            self.assertEqual(link.get_text(), link["href"])
+            self.assertEqual(link["target"], "_blank")
+            self.assertIn("noopener", link["rel"])
+        self.assertNotIn("RELATED:", article.get_text())
+        self.assertNotIn('class="related-papers"', article.get_text())
+        self.assertIn("<div>示例代码</div>", article.code.get_text())
+        output = StringIO()
+        call_command("audit_papernotes_guides", "--integrity", stdout=output)
+        report = json.loads(output.getvalue())
+        self.assertTrue(report["complete"])
+        self.assertEqual((report["valid"], report["missing"], report["invalid"]), (1, 0, 0))
+        self.assertEqual(report["sqlite_integrity"], ["ok"])
+        PaperNotesGuide.objects.update(sections=[])
+        output = StringIO()
+        call_command("audit_papernotes_guides", stdout=output)
+        report = json.loads(output.getvalue())
+        self.assertFalse(report["complete"])
+        self.assertEqual(report["invalid_urls"], [url])
 
     def test_admin_loads_content_batches_with_filters_and_permissions(self):
         items = [{"title": f"Bulk Paper {number:02d}", "venue": "ICLR", "year": 2026,

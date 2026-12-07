@@ -15,7 +15,7 @@ import requests
 from portal.models import PaperNotesGuide
 from portal.paper_data import folded
 from portal.papernotes import ORIGIN, clean_title
-from portal.papernotes_guides import DOC_PATH, FORMAT_VERSION, guide_targets, parse_guide, save_guides
+from portal.papernotes_guides import DOC_PATH, FORMAT_VERSION, guide_targets, parse_guide, save_guides, valid_guide_sections
 
 
 AGENT = "PersonalOS academic reader"
@@ -53,8 +53,12 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         remaining = guide_targets(options["year"])
-        for url in PaperNotesGuide.objects.values_list("source_url", flat=True).iterator():
-            remaining.pop(url, None)
+        for url, sections in PaperNotesGuide.objects.values_list("source_url", "sections").iterator():
+            if valid_guide_sections(sections):
+                remaining.pop(url, None)
+        if not remaining:
+            self.stdout.write("目标书目已全部入库。")
+            return
         with requests.Session() as http:
             http.headers["User-Agent"] = AGENT
             try:

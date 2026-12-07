@@ -1,5 +1,5 @@
 {% extends "portal/base.html" %}
-{% load static ui_icons %}
+{% load static ui_icons paper_links %}
 {% block title %}{{ item.title }}{% endblock %}
 {% block crumbs %}<a href="{{ back_url }}">{{ module.title }}</a><span class="paper-crumb-divider" aria-hidden="true">/</span><span class="crumb-current paper-crumb-current" aria-current="page">{{ item.title }}</span>{% endblock %}
 {% block page_assets %}
@@ -75,8 +75,8 @@
             </table>
           </div>
           {% endif %}
-          {% if item.analysis %}<h3>本站解读</h3><div class="paper-prose">{{ item.analysis|linebreaks }}</div>{% endif %}
-        {% elif section.text %}<div class="paper-prose">{{ section.text|linebreaks }}</div>{% endif %}
+          {% if item.analysis %}<h3>本站解读</h3><div class="paper-prose">{{ item.analysis|paper_text }}</div>{% endif %}
+        {% elif section.text %}<div class="paper-prose">{{ section.text|paper_text }}</div>{% endif %}
         {% if section.key == 'method' %}
           {% for figure in item.figures %}
           <figure class="paper-figure">
@@ -91,17 +91,18 @@
     {% endif %}
     {% if external_guide %}
     <section class="paper-article papernotes-reading" data-paper-math id="paper-pn-source" tabindex="-1" aria-label="论文解读">
-      {% if external_guide.intro %}<div class="paper-prose">{{ external_guide.intro|safe }}</div>{% endif %}
+      {% if external_guide.intro %}<div class="paper-prose">{{ external_guide.intro|paper_markup }}</div>{% endif %}
       {% for section in guide_sections %}
       <section class="paper-reading-section" id="{{ section.anchor }}" tabindex="-1" aria-labelledby="{{ section.anchor }}-title">
         <h2 id="{{ section.anchor }}-title">{{ section.label }}</h2>
-        <div class="paper-prose">{{ section.html|safe }}</div>
+        <div class="paper-prose">{{ section.html|paper_markup }}</div>
       </section>
       {% endfor %}
       <footer class="paper-guide-credit">
-        作者 <a href="https://github.com/zhaoyang97">zhaoyang97 / AI Paper Notes</a> · <a href="{{ external_guide.origin_url|default:external_guide.source_url }}">来源页面</a> ·
-        <a href="{{ guide_license }}" rel="license">CC BY-NC-SA 4.0</a>
-        {% if external_guide.revision %} · <a href="https://github.com/zhaoyang97/Paper-Notes/tree/{{ external_guide.revision }}">源码版本</a>{% endif %}
+        作者 zhaoyang97 / AI Paper Notes <a href="https://github.com/zhaoyang97" target="_blank" rel="noopener noreferrer">https://github.com/zhaoyang97</a> ·
+        来源 <a href="{{ external_guide.origin_url|default:external_guide.source_url }}" target="_blank" rel="noopener noreferrer">{{ external_guide.origin_url|default:external_guide.source_url }}</a> ·
+        CC BY-NC-SA 4.0 <a href="{{ guide_license }}" target="_blank" rel="license noopener noreferrer">{{ guide_license }}</a>
+        {% if external_guide.revision %} · 源码版本 <a href="https://github.com/zhaoyang97/Paper-Notes/tree/{{ external_guide.revision }}" target="_blank" rel="noopener noreferrer">https://github.com/zhaoyang97/Paper-Notes/tree/{{ external_guide.revision }}</a>{% endif %}
         <span>按 PersonalOS 版式呈现，图片保留来源链接。</span>
       </footer>
     </section>
@@ -124,7 +125,7 @@
   {% if sources %}
   <section class="paper-source-links" id="paper-sources" tabindex="-1" aria-labelledby="paper-sources-title">
     <h2 id="paper-sources-title">来源链接</h2>
-    <ul>{% for url, label in sources %}<li><a href="{{ url }}" rel="noopener noreferrer">{{ label }}</a></li>{% endfor %}</ul>
+    <ul>{% for url, label in sources %}<li>{{ label }} <a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ url }}</a></li>{% endfor %}</ul>
   </section>
   {% endif %}
     </div>

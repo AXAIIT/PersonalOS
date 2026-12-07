@@ -170,7 +170,7 @@
 .paper-prose { line-height: 1.77; }
 .paper-prose p + p { margin-top: .65rem; }
 .papernotes-reading { margin-top: 1.5rem; }
-.papernotes-reading a { color: var(--link); text-decoration: underline; text-underline-offset: .18em; }
+.paper-reading a { color: var(--link); text-decoration: underline; text-underline-offset: .18em; }
 .paper-guide-credit { margin-top: 1.5rem; padding-top: .75rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
 .paper-guide-credit span { display: block; }
 .papernotes-reading .paper-prose > * + * { margin-top: .68rem; }
@@ -194,7 +194,7 @@
 .paper-continuation span { font-size: .84rem; color: var(--muted); }
 .paper-continuation a:hover { border-color: var(--control); }
 .paper-related ul { margin-top: .45rem; padding-left: 1.2rem; overflow-wrap: anywhere; }
-.paper-source-links ul { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-top: .45rem; padding: 0; list-style: none; }
+.paper-source-links ul { display: grid; gap: .35rem; margin-top: .45rem; padding: 0; list-style: none; overflow-wrap: anywhere; }
 .paper-source-links a { color: var(--link); text-decoration: underline; text-underline-offset: .2em; }
 @media print {
   .main-content:has(> .paper-detail) { padding-inline: 0; }

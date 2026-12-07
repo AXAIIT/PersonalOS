@@ -43,6 +43,14 @@ def guide_targets(year):
     return targets
 
 
+def valid_guide_sections(sections):
+    return isinstance(sections, list) and bool(sections) and all(
+        isinstance(section, dict)
+        and all(isinstance(section.get(key), str) and section[key].strip() for key in ("anchor", "label", "html"))
+        for section in sections
+    ) and len({section["anchor"] for section in sections}) == len(sections)
+
+
 def katex_delimiters(value, options):
     opening, closing = (r"\[", r"\]") if options["display_mode"] else (r"\(", r"\)")
     return opening + escape(value) + closing
@@ -116,7 +124,8 @@ def parse_guide(raw, url, title, *, hosted=False):
     if heading is None:
         return None
     titles = {folded(clean_title(heading.get_text(separator))) for separator in ("", " ")}
-    if folded(title) not in titles:
+    clean_target = re.split(r"\s*<p>\s*会议\s*[:：]", title, maxsplit=1)[0].strip()
+    if folded(clean_target) not in titles:
         return None
 
     intro, sections = [], []

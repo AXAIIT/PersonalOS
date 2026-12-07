@@ -235,7 +235,8 @@ async function main() {
       } else {
         assert.equal(await run(select(".paper-reading .paper-badge") + ".textContent"), "仅收录");
         assert.match(await run(select("#paper-sources a") + ".href"), /^https:\/\/papernotes\.org\//);
-        assert.equal(await run(select("#paper-sources a") + ".textContent"), "来源页面");
+        assert.equal(await run(select("#paper-sources a") + ".textContent"), await run(select("#paper-sources a") + ".href"));
+        assert.equal(await run(select("#paper-sources a") + ".target"), "_blank");
         const nextBlock = '.paper-reader-main > :nth-child(2)';
         const readingGap = await run(select(nextBlock) + '.getBoundingClientRect().top - ' + select('.paper-reading') + '.getBoundingClientRect().bottom');
         assert.ok(readingGap > 0 && readingGap < 32, "仅收录详情应紧接连续阅读或相关论文");
@@ -259,6 +260,8 @@ async function main() {
         assert.equal(await run('!!document.querySelector(\'#paper-sources, .paper-reader-contents a[href="#paper-sources"]\')'), false);
         await waitSelector(".papernotes-reading .katex");
         assert.ok(await run('document.querySelectorAll(".papernotes-reading table").length >= 2'));
+        assert.ok(await run('[...document.querySelectorAll(".papernotes-reading a")].every(a=>a.textContent===a.getAttribute("href") && a.target==="_blank")'));
+        assert.ok(await run('!document.querySelector(".papernotes-reading").textContent.includes("RELATED:START")'));
         const bounds = await run('[".paper-back", ".paper-reader-scope"].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.left,r.top,r.bottom]})');
         assert.ok(Math.abs(bounds[0][0] - bounds[1][0]) < 2 && bounds[0][2] < bounds[1][1]);
         await widthCheck(2560);

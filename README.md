@@ -22,6 +22,8 @@ conda run -n PersonalOS --no-capture-output python -s manage.py import_papernote
 
 若 PaperNotes 现行网页版比固定源码快照更新，可运行 `python manage.py backfill_papernotes_guides --year 2026 --report <核查结果.json>`，核对仍缺解读的已发布书目。在目标实例加 `--apply` 后，命令按源站抓取间隔获取正文，并核验规范地址、标题和章节。遇到暂时断线或服务不可用时按退避间隔和源站 `Retry-After` 重试，未取到的临时故障条目最多再排两轮。写入逐篇生效，重跑跳过已入库正文，逐篇结果保存在报告同名的 `.jsonl` 文件。
 
+可在 PersonalOS 环境中运行 `./scripts/watch_papernotes.ps1`。脚本每 3 分钟从数据库核对有效、缺失及结构异常的解读数，补录进程退出且仍有缺项时会尝试恢复。状态和日志位于 `%LOCALAPPDATA%\PersonalOS\papernotes-audit\watch-local-2026`。使用 `-CheckOnly` 可单独检查覆盖率和 SQLite 完整性。全部入库后脚本再次检查数据库并写入完成状态，连续多次恢复无进展则记录待复核。
+
 ## 一键启动
 
 需要 Windows x64、Git 和 Miniforge 或其他 Conda 发行版。双击启动脚本，首次启动会按需要创建名为 `PersonalOS` 的 Conda 环境、安装锁定依赖、初始化 SQLite 和创建管理员。网站只监听本机回环地址。已有环境和依赖时可以离线启动。
