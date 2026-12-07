@@ -85,6 +85,19 @@ async function main() {
       assert.equal(sizes[0], width);
       assert.ok(sizes[2] <= sizes[1] + 1, "页面横向溢出 " + sizes.join("/"));
     };
+    const paperLayoutCheck = async () => {
+      const gutters = await run(`(() => {
+        const main = document.querySelector("#main-content");
+        const style = getComputedStyle(main);
+        const frame = main.getBoundingClientRect();
+        const reader = document.querySelector(".paper-reader").getBoundingClientRect();
+        return [reader.left - frame.left - parseFloat(style.paddingLeft),
+          frame.right - reader.right - parseFloat(style.paddingRight)];
+      })()`);
+      assert.ok(gutters.every(value => Math.abs(value) < 2), "详情未用满主内容区 " + gutters.join("/"));
+      assert.equal(await run('!!document.querySelector(".paper-reading-header dl, .paper-reading-header a")'), false);
+      assert.ok(await run('document.querySelector(".paper-reading-header .paper-tags").children.length > 0'));
+    };
     const theme = async (mode) => {
       await click(".theme-trigger");
       await click('[data-theme-option="' + mode + '"]');
@@ -176,6 +189,8 @@ async function main() {
         await navigate(sampleRoute);
         await widthCheck(width);
         await waitSelector(".paper-article .katex");
+        await paperLayoutCheck();
+        assert.deepEqual(await run('[...document.querySelectorAll(".paper-reading-header .paper-tags li")].map(e=>e.textContent)'), ["注意力机制", "自然语言处理"]);
         assert.equal(await run("document.documentElement.dataset.theme"), mode);
         const openPanels = await run('[...document.querySelectorAll("[data-reader-panel]")].map(panel=>panel.open)');
         assert.deepEqual(openPanels, [width === 1440, width === 1440]);
@@ -205,8 +220,8 @@ async function main() {
       await waitSelector(".paper-reader-scope");
       assert.equal(await run(select(".paper-reading .paper-badge") + ".textContent"), "仅收录");
       assert.equal(await run('!!document.querySelector(".paper-article")'), false);
-      assert.match(await run(select(".paper-sources a") + ".href"), /^https:\/\/papernotes\.org\//);
-      assert.match(await run(select(".paper-sources a") + ".textContent"), /在 PaperNotes 阅读解读/);
+      assert.match(await run(select("#paper-sources a") + ".href"), /^https:\/\/papernotes\.org\//);
+      assert.match(await run(select("#paper-sources a") + ".textContent"), /在 PaperNotes 阅读解读/);
       const nextBlock = '.paper-reader-main > :nth-child(2)';
       const readingGap = await run(select(nextBlock) + '.getBoundingClientRect().top - ' + select('.paper-reading') + '.getBoundingClientRect().bottom');
       assert.ok(readingGap > 0 && readingGap < 32, "仅收录详情应紧接连续阅读或相关论文");
@@ -226,11 +241,14 @@ async function main() {
       if (await run('!!document.querySelector(".papernotes-reading")')) {
         assert.equal(await run(select(".paper-reading .paper-badge") + ".textContent"), "有解读");
         assert.match(await run(select(".paper-guide-credit") + ".textContent"), /zhaoyang97[\s\S]+CC BY-NC-SA 4\.0/);
+        assert.equal(await run('!!document.querySelector(\'#paper-sources, .paper-reader-contents a[href="#paper-sources"]\')'), false);
         await waitSelector(".papernotes-reading .katex");
         assert.ok(await run('document.querySelectorAll(".papernotes-reading table").length >= 2'));
         const bounds = await run('[".paper-back", ".paper-reader-scope"].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.left,r.top,r.bottom]})');
         assert.ok(Math.abs(bounds[0][0] - bounds[1][0]) < 2 && bounds[0][2] < bounds[1][1]);
         await widthCheck(2560);
+        await paperLayoutCheck();
+        assert.ok(await run('document.querySelector(".paper-reading").getBoundingClientRect().width > 1100'));
         await shot("PaperNotes-详情-2560-暗色");
         await theme("light");
         await shot("PaperNotes-详情-2560-浅色");
@@ -238,6 +256,7 @@ async function main() {
         assert.equal(await run("document.activeElement.id"), "paper-pn-3");
         await viewport(390, 850);
         await widthCheck(390);
+        await paperLayoutCheck();
         await run(select("#paper-pn-source") + ".scrollIntoView()");
         await shot("PaperNotes-详情-手机");
         await theme("dark");

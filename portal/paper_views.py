@@ -168,10 +168,13 @@ def index(request):
 def detail_context(record, data, module, *, preview=False):
     item = paper_card(record, data)
     reference = guide_reference(item)
-    item["papernotes_guide"] = bool(reference)
     external_guide = PaperNotesGuide.objects.filter(pk=reference).first() if reference else None
     if external_guide:
         item["has_guide"] = True
+    source_labels = {"source_url": "论文原文", "pdf_url": "PDF", "code_url": "代码", "data_url": "数据"}
+    if not external_guide:
+        source_labels["reference_url"] = "在 PaperNotes 阅读解读" if reference else "参考条目"
+    sources = [(item[key], label) for key, label in source_labels.items() if item.get(key)]
     figures = item.get("figures", [])
     files = item.get("files", [])
     keys = set(files) | {figure["asset"] for figure in figures}
@@ -181,7 +184,7 @@ def detail_context(record, data, module, *, preview=False):
     item["figures"] = [dict(figure, file=assets.get(figure["asset"])) for figure in figures]
     sections = [{"key": key, "label": label, "text": item.get(key, "")} for key, label in SECTIONS
                 if item.get(key) or (key == "method" and figures) or (key == "evidence" and item.get("analysis"))]
-    return {"item": item, "module": module, "active": "papers", "sections": sections,
+    return {"item": item, "module": module, "active": "papers", "sections": sections, "sources": sources,
             "external_guide": external_guide, "guide_license": SITE_LICENSE,
             "preview": preview, "back_url": module.url}
 

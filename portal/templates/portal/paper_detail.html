@@ -41,7 +41,6 @@
         <summary>本页目录{% icon "chevron-down" %}</summary>
         <nav aria-label="本页章节"><ol>
           <li><a href="#paper-info">论文信息</a></li>
-          {% if item.source_url or item.pdf_url or item.code_url or item.data_url or item.reference_url %}<li><a href="#paper-sources">来源链接</a></li>{% endif %}
           {% for section in sections %}<li><a href="#paper-{{ section.key }}">{{ section.label }}</a></li>{% endfor %}
           {% if external_guide %}
           <li class="paper-guide-toc"><a href="#paper-pn-source">PaperNotes 解读</a></li>
@@ -50,6 +49,7 @@
           {% if item.files %}<li><a href="#paper-files">附件</a></li>{% endif %}
           {% if previous_paper or next_paper %}<li><a href="#paper-continuation">连续阅读</a></li>{% endif %}
           {% if related_papers %}<li><a href="#paper-related">同主题论文</a></li>{% endif %}
+          {% if sources %}<li><a href="#paper-sources">来源链接</a></li>{% endif %}
         </ol></nav>
       </details>
     </aside>
@@ -62,26 +62,7 @@
       </div>
       <h1 id="paper-title">{{ item.title }}</h1>
       {% if item.authors %}<p class="paper-authors">{{ item.authors|join:"，" }}</p>{% endif %}
-      {% if item.venue or item.year or item.preprint_year or item.doi or item.arxiv_id or item.metadata_source %}
-      <dl class="paper-bibliography">
-        {% if item.venue %}<div><dt>会刊</dt><dd>{{ item.venue }}</dd></div>{% endif %}
-        {% if item.year %}<div><dt>发表年份</dt><dd>{{ item.year }}</dd></div>{% endif %}
-        {% if item.preprint_year %}<div><dt>预印本年份</dt><dd>{{ item.preprint_year }}</dd></div>{% endif %}
-        {% if item.doi %}<div><dt>DOI</dt><dd>{{ item.doi }}</dd></div>{% endif %}
-        {% if item.arxiv_id %}<div><dt>arXiv</dt><dd>{{ item.arxiv_id }}{{ item.arxiv_version }}</dd></div>{% endif %}
-        {% if item.metadata_source %}<div><dt>书目来源</dt><dd>{{ item.metadata_source }}</dd></div>{% endif %}
-      </dl>
-      {% endif %}
       {% if item.topics %}<ul class="paper-tags" aria-label="研究方向">{% for topic in item.topics %}<li>{{ topic }}</li>{% endfor %}</ul>{% endif %}
-      {% if item.source_url or item.pdf_url or item.code_url or item.data_url or item.reference_url %}
-      <nav class="paper-sources" id="paper-sources" tabindex="-1" aria-label="论文来源">
-        {% if item.source_url %}<a class="button primary" href="{{ item.source_url }}" rel="noopener noreferrer">查看原文 {% icon "external-link" %}</a>{% endif %}
-        {% if item.reference_url %}<a class="button{% if not item.source_url %} primary{% endif %}" href="{{ item.reference_url }}" rel="noopener noreferrer">{% if external_guide %}查看 PaperNotes 原文{% elif item.papernotes_guide %}在 PaperNotes 阅读解读{% else %}查看参考条目{% endif %} {% icon "external-link" %}</a>{% endif %}
-        {% if item.pdf_url %}<a class="button" href="{{ item.pdf_url }}" rel="noopener noreferrer">PDF</a>{% endif %}
-        {% if item.code_url %}<a class="button" href="{{ item.code_url }}" rel="noopener noreferrer">代码</a>{% endif %}
-        {% if item.data_url %}<a class="button" href="{{ item.data_url }}" rel="noopener noreferrer">数据</a>{% endif %}
-      </nav>
-      {% endif %}
     </header>
     {% if sections %}
     <div class="paper-article" data-paper-math>
@@ -143,6 +124,12 @@
   {% endif %}
   {% if related_papers %}
   <section class="paper-related" id="paper-related" tabindex="-1"><h2>同主题论文</h2><ul>{% for paper in related_papers %}<li><a href="{{ paper.url }}">{{ paper.title }}</a></li>{% endfor %}</ul></section>
+  {% endif %}
+  {% if sources %}
+  <section class="paper-source-links" id="paper-sources" tabindex="-1" aria-labelledby="paper-sources-title">
+    <h2 id="paper-sources-title">来源链接</h2>
+    <ul>{% for url, label in sources %}<li><a href="{{ url }}" rel="noopener noreferrer">{{ label }}</a></li>{% endfor %}</ul>
+  </section>
   {% endif %}
     </div>
   </div>
