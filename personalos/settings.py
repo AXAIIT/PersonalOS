@@ -32,6 +32,15 @@ def private_value(name):
 SECRET_KEY = private_value("secret.key")
 DEBUG = False
 ALLOWED_HOSTS = ["127.0.0.1", "localhost", "[::1]"]
+RECIPE_SYNC_WRITES = os.getenv("PERSONALOS_RECIPE_SYNC_WRITES", "1" if PROFILE == "peer-test" else "0") == "1"
+HTTPS_HOST = os.getenv("PERSONALOS_HTTPS_HOST", "").strip()
+if HTTPS_HOST and PROFILE == "peer-local":
+    ALLOWED_HOSTS.append(HTTPS_HOST)
+    CSRF_TRUSTED_ORIGINS = [f"https://{HTTPS_HOST}"]
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    WAGTAILADMIN_BASE_URL = f"https://{HTTPS_HOST}"
 SESSION_COOKIE_NAME = "personalos_" + PROFILE + "_session"
 CSRF_COOKIE_NAME = "personalos_" + PROFILE + "_csrf"
 INSTALLED_APPS = [
@@ -70,6 +79,7 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = MAX_ASSET_BYTES + 1024 * 1024
 LOGIN_URL = "/admin/login/"
 LOGIN_REDIRECT_URL = "/admin/"
 WAGTAIL_SITE_NAME = "PersonalOS"
-WAGTAILADMIN_BASE_URL = f"http://127.0.0.1:{PORT}"
+if not HTTPS_HOST or PROFILE != "peer-local":
+    WAGTAILADMIN_BASE_URL = f"http://127.0.0.1:{PORT}"
 WAGTAILADMIN_PERMITTED_LANGUAGES = [("zh-hans", "简体中文")]
 WAGTAIL_ENABLE_UPDATE_CHECK = False

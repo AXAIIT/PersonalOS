@@ -59,7 +59,9 @@ class Command(BaseCommand):
                 webbrowser.open(url)
             return
         try:
-            server = create_server(application, host="127.0.0.1", port=port, threads=6)
+            proxy = ({"trusted_proxy": "127.0.0.1", "trusted_proxy_headers": {"x-forwarded-proto"}}
+                     if settings.PROFILE == "peer-local" and settings.HTTPS_HOST else {})
+            server = create_server(application, host="127.0.0.1", port=port, threads=6, **proxy)
         except OSError as exc:
             raise CommandError(f"端口 {port} 已被占用：{exc}") from exc
         stop = threading.Event()

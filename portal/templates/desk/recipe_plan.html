@@ -1,0 +1,50 @@
+{% extends "desk/base.html" %}
+{% load static %}
+{% block title %}周餐单{% endblock %}
+{% block page_assets %}<link rel="stylesheet" href="{% static 'desk/recipes.css' %}">{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>周餐单</h1></div>
+{% include "desk/recipe_nav.html" %}
+<div class="recipe-inline">
+  <a class="button" href="?week={{ previous|date:'Y-m-d' }}">上一周</a>
+  <strong>{{ start|date:"Y-m-d" }} 至 {{ end|date:"m-d" }}</strong>
+  <a class="button" href="?week={{ next|date:'Y-m-d' }}">下一周</a>
+  <a class="button" href="{% url 'recipe-shopping' %}?start={{ start|date:'Y-m-d' }}&amp;end={{ end|date:'Y-m-d' }}">生成本周采购清单</a>
+</div>
+<section class="panel recipe-day">
+  <h2>排入餐单</h2>
+  {% if recipes %}
+  <form method="post" class="recipe-inline">
+    {% csrf_token %}<input type="hidden" name="action" value="add">
+    <label>菜谱 <select name="recipe" required><option value="">请选择</option>{% for item in recipes %}<option value="{{ item.id }}"{% if item.id == selected %} selected{% endif %}>{{ item.title }}{% if not item.live %}（私用）{% endif %}{% if item.servings %} · {{ item.servings }}{{ item.unit }}{% endif %}</option>{% endfor %}</select></label>
+    <label>日期 <input name="date" type="date" value="{{ selected_date }}" required></label>
+    <label>餐次 <select name="meal">{% for key, label in meals %}<option value="{{ key }}"{% if key == selected_meal %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label>份量 <input name="target" type="number" min="1" max="99" value="{{ selected_target|default_if_none:'' }}" placeholder="基准份量"></label>
+    <button class="primary" type="submit">加入餐单</button>
+  </form>
+  {% else %}<p>录入含食材和步骤的菜谱后，即可加入餐单。</p>{% endif %}
+</section>
+{% for day in days %}
+<section class="panel recipe-day">
+  <h2>{{ day.date|date:"m-d D" }}</h2>
+  {% if not day.entries %}<p>尚未安排</p>{% endif %}
+  {% for entry in day.entries %}
+  <article class="recipe-row">
+    <h3>{% for key, label in meals %}{% if entry.meal == key %}{{ label }} · {% endif %}{% endfor %}
+      {% if entry.source_live %}<a href="{% url 'recipe-detail' entry.source %}">{{ entry.title }}</a>
+      {% elif entry.source_exists %}<a href="{% url 'desk-preview' entry.source %}?page=1">{{ entry.title }}</a>
+      {% else %}{{ entry.title }} <small>来源暂不可打开</small>{% endif %}</h3>
+    <form method="post" class="recipe-inline">
+      {% csrf_token %}<input type="hidden" name="id" value="{{ entry.id }}"><input type="hidden" name="base_version" value="{{ entry.version }}">
+      <label>日期 <input name="date" type="date" value="{{ entry.input_date }}" required></label>
+      <label>餐次 <select name="meal">{% for key, label in meals %}<option value="{{ key }}"{% if key == entry.input_meal %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+      {% if entry.recipe.servings %}<label>份量（{{ entry.recipe.serving_unit }}） <input type="number" name="target" min="1" max="99" value="{{ entry.input_target|default_if_none:'' }}"></label>{% endif %}
+      <button name="action" value="edit">保存</button>
+      {% if entry.source_exists %}<button name="action" value="refresh">使用最新配方</button>{% endif %}
+      <button name="action" value="delete">移除</button>
+    </form>
+  </article>
+  {% endfor %}
+</section>
+{% endfor %}
+{% endblock %}

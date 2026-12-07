@@ -1,0 +1,17 @@
+.recipe-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .75rem; margin-block: 1rem; }
+.recipe-filters label, .recipe-servings label { display: grid; gap: .3rem; min-width: 0; }
+.recipe-filters input, .recipe-filters select, .recipe-servings input, [data-custom-timer] input { min-width: 0; width: 100%; padding: .55rem; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: .5rem; }
+.recipe-filters small, .recipe-ingredients small { color: var(--muted); }
+.recipe-actions { display: flex; align-items: end; flex-wrap: wrap; gap: .6rem; margin-block: .75rem; }
+.recipe-card img { width: clamp(3.5rem, 10vw, 7rem); aspect-ratio: 4/3; object-fit: cover; border-radius: .5rem; flex: none; }
+.recipe-cover, .recipe-step-image { display: block; max-width: 100%; height: auto; border-radius: .7rem; margin-block: .75rem; }
+.recipe-cover { width: min(100%, 36rem); }
+.recipe-match { color: var(--recipe-ink); }
+.recipe-servings input, [data-custom-timer] input { max-width: 8rem; }
+.recipe-ingredients summary { cursor: pointer; }
+.recipe-ingredients li, .recipe-steps li { margin-block: .7rem; overflow-wrap: anywhere; }
+.recipe-ingredients label:has(:checked) { text-decoration: line-through; color: var(--muted); }
+[data-cooking] .recipe-step-text { font-size: clamp(1.2rem, 4vw, 1.8rem); line-height: 1.6; }
+[data-cooking] .recipe-controls { position: sticky; bottom: 0; padding-block: .65rem; background: var(--surface); z-index: 1; }
+.recipe-timers > div { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-block: .45rem; }
+[data-recipe-key] [hidden] { display: none; }

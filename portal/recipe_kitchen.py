@@ -1,0 +1,184 @@
+"""Private meal-plan and shopping-list behavior over the record store."""
+
+import hashlib
+import json
+from datetime import date
+from fractions import Fraction
+from uuid import uuid4, uuid5
+
+from django.core.exceptions import ValidationError
+
+from .models import Record
+from .recipe_data import (NAMESPACE, UNITS, food_key, format_quantity, integer,
+                          recipe_for, scaled_rows, uuid_string, validate_rows)
+
+
+MEALS = {"breakfast": "早餐", "lunch": "午餐", "dinner": "晚餐", "snack": "加餐"}
+STATUSES = {"pending": "待买", "bought": "已买", "home": "家里已有"}
+
+
+def day(value):
+    try:
+        result = date.fromisoformat(value)
+        if result.isoformat() == value and 1900 <= result.year <= 2100:
+            return result
+    except (TypeError, ValueError):
+        pass
+    raise ValidationError("请输入有效的日期。")
+
+
+def digest(data):
+    return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def snapshot(record):
+    data = record.live or record.draft
+    recipe = recipe_for(data)
+    if not recipe["ingredients"] or not recipe["steps"]:
+        raise ValidationError("请先补齐菜谱的食材和做法。")
+    return {"recipe_id": str(record.pk), "title": data["title"], "revision": digest(data),
+            "servings": recipe["servings"], "serving_unit": recipe["serving_unit"],
+            "ingredients": recipe["ingredients"]}
+
+
+def portions(value, recipe):
+    if recipe["servings"] is None:
+        return None
+    count = integer(value) if value else recipe["servings"]
+    if count is None:
+        raise ValidationError("份量应为 1 到 99 的整数。")
+    return count
+
+
+def range_days(start, end):
+    first, last = day(start), day(end)
+    if not 0 <= (last - first).days <= 30:
+        raise ValidationError("请选择最多 31 天的范围，结束日期须晚于或等于开始日期。")
+    return first, last
+
+
+def clean_source(values):
+    if values.get("recipe"):
+        key = values["recipe"]
+        if not uuid_string(key):
+            raise ValidationError("菜谱编号无效。")
+        record = Record.objects.filter(kind="recipes", pk=key, deleted=False).first()
+        if record is None:
+            raise ValidationError("来源菜谱已删除或尚未同步。")
+        recipe = snapshot(record)
+        target = portions(values.get("servings"), recipe)
+        return {"recipe": key, "servings": target}, [(key, recipe, target)], recipe["title"][:232] + " · 采购清单"
+    first, last = range_days(values.get("start"), values.get("end"))
+    source = {"start": first.isoformat(), "end": last.isoformat()}
+    entries = Record.objects.filter(kind="recipe_plan", deleted=False,
+                                    draft__date__gte=source["start"], draft__date__lte=source["end"])
+    return source, [(str(rec.pk), rec.draft["recipe"], rec.draft["target"]) for rec in entries.order_by("pk")], (
+        f"{first:%Y-%m-%d} 至 {last:%Y-%m-%d} · 采购清单")
+
+
+def shopping_key(source):
+    return uuid5(NAMESPACE, f"shopping:{digest(source)}")
+
+
+def shopping_lines(entries):
+    rows = {}
+    for entry, recipe, target in entries:
+        for ingredient in scaled_rows(recipe, target):
+            name = ingredient["name"] or ingredient["raw"]
+            unit, factor = UNITS.get(ingredient["unit"], ("", 1))
+            amount = ingredient["scaled"]
+            identity = ([food_key(name), unit, ingredient["optional"]] if amount else
+                        [entry, ingredient["id"], ingredient["optional"]])
+            key = str(uuid5(NAMESPACE, f"shopping-line:{digest(identity)}"))
+            row = rows.setdefault(key, {"id": key, "name": name, "amount": "", "unit": unit,
+                                       "note": ingredient["raw"] if ingredient["name"] else "",
+                                       "sources": [], "optional": ingredient["optional"], "status": "pending"})
+            if amount:
+                row["amount"] = str(Fraction(row["amount"] or 0) + amount * factor)
+            if recipe["title"] not in row["sources"]:
+                row["sources"].append(recipe["title"])
+    return list(rows.values())
+
+
+def merge_lines(generated, old, include_optional):
+    previous = {row["id"]: row for row in old}
+    result = []
+    for row in generated:
+        if row["optional"] and not include_optional:
+            continue
+        prior = previous.get(row["id"])
+        if prior and all(prior[key] == row[key] for key in ("amount", "unit", "note")):
+            row = {**row, "status": prior["status"]}
+        result.append(row)
+    return result + [row for row in old if row.get("manual")]
+
+
+def display_line(row):
+    amount = Fraction(row["amount"]) if row["amount"] else None
+    unit = row["unit"]
+    if amount and amount >= 1000 and unit in {"克", "毫升"}:
+        amount /= 1000
+        unit = "千克" if unit == "克" else "升"
+    label = " ".join(filter(None, (row["name"], format_quantity(amount) if amount else "", unit)))
+    if row["note"]:
+        label += " · " + row["note"]
+    return {**row, "label": label}
+
+
+def manual_line(name):
+    name = name.strip()
+    if not name or len(name) > 240:
+        raise ValidationError("请输入 1 到 240 个字符的采购项。")
+    return {"id": str(uuid4()), "name": name, "amount": "", "unit": "", "note": "",
+            "optional": False, "status": "pending", "sources": [], "manual": True}
+
+
+def validate_private(kind, data, live):
+    if live is not None or not isinstance(data, dict) or not isinstance(data.get("title"), str):
+        raise ValidationError("餐单和采购清单只能保存为私有记录。")
+    if not data["title"].strip() or len(data["title"]) > 240:
+        raise ValidationError("私有记录名称无效。")
+    if kind == "recipe_plan":
+        day(data.get("date"))
+        recipe = data.get("recipe")
+        if data.get("meal") not in MEALS or not isinstance(recipe, dict) or not uuid_string(recipe.get("recipe_id")):
+            raise ValidationError("餐次或菜谱来源无效。")
+        if not isinstance(recipe.get("title"), str) or not isinstance(recipe.get("serving_unit"), str):
+            raise ValidationError("餐单菜谱快照无效。")
+        if recipe.get("servings") is not None and not integer(recipe["servings"]):
+            raise ValidationError("餐单基准份量无效。")
+        if data.get("target") != portions(data.get("target"), recipe):
+            raise ValidationError("餐单目标份量无效。")
+        validate_rows(recipe.get("ingredients"))
+        return
+    source = data.get("source")
+    if not isinstance(source, dict):
+        raise ValidationError("采购来源无效。")
+    if "recipe" in source:
+        if not uuid_string(source["recipe"]) or (source.get("servings") is not None and not integer(source["servings"])):
+            raise ValidationError("单道菜的采购来源无效。")
+    else:
+        range_days(source.get("start"), source.get("end"))
+    lines = data.get("lines")
+    if not isinstance(lines, list) or len(lines) > 3000:
+        raise ValidationError("采购清单最多 3000 项。")
+    identifiers = set()
+    for row in lines:
+        if not isinstance(row, dict) or not uuid_string(row.get("id")) or row["id"] in identifiers:
+            raise ValidationError("采购项编号无效。")
+        identifiers.add(row["id"])
+        if (row.get("status") not in STATUSES or not isinstance(row.get("name"), str) or not row["name"].strip()
+                or len(row["name"]) > 500 or row.get("unit") not in {"", *UNITS}):
+            raise ValidationError("采购项格式无效。")
+        for field, limit in (("amount", 100), ("note", 500)):
+            if not isinstance(row.get(field), str) or len(row[field]) > limit:
+                raise ValidationError("采购项用量或说明无效。")
+        if type(row.get("optional")) is not bool or not isinstance(row.get("sources"), list) or any(
+                not isinstance(name, str) or len(name) > 240 for name in row["sources"]):
+            raise ValidationError("采购项来源无效。")
+        if row["amount"]:
+            try:
+                if Fraction(row["amount"]) <= 0:
+                    raise ValueError
+            except (ValueError, ZeroDivisionError) as exc:
+                raise ValidationError("采购项数量无效。") from exc

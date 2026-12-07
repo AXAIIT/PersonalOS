@@ -5,4 +5,5 @@ markdown-it-py==4.3.0
 mdit-py-plugins==0.7.0
 Pillow==13.0.0
 requests==2.34.2
+urllib3==2.8.0
 waitress==3.0.2

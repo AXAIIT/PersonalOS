@@ -1,0 +1,10 @@
+<details class="recipe-import" data-import-url="{% url 'recipe-import' %}" data-current="{{ record.id|default:'' }}">
+  <summary>从网页导入</summary>
+  <div class="actions">
+    <label>菜谱网址 <input data-import-input type="url" placeholder="https://"></label>
+    <button type="button" data-import>提取菜谱</button>
+  </div>
+  <p data-import-status role="status"></p>
+  <a data-existing hidden>打开已收录的菜谱</a>
+  <div data-candidates></div>
+</details>

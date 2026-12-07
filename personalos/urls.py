@@ -4,7 +4,7 @@ from django.urls import include, path, re_path
 from django.views.static import serve
 from wagtail.admin import urls as wagtail_urls
 
-from portal import desk, finance, finance_account, paper_views, public, sync
+from portal import desk, finance, finance_account, paper_views, public, recipe_views, recipe_workbench, sync
 from portal.forms import AdminLoginForm
 
 
@@ -17,6 +17,8 @@ urlpatterns = [
     path("papers/", paper_views.index, name="papers"),
     path("papers/diagram/", public.paper_diagram, name="paper-diagram"),
     path("papers/<uuid:key>/", paper_views.detail, name="paper-detail"),
+    path("recipes/", recipe_views.listing, name="recipes"),
+    path("recipes/<uuid:key>/", recipe_views.detail, name="recipe-detail"),
     path("finance/", finance.overview, name="finance"),
     path("finance/services/", finance.services, name="finance-services"),
     path("finance/account/", finance_account.account, name="finance-account"),
@@ -31,6 +33,9 @@ urlpatterns = [
     path("admin/action/<uuid:key>/<slug:action>/", desk.action, name="desk-action"),
     path("admin/preview/<uuid:key>/", desk.preview, name="desk-preview"),
     path("admin/papers/metadata/", desk.paper_metadata, name="desk-paper-metadata"),
+    path("admin/recipes/import/", recipe_views.import_recipe, name="recipe-import"),
+    path("admin/recipes/plan/", recipe_workbench.plan, name="recipe-plan"),
+    path("admin/recipes/shopping/", recipe_workbench.shopping, name="recipe-shopping"),
     path("admin/assets/", desk.assets, name="desk-assets"),
     path("admin/assets/<uuid:key>/delete/", desk.delete_asset),
     path("admin/modules/", desk.navigation, name="desk-modules"),

@@ -1,0 +1,111 @@
+import hashlib
+import json
+from urllib.parse import urlencode
+
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_POST, require_safe
+
+from . import public
+from .desk import admin
+from .feeds import collection_batch
+from .models import Record
+from .recipe_data import SPLIT, food_key, integer, match_recipe, normalized, recipe_for, scaled_rows, uuid_string
+from .recipe_import import canonical_url, import_url
+
+
+def file_url(key):
+    return reverse("public-file", args=[key]) if key else ""
+
+
+@require_safe
+def listing(request):
+    module = public.get_module("recipes")
+    q = request.GET.get("q", "")[:240].strip()
+    category = request.GET.get("category", "")[:100].strip()
+    tag = normalized(request.GET.get("tag", "")[:100])
+    maximum = integer(request.GET.get("max_time"), 9999)
+    have = request.GET.get("have", "")[:800].strip()
+    available = {food_key(term) for term in SPLIT.split(have) if term.strip()}
+    items, categories, tags, foods = [], set(), {}, set()
+    for rec in public.public_records("recipes"):
+        item = public.card(rec, rec.live)
+        recipe = recipe_for(rec.live)
+        item_category = item.get("category", "")
+        if item_category:
+            categories.add(item_category)
+        item_tags = {normalized(term): term.strip() for term in SPLIT.split(item.get("tags", "")) if term.strip()}
+        tags.update(item_tags)
+        names = {row["name"] for row in recipe["ingredients"] if row["name"]}
+        foods.update(names)
+        fields = [item["title"], item.get("summary", ""), item_category, *item_tags, *names,
+                  *(food_key(name) for name in names), *(row["raw"] for row in recipe["ingredients"])]
+        if q and not all(any(term in normalized(field) or food_key(term) in normalized(field)
+                             for field in fields) for term in normalized(q).split()):
+            continue
+        if (category and category != item_category) or (tag and tag not in item_tags):
+            continue
+        if maximum and (recipe["total"] is None or recipe["total"] > maximum):
+            continue
+        item.update(total=recipe["total"], cover=file_url(recipe["cover"]))
+        if available:
+            item["match"] = match_recipe(recipe, available)
+        items.append(item)
+    if available:
+        items.sort(key=lambda item: (item["match"]["rank"], len(item["match"]["missing"]),
+                                     item["total"] or 10000))
+    page = collection_batch(request, items, 24)
+    template = "portal/recipe_batch.html" if request.GET.get("batch") == "1" else "portal/recipes.html"
+    return render(request, template, {**page, "module": module, "q": q, "category": category,
+                  "categories": sorted(categories), "tag": tag, "tags": sorted(tags.items()),
+                  "foods": sorted(foods), "have": have, "maximum": maximum, "active": "recipes",
+                  "items": page["page"].object_list})
+
+
+def presentation(request, rec, data, *, preview=False):
+    recipe = recipe_for(data)
+    servings = recipe["servings"]
+    target = ((integer(request.GET.get("servings")) or servings) if servings else None)
+    cooking = request.GET.get("mode") == "cook"
+    args = {"page": 1} if preview else {}
+    if target:
+        args["servings"] = target
+    details_url = "?" + urlencode(args) if args else request.path
+    cook_url = "?" + urlencode({**args, "mode": "cook"})
+    snapshot = hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:20]
+    ingredients = list(scaled_rows(recipe, target))
+    return {"recipe": recipe, "ingredients": ingredients, "target": target, "cooking": cooking,
+            "cook_url": cook_url, "details_url": details_url, "cover_url": file_url(recipe["cover"]),
+            "steps": [{**row, "url": file_url(row["image"])} for row in recipe["steps"]],
+            "cook_key": f"{rec.id}:{snapshot}:{target}", "recipe_id": rec.id}
+
+
+@require_safe
+def detail(request, key):
+    module = public.get_module("recipes")
+    rec = get_object_or_404(public.public_records("recipes"), pk=key)
+    return render(request, "portal/recipe_detail.html", {
+        **public.detail_context(rec, rec.live), **presentation(request, rec, rec.live), "module": module,
+    })
+
+
+@admin
+@require_POST
+@never_cache
+def import_recipe(request):
+    url = request.POST.get("url", "").strip()
+    try:
+        results, resolved = import_url(url)
+        original = canonical_url(url)
+    except ValueError as exc:
+        return JsonResponse({"error": str(exc)}, status=400)
+    matches = Record.objects.filter(deleted=False, kind="recipes",
+                                    draft__recipe__canonical_url__in=[original, resolved])
+    current = request.POST.get("current")
+    if uuid_string(current):
+        matches = matches.exclude(pk=current)
+    duplicate = matches.first()
+    return JsonResponse({"recipes": results, "canonical_url": resolved,
+                         "existing": reverse("desk-edit", args=[duplicate.pk]) if duplicate else ""})

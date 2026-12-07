@@ -14,7 +14,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_POST
 
-from . import paper_forms, paper_views, public
+from . import paper_forms, paper_views, public, recipe_forms
 from .catalog import CONTENT, DEFAULTS, module_id, modules
 from .content import Conflict, ensure_files, references, register_asset, safe_url, store_blob, write
 from .feeds import collection_batch
@@ -22,6 +22,7 @@ from .forms import AssetForm, EditorForm
 from .models import Asset, Record, Revision
 from .paper_data import folded, matching_papers, validate_paper
 from .paper_metadata import MetadataError, lookup
+from .recipe_data import validate_recipe
 
 admin = user_passes_test(lambda u: u.is_active and u.is_superuser, login_url="/admin/login/")
 CREATION_DESCRIPTIONS = {
@@ -56,13 +57,16 @@ def edit(request, key=None, kind=None):
     if kind not in CONTENT:
         raise Http404
     initial = dict(rec.draft if rec else {}, base_version=rec.version if rec else 0)
-    duplicate = None
+    duplicate, row_sets = None, ()
     if kind == "papers":
         form, evidence, figures = paper_forms.editor(request, initial)
+        row_sets = (evidence, figures)
+    elif kind == "recipes":
+        form, ingredients, steps = recipe_forms.editor(request, initial)
+        row_sets = (ingredients, steps)
     else:
         form = EditorForm(kind, request.POST if request.method == "POST" else None, initial=initial)
-    if request.method == "POST" and form.is_valid() and (kind != "papers" or all(
-            [evidence.is_valid(), figures.is_valid()])):
+    if request.method == "POST" and all([form.is_valid(), *(rows.is_valid() for rows in row_sets)]):
         data = form.payload()
         if kind == "bookmarks" and any(other.draft.get("source_url") == data["source_url"]
                 for other in Record.objects.filter(kind=kind, deleted=False).exclude(pk=key)):
@@ -77,6 +81,13 @@ def edit(request, key=None, kind=None):
                         duplicate = matching_papers(data).first()
                         if duplicate:
                             raise ValidationError("这篇论文已经收录，请在已有条目中编辑。")
+                if kind == "recipes":
+                    data = form.recipe_payload(ingredients, steps)
+                    ensure_files(data)
+                    source = data["recipe"]["canonical_url"]
+                    if source and Record.objects.filter(kind="recipes", deleted=False,
+                            draft__recipe__canonical_url=source).exclude(pk=key).exists():
+                        messages.warning(request, "已有菜谱使用同一来源网址，请核对是否重复收录。")
                 rec = write(key or uuid.uuid4(), kind, data, rec.live if rec else None, False,
                             form.cleaned_data["base_version"], "draft")
             messages.success(request, "草稿已保存。")
@@ -92,6 +103,8 @@ def edit(request, key=None, kind=None):
         similar = next((item for item in candidates if folded(item.title) == folded(title)), None)
         extra = {"evidence": evidence, "figures": figures, "duplicate": duplicate or similar,
                  "identifier_duplicate": bool(duplicate)}
+    elif kind == "recipes":
+        extra = {"recipe_rows": (("食材", ingredients), ("制作步骤", steps))}
     return render(request, "desk/edit.html", {"form": form, "record": rec, "kind": kind,
                   "kind_title": CONTENT[kind], "history": history,
                   "preview_url": reverse("desk-preview", args=[key]) if rec else None,
@@ -118,7 +131,9 @@ def paper_metadata(request):
 
 
 def target_first_publication(rec):
-    return (rec.kind == "papers" and rec.live is None and not settings.PROFILE.startswith("peer-")
+    first_paper = rec.kind == "papers" and rec.live is None
+    first_recipe = (rec.kind == "recipes" and "recipe" in rec.draft and "recipe" not in (rec.live or {}))
+    return ((first_paper or first_recipe) and not settings.PROFILE.startswith("peer-")
             and (settings.DATA_ROOT / "sync.json").is_file())
 
 
@@ -149,6 +164,15 @@ def preview(request, key):
             context["publish_blocker"] = " ".join(exc.messages)
     else:
         context = public.detail_context(rec, rec.draft, preview=True)
+        if rec.kind == "recipes":
+            from . import recipe_views
+            context.update(recipe_views.presentation(request, rec, rec.draft, preview=True))
+            template = "portal/recipe_detail.html"
+            try:
+                validate_recipe(rec.draft, published=True)
+                ensure_files(rec.draft)
+            except ValidationError as exc:
+                context["publish_blocker"] = " ".join(exc.messages)
     context.update({"record": rec, "ticket": signing.dumps(preview_signature(rec), salt="publish")})
     context["target_first_publication"] = target_first_publication(rec)
     if "page" in request.GET:
@@ -169,10 +193,12 @@ def action(request, key, action):
             if ticket != preview_signature(rec):
                 raise Conflict("预览后内容已变更，请重新预览。")
             if target_first_publication(rec):
-                raise ValidationError("首次公开论文请先同步草稿，再在目标站预览并发布。")
+                raise ValidationError("请先同步草稿，再在目标站预览并首次发布。")
             if rec.kind == "papers":
                 validate_paper_publication(rec)
             else:
+                if rec.kind == "recipes":
+                    validate_recipe(draft, published=True)
                 ensure_files(draft)
             live = draft
         elif action == "unpublish":

@@ -1,0 +1,16 @@
+<fieldset class="recipe-row" data-row{% if row.DELETE.value %} hidden{% endif %}>
+  {% for hidden in row.hidden_fields %}{{ hidden }}{{ hidden.errors }}{% endfor %}
+  <span hidden>{{ row.ORDER }}{{ row.DELETE }}</span>
+  {{ row.non_field_errors }}
+  <div class="recipe-fields">
+    {% for field in row.visible_fields %}
+      {% if field.name != 'ORDER' and field.name != 'DELETE' %}
+        <label class="field">{{ field.label }}{{ field }}{{ field.errors }}</label>
+      {% endif %}
+    {% endfor %}
+  </div>
+  <div class="actions">
+    <button type="button" data-move="-1">上移</button><button type="button" data-move="1">下移</button>
+    <button type="button" data-remove>移除</button>
+  </div>
+</fieldset>

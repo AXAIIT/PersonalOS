@@ -1,0 +1,79 @@
+{% extends "portal/base.html" %}
+{% load static ui_icons %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block page_assets %}<link rel="stylesheet" href="{% static 'portal/recipes.css' %}"><script defer src="{% static 'portal/recipes.js' %}"></script>{% endblock %}
+{% block crumbs %}<a href="{{ module.url }}">{{ module.title }}</a><span aria-hidden="true">/</span><span class="crumb-current" aria-current="page">{{ item.title }}</span>{% endblock %}
+{% block content %}
+<article class="reading-page theme-recipes" data-recipe-key="{{ cook_key }}"{% if cooking %} data-cooking{% endif %}>
+  <header class="reading-head">
+    {% if preview %}<p class="preview-info">草稿预览 · {{ profile_label }}</p>{% endif %}
+    {% if item.category %}<p class="entry-category">{{ item.category }}</p>{% endif %}
+    <h1>{{ item.title }}</h1>
+    {% if item.summary %}<p class="reading-summary">{{ item.summary }}</p>{% endif %}
+    {% if item.tags %}<p class="reading-meta">{{ item.tags }}</p>{% endif %}
+    {% if not cooking and cover_url %}<img class="recipe-cover" src="{{ cover_url }}" alt="{{ item.title }}成品">{% endif %}
+  </header>
+  <div class="recipe-actions">
+    {% if cooking %}<a class="button" href="{{ details_url }}">返回完整菜谱</a><button type="button" class="button" data-awake hidden>保持屏幕常亮</button>
+    {% elif steps %}<a class="button primary" href="{{ cook_url }}">{% icon "cooking-pot" %} 开始做饭</a>{% endif %}
+    {% if request.user.is_superuser and ingredients %}
+      <a class="button" href="{% url 'recipe-plan' %}?recipe={{ recipe_id }}">加入餐单</a>
+      <a class="button" href="{% url 'recipe-shopping' %}?recipe={{ recipe_id }}{% if target %}&amp;servings={{ target }}{% endif %}">生成采购清单</a>
+    {% endif %}
+  </div>
+  {% if target %}
+    <form class="recipe-servings recipe-actions" method="get">
+      {% if preview %}<input type="hidden" name="page" value="1">{% endif %}
+      {% if cooking %}<input type="hidden" name="mode" value="cook">{% endif %}
+      <label>份量（{{ recipe.serving_unit }}）<input name="servings" type="number" min="1" max="99" required value="{{ target }}"></label>
+      <button type="submit" class="button">换算</button>
+    </form>
+  {% elif recipe.serving_text %}<p>份量 · {{ recipe.serving_text }}</p>{% endif %}
+  {% if not cooking %}
+    {% if recipe.serving_text and target %}<p>{{ recipe.serving_text }}</p>{% endif %}
+    <dl class="recipe-facts">
+      {% if recipe.prep %}<div><dt>准备</dt><dd>{{ recipe.prep }} 分钟</dd></div>{% endif %}
+      {% if recipe.cook %}<div><dt>烹饪</dt><dd>{{ recipe.cook }} 分钟</dd></div>{% endif %}
+      {% if recipe.total %}<div><dt>总用时</dt><dd>{{ recipe.total }} 分钟</dd></div>{% endif %}
+    </dl>
+    {% if recipe.time_note %}<p>{{ recipe.time_note }}</p>{% endif %}
+  {% endif %}
+  {% if ingredients %}
+    <details class="reading-section recipe-ingredients"{% if not cooking %} open{% endif %}>
+      <summary><strong>食材与用量</strong></summary>
+      <ul>{% for row in ingredients %}
+        <li><label><input type="checkbox" data-ingredient="{{ row.id }}"> {% if row.group %}<small>{{ row.group }} · </small>{% endif %}
+          {% if row.name %}{{ row.name }}{% endif %}{% if row.display %} {{ row.display }} {{ row.unit }}{% endif %}
+          {% if row.raw %}{% if row.display %} · 原文：{% elif row.name %} · {% endif %}{{ row.raw }}{% endif %}{% if row.optional %}（可选）{% endif %}</label></li>
+      {% endfor %}</ul>
+    </details>
+  {% endif %}
+  {% if steps %}
+    <section class="reading-section recipe-steps" aria-label="制作步骤">
+      <h2>制作步骤</h2>
+      {% if cooking %}<p role="status" data-progress></p>{% endif %}
+      <ol>{% for step in steps %}
+        <li data-step>
+          <div class="recipe-step-text">{{ step.text|linebreaksbr }}</div>
+          {% if step.url %}<img class="recipe-step-image" src="{{ step.url }}" alt="步骤 {{ forloop.counter }} 示意" loading="lazy">{% endif %}
+          {% if cooking and step.seconds %}<button type="button" class="button" data-timer="{{ step.seconds }}" data-label="步骤 {{ forloop.counter }}">开始计时 · {{ step.seconds }} 秒</button>{% endif %}
+        </li>
+      {% endfor %}</ol>
+      {% if cooking %}
+        <div class="recipe-actions recipe-controls" data-controls hidden>
+          <button type="button" class="button" data-step-move="-1">上一步</button><button type="button" class="button primary" data-step-move="1">下一步</button>
+        </div>
+        <form class="recipe-actions" data-custom-timer hidden><label>自定义计时（秒）<input type="number" min="1" max="86400" required></label><button class="button" type="submit">开始计时</button></form>
+        <div class="recipe-timers" data-timers></div><p data-timer-status role="status"></p>
+      {% endif %}
+    </section>
+  {% endif %}
+  {% if not cooking %}
+    {% if item.body %}<section class="reading-section"><h2>小贴士</h2><div class="rich-text">{{ item.body|safe }}</div></section>{% endif %}
+    {% if recipe.source_url %}<p><a href="{{ recipe.source_url }}" target="_blank" rel="noopener noreferrer">{{ recipe.source_name|default:"查看原始菜谱" }}</a></p>{% endif %}
+    {% if item.files %}<section class="reading-section"><h2>附件</h2><ul class="download-list">
+      {% for file in item.files %}<li><a href="{{ file.url }}" download>{{ file.name }}</a></li>{% endfor %}
+    </ul></section>{% endif %}
+  {% endif %}
+</article>
+{% endblock %}

@@ -1,0 +1,18 @@
+<div data-feed>
+  {% if previous_url %}<a class="continuous-previous" href="{{ previous_url }}" rel="prev">浏览上一批</a>{% endif %}
+  <ul class="entry-list" data-feed-items>
+    {% for item in items %}
+    <li id="entry-{{ item.id }}"><a class="entry-row recipe-card" href="{{ item.url }}">
+      {% if item.cover %}<img src="{{ item.cover }}" alt="" loading="lazy">{% endif %}
+      <span class="entry-copy">
+        {% if item.category %}<span class="entry-category">{{ item.category }}</span>{% endif %}
+        <strong>{{ item.title }}</strong>
+        {% if item.summary %}<span class="entry-summary">{{ item.summary }}</span>{% endif %}
+        {% if item.tags or item.total %}<span class="entry-tags">{{ item.tags }}{% if item.total %} · {{ item.total }} 分钟{% endif %}</span>{% endif %}
+        {% if item.match %}<span class="recipe-match">{% if item.match.unresolved %}食材待核对{% elif not item.match.missing %}食材齐全{% endif %}{% if item.match.missing %}还缺 {{ item.match.missing|join:"、" }}{% endif %}</span>{% endif %}
+      </span>
+    </a></li>
+    {% endfor %}
+  </ul>
+  {% include "ui/feed_footer.html" %}
+</div>

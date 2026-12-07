@@ -13,6 +13,7 @@ from django.utils import timezone
 from PIL import Image, UnidentifiedImageError
 
 from .models import Asset, Change, Operation, Record, Revision
+from .recipe_data import PRIVATE_KINDS, image_references
 
 
 class Conflict(Exception):
@@ -63,6 +64,7 @@ def references(data):
     if not data:
         return set()
     refs = set(data.get("files", ()))
+    refs.update(image_references(data))
     refs.update(figure["asset"] for figure in data.get("figures", ()))
     if "data-asset" in data.get("body", ""):
         soup = BeautifulSoup(data["body"], "html.parser")
@@ -115,6 +117,8 @@ def ensure_files(data):
     missing = [key for key in ids if key not in assets or not blob_path(assets[key].digest).is_file()]
     if missing:
         raise ValidationError("附件缺失或还未传输完成：" + "、".join(missing))
+    if any(not assets[key].is_image or assets[key].archived for key in image_references(data)):
+        raise ValidationError("封面和步骤图须引用文件库中的可用图片。")
     if any(not assets[figure["asset"]].is_image or assets[figure["asset"]].archived
            for figure in (data or {}).get("figures", ())):
         raise ValidationError("方法图须引用文件库中的可用图片。")
@@ -131,11 +135,15 @@ def write(key, kind, draft, live, deleted, expected, action, *, queue=True, remo
         rec = Record(id=key, kind=kind)
     if rec.version != expected or rec.kind != kind:
         raise Conflict("内容已有新版本，请保留当前输入并对照最新版本。")
+    if settings.PROFILE.startswith("peer-") and not settings.RECIPE_SYNC_WRITES:
+        if kind in PRIVATE_KINDS or (kind == "recipes" and
+                any("recipe" in snapshot for snapshot in (draft, live, rec.draft, rec.live) if snapshot)):
+            raise ValidationError("目标站暂停菜谱新格式写入，请完成配对端升级后启用。")
     if rec.live != live:
         if live is None:
             rec.live_updated = None
         else:
-            rec.live_updated = timezone.now() if kind == "papers" else rec.updated or timezone.now()
+            rec.live_updated = timezone.now() if kind in {"papers", "recipes"} else rec.updated or timezone.now()
     rec.draft, rec.live, rec.deleted = draft, live, deleted
     rec.title = draft.get("title") or draft.get("name") or kind
     rec.version += 1

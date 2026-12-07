@@ -24,6 +24,7 @@
     <div class="sidebar-content" id="sidebar-content">
       <nav class="rail-nav" aria-label="后台功能">
         <a class="nav-entry" href="{% url 'desk-index' %}" {% block content_nav %}{% endblock %}>{% icon "layout-grid" %}<span class="nav-label">内容管理</span></a>
+        <a class="nav-entry" href="{% url 'recipe-plan' %}"{% if request.resolver_match.url_name == 'recipe-plan' or request.resolver_match.url_name == 'recipe-shopping' %} aria-current="page"{% endif %}>{% module_icon "recipes" %}<span class="nav-label">餐单与采购</span></a>
         <a class="nav-entry" href="{% url 'desk-assets' %}" {% block assets_nav %}{% endblock %}>{% icon "folder-open" %}<span class="nav-label">文件库</span></a>
         <a class="nav-entry" href="{% url 'desk-modules' %}" {% block modules_nav %}{% endblock %}>{% icon "settings" %}<span class="nav-label">导航设置</span></a>
         <a class="nav-entry" href="{% url 'desk-sync' %}" {% block sync_nav %}{% endblock %}>{% icon "refresh-cw" %}<span class="nav-label">数据同步</span></a>

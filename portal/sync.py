@@ -22,6 +22,9 @@ from .content import Conflict, blob_path, ensure_files, image_type, rich_html, s
 from .desk import admin
 from .models import Asset, Change, Operation, Receipt, Record, SyncState
 from .paper_data import matching_papers, validate_paper
+from .recipe_data import PRIVATE_KINDS, validate_recipe
+from .recipe_import import canonical_url
+from .recipe_kitchen import shopping_key, validate_private
 
 PROTOCOL = 1
 LOCK = threading.Lock()
@@ -69,9 +72,12 @@ def remote_data(rec):
 
 @endpoint
 def info(request):
+    fields = {kind: sorted(COMMON | set(names)) for kind, names in FIELDS.items()}
+    if not settings.RECIPE_SYNC_WRITES:
+        fields["recipes"].remove("recipe")
     return JsonResponse({"protocol": PROTOCOL, "epoch": str(state().epoch), "group": group(),
-                         "release": settings.RELEASE,
-                         "fields": {k: sorted(COMMON | set(v)) for k, v in FIELDS.items()}})
+                         "release": settings.RELEASE, "fields": fields,
+                         "private_recipe_kinds": sorted(PRIVATE_KINDS) if settings.RECIPE_SYNC_WRITES else []})
 
 
 @endpoint
@@ -115,6 +121,11 @@ def verify_snapshot(data):
                 continue
             if kind == "papers":
                 validate_paper(item, published=published)
+            if kind == "recipes":
+                validate_recipe(item, published=published)
+                for field in ("source_url", "canonical_url"):
+                    if item.get("recipe", {}).get(field):
+                        canonical_url(item["recipe"][field])
             if set(item) - (COMMON | set(FIELDS[kind])):
                 raise ValidationError("等待线上升级后处理新增字段。")
             if not item.get("title") or len(item["title"]) > 240:
@@ -123,6 +134,10 @@ def verify_snapshot(data):
             if item.get("source_url") and not safe_url(item["source_url"]):
                 raise ValidationError("网址无效。")
             ensure_files(item)
+    elif kind in PRIVATE_KINDS:
+        validate_private(kind, data["draft"], data["live"])
+        if kind == "recipe_list" and str(shopping_key(data["draft"]["source"])) != data["id"]:
+            raise ValidationError("采购清单与来源不一致。")
     elif kind == "asset":
         meta = data["draft"]
         path = blob_path(meta["digest"])
@@ -168,6 +183,8 @@ def push(request):
         return JsonResponse({"remote": remote_data(rec) if rec else None}, status=409)
     if req["action"] == "publish" and req.get("release") != settings.RELEASE:
         return JsonResponse({"error": "等待目标站版本一致后重新预览发布。"}, status=422)
+    if data["kind"] in PRIVATE_KINDS and req["action"] not in {"draft", "delete", "resolve"}:
+        raise ValidationError("私有菜谱记录操作无效。")
     if data["kind"] in CONTENT:
         prior_live = rec.live if rec else None
         action = req["action"]
@@ -176,6 +193,9 @@ def push(request):
                 return JsonResponse({"error": "首次公开论文请在目标站预览并发布。"}, status=422)
             if matching_papers(data["draft"], data["id"], published_only=True).exists():
                 return JsonResponse({"error": "目标站已有同一标识的公开论文。"}, status=422)
+        if (data["kind"] == "recipes" and action == "publish" and "recipe" in data["draft"] and
+                "recipe" not in (prior_live or {})):
+            return JsonResponse({"error": "首次公开结构化菜谱请在目标站预览并发布。"}, status=422)
         if action == "publish" and data["live"] != data["draft"]:
             raise ValidationError("发布的版本必须与已确认的草稿一致。")
         if action in {"delete", "unpublish"} and data["live"] is not None:
@@ -242,14 +262,17 @@ def transfer_out(peer, caps):
             if op.state == "conflict":
                 blocked.add(op.record_id)
                 continue
+            incompatible = (op.record.kind in PRIVATE_KINDS and
+                            op.record.kind not in caps.get("private_recipe_kinds", ()))
             if op.record.kind in CONTENT:
                 fields = set(caps["fields"].get(op.record.kind, ()))
-                if any(set(v or {}) - fields for v in (op.data["draft"], op.data["live"])) or (
-                        op.action == "publish" and caps["release"] != settings.RELEASE):
-                    op.state, op.message = "waiting", "等待目标版本支持完整内容后发布"
-                    op.save(update_fields=["state", "message"])
-                    blocked.add(op.record_id)
-                    continue
+                incompatible = any(set(v or {}) - fields for v in (op.data["draft"], op.data["live"])) or (
+                    op.action == "publish" and caps["release"] != settings.RELEASE)
+            if incompatible:
+                op.state, op.message = "waiting", "等待目标站升级或启用对应功能"
+                op.save(update_fields=["state", "message"])
+                blocked.add(op.record_id)
+                continue
             if op.base is None:
                 op.base = op.record.remote_version
             op.state = "sending"
@@ -287,7 +310,7 @@ def transfer_in(peer, caps):
                 rec = Record.objects.filter(pk=data["id"]).first()
                 if rec is None or event["version"] > rec.remote_version:
                     pending = Operation.objects.filter(record_id=data["id"]).order_by("seq").first()
-                    if (pending and data["kind"] == "papers" and pending.action == "publish"
+                    if (pending and data["kind"] in {"papers", "recipes"} and pending.action == "publish"
                             and pending.state == "waiting" and data == pending.data):
                         # The target already confirmed this exact snapshot with its own renderer.
                         pending.delete()

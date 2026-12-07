@@ -1,0 +1,147 @@
+from datetime import date
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import Mock, patch
+from uuid import uuid4
+
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.test import Client, TestCase, override_settings
+from django.utils import timezone
+
+from .content import write
+from .models import Operation, Record
+from .recipe_data import recipe_for
+from .recipe_import import parse_page
+from .recipe_kitchen import display_line, shopping_lines
+from .sync import state, token, transfer_out
+
+
+@override_settings(STORAGES={**settings.STORAGES, "staticfiles": {
+    "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+}})
+class RecipeWorkflowTest(TestCase):
+    def setUp(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        self.enterContext(override_settings(DATA_ROOT=root, MEDIA_ROOT=root / "files"))
+        self.client.force_login(get_user_model().objects.create_superuser("cook", password="test-only"))
+        self.visitor = Client()
+
+    def draft(self):
+        editable = self.client.post("/admin/new/recipes/", {
+            "base_version": "0", "title": "番茄炒蛋", "servings": 2, "serving_unit": "人", "total": 15,
+            "ingredient-TOTAL_FORMS": 4, "ingredient-INITIAL_FORMS": 0,
+            "ingredient-0-name": "鸡蛋", "ingredient-0-amount": "1", "ingredient-0-unit": "个",
+            "ingredient-1-name": "鸡蛋", "ingredient-1-amount": "2", "ingredient-1-unit": "个",
+            "ingredient-2-name": "番茄", "ingredient-2-amount": "1/2", "ingredient-2-unit": "个",
+            "ingredient-3-name": "小葱", "ingredient-3-raw": "少许", "ingredient-3-optional": "on",
+            "step-TOTAL_FORMS": 2, "step-INITIAL_FORMS": 0,
+            "step-0-text": "炒蛋", "step-0-seconds": 30, "step-0-ORDER": 2,
+            "step-1-text": "切番茄", "step-1-ORDER": 1,
+        })
+        self.assertEqual(editable.status_code, 302, editable.context and editable.context["form"].errors)
+        return Record.objects.get(kind="recipes", title="番茄炒蛋")
+
+    def publish(self, record):
+        preview = self.client.get(f"/admin/preview/{record.id}/")
+        self.assertFalse(preview.context.get("publish_blocker"))
+        self.client.post(f"/admin/action/{record.id}/publish/", {
+            "base_version": record.version, "ticket": preview.context["ticket"],
+        })
+        record.refresh_from_db()
+        self.assertIsNotNone(record.live)
+
+    def test_editor_search_servings_and_legacy(self):
+        legacy_data = {"title": "旧版菜谱", "ingredients": "盐 适量", "steps": "试味", "servings": "两小碗"}
+        legacy = write(uuid4(), "recipes", legacy_data, legacy_data, False, 0, "publish")
+        self.assertContains(self.visitor.get(f"/recipes/{legacy.id}/"), "盐 适量")
+        self.assertContains(self.client.get(f"/admin/edit/{legacy.id}/"), "盐 适量")
+        record = self.draft()
+        self.assertEqual(self.visitor.get(f"/recipes/{record.id}/").status_code, 404)
+        self.publish(record)
+        result = self.visitor.get("/recipes/", {"have": "西红柿、鸡蛋", "max_time": 15})
+        self.assertContains(result, "食材齐全")
+        self.assertNotContains(result, "旧版菜谱")
+        detail = self.visitor.get(f"/recipes/{record.id}/?servings=4&mode=cook")
+        self.assertContains(detail, "鸡蛋 4 个")
+        self.assertContains(detail, "data-timer=\"30\"")
+        self.assertEqual([row["text"] for row in detail.context["steps"]], ["切番茄", "炒蛋"])
+        self.assertEqual(recipe_for(record.live)["servings"], 2)
+
+    def test_private_week_snapshot_and_repeatable_generation(self):
+        record = self.draft()
+        today = timezone.localdate().isoformat()
+        reply = self.client.post("/admin/recipes/plan/", {
+            "action": "add", "recipe": record.id, "date": today, "meal": "dinner", "target": 4,
+        })
+        self.assertEqual(reply.status_code, 302)
+        entry = Record.objects.get(kind="recipe_plan")
+        write(record.pk, record.kind, record.draft, None, True, record.version, "delete")
+        self.assertContains(self.client.get(f"/admin/recipes/plan/?week={today}"), "来源暂不可打开")
+        self.assertEqual(self.visitor.get(f"/admin/recipes/plan/?week={today}").status_code, 302)
+        source = {"start": today, "end": today}
+        uri = "/admin/recipes/shopping/"
+        preview = self.client.get(uri, source).context["preview"]
+        self.assertIn("鸡蛋 6 个", [row["label"] for row in preview["rows"]])
+        reply = self.client.post(uri, {"action": "confirm", "ticket": preview["ticket"]})
+        item = Record.objects.get(kind="recipe_list")
+        self.assertEqual(reply.status_code, 302)
+        self.assertEqual(self.visitor.get(reply.url).status_code, 302)
+        egg = next(row for row in item.draft["lines"] if row["name"] == "鸡蛋")
+        self.client.post(uri, {"action": "status", "list": item.id, "row": egg["id"],
+                               "base_version": item.version, "status": "bought"})
+        stale = self.client.post(uri, {"action": "confirm", "ticket": preview["ticket"]})
+        self.assertContains(stale, "清单已变化")
+        self.client.post(uri, {"action": "confirm", "ticket": stale.context["preview"]["ticket"]})
+        item.refresh_from_db()
+        self.assertEqual(item.version, 2)
+        self.assertEqual(next(row for row in item.draft["lines"] if row["id"] == egg["id"])["status"], "bought")
+        self.assertIsNone(entry.live)
+
+    def test_import_parsers_and_endpoint_keep_source_unpublished(self):
+        candidates = parse_page(b'''<script type="application/ld+json">
+          {"@graph":[{"@type":"Recipe","name":"Egg","recipeYield":"2 servings","totalTime":"PT15M",
+          "recipeIngredient":["3 eggs"],"recipeInstructions":[{"@type":"HowToSection",
+          "itemListElement":[{"@type":"HowToStep","text":"Cook"}]}]}]}
+          </script>''')
+        self.assertEqual(candidates[0]["steps"], [{"text": "Cook"}])
+        self.assertEqual((candidates[0]["servings"], candidates[0]["total"]), (2, 15))
+        self.assertEqual(parse_page(b'''<div itemscope itemtype="https://schema.org/Recipe">
+            <h1 itemprop="name">Soup</h1><p itemprop="recipeIngredient">Salt</p></div>''')[0]["title"], "Soup")
+        with patch("portal.recipe_views.import_url", return_value=(candidates, "https://example.org/egg")):
+            url = "/admin/recipes/import/"
+            self.assertEqual(self.visitor.post(url, {"url": "https://example.org/egg"}).status_code, 302)
+            self.assertEqual(self.client.post(url, {"url": "https://example.org/egg"}).json()["recipes"], candidates)
+            self.assertFalse(Record.objects.exists())
+
+    def test_exact_weight_merge_and_volume_separation(self):
+        rows = [{"id": str(uuid4()), "name": "面粉", "amount": amount, "unit": unit, "raw": "", "optional": False}
+                for amount, unit in (("500", "克"), ("1", "千克"), ("1/2", "汤匙"))]
+        results = shopping_lines([("meal", {"title": "饼", "servings": 1, "ingredients": rows}, 1)])
+        self.assertEqual([display_line(row)["label"] for row in results], ["面粉 1.5 千克", "面粉 0.5 汤匙"])
+
+    def test_old_peer_defers_new_fields(self):
+        record = self.draft()
+        peer = Mock()
+        transfer_out(peer, {"fields": {"recipes": ["title", "ingredients"]}, "release": settings.RELEASE})
+        self.assertEqual(Operation.objects.get(record=record).state, "waiting")
+        peer.request.assert_not_called()
+
+    @override_settings(PROFILE="peer-test", RECIPE_SYNC_WRITES=True)
+    def test_peer_validates_private_snapshot_and_receipt(self):
+        record = self.draft()
+        recipe = recipe_for(record.draft)
+        request = {"epoch": str(state().epoch), "op": str(uuid4()), "base": 0, "action": "draft",
+                   "release": settings.RELEASE, "data": {"id": str(uuid4()), "kind": "recipe_plan",
+                   "draft": {"title": "鸡蛋", "date": date(2026, 12, 7).isoformat(), "meal": "dinner",
+                             "target": 4, "recipe": {"recipe_id": str(record.pk), "title": "鸡蛋",
+                             "ingredients": recipe["ingredients"], "servings": 2, "serving_unit": "人"}},
+                   "live": None, "deleted": False}}
+        headers = {"Authorization": "Bearer " + token()}
+        first = self.visitor.post("/sync/v1/push/", request, content_type="application/json", headers=headers)
+        self.assertEqual(first.json(), {"version": 1})
+        self.assertEqual(self.visitor.post("/sync/v1/push/", request, content_type="application/json",
+                                           headers=headers).json(), {"version": 1})
+        request["op"], request["data"]["id"], request["data"]["live"] = str(uuid4()), str(uuid4()), request["data"]["draft"]
+        self.assertEqual(self.visitor.post("/sync/v1/push/", request, content_type="application/json",
+                                           headers=headers).status_code, 400)

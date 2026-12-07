@@ -6,7 +6,7 @@
 <iframe class="preview-frame" title="公开页面预览" src="?page=1"></iframe>
 {% if publish_blocker %}<p class="notice warning" role="status">{{ publish_blocker }}</p>{% endif %}
 {% if target_first_publication %}
-<p class="notice">首次公开论文时，请同步草稿，再到目标站预览并确认发布。</p>
+<p class="notice">首次公开此格式时，请同步草稿，再到目标站预览并确认发布。</p>
 {% else %}
 <form method="post" action="{% url 'desk-action' record.pk 'publish' %}">{% csrf_token %}
 <input type="hidden" name="base_version" value="{{ record.version }}"><input type="hidden" name="ticket" value="{{ ticket }}">

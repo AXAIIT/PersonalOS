@@ -1,0 +1,14 @@
+.recipe-nav { margin-block: 0 1rem; gap: 1rem; }
+.recipe-import, .recipe-editor-section { border: 1px solid var(--line); border-radius: .75rem; padding: 1rem; }
+.recipe-import summary { cursor: pointer; font-weight: 650; }
+.recipe-import [data-candidates] { display: flex; flex-wrap: wrap; gap: .5rem; }
+.recipe-row { margin: .6rem 0; min-width: 0; padding: .75rem; border: 1px solid var(--line); border-radius: .6rem; }
+.recipe-row[hidden] { display: none; }
+.recipe-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .6rem; }
+.recipe-fields input:not([type=checkbox]), .recipe-fields select, .recipe-fields textarea { width: 100%; min-width: 0; }
+.recipe-day { margin-block: .8rem; padding: .9rem; }
+.recipe-day h2 { margin-top: 0; }
+.recipe-shopping-lines { padding-inline-start: 1.3rem; }
+.recipe-shopping-lines li { padding-block: .4rem; overflow-wrap: anywhere; }
+.recipe-inline { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.recipe-inline select, .recipe-inline input { max-width: 100%; }
