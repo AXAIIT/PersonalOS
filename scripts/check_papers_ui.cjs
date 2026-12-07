@@ -112,6 +112,14 @@ async function main() {
     await click('.paper-order a[href*="order=oldest"]');
     await waitFor(() => run("document.readyState==='complete' && location.search.includes('order=oldest')"), "时间升序");
     assert.equal(await run(select(".paper-list h3 a") + ".textContent"), "Attention Is All You Need");
+    await navigate("/papers/?view=time&q=attention&venue=ICLR&year=2026&topic=other&order=oldest");
+    await set('[name="q"]', "transformer");
+    await run(select('[name="q"]') + ".dispatchEvent(new Event('input'))");
+    await click('.paper-tabs a[href*="view=venue"]');
+    await waitFor(() => run("document.readyState==='complete' && new URLSearchParams(location.search).get('view')==='venue'"), "切换入口重置筛选");
+    assert.deepEqual(await run("Object.fromEntries(new URLSearchParams(location.search))"), {view: "venue", q: "transformer"});
+    assert.deepEqual(await run('[...document.querySelectorAll(".paper-filters select")].map(select=>select.value)'), ["", "", ""]);
+    assert.equal(await run(select('[name="q"]') + ".value"), "transformer");
     await navigate("/papers/");
     await key("#paper-filter-venue-button", "ArrowDown");
     assert.equal(await run(select("#paper-filter-venue-button") + ".getAttribute('aria-expanded')"), "true");
@@ -140,6 +148,12 @@ async function main() {
     await run('[...document.querySelectorAll(".paper-list h3 a")].find(a=>a.textContent==="Attention Is All You Need").click()');
     await waitSelector(".paper-article .katex");
     const sampleRoute = await run("location.pathname + location.search");
+    assert.equal(await run(select('.paper-scope-papers [aria-current="page"]') + ".textContent"), "Attention Is All You Need");
+    assert.match(await run(select(".paper-reader-scope summary") + ".textContent"), /NeurIPS 2017/);
+    assert.ok(await run('[...document.querySelectorAll(".paper-reader-contents a")].every(a=>document.querySelector(a.hash))'));
+    await click('.paper-reader-contents a[href="#paper-method"]');
+    assert.equal(await run("location.hash"), "#paper-method");
+    assert.equal(await run("document.activeElement.id"), "paper-method");
     assert.equal(await run('document.querySelectorAll(".paper-article .katex").length'), 2);
     assert.match(await run(select(".paper-evidence") + ".textContent"), /Table 2/);
     await run(select(".paper-figure img") + ".scrollIntoView()");
@@ -156,13 +170,47 @@ async function main() {
         await widthCheck(width);
         await waitSelector(".paper-article .katex");
         assert.equal(await run("document.documentElement.dataset.theme"), mode);
+        const openPanels = await run('[...document.querySelectorAll("[data-reader-panel]")].map(panel=>panel.open)');
+        assert.deepEqual(openPanels, [width === 1440, width === 1440]);
+        if (width === 1440) {
+          const columns = await run('[".paper-reader-scope", ".paper-reading", ".paper-reader-contents"].map(s=>document.querySelector(s).getBoundingClientRect().left)');
+          assert.ok(columns[0] < columns[1] && columns[1] < columns[2]);
+          assert.equal(await run('getComputedStyle(document.querySelector(".paper-reader-contents")).position'), "sticky");
+          await shot("论文详情-桌面-" + mode);
+        }
         if (width === 320) {
           assert.ok(await run(select(".paper-table-scroll") + ".scrollWidth > " + select(".paper-table-scroll") + ".clientWidth"));
+          await click(".paper-reader-contents summary");
+          await click('.paper-reader-contents a[href="#paper-problem"]');
+          assert.equal(await run("location.hash"), "#paper-problem");
+        }
+        if (width === 390) {
+          await shot("论文详情-手机-" + mode);
         }
         await navigate("/papers/?view=venue");
         await widthCheck(width);
       }
     }
+    await viewport(1440, 850);
+    await navigate("/papers/?q=hierarchical+prompt+learning&venue=AAAI&year=2026");
+    if (await run('!!document.querySelector(".paper-list h3 a")')) {
+      await click(".paper-list h3 a");
+      await waitSelector(".paper-reader-scope");
+      assert.equal(await run(select(".paper-reading .paper-badge") + ".textContent"), "仅收录");
+      assert.equal(await run('!!document.querySelector(".paper-article")'), false);
+      assert.match(await run(select(".paper-sources a") + ".href"), /^https:\/\/papernotes\.org\//);
+      const nextBlock = '.paper-reader-main > :nth-child(2)';
+      const readingGap = await run(select(nextBlock) + '.getBoundingClientRect().top - ' + select('.paper-reading') + '.getBoundingClientRect().bottom');
+      assert.ok(readingGap > 0 && readingGap < 32, "仅收录详情应紧接连续阅读或相关论文");
+      await shot("论文详情-仅收录-桌面暗色");
+      const sibling = '.paper-scope-papers li a:not([aria-current="page"])';
+      const scopedRoute = await run(select(sibling) + ".pathname + " + select(sibling) + ".search");
+      await click(sibling);
+      await waitFor(() => run("document.readyState==='complete' && location.pathname+location.search===" + JSON.stringify(scopedRoute)), "同组换篇");
+      assert.equal(await run(select('.paper-scope-papers [aria-current="page"]') + ".pathname"), await run("location.pathname"));
+      assert.match(await run(select(".paper-back") + ".search"), /(?:^|[?&])venue=AAAI/);
+    }
+    await viewport(320, 850);
     await navigate("/papers/?view=time");
     await click("#paper-filter-topic-button");
     const bounds = await run("(() => { const {left,right}=document.querySelector('#paper-options-topic').getBoundingClientRect(); return [left,right]; })()");
@@ -247,7 +295,7 @@ async function main() {
     await click('form[action$="/unpublish/"] button');
     await waitFor(async () => (await fetch(new URL("/papers/" + id + "/", origin))).status === 404, "撤回后的匿名详情");
     assert.deepEqual(errors.map(error => error.text), []);
-    console.log("PASS: search/facet interaction, chronology, mobile picker, local math/figures, 5 viewport sizes, both themes, live metadata, editor and publication.");
+    console.log("PASS: tab reset with search retention, detail navigation and anchors, 5 viewport sizes, both themes, mobile picker, local math/figures, live metadata, editor and publication.");
   } finally {
     socket?.close();
     chrome.kill();

@@ -4,6 +4,7 @@
 {% block crumbs %}<a href="{{ back_url }}">{{ module.title }}</a><span class="paper-crumb-divider" aria-hidden="true">/</span><span class="crumb-current paper-crumb-current" aria-current="page">{{ item.title }}</span>{% endblock %}
 {% block page_assets %}
 <link rel="stylesheet" href="{% static 'portal/papers.css' %}">
+<script defer src="{% static 'portal/paper-reader.js' %}"></script>
 {% if sections %}
 <link rel="stylesheet" href="{% static 'vendor/katex/katex.min.css' %}">
 <script defer src="{% static 'vendor/katex/katex.min.js' %}"></script>
@@ -12,11 +13,45 @@
 {% endif %}
 {% endblock %}
 {% block content %}
-<div class="paper-shell theme-papers">
-  {% if not preview %}<a class="paper-back" href="{{ back_url }}">返回论文列表</a>{% endif %}
+<div class="paper-shell paper-detail theme-papers">
+  {% if not preview %}<a class="paper-back" href="{{ back_url }}">{% icon "chevron-down" %} 返回论文列表</a>{% endif %}
   {% if preview %}<p class="preview-info">草稿预览 · {{ profile_label }}</p>{% endif %}
+  <div class="paper-reader{% if reading_scope %} has-scope{% endif %}">
+    {% if reading_scope %}
+    <aside class="paper-reader-scope" aria-label="同组论文导览">
+      <details data-reader-panel>
+        <summary>{{ reading_scope.title }}{% icon "chevron-down" %}</summary>
+        <nav class="paper-scope-nav" aria-label="会刊与研究方向">
+          {% if reading_scope.edition_url %}<a class="paper-scope-edition" href="{{ reading_scope.edition_url }}">浏览本届会刊</a>{% endif %}
+          {% if reading_scope.topics %}
+          <ul class="paper-scope-topics" aria-label="研究方向">
+            {% for topic in reading_scope.topics %}<li><a href="{{ topic.url }}"{% if topic.current %} aria-current="true"{% endif %}><span>{{ topic.label }}</span>{% if topic.count != None %}<small>{{ topic.count }}</small>{% endif %}</a></li>{% endfor %}
+          </ul>
+          {% endif %}
+        </nav>
+        <nav class="paper-scope-papers" aria-label="当前组论文">
+          <ul>{% for paper in reading_scope.siblings %}<li><a href="{{ paper.url }}"{% if paper.current %} aria-current="page"{% endif %}>{{ paper.title }}</a></li>{% endfor %}</ul>
+          {% if reading_scope.group_total > reading_scope.siblings|length %}<a class="paper-scope-more" href="{{ reading_scope.group_url }}">查看组内全部 {{ reading_scope.group_total }} 篇</a>{% endif %}
+        </nav>
+      </details>
+    </aside>
+    {% endif %}
+    <aside class="paper-reader-contents" aria-label="本页目录">
+      <details data-reader-panel>
+        <summary>本页目录{% icon "chevron-down" %}</summary>
+        <nav aria-label="本页章节"><ol>
+          <li><a href="#paper-info">论文信息</a></li>
+          {% if item.source_url or item.pdf_url or item.code_url or item.data_url or item.reference_url %}<li><a href="#paper-sources">来源链接</a></li>{% endif %}
+          {% for section in sections %}<li><a href="#paper-{{ section.key }}">{{ section.label }}</a></li>{% endfor %}
+          {% if item.files %}<li><a href="#paper-files">附件</a></li>{% endif %}
+          {% if previous_paper or next_paper %}<li><a href="#paper-continuation">连续阅读</a></li>{% endif %}
+          {% if related_papers %}<li><a href="#paper-related">同主题论文</a></li>{% endif %}
+        </ol></nav>
+      </details>
+    </aside>
+    <div class="paper-reader-main">
   <article class="paper-reading" aria-labelledby="paper-title">
-    <header class="paper-reading-header">
+    <header class="paper-reading-header" id="paper-info" tabindex="-1">
       <div class="paper-entry-meta">
         <span class="paper-badge{% if item.has_guide %} has-guide{% endif %}">{% if item.has_guide %}有解读{% else %}仅收录{% endif %}</span>
         {% if item.status_label %}<span>{{ item.status_label }}</span>{% endif %}
@@ -25,7 +60,7 @@
       {% if item.authors %}<p class="paper-authors">{{ item.authors|join:"，" }}</p>{% endif %}
       {% if item.venue or item.year or item.preprint_year or item.doi or item.arxiv_id or item.metadata_source %}
       <dl class="paper-bibliography">
-        {% if item.venue %}<div><dt>会议或期刊</dt><dd>{{ item.venue }}</dd></div>{% endif %}
+        {% if item.venue %}<div><dt>会刊</dt><dd>{{ item.venue }}</dd></div>{% endif %}
         {% if item.year %}<div><dt>发表年份</dt><dd>{{ item.year }}</dd></div>{% endif %}
         {% if item.preprint_year %}<div><dt>预印本年份</dt><dd>{{ item.preprint_year }}</dd></div>{% endif %}
         {% if item.doi %}<div><dt>DOI</dt><dd>{{ item.doi }}</dd></div>{% endif %}
@@ -35,7 +70,7 @@
       {% endif %}
       {% if item.topics %}<ul class="paper-tags" aria-label="研究方向">{% for topic in item.topics %}<li>{{ topic }}</li>{% endfor %}</ul>{% endif %}
       {% if item.source_url or item.pdf_url or item.code_url or item.data_url or item.reference_url %}
-      <nav class="paper-sources" aria-label="论文来源">
+      <nav class="paper-sources" id="paper-sources" tabindex="-1" aria-label="论文来源">
         {% if item.source_url %}<a class="button primary" href="{{ item.source_url }}" rel="noopener noreferrer">查看原文 {% icon "external-link" %}</a>{% endif %}
         {% if item.reference_url %}<a class="button{% if not item.source_url %} primary{% endif %}" href="{{ item.reference_url }}" rel="noopener noreferrer">查看参考条目 {% icon "external-link" %}</a>{% endif %}
         {% if item.pdf_url %}<a class="button" href="{{ item.pdf_url }}" rel="noopener noreferrer">PDF</a>{% endif %}
@@ -45,13 +80,9 @@
       {% endif %}
     </header>
     {% if sections %}
-    <details class="paper-toc" open>
-      <summary>解读目录</summary>
-      <nav aria-label="解读章节"><ol>{% for section in sections %}<li><a href="#paper-{{ section.key }}">{{ section.label }}</a></li>{% endfor %}</ol></nav>
-    </details>
     <div class="paper-article" data-paper-math>
       {% for section in sections %}
-      <section class="paper-reading-section" id="paper-{{ section.key }}" aria-labelledby="paper-{{ section.key }}-title">
+      <section class="paper-reading-section" id="paper-{{ section.key }}" tabindex="-1" aria-labelledby="paper-{{ section.key }}-title">
         <h2 id="paper-{{ section.key }}-title">{{ section.label }}</h2>
         {% if section.key == 'evidence' %}
           {% if item.evidence %}
@@ -77,19 +108,21 @@
     </div>
     {% endif %}
     {% if item.files %}
-    <section class="paper-reading-section"><h2>附件</h2><ul class="download-list">
+    <section class="paper-reading-section" id="paper-files" tabindex="-1"><h2>附件</h2><ul class="download-list">
       {% for file in item.files %}<li><a href="{% url 'public-file' file.pk %}" download>{% icon "download" %}<span>{{ file.name }}</span></a></li>{% endfor %}
     </ul></section>
     {% endif %}
   </article>
   {% if previous_paper or next_paper %}
-  <nav class="paper-continuation" aria-label="连续阅读">
+  <nav class="paper-continuation" id="paper-continuation" tabindex="-1" aria-label="连续阅读">
     {% if previous_paper %}<a href="{{ previous_paper.reading_url }}" rel="prev"><span>上一篇</span><strong>{{ previous_paper.title }}</strong></a>{% endif %}
     {% if next_paper %}<a href="{{ next_paper.reading_url }}" rel="next"><span>下一篇</span><strong>{{ next_paper.title }}</strong></a>{% endif %}
   </nav>
   {% endif %}
   {% if related_papers %}
-  <section class="paper-related"><h2>同主题论文</h2><ul>{% for paper in related_papers %}<li><a href="{{ paper.url }}">{{ paper.title }}</a></li>{% endfor %}</ul></section>
+  <section class="paper-related" id="paper-related" tabindex="-1"><h2>同主题论文</h2><ul>{% for paper in related_papers %}<li><a href="{{ paper.url }}">{{ paper.title }}</a></li>{% endfor %}</ul></section>
   {% endif %}
+    </div>
+  </div>
 </div>
 {% endblock %}

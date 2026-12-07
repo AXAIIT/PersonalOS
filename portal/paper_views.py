@@ -132,7 +132,10 @@ def index(request):
     return render(request, "portal/papers.html", {
         "module": module, "active": "papers", "filters": state, "page": page,
         "total": len(items), "total_display": f"{len(items):,}", "result_count": len(selected),
-        "tabs": [{"key": key, "label": name, "url": link(path, state, view=key)} for key, name in VIEWS.items()],
+        "tabs": [{"key": key, "label": name,
+                  "url": link(path, state, page=page.number if page.number > 1 else None)
+                  if key == state["view"] else link(path, {"q": state["q"]}, view=key)}
+                 for key, name in VIEWS.items()],
         "filter_groups": [
             {"key": "venue", "label": "会刊", "all": "全部会刊", "value": state["venue"],
              "options": [(name, name, count) for name, count in counts(items, "venue")]},
@@ -168,6 +171,39 @@ def detail_context(record, data, module, *, preview=False):
             "preview": preview, "back_url": module.url}
 
 
+def reading_scope(items, item, path, state):
+    venue, year = item.get("venue", ""), item["sort_year"]
+    topics = item.get("topics", [])
+    if not venue and not topics:
+        return None
+
+    edition = filters({"venue": venue, "year": str(year or "unknown") if venue else ""})
+    edition_items = [paper for paper in items if matches(paper, edition)] if venue else items
+    active_topic = next((topic for topic in topics if folded(topic) == folded(state["topic"])),
+                        topics[0] if topics else "")
+    group_state = dict(edition, view="topic" if active_topic else "venue", topic=active_topic)
+    group = [paper for paper in edition_items if matches(paper, group_state)]
+    offset = next((index for index, paper in enumerate(group) if paper["id"] == item["id"]), None)
+    if offset is None:
+        return None
+
+    start = max(0, min(offset - 4, len(group) - 9))
+    siblings = [{"title": paper["title"], "current": paper["id"] == item["id"],
+                 "url": link(paper["url"], group_state, page=index // PAGE_SIZE + 1)}
+                for index, paper in enumerate(group[start:start + 9], start)]
+    directions = counts(edition_items, "topics") if venue else [(topic, None) for topic in topics]
+    if active_topic:
+        directions.sort(key=lambda row: folded(row[0]) != folded(active_topic))
+    return {
+        "title": " ".join(str(value) for value in (venue, year) if value) if venue else "同方向论文",
+        "edition_url": link(path, edition, view="venue") if venue else "",
+        "topics": [{"label": label, "count": count, "current": folded(label) == folded(active_topic),
+                    "url": link(path, edition, view="topic", topic=label)} for label, count in directions[:6]],
+        "siblings": siblings, "group_total": len(group),
+        "group_url": link(path, group_state, page=offset // PAGE_SIZE + 1),
+    }
+
+
 @require_safe
 def detail(request, key):
     module = get_module("papers")
@@ -190,5 +226,6 @@ def detail(request, key):
     topics = {folded(topic) for topic in record.live.get("topics", [])}
     context["related_papers"] = [item for item in items if item["id"] != key
                                  and topics.intersection(folded(topic) for topic in item.get("topics", []))][:5]
+    context["reading_scope"] = reading_scope(items, context["item"], module.url, state)
     context["back_url"] = link(module.url, state, page=position)
     return render(request, "portal/paper_detail.html", context)

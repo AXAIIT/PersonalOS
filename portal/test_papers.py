@@ -153,6 +153,40 @@ class PaperTest(TestCase):
         unknown = self.public.get("/papers/?view=time&year=unknown")
         self.assertEqual([item["title"] for item in unknown.context["page"].object_list], ["Unknown"])
 
+    def test_switch_view_resets_facets_sort_and_page_but_keeps_search(self):
+        for index in range(25):
+            data = {"title": f"检索论文 {index}", "venue": "AAAI", "year": 2026, "topics": ["多模态"]}
+            write(uuid4(), "papers", data, data, False, 0, "publish", queue=False)
+        response = self.public.get("/papers/", {"view": "time", "q": "检索", "year": 2026,
+                                                  "venue": "AAAI", "topic": "多模态", "order": "oldest", "page": 2})
+        links = {tab["key"]: parse_qs(urlsplit(tab["url"]).query) for tab in response.context["tabs"]}
+        self.assertEqual(links["all"], {"q": ["检索"]})
+        self.assertEqual(links["venue"], {"view": ["venue"], "q": ["检索"]})
+        self.assertEqual(links["topic"], {"view": ["topic"], "q": ["检索"]})
+        self.assertEqual(links["time"], {"view": ["time"], "q": ["检索"], "year": ["2026"],
+                                         "venue": ["AAAI"], "topic": ["多模态"], "order": ["oldest"], "page": ["2"]})
+
+    def test_reader_keeps_edition_and_direction_and_has_only_available_anchors(self):
+        aaai = {"venue": "AAAI", "year": 2026, "topics": ["多模态"], "reference_url": "https://example.org/ref"}
+        selected = uuid4()
+        entry = dict(aaai, title="当前论文", topics=["视觉", "多模态"])
+        write(selected, "papers", entry, entry, False, 0, "publish", queue=False)
+        for title, venue, year, topic in [("同组论文", "AAAI", 2026, "多模态"), ("其他方向", "AAAI", 2026, "视觉"),
+                                           ("其他届次", "AAAI", 2025, "多模态"), ("其他会刊", "CVPR", 2026, "多模态")]:
+            data = dict(aaai, title=title, venue=venue, year=year, topics=[topic])
+            write(uuid4(), "papers", data, data, False, 0, "publish", queue=False)
+        response = self.public.get(f"/papers/{selected}/", {"view": "topic", "topic": "多模态"})
+        page = BeautifulSoup(response.content, "html.parser")
+        self.assertIn("AAAI 2026", page.select_one(".paper-reader-scope summary").get_text())
+        self.assertEqual(page.select_one('.paper-scope-papers [aria-current="page"]').get_text(), "当前论文")
+        siblings = page.select(".paper-scope-papers li a")
+        self.assertEqual({link.get_text() for link in siblings}, {"当前论文", "同组论文"})
+        self.assertEqual(parse_qs(urlsplit(siblings[0]["href"]).query)["topic"], ["多模态"])
+        anchors = {link["href"][1:] for link in page.select(".paper-reader-contents a")}
+        self.assertEqual(anchors, {"paper-info", "paper-sources", "paper-continuation", "paper-related"})
+        self.assertTrue(all(page.find(id=anchor) for anchor in anchors))
+        self.assertIsNone(page.select_one(".paper-article"))
+
     def test_papernotes_snapshot_deduplicates_idempotently_and_does_not_store_notes(self):
         base = "https://papernotes.org/"
         locations = ["ICML2026/model_compression/paper/", "ICML2026/vision/paper-more/",
