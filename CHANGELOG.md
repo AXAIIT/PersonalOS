@@ -1,5 +1,16 @@
 # PersonalOS 版本变更
 
+## v0.1.27 · 2026-12-07
+
+### 金融
+
+- 在金融模块的币安官网按钮旁新增「打开欧易官网」，点击后在新标签页打开欧易中文原站。[欧易官网](https://www.okx.com/zh-hans)
+- K 线署名链接指向 Lightweight Charts 开源库说明。图表由项目内置的 Lightweight Charts 5.3.0 绘制，行情来自币安公开接口。此次更新无需数据库迁移。[图表库说明](https://tradingview.github.io/lightweight-charts/docs/product-comparison)
+
+### 验证
+
+- 38 项 Django 测试通过，系统检查和迁移检查通过。Chrome 在 320、390、1024、1440 px 验证官网入口，键盘打开欧易中文官网。屏蔽 TradingView 域名后，本地 K 线仍能绘制并接收币安行情。
+
 ## v0.1.26 · 2026-12-07
 
 ### 论文详情

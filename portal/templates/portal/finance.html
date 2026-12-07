@@ -11,7 +11,10 @@
 <section class="finance theme-finance" data-finance="{{ finance_page }}" data-market="{{ market }}" data-symbol="{{ symbol|default:'' }}" aria-labelledby="finance-title">
   <header class="finance-heading">
     <div><span class="heading-icon">{% module_icon "finance" %}</span><h1 id="finance-title">{{ symbol|default:"金融" }}</h1></div>
-    <a class="button primary finance-external" data-original href="https://www.binance.com/zh-CN" target="_blank" rel="noopener noreferrer">打开币安官网 {% icon "external-link" %}</a>
+    <div class="finance-heading-links" role="group" aria-label="交易所官网">
+      <a class="button primary finance-external" data-original href="https://www.binance.com/zh-CN" target="_blank" rel="noopener noreferrer">打开币安官网 {% icon "external-link" %}<span class="sr-only">（新标签页打开）</span></a>
+      <a class="button primary finance-external" href="https://www.okx.com/zh-hans" target="_blank" rel="noopener noreferrer">打开欧易官网 {% icon "external-link" %}<span class="sr-only">（新标签页打开）</span></a>
+    </div>
   </header>
   <nav class="finance-nav" aria-label="金融导航">
     <a href="{% url 'finance' %}"{% if finance_page == 'overview' %} aria-current="page"{% endif %}>市场</a>
@@ -72,7 +75,7 @@
         <header><h2>K 线</h2><label><input type="checkbox" data-average> MA20</label><label>周期 <select data-interval>{% for period in intervals %}<option{% if period == '15m' %} selected{% endif %}>{{ period }}</option>{% endfor %}</select></label></header>
         <p class="finance-panel-state" data-state="candles"></p>
         <div data-chart class="finance-chart" aria-label="价格 K 线与成交量"></div>
-        <p class="finance-attribution"><a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">图表由 TradingView Lightweight Charts 提供</a></p>
+        <p class="finance-attribution">图表绘制 <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener noreferrer">TradingView Lightweight Charts（开源）</a></p>
       </article>
       <div class="finance-detail-side">
         <article class="finance-panel" id="finance-depth-panel" data-panel="depth"><header><h2>盘口</h2></header><p class="finance-panel-state" data-state="depth"></p>

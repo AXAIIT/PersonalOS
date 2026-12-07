@@ -23,7 +23,7 @@
 ## 3. 实现规格
 
 - `/finance/` 为概览，`/finance/market/<market>/<symbol>/` 为详情，`/finance/services/` 为产品和覆盖清单，`/finance/account/` 为本机账户。模块停用后页面与接口同时关闭。桌面主图区旁显示盘口和成交，手机用标签切换。自选和图表偏好保存在当前浏览器。
-- K 线周期为 `1m`、`5m`、`15m`、`1h`、`4h`、`1d`，默认 `15m`。本地打包 Lightweight Charts v5.3.0 并保留许可证和署名，功能图标沿用 Lucide。[图表库版本](https://github.com/tradingview/lightweight-charts/releases/tag/v5.3.0)
+- K 线周期为 `1m`、`5m`、`15m`、`1h`、`4h`、`1d`，默认 `15m`。本地打包 Apache 2.0 许可的 Lightweight Charts v5.3.0，保留许可证和署名。图表库绘制 PersonalOS 传入的币安数据，无需 TradingView 账户或订阅。功能图标沿用 Lucide。[图表库版本](https://github.com/tradingview/lightweight-charts/releases/tag/v5.3.0) · [产品说明](https://tradingview.github.io/lightweight-charts/docs/product-comparison)
 - `/finance/api/v1/markets/` 返回目录和行情快照，`/finance/api/v1/market/<market>/<symbol>/` 返回详情。首屏加载 300 根 K 线、20 档盘口和 50 笔成交。只接受已知市场、交易对和周期，分别返回来源、数据时间、状态，价格与数量保留十进制字符串。
 - Django 使用固定的官方 REST 地址。现货使用 `exchangeInfo`、`ticker/24hr`、`klines`、`depth`、`trades`。浏览器直连 `data-stream.binance.vision`，每个可见金融页复用一条连接。概览订阅当前可见交易对，详情订阅所选交易对。切换时撤销旧订阅，忽略旧交易对或周期的迟到数据。
 - 首版盘口使用 20 档完整推送。专业深度图使用 REST 快照和增量序号合并，序号断开后重新取快照。K 线按交易对、周期和开盘时间更新。成交按交易对及成交 ID 去重。[盘口同步规则](https://developers.binance.com/en/docs/products/spot/web-socket-streams#how-to-manage-a-local-order-book-correctly)
