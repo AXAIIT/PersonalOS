@@ -75,6 +75,12 @@ def main():
     env = dict(os.environ, PERSONALOS_PROFILE=args.profile, PYTHONUTF8="1", PYTHONNOUSERSITE="1")
     def manage(*parts):
         return subprocess.run([python, "manage.py", *parts], cwd=source, env=env, check=True)
+    if os.name == "nt":
+        restart = subprocess.run(["powershell.exe", "-NoProfile", "-File", str(ROOT / "scripts" / "stop_local.ps1"),
+                                  "-ProfileName", args.profile, "-BasePython", sys.executable,
+                                  "-RuntimePython", python, "-RuntimeDirectory", str(APP / "runtimes")])
+        if restart.returncode:
+            raise SystemExit("无法安全地停止旧实例，已取消启动。")
     if args.profile.startswith("peer-"):
         manage("pairlocal")
     manage("runlocal", *(["--no-browser"] if args.no_browser else []))

@@ -1,4 +1,6 @@
+from _thread import interrupt_main
 import json
+import os
 import secrets
 import threading
 import webbrowser
@@ -14,6 +16,18 @@ from personalos.wsgi import application
 from portal.seed import seed_demo
 from portal.paper_seed import seed_papers
 from portal.sync import worker
+
+
+if os.name == "nt":
+    import _winapi
+
+
+def wait_for_restart(handle, stop, server):
+    while not stop.is_set():
+        if _winapi.WaitForSingleObject(handle, 250) == _winapi.WAIT_OBJECT_0:
+            interrupt_main()
+            server.pull_trigger()
+            return
 
 
 class Command(BaseCommand):
@@ -45,10 +59,13 @@ class Command(BaseCommand):
                 webbrowser.open(url)
             return
         try:
-            server = create_server(application, host="127.0.0.1", port=port, threads=6)
+            proxy = ({"trusted_proxy": "127.0.0.1", "trusted_proxy_headers": {"x-forwarded-proto"}}
+                     if settings.PROFILE == "peer-local" and settings.HTTPS_HOST else {})
+            server = create_server(application, host="127.0.0.1", port=port, threads=6, **proxy)
         except OSError as exc:
             raise CommandError(f"端口 {port} 已被占用：{exc}") from exc
         stop = threading.Event()
+        restart_handle = restart_watcher = sync_worker = None
         try:
             call_command("check")
             call_command("migrate", interactive=False, verbosity=0)
@@ -64,7 +81,12 @@ class Command(BaseCommand):
                 seed_demo()
                 seed_papers()
             if not settings.PROFILE.startswith("peer-"):
-                threading.Thread(target=worker, args=(stop,), daemon=True).start()
+                sync_worker = threading.Thread(target=worker, args=(stop,), daemon=True)
+                sync_worker.start()
+            if os.name == "nt":
+                restart_handle = _winapi.CreateEventW(0, True, False, fr"Local\PersonalOS.RunLocal.{os.getpid()}")
+                restart_watcher = threading.Thread(target=wait_for_restart, args=(restart_handle, stop, server), daemon=True)
+                restart_watcher.start()
             self.stdout.write(f"PersonalOS {settings.RELEASE} · {settings.PROFILE_LABEL}  {url}\n"
                               f"后台：{url}admin/\n初始账号文件：{settings.DATA_ROOT / '首次登录.txt'}\n"
                               "在此窗口按 Ctrl+C 可停止服务。")
@@ -77,3 +99,9 @@ class Command(BaseCommand):
         finally:
             stop.set()
             server.close()
+            if restart_watcher is not None:
+                restart_watcher.join()
+            if restart_handle is not None:
+                _winapi.CloseHandle(restart_handle)
+            if sync_worker is not None:
+                sync_worker.join(timeout=5)

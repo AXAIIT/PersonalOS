@@ -34,9 +34,9 @@ conda run -n PersonalOS --no-capture-output python -s manage.py import_papernote
 | [启动测试版.cmd](./启动测试版.cmd) | http://127.0.0.1:8781/ | 运行当前工作目录中的代码，首次启动加入示例。依赖在 `PersonalOS` 解释器创建的测试虚拟环境中独立安装。 |
 | [启动测试同步站.cmd](./启动测试同步站.cmd) | http://127.0.0.1:8783/ | 为测试版开启独立的回环同步站，并自动配对。可用它验证两端同步。 |
 
-各环境的数据库、附件和本地配置分别保存在 `%LOCALAPPDATA%\PersonalOS\data\<环境>`。管理员为 `admin`，随机生成的初始密码见对应目录的 `首次登录.txt`。进入对应站点的 `/admin/` 登录。关闭启动窗口或在窗口中按 Ctrl+C 可停止服务。
+各环境的数据库、附件和本地配置分别保存在 `%LOCALAPPDATA%\PersonalOS\data\<环境>`。管理员为 `admin`，随机生成的初始密码见对应目录的 `首次登录.txt`。进入对应站点的 `/admin/` 登录。再次运行同一个一键启动脚本时，脚本会停止对应环境的旧服务，再启动新实例。关闭启动窗口或在窗口中按 Ctrl+C 也可停止服务。
 
-GitHub 克隆版以稳定标签确定日常部署版本，更新用 `git fetch --tags` 后停止旧服务并重新启动。开发者可在 PowerShell 中为日常版指定一个已有提交或标签：
+GitHub 克隆版以稳定标签确定日常部署版本，更新用 `git fetch --tags` 后再运行一键启动脚本。开发者可在 PowerShell 中为日常版指定一个已有提交或标签：
 
 ```powershell
 .\启动PersonalOS.cmd -Revision v0.1.0
