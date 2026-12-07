@@ -3,8 +3,16 @@
 {% block title %}金融{% endblock %}
 {% block crumbs %}<span aria-current="page">金融</span>{% endblock %}
 {% block content %}
-<section class="section-page theme-finance">
-  <header class="page-heading"><span class="heading-icon">{% module_icon "finance" %}</span><h1>金融</h1></header>
-  <p class="finance-message">该板块暂未开放。</p>
+<section class="section-page theme-finance" aria-labelledby="finance-title">
+  <header class="page-heading"><span class="heading-icon">{% module_icon "finance" %}</span><h1 id="finance-title">金融</h1></header>
+  <div class="finance-source">
+    <div>
+      <h2>币安</h2>
+      <p>币安官网限制站内嵌入，原站将在新标签页打开。</p>
+    </div>
+    <a class="button primary finance-link" href="https://www.binance.com/zh-CN" target="_blank" rel="noopener noreferrer">
+      <span>打开币安官网<span class="sr-only">（新标签页打开）</span></span>{% icon "external-link" %}
+    </a>
+  </div>
 </section>
 {% endblock %}
