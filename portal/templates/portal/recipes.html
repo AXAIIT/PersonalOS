@@ -7,13 +7,13 @@
 <div class="section-page theme-recipes">
   <header class="page-heading"><span class="heading-icon">{% module_icon 'recipes' %}</span><h1>{{ module.title }}</h1></header>
   <form class="recipe-filters" method="get" role="search">
-    <label>查找菜谱<input type="search" name="q" value="{{ q }}" placeholder="菜名或食材"></label>
-    <label>我有这些食材<input name="have" value="{{ have }}" list="available-foods" placeholder="番茄、鸡蛋" aria-describedby="food-help"><small id="food-help">用逗号或顿号分隔多种食材。</small></label>
+    <label><span>查找菜谱</span><input type="search" name="q" value="{{ q }}" placeholder="菜名或食材"></label>
+    <label><span>我有这些食材</span><input name="have" value="{{ have }}" list="available-foods" placeholder="番茄、鸡蛋" aria-describedby="food-help"><small id="food-help">用逗号或顿号分隔。</small></label>
     <datalist id="available-foods">{% for food in foods %}<option value="{{ food }}">{% endfor %}</datalist>
-    <label>分类<select name="category"><option value="">全部</option>{% for value in categories %}<option{% if value == category %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
-    <label>标签<select name="tag"><option value="">全部</option>{% for key, value in tags %}<option value="{{ key }}"{% if key == tag %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
-    <label>最长用时（分钟）<input type="number" min="1" max="9999" name="max_time" value="{{ maximum|default:'' }}"></label>
-    <div class="recipe-actions"><button class="button primary" type="submit">搜索</button>{% if q or have or category or tag or maximum %}<a href="{{ module.url }}">清除筛选</a>{% endif %}</div>
+    <label><span>分类</span><select name="category"><option value="">全部</option>{% for value in categories %}<option{% if value == category %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
+    <label><span>标签</span><select name="tag"><option value="">全部</option>{% for key, value in tags %}<option value="{{ key }}"{% if key == tag %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
+    <label><span>最长用时（分钟）</span><input type="number" min="1" max="9999" name="max_time" value="{{ maximum|default:'' }}"></label>
+    <div class="recipe-filter-actions"><button class="button primary" type="submit">搜索</button>{% if q or have or category or tag or maximum %}<a class="clear-link" href="{{ module.url }}">清除筛选</a>{% endif %}</div>
   </form>
   {% if items %}{% include "portal/recipe_batch.html" %}
   {% else %}<div class="empty-box"><p>{% if q or have or category or tag or maximum %}没有匹配的菜谱{% else %}暂无已发布的菜谱{% endif %}</p></div>{% endif %}
