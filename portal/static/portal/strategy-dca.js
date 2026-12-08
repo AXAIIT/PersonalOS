@@ -126,25 +126,56 @@
     : formatMonth(time) + "-" + String(time.day).padStart(2, "0");
   const snapshot = (time, value) => ({time, value});
 
+  function comparisonLines(chart) {
+    const lib = window.LightweightCharts;
+    const options = {lineWidth: 2, priceLineVisible: false, lastValueVisible: false};
+    const first = chart.addSeries(lib.LineSeries, options);
+    const second = chart.addSeries(lib.LineSeries, {...options, lineStyle: lib.LineStyle.Dashed});
+    const updateColors = () => {
+      first.applyOptions({color: css("--dca-first")});
+      second.applyOptions({color: css("--dca-second")});
+    };
+    updateColors();
+    observeTheme(updateColors);
+    return [first, second];
+  }
+
   function initCost(root) {
     const input = find(root, "end-price-input");
     const buttons = root.querySelectorAll("[data-scenario]");
+    const monthLabel = time => "第 " + time.month + " 月";
+    const chart = window.LightweightCharts && makePlot(find(root, "cost-plot"), value => decimal.format(value) + " 元",
+      monthLabel, monthLabel);
+    const [priceLine, costLine] = chart ? comparisonLines(chart) : [];
+    if (chart) renderKey(find(root, "cost-key"), [["每份成交价", "--dca-first"], ["每份平均成本", "--dca-second", true]]);
+
     function update() {
       const prices = [10, 5, Number(input.value)];
       const bought = prices.map(price => monthly / price);
-      const average = monthly * prices.length / bought.reduce((sum, value) => sum + value, 0);
-      const arithmetic = prices.reduce((sum, price) => sum + price, 0) / prices.length;
+      const principal = monthly * prices.length;
+      let shares = 0;
+      const costs = bought.map((amount, i) => {
+        shares += amount;
+        return monthly * (i + 1) / shares;
+      });
       const last = prices.at(-1);
       const label = decimal.format(last) + " 元";
       find(root, "end-price").textContent = label;
       setRangeValue(input, last, label);
       buttons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.scenario === input.value)));
-      renderBars(find(root, "cost-bars"), prices.map((price, i) => ({
-        name: "第 " + (i + 1) + " 月 · " + decimal.format(price) + " 元",
-        value: bought[i], label: decimal.format(bought[i]) + " 份",
+      renderBars(find(root, "cost-bars"), bought.map((amount, i) => ({
+        name: "第 " + (i + 1) + " 月",
+        value: amount, label: decimal.format(amount) + " 份",
       })), {max: Math.max(...bought)});
-      find(root, "cost-readout").textContent = "三次共投入 3,000 元。平均成本 " + decimal.format(average)
-        + " 元，价格算术平均 " + decimal.format(arithmetic) + " 元，期末收益 " + signed(last / average - 1) + "。";
+      if (chart) {
+        const asMonthlyPoints = data => data.map((value, i) => snapshot({year: 2000, month: i + 1, day: 1}, value));
+        priceLine.setData(asMonthlyPoints(prices));
+        costLine.setData(asMonthlyPoints(costs));
+        chart.timeScale().fitContent();
+      }
+      const value = last * shares;
+      find(root, "cost-readout").textContent = "平均成本 " + decimal.format(costs.at(-1)) + " 元。"
+        + yuan(principal) + "本金变成 " + yuan(value) + "，期末收益 " + signed(value / principal - 1) + "。";
     }
     input.addEventListener("input", update);
     buttons.forEach(button => button.addEventListener("click", () => {
@@ -178,6 +209,14 @@
     const mode = find(root, "history-view");
     const time = find(root, "history-time");
     const peaks = root.querySelectorAll("[data-peak]");
+    const milestones = find(root, "history-milestones");
+    const caseMonths = {
+      "csi,2007-10": [["2008-10", "2008 年大跌"], ["2009-06", "2009 年反弹"], ["2015-05", "2015 年牛市"]],
+      "nikkei,1989-12": [["1996-01", "1996 年首次回本"], ["2003-04", "2003 年账面低点"], ["2024-02", "2024 年指数收复起点"]],
+      "ndx,2000-03": [["2002-09", "2002 年账面低点"], ["2014-08", "2014 年指数收复起点"]],
+      "chinext,2026-06": [["2026-06", "2026 年 6 月起投"], ["2026-10", "2026 年 10 月低点"]],
+      "csi,2005-01": [["2007-09", "2007 年牛市"]],
+    };
     const views = {
       return: {keys: ["gain", "lump"], labels: ["定投累计收益", "起点买入涨跌"], format: signed},
       cost: {keys: ["close", "cost"], labels: ["指数收盘点位", "定投平均成本"], format: decimal.format},
@@ -185,16 +224,7 @@
     };
     let rows, positions;
     const chart = makePlot(find(root, "history-plot"), value => views[mode.value].format(value), formatMonth);
-    const lib = window.LightweightCharts;
-    const first = chart.addSeries(lib.LineSeries, {lineWidth: 2, priceLineVisible: false, lastValueVisible: false});
-    const second = chart.addSeries(lib.LineSeries, {lineWidth: 2, lineStyle: lib.LineStyle.Dashed,
-      priceLineVisible: false, lastValueVisible: false});
-    const updateColors = () => {
-      first.applyOptions({color: css("--dca-first")});
-      second.applyOptions({color: css("--dca-second")});
-    };
-    updateColors();
-    observeTheme(updateColors);
+    const [first, second] = comparisonLines(chart);
 
     function readRow(index, moveCursor = false) {
       const row = rows[index];
@@ -204,8 +234,13 @@
       find(root, "history-value").textContent = yuan(row.value);
       find(root, "history-dca").textContent = signed(row.gain);
       find(root, "history-lump").textContent = signed(row.lump);
+      find(root, "history-close").textContent = decimal.format(row.close) + " 点";
+      find(root, "history-cost").textContent = decimal.format(row.cost) + " 点";
       find(root, "history-loss").textContent = row.losses + " / " + (index + 1);
       find(root, "history-worst").textContent = signed(row.worst);
+      for (const button of milestones.children) {
+        button.setAttribute("aria-pressed", String(button.dataset.historyMonth === row.time.slice(0, 7)));
+      }
       if (moveCursor) {
         const range = chart.timeScale().getVisibleLogicalRange();
         if (range && (index < range.from || index > range.to)) chart.timeScale().fitContent();
@@ -223,14 +258,28 @@
       chart.timeScale().fitContent();
       renderKey(find(root, "history-key"), [[view.labels[0], "--dca-first"], [view.labels[1], "--dca-second", true]],
         () => chart.timeScale().fitContent());
-      readRow(index);
-      const tag = select.value + "," + start.value.slice(0, 7);
-      peaks.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.peak === tag)));
+      readRow(index, !resetDate);
     }
 
     function changeStart() {
       rows = historyRows(dataset[select.value], start.value);
       positions = new Map(rows.map(({time: date}, i) => [date, i]));
+      const tag = select.value + "," + start.value.slice(0, 7);
+      const dates = caseMonths[tag];
+      milestones.replaceChildren();
+      milestones.hidden = !dates;
+      if (dates) {
+        for (const [month, label] of [...dates, [rows.at(-1).time.slice(0, 7), "样本截止"]]) {
+          const index = rows.findIndex(({time: date}) => date.startsWith(month));
+          if (index < 0) continue;
+          const button = element("button", "button", label);
+          button.type = "button";
+          button.dataset.historyMonth = month;
+          button.addEventListener("click", () => readRow(index, true));
+          milestones.append(button);
+        }
+      }
+      peaks.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.peak === tag)));
       draw(true);
     }
     function chooseIndex(id, month) {
@@ -255,7 +304,7 @@
     });
     find(root, "history-controls").hidden = false;
     find(root, "history-metrics").hidden = false;
-    find(root, "history-status").textContent = "每月投入 1,000 元。滑动或指向曲线查看该月账面值，可拖动或缩放时间轴。";
+    find(root, "history-status").textContent = "每月投入 1,000 元。选择关键月份，或滑动、指向曲线查看该月数值。";
   }
 
   function rollingRows(prices, months) {
