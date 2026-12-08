@@ -52,6 +52,8 @@ def listing(request):
         item.update(total=recipe["total"], cover=file_url(recipe["cover"]))
         if available:
             item["match"] = match_recipe(recipe, available)
+            if rec.live.get("menu_only"):
+                item["match"].update(unresolved=True, rank=2)
         items.append(item)
     if available:
         items.sort(key=lambda item: (item["match"]["rank"], len(item["match"]["missing"]),
@@ -84,6 +86,7 @@ def presentation(request, rec, data, *, preview=False):
     ingredients = list(scaled_rows(recipe, target))
     return {"recipe": recipe, "ingredients": ingredients, "target": target, "cooking": cooking,
             "cook_url": cook_url, "details_url": details_url, "cover_url": file_url(recipe["cover"]),
+            "menu_only": data.get("menu_only", False),
             "steps": [{**row, "url": file_url(row["image"])} for row in recipe["steps"]],
             "cook_key": f"{rec.id}:{snapshot}:{target}", "recipe_id": rec.id}
 

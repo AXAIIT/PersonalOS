@@ -264,6 +264,9 @@ def transfer_out(peer, caps):
                 continue
             incompatible = (op.record.kind in PRIVATE_KINDS and
                             op.record.kind not in caps.get("private_recipe_kinds", ()))
+            if op.record.kind in {"recipe_plan", "recipe_list"} and (
+                    "slot" in op.data["draft"] or "slot" in op.data["draft"].get("source", {})):
+                incompatible = incompatible or "recipe_meal" not in caps.get("private_recipe_kinds", ())
             if op.record.kind in CONTENT:
                 fields = set(caps["fields"].get(op.record.kind, ()))
                 incompatible = any(set(v or {}) - fields for v in (op.data["draft"], op.data["live"])) or (

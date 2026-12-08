@@ -9,7 +9,7 @@ CONTENT = {"recipes": "菜谱", "skills": "Skill", "bookmarks": "网站收藏", 
 DEFAULTS = {"recipes": ("菜谱", 10), "skills": ("Skill", 20), "bookmarks": ("网站收藏", 30),
             "papers": ("论文", 35), "finance": ("金融", 40)}
 FIELDS = {
-    "recipes": ("servings", "duration", "ingredients", "steps", "recipe", "source_url"),
+    "recipes": ("servings", "duration", "ingredients", "steps", "recipe", "source_url", "menu_only"),
     "skills": ("source_url", "skill_version", "example"),
     "bookmarks": ("source_url",), "papers": PAPER_FIELDS, "documents": (),
 }

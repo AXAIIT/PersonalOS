@@ -9,6 +9,7 @@ from .recipe_import import canonical_url
 
 
 class RecipeForm(EditorForm):
+    menu_only = forms.BooleanField(label="作为菜单条目展示，做法稍后补充", required=False)
     serving_unit = forms.CharField(label="份量单位", max_length=12, required=False)
     servings = forms.IntegerField(label="基准份量", min_value=1, max_value=99, required=False)
     serving_text = forms.CharField(label="份量说明", max_length=100, required=False)
@@ -28,6 +29,8 @@ class RecipeForm(EditorForm):
         for key in ("ingredients", "steps", "duration"):
             self.fields.pop(key)
         self.fields["body"].label = "小贴士"
+        self.fields["title"].label = "菜名"
+        self.fields["summary"].label = "简介"
         self.fields["cover"].choices = images
         self.order_fields(("title", "summary", "category", "tags", "servings", "serving_unit",
                            "serving_text", "prep", "cook", "total", "time_note", "cover",
@@ -44,6 +47,8 @@ class RecipeForm(EditorForm):
 
     def recipe_payload(self, ingredients, steps):
         data = self.payload()
+        if not data["menu_only"]:
+            data.pop("menu_only")
         recipe = {name: data.pop(name) for name in ("servings", "serving_unit", "serving_text", "prep",
                   "cook", "total", "time_note", "cover", "source_url", "source_name", "imported", "public_use")}
         resolved = data.pop("canonical_url")

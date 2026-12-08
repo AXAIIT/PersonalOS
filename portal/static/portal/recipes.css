@@ -24,7 +24,7 @@
 .recipe-filters > label > input, .recipe-servings input, [data-custom-timer] input { min-width: 0; width: 100%; padding: .55rem; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: .5rem; }
 .recipe-ingredients small { color: var(--muted); }
 .recipe-actions { display: flex; align-items: end; flex-wrap: wrap; gap: .6rem; margin-block: .75rem; }
-.recipe-card img { width: clamp(3.5rem, 10vw, 7rem); aspect-ratio: 4/3; object-fit: cover; border-radius: .5rem; flex: none; }
+.recipe-card img { width: clamp(3.5rem, 10vw, 7rem); aspect-ratio: 1; object-fit: cover; border-radius: .5rem; flex: none; }
 .recipe-cover, .recipe-step-image { display: block; max-width: 100%; height: auto; border-radius: .7rem; margin-block: .75rem; }
 .recipe-cover { width: min(100%, 36rem); }
 .recipe-match { color: var(--recipe-ink); }

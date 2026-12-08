@@ -10,7 +10,7 @@ from django.core.exceptions import ValidationError
 
 
 SCHEMA = 2
-PRIVATE_KINDS = {"recipe_plan", "recipe_list"}
+PRIVATE_KINDS = {"recipe_plan", "recipe_list", "recipe_meal"}
 NAMESPACE = UUID("0f91bec7-300f-41d5-8c27-e3cca8e1bdcb")
 UNITS = {
     "克": ("克", 1), "千克": ("克", 1000),
@@ -100,6 +100,11 @@ def recipe_for(data):
     return data.get("recipe") or legacy_recipe(data)
 
 
+def can_plan(data):
+    recipe = recipe_for(data)
+    return bool(data.get("menu_only") or (recipe["ingredients"] and recipe["steps"]))
+
+
 def uuid_string(value):
     try:
         return isinstance(value, str) and str(UUID(value)) == value
@@ -140,6 +145,8 @@ def validate_rows(rows, *, steps=False):
 
 
 def validate_recipe(data, *, published=False):
+    if type(data.get("menu_only", False)) is not bool or (data.get("menu_only") and "recipe" not in data):
+        raise ValidationError("菜单条目须使用结构化菜谱格式。")
     if "recipe" not in data:
         if published and not all(str(data.get(key, "")).strip() for key in ("ingredients", "steps")):
             raise ValidationError("公开前请至少填写一条食材和一个步骤。")
@@ -163,7 +170,7 @@ def validate_recipe(data, *, published=False):
         raise ValidationError("菜谱来源状态无效。")
     validate_rows(recipe.get("ingredients"))
     validate_rows(recipe.get("steps"), steps=True)
-    if published and (not recipe["ingredients"] or not recipe["steps"]):
+    if published and not data.get("menu_only") and (not recipe["ingredients"] or not recipe["steps"]):
         raise ValidationError("公开前请至少填写一条食材和一个步骤。")
     if published and (recipe["imported"] or recipe["source_url"]) and not recipe["public_use"]:
         raise ValidationError("请先确认引用内容可以公开使用。")

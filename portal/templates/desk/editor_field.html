@@ -1,0 +1,22 @@
+    <div class="field"{% if field.name == 'body' %} data-rich-field{% endif %}>
+      <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required" aria-hidden="true"> *</span>{% endif %}</label>
+      {{ field }}
+      {% if field.name == 'body' %}<div class="rich-ui" hidden>
+        <div class="rich-toolbar" role="toolbar" aria-label="正文格式">
+          <button type="button" data-command="bold" aria-label="粗体"><b>粗体</b></button>
+          <button type="button" data-command="italic" aria-label="斜体"><i>斜体</i></button>
+          <button type="button" data-command="heading">标题</button>
+          <button type="button" data-command="paragraph">正文</button>
+          <button type="button" data-command="link">链接</button>
+          <button type="button" data-command="insertUnorderedList">项目列表</button>
+          <button type="button" data-command="insertOrderedList">编号列表</button>
+        </div>
+        <div class="rich-surface" contenteditable="true" role="textbox" aria-label="{{ field.label }}" aria-multiline="true"></div>
+        {% if asset_choices %}<div class="asset-insert">
+          <label>插入文件<select class="asset-select"><option value="">选择文件</option>{% for asset in asset_choices %}<option value="{% firstof asset.uuid asset.id %}" data-image="{% if asset.is_image %}yes{% else %}no{% endif %}">{{ asset.name }}</option>{% endfor %}</select></label>
+          <button type="button" class="insert-button">插入正文</button>
+        </div>{% endif %}
+      </div>{% endif %}
+      {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+      {{ field.errors }}
+    </div>

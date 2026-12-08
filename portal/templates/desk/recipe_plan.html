@@ -1,50 +1,90 @@
 {% extends "desk/base.html" %}
-{% load static %}
-{% block title %}周餐单{% endblock %}
-{% block page_assets %}<link rel="stylesheet" href="{% static 'desk/recipes.css' %}">{% endblock %}
+{% load static ui_icons %}
+{% block title %}餐单{% endblock %}
+{% block page_assets %}<link rel="stylesheet" href="{% static 'desk/recipes.css' %}"><script defer src="{% static 'desk/recipe-plan.js' %}"></script>{% endblock %}
 {% block content %}
-<div class="page-heading"><h1>周餐单</h1></div>
-{% include "desk/recipe_nav.html" %}
-<div class="recipe-inline">
-  <a class="button" href="?week={{ previous|date:'Y-m-d' }}">上一周</a>
-  <strong>{{ start|date:"Y-m-d" }} 至 {{ end|date:"m-d" }}</strong>
-  <a class="button" href="?week={{ next|date:'Y-m-d' }}">下一周</a>
-  <a class="button" href="{% url 'recipe-shopping' %}?start={{ start|date:'Y-m-d' }}&amp;end={{ end|date:'Y-m-d' }}">生成本周采购清单</a>
+<div class="recipe-planner">
+  <div class="page-heading"><h1>餐单</h1></div>
+  {% include "desk/recipe_nav.html" %}
+  <nav class="recipe-plan-tabs" aria-label="排餐方式">
+    <a href="{% url 'recipe-plan' %}{% if selected %}?recipe={{ selected|urlencode }}{% endif %}"{% if not flex %} aria-current="page"{% endif %}>{% icon "layout-grid" %} 周餐单</a>
+    <a href="{% url 'recipe-plan' %}?mode=meals{% if selected %}&amp;recipe={{ selected|urlencode }}{% endif %}"{% if flex %} aria-current="page"{% endif %}>{% module_icon "recipes" %} 按餐排餐</a>
+  </nav>
+  {% if flex %}
+    <div class="recipe-plan-tools">
+      <form method="post">{% csrf_token %}<input type="hidden" name="mode" value="meals"><button class="primary" name="action" value="slot-add">新增一餐</button></form>
+      {% if active_slot and entries %}<a class="button" href="{% url 'recipe-shopping' %}?slot={{ active_slot.id }}">生成本餐采购清单</a>{% endif %}
+    </div>
+    {% if slots %}
+    <nav class="recipe-slot-nav" aria-label="餐次">
+      {% for slot in slots %}<a href="?mode=meals&amp;slot={{ slot.id }}{% if selected %}&amp;recipe={{ selected|urlencode }}{% endif %}"{% if slot.id == active_slot.id %} aria-current="page"{% endif %}>{{ slot.title }}</a>{% endfor %}
+    </nav>
+    {% endif %}
+  {% else %}
+    <div class="recipe-plan-tools">
+      <div class="recipe-week-heading">
+        <a class="button" href="?week={{ previous|date:'Y-m-d' }}{% if selected %}&amp;recipe={{ selected|urlencode }}{% endif %}">上一周</a>
+        <strong>{{ start|date:"Y-m-d" }} 至 {{ end|date:"m-d" }}</strong>
+        <a class="button" href="?week={{ next|date:'Y-m-d' }}{% if selected %}&amp;recipe={{ selected|urlencode }}{% endif %}">下一周</a>
+      </div>
+      <a class="button" href="{% url 'recipe-shopping' %}?start={{ start|date:'Y-m-d' }}&amp;end={{ end|date:'Y-m-d' }}">生成本周采购清单</a>
+    </div>
+    <nav class="recipe-week-nav" aria-label="选择日期">
+      {% for day in days %}
+      <a href="?week={{ day.date|date:'Y-m-d' }}{% if selected %}&amp;recipe={{ selected|urlencode }}{% endif %}"{% if day.date == picked %} aria-current="date"{% endif %}>
+        <span>{% if day.date == today %}今天{% else %}{{ day.date|date:"D" }}{% endif %}</span>
+        <strong>{{ day.date|date:"m-d" }}</strong>
+        {% if day.count %}<small>{{ day.count }} 道菜</small>{% endif %}
+      </a>
+      {% endfor %}
+    </nav>
+  {% endif %}
+  <div class="recipe-plan-grid">
+    <section class="panel recipe-plan-section">
+      <h2>{% if flex %}{{ active_slot.title|default:"按餐排餐" }}{% else %}{{ picked|date:"m-d D" }}{% endif %}</h2>
+      {% if entries %}
+        <div class="recipe-plan-entries">
+          {% for entry in entries %}{% include "desk/recipe_plan_entry.html" %}{% endfor %}
+        </div>
+      {% elif flex and not active_slot %}
+        <p class="recipe-plan-empty">新增第一餐后即可自由加入菜品。</p>
+      {% else %}
+        <p class="recipe-plan-empty">这一{% if flex %}餐{% else %}天{% endif %}还没有安排菜品。</p>
+        {% if flex and active_slot %}
+        <form method="post">{% csrf_token %}<input type="hidden" name="mode" value="meals">
+          <input type="hidden" name="slot" value="{{ active_slot.id }}"><input type="hidden" name="base_version" value="{{ active_slot.version }}">
+          <button class="small" name="action" value="slot-delete">移除空餐次</button>
+        </form>
+        {% endif %}
+      {% endif %}
+    </section>
+    {% if not flex or active_slot %}
+    <section class="panel recipe-plan-section">
+      <h2>加入菜品</h2>
+      {% if recipes %}
+        <form method="post" class="recipe-plan-form" data-recipe-pick>
+          {% csrf_token %}<input type="hidden" name="action" value="add">
+          {% if flex %}
+          <input type="hidden" name="mode" value="meals"><input type="hidden" name="slot" value="{{ active_slot.id }}">
+          {% else %}
+          <input type="hidden" name="date" value="{{ selected_date }}">
+          {% endif %}
+          <label for="plan-recipe">菜名</label>
+          <select id="plan-recipe" name="recipe" required>
+            <option value="">请选择菜品</option>
+            {% for item in recipes %}<option value="{{ item.id }}" data-cover="{{ item.cover }}" data-servings="{{ item.servings|default_if_none:'' }}"{% if item.id == selected %} selected{% endif %}>{{ item.title }}{% if not item.live %}（私用）{% endif %}</option>{% endfor %}
+          </select>
+          {% if not flex %}
+          <label for="plan-meal">餐次</label>
+          <select id="plan-meal" name="meal">{% for key, label in meals %}<option value="{{ key }}"{% if key == selected_meal %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+          {% endif %}
+          <label data-plan-portions>份量 <input name="target" type="number" min="1" max="99" value="{{ selected_target|default_if_none:'' }}" placeholder="基准份量"></label>
+          <img data-plan-cover class="recipe-plan-cover" alt="所选菜品封面"{% if selected_recipe.cover %} src="/files/{{ selected_recipe.cover }}/"{% else %} hidden{% endif %}>
+          <button class="primary" type="submit">加入餐单</button>
+        </form>
+      {% else %}<p class="recipe-plan-empty">录入菜谱或菜单条目后即可排餐。</p>{% endif %}
+    </section>
+    {% endif %}
+  </div>
 </div>
-<section class="panel recipe-day">
-  <h2>排入餐单</h2>
-  {% if recipes %}
-  <form method="post" class="recipe-inline">
-    {% csrf_token %}<input type="hidden" name="action" value="add">
-    <label>菜谱 <select name="recipe" required><option value="">请选择</option>{% for item in recipes %}<option value="{{ item.id }}"{% if item.id == selected %} selected{% endif %}>{{ item.title }}{% if not item.live %}（私用）{% endif %}{% if item.servings %} · {{ item.servings }}{{ item.unit }}{% endif %}</option>{% endfor %}</select></label>
-    <label>日期 <input name="date" type="date" value="{{ selected_date }}" required></label>
-    <label>餐次 <select name="meal">{% for key, label in meals %}<option value="{{ key }}"{% if key == selected_meal %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
-    <label>份量 <input name="target" type="number" min="1" max="99" value="{{ selected_target|default_if_none:'' }}" placeholder="基准份量"></label>
-    <button class="primary" type="submit">加入餐单</button>
-  </form>
-  {% else %}<p>录入含食材和步骤的菜谱后，即可加入餐单。</p>{% endif %}
-</section>
-{% for day in days %}
-<section class="panel recipe-day">
-  <h2>{{ day.date|date:"m-d D" }}</h2>
-  {% if not day.entries %}<p>尚未安排</p>{% endif %}
-  {% for entry in day.entries %}
-  <article class="recipe-row">
-    <h3>{% for key, label in meals %}{% if entry.meal == key %}{{ label }} · {% endif %}{% endfor %}
-      {% if entry.source_live %}<a href="{% url 'recipe-detail' entry.source %}">{{ entry.title }}</a>
-      {% elif entry.source_exists %}<a href="{% url 'desk-preview' entry.source %}?page=1">{{ entry.title }}</a>
-      {% else %}{{ entry.title }} <small>来源暂不可打开</small>{% endif %}</h3>
-    <form method="post" class="recipe-inline">
-      {% csrf_token %}<input type="hidden" name="id" value="{{ entry.id }}"><input type="hidden" name="base_version" value="{{ entry.version }}">
-      <label>日期 <input name="date" type="date" value="{{ entry.input_date }}" required></label>
-      <label>餐次 <select name="meal">{% for key, label in meals %}<option value="{{ key }}"{% if key == entry.input_meal %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
-      {% if entry.recipe.servings %}<label>份量（{{ entry.recipe.serving_unit }}） <input type="number" name="target" min="1" max="99" value="{{ entry.input_target|default_if_none:'' }}"></label>{% endif %}
-      <button name="action" value="edit">保存</button>
-      {% if entry.source_exists %}<button name="action" value="refresh">使用最新配方</button>{% endif %}
-      <button name="action" value="delete">移除</button>
-    </form>
-  </article>
-  {% endfor %}
-</section>
-{% endfor %}
 {% endblock %}

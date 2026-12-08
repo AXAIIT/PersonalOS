@@ -1,10 +1,11 @@
 from datetime import timedelta
-from uuid import uuid4
+from uuid import uuid4, uuid5
 
 from django.contrib import messages
 from django.core import signing
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -14,7 +15,7 @@ from django.views.decorators.http import require_http_methods
 from .content import Conflict, write
 from .desk import admin
 from .models import Record
-from .recipe_data import recipe_for, uuid_string
+from .recipe_data import NAMESPACE, can_plan, recipe_for, uuid_string
 from .recipe_kitchen import (MEALS, STATUSES, clean_source, day, digest, display_line, manual_line,
                              merge_lines, portions, shopping_key, shopping_lines, snapshot, validate_private)
 
@@ -29,14 +30,32 @@ def recipes():
     for record in Record.objects.filter(kind="recipes", deleted=False).order_by("title", "id"):
         data = record.live or record.draft
         recipe = recipe_for(data)
-        if recipe["steps"] and recipe["ingredients"]:
+        if can_plan(data):
             yield {"id": str(record.pk), "title": data["title"], "live": bool(record.live),
-                   "servings": recipe["servings"], "unit": recipe["serving_unit"]}
+                   "servings": recipe["servings"], "unit": recipe["serving_unit"],
+                   "cover": recipe["cover"], "has_ingredients": bool(recipe["ingredients"])}
 
 
 def private_save(key, kind, data, base, deleted=False):
     validate_private(kind, data, None)
     return write(key, kind, data, None, deleted, base, "delete" if deleted else "draft")
+
+
+@transaction.atomic
+def save_slot(post):
+    slots = Record.objects.filter(kind="recipe_meal")
+    if post.get("action") == "slot-add":
+        previous = slots.order_by("-draft__number").first()
+        number = (previous.draft["number"] if previous else 0) + 1
+        key = uuid5(NAMESPACE, f"recipe-meal:{number}")
+        return private_save(key, "recipe_meal", {"title": f"第 {number} 餐", "number": number}, 0)
+    key = post.get("slot")
+    if not uuid_string(key):
+        raise ValidationError("请选择要移除的餐次。")
+    slot = get_object_or_404(slots, pk=key, deleted=False)
+    if Record.objects.filter(kind="recipe_plan", deleted=False, draft__slot=key).exists():
+        raise ValidationError("请先移除这一餐里的菜品。")
+    return private_save(slot.pk, slot.kind, slot.draft, expected(post.get("base_version")), deleted=True)
 
 
 @transaction.atomic
@@ -60,10 +79,15 @@ def save_plan(post):
         if found is None:
             raise ValidationError("来源菜谱已经删除或尚未同步。")
         recipe = snapshot(found)
-    date_value = day(post.get("date")).isoformat()
-    meal = post.get("meal")
     target = portions(post.get("target"), recipe)
-    data = {"title": recipe["title"], "recipe": recipe, "date": date_value, "meal": meal, "target": target}
+    data = {"title": recipe["title"], "recipe": recipe, "target": target}
+    slot = post.get("slot")
+    if slot:
+        if not uuid_string(slot) or not Record.objects.filter(kind="recipe_meal", pk=slot, deleted=False).exists():
+            raise ValidationError("排餐餐次已移除或不存在。")
+        data["slot"] = slot
+    else:
+        data.update(date=day(post.get("date")).isoformat(), meal=post.get("meal"))
     return private_save(record.pk if record else uuid4(), "recipe_plan", data, base)
 
 
@@ -79,35 +103,61 @@ def plan(request):
         picked = current
     monday = picked - timedelta(days=picked.weekday())
     sunday = monday + timedelta(days=6)
+    flex = request.GET.get("mode") == "meals" or submitted.get("mode") == "meals"
+    plan_url = reverse("recipe-plan")
     if request.method == "POST":
         try:
+            action = submitted.get("action", "")
+            if action in {"slot-add", "slot-delete"}:
+                slot = save_slot(submitted)
+                messages.success(request, "餐次已保存。" if not slot.deleted else "已移除餐次。")
+                return redirect(plan_url + "?mode=meals" + ("" if slot.deleted else f"&slot={slot.pk}"))
             entry = save_plan(submitted)
             messages.success(request, "餐单已保存。")
-            return redirect(reverse("recipe-plan") + "?week=" + entry.draft["date"])
+            if "slot" in entry.draft:
+                return redirect(plan_url + "?mode=meals&slot=" + entry.draft["slot"])
+            return redirect(plan_url + "?week=" + entry.draft["date"])
         except (Conflict, ValidationError) as exc:
             messages.error(request, " ".join(exc.messages) if isinstance(exc, ValidationError) else str(exc))
-    records = Record.objects.filter(kind="recipe_plan", deleted=False, draft__date__gte=monday.isoformat(),
-                                    draft__date__lte=sunday.isoformat()).order_by("updated", "pk")
+    records = Record.objects.filter(kind="recipe_plan", deleted=False).order_by("updated", "pk")
     choices = list(recipes())
-    available = {record["id"]: record["live"] for record in choices}
-    days = [{"date": monday + timedelta(days=index), "entries": []} for index in range(7)]
+    available = {record["id"]: record for record in choices}
+    days, slots, active_slot = [], [], None
+    if flex:
+        slots = list(Record.objects.filter(kind="recipe_meal", deleted=False).order_by("draft__number", "id"))
+        key = submitted.get("slot") or request.GET.get("slot")
+        active_slot = next((slot for slot in slots if str(slot.pk) == key), slots[0] if slots else None)
+        records = records.filter(draft__slot=str(active_slot.pk)) if active_slot else records.none()
+    else:
+        if "week" not in request.GET:
+            picked = current
+        days = [{"date": monday + timedelta(days=index)} for index in range(7)]
+        week_records = records.filter(draft__date__gte=monday.isoformat(), draft__date__lte=sunday.isoformat())
+        for group in week_records.values("draft__date").annotate(count=Count("id")).order_by():
+            days[(day(group["draft__date"]) - monday).days]["count"] = group["count"]
+        records = records.filter(draft__date=picked.isoformat())
+    entries = []
     for record in records:
         data = record.draft
         source = data["recipe"]["recipe_id"]
         values = submitted if submitted.get("id") == str(record.pk) else {}
+        item = available.get(source, {})
         entry = {"id": record.pk, "version": record.version, **data, "source_exists": source in available,
-                 "source_live": available.get(source), "source": source,
-                 "input_date": values.get("date", data["date"]), "input_meal": values.get("meal", data["meal"]),
-                 "input_target": values.get("target", data["target"])}
-        days[(day(data["date"]) - monday).days]["entries"].append(entry)
-    for entry_day in days:
-        entry_day["entries"].sort(key=lambda entry: list(MEALS).index(entry["meal"]))
+                 "source_live": item.get("live"), "source": source, "cover": item.get("cover"),
+                 "input_date": values.get("date", data.get("date")), "input_meal": values.get("meal", data.get("meal")),
+                 "input_target": values.get("target", data["target"]), "meal_label": MEALS.get(data.get("meal"))}
+        entries.append(entry)
+    if not flex:
+        entries.sort(key=lambda entry: list(MEALS).index(entry["meal"]))
+    selected = submitted.get("recipe", request.GET.get("recipe", ""))
     return render(request, "desk/recipe_plan.html", {
-        "days": days, "meals": MEALS.items(), "start": monday, "end": sunday,
+        "days": days, "meals": MEALS.items(), "start": monday, "end": sunday, "picked": picked,
+        "today": current, "flex": flex, "slots": slots, "active_slot": active_slot, "entries": entries,
+        "editing": submitted.get("id"),
         "previous": monday - timedelta(days=7), "next": monday + timedelta(days=7),
-        "recipes": choices, "selected": submitted.get("recipe", request.GET.get("recipe", "")),
+        "recipes": choices, "selected": selected, "selected_recipe": available.get(selected),
         "selected_date": submitted.get("date") if submitted.get("action") == "add" else
-                         (current if monday <= current <= sunday else monday).isoformat(),
+                         picked.isoformat(),
         "selected_meal": submitted.get("meal", "dinner"), "selected_target": submitted.get("target"),
     })
 
@@ -118,8 +168,9 @@ def proposed_list(values):
     current = Record.objects.filter(kind="recipe_list", pk=key).first()
     old = current.draft["lines"] if current and not current.deleted else []
     generated = shopping_lines(entries)
+    incomplete = list(dict.fromkeys(recipe["title"] for _, recipe, _ in entries if recipe.get("menu_only")))
     if not generated and current is None:
-        raise ValidationError("所选来源没有可采购的食材。")
+        raise ValidationError("所选来源没有可采购的食材。" + (" 菜单条目的食材可以在菜谱页补充。" if incomplete else ""))
     version = current.version if current else 0
     ticket = signing.dumps({"source": source, "version": version, "digest": digest(entries)}, salt="recipe-shopping")
     old_by_key = {row["id"]: row for row in old if not row.get("manual")}
@@ -129,7 +180,8 @@ def proposed_list(values):
         prior = old_by_key.get(row["id"])
         changed = prior and any(prior[field] != row[field] for field in ("amount", "unit", "note"))
         rows.append({**display_line(row), "changed": changed, "new": prior is None})
-    return {"title": title, "ticket": ticket, "rows": rows, "optional": any(row["optional"] for row in rows),
+    return {"title": title, "ticket": ticket, "rows": rows, "incomplete": incomplete,
+            "optional": any(row["optional"] for row in rows),
             "removed": [display_line(row) for key, row in old_by_key.items() if key not in new_keys],
             "include_optional": current.draft.get("include_optional", False) if current else False}
 
@@ -147,6 +199,9 @@ def confirm_list(post):
     old = current.draft["lines"] if current and not current.deleted else []
     lines = merge_lines(shopping_lines(entries), old, include_optional)
     data = {"title": title, "source": source, "include_optional": include_optional, "lines": lines}
+    incomplete = list(dict.fromkeys(recipe["title"] for _, recipe, _ in entries if recipe.get("menu_only")))
+    if incomplete:
+        data["incomplete"] = incomplete
     if current and not current.deleted and data == current.draft:
         return current
     return private_save(key, "recipe_list", data, version)
@@ -210,7 +265,7 @@ def shopping(request):
         if record_key and request.GET.get("refresh") == "1" and uuid_string(record_key):
             found = get_object_or_404(Record, kind="recipe_list", pk=record_key, deleted=False)
             values = found.draft["source"]
-        if values.get("recipe") or values.get("start"):
+        if values.get("recipe") or values.get("start") or values.get("slot"):
             try:
                 preview = proposed_list(values)
             except ValidationError as exc:

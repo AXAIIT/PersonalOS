@@ -106,6 +106,52 @@ class RecipeWorkflowTest(TestCase):
         self.assertEqual(next(row for row in item.draft["lines"] if row["id"] == egg["id"])["status"], "bought")
         self.assertIsNone(entry.live)
 
+    def test_menu_entry_publication_and_numbered_meals(self):
+        record = self.draft()
+        data = record.draft
+        data["recipe"]["steps"] = []
+        record = write(record.pk, record.kind, data, None, False, record.version, "draft")
+        self.assertContains(self.client.get(f"/admin/preview/{record.id}/"), "至少填写一条食材和一个步骤")
+        data["menu_only"] = True
+        record = write(record.pk, record.kind, data, None, False, record.version, "draft")
+        self.publish(record)
+        page = self.visitor.get(f"/recipes/{record.id}/")
+        self.assertContains(page, "制作步骤待补充")
+        self.assertNotContains(page, "开始做饭")
+        self.assertContains(self.visitor.get("/recipes/", {"have": "番茄、鸡蛋"}), "食材待核对")
+
+        uri = "/admin/recipes/plan/?mode=meals"
+        self.assertEqual(self.visitor.get(uri).status_code, 302)
+        for _ in range(2):
+            self.assertEqual(self.client.post(uri, {"mode": "meals", "action": "slot-add"}).status_code, 302)
+        first, second = Record.objects.filter(kind="recipe_meal").order_by("draft__number")
+        self.assertContains(self.client.get(uri), "第 1 餐")
+        self.assertContains(self.client.get(uri), "第 2 餐")
+        self.assertEqual(self.client.post(uri, {"mode": "meals", "action": "add", "recipe": record.id,
+                                              "slot": first.id, "target": 4}).status_code, 302)
+        entry = Record.objects.get(kind="recipe_plan")
+        self.assertNotIn("date", entry.draft)
+        self.assertFalse(entry.live)
+        preview = self.client.get("/admin/recipes/shopping/", {"slot": first.id})
+        self.assertContains(preview, "食材可能尚未录全")
+        self.assertContains(preview, "鸡蛋 6 个")
+        self.assertNotContains(self.client.get("/admin/recipes/plan/"), "番茄炒蛋</a>")
+        self.assertEqual(self.client.post(uri, {"mode": "meals", "action": "edit", "id": entry.pk,
+                                              "base_version": entry.version, "slot": second.id,
+                                              "target": 4}).status_code, 302)
+        entry.refresh_from_db()
+        self.assertEqual(entry.draft["slot"], str(second.id))
+        self.assertContains(self.client.post(uri, {"mode": "meals", "action": "slot-delete", "slot": second.id,
+                                                 "base_version": second.version}), "请先移除这一餐里的菜品")
+
+    def test_old_peer_defers_numbered_meal_operations(self):
+        slot = write(uuid4(), "recipe_meal", {"title": "第 1 餐", "number": 1}, None, False, 0, "draft")
+        peer = Mock()
+        transfer_out(peer, {"fields": {}, "release": settings.RELEASE,
+                            "private_recipe_kinds": ["recipe_plan", "recipe_list"]})
+        self.assertEqual(Operation.objects.get(record=slot).state, "waiting")
+        peer.request.assert_not_called()
+
     def test_import_parsers_and_endpoint_keep_source_unpublished(self):
         candidates = parse_page(b'''<script type="application/ld+json">
           {"@graph":[{"@type":"Recipe","name":"Egg","recipeYield":"2 servings","totalTime":"PT15M",

@@ -1,0 +1,59 @@
+<div class="recipe-editor">
+  <section class="recipe-editor-section" aria-labelledby="recipe-basics">
+    <h2 id="recipe-basics">基础信息</h2>
+    <div class="recipe-basics">
+      <div class="recipe-cover-picker">
+        <div class="recipe-cover-frame">
+          <img data-cover-preview{% if form.cover.value %} src="/files/{{ form.cover.value }}/"{% else %} hidden{% endif %} alt="菜谱封面">
+          <span data-cover-empty{% if form.cover.value %} hidden{% endif %}>暂无封面</span>
+        </div>
+        <div class="recipe-cover-choice">{% include "desk/editor_field.html" with field=form.cover %}</div>
+      </div>
+      <div class="recipe-basics-form">
+        <div class="recipe-title-field">{% include "desk/editor_field.html" with field=form.title %}</div>
+        <div class="recipe-summary-field">{% include "desk/editor_field.html" with field=form.summary %}</div>
+        <div class="recipe-field-grid">
+          {% include "desk/editor_field.html" with field=form.category %}
+          {% include "desk/editor_field.html" with field=form.tags %}
+        </div>
+        <label class="recipe-check">{{ form.menu_only }} {{ form.menu_only.label }}</label>
+        {{ form.menu_only.errors }}
+      </div>
+    </div>
+  </section>
+  {% for heading, rows in recipe_rows %}
+  <section class="recipe-editor-section" data-formset="{{ rows.prefix }}" aria-labelledby="recipe-{{ rows.prefix }}-title">
+    <h2 id="recipe-{{ rows.prefix }}-title">{{ heading }}</h2>{{ rows.management_form }}{{ rows.non_form_errors }}
+    <div class="recipe-rows" data-rows>{% for row in rows %}{% include "desk/recipe_row.html" with row_kind=rows.prefix %}{% endfor %}</div>
+    <template>{% include "desk/recipe_row.html" with row=rows.empty_form row_kind=rows.prefix %}</template>
+    <button type="button" data-add>添加{{ heading }}</button>
+  </section>
+  {% endfor %}
+  <details class="recipe-editor-section"{% if form.body.errors or form.files.errors %} open{% endif %}>
+    <summary>小贴士与附件</summary>
+    {% include "desk/editor_field.html" with field=form.body %}
+    {% include "desk/editor_field.html" with field=form.files %}
+  </details>
+  <details class="recipe-editor-section"{% if form.source_url.errors or form.source_name.errors %} open{% endif %}>
+    <summary>来源与导入</summary>
+    {% include "desk/recipe_import.html" %}
+    <div class="recipe-field-grid">
+      {% include "desk/editor_field.html" with field=form.source_url %}
+      {% include "desk/editor_field.html" with field=form.source_name %}
+    </div>
+    <label class="recipe-check">{{ form.imported }} {{ form.imported.label }}</label>
+    <label class="recipe-check">{{ form.public_use }} {{ form.public_use.label }}</label>
+  </details>
+  <details class="recipe-editor-section"{% if form.servings.errors or form.serving_unit.errors or form.serving_text.errors or form.prep.errors or form.cook.errors or form.total.errors or form.time_note.errors %} open{% endif %}>
+    <summary>份量与用时（选填）</summary>
+    <div class="recipe-field-grid">
+      {% include "desk/editor_field.html" with field=form.servings %}
+      {% include "desk/editor_field.html" with field=form.serving_unit %}
+      {% include "desk/editor_field.html" with field=form.serving_text %}
+      {% include "desk/editor_field.html" with field=form.prep %}
+      {% include "desk/editor_field.html" with field=form.cook %}
+      {% include "desk/editor_field.html" with field=form.total %}
+    </div>
+    {% include "desk/editor_field.html" with field=form.time_note %}
+  </details>
+</div>

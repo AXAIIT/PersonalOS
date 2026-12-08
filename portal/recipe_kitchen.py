@@ -9,7 +9,7 @@ from uuid import uuid4, uuid5
 from django.core.exceptions import ValidationError
 
 from .models import Record
-from .recipe_data import (NAMESPACE, UNITS, food_key, format_quantity, integer,
+from .recipe_data import (NAMESPACE, UNITS, can_plan, food_key, format_quantity, integer,
                           recipe_for, scaled_rows, uuid_string, validate_rows)
 
 
@@ -34,11 +34,11 @@ def digest(data):
 def snapshot(record):
     data = record.live or record.draft
     recipe = recipe_for(data)
-    if not recipe["ingredients"] or not recipe["steps"]:
+    if not can_plan(data):
         raise ValidationError("请先补齐菜谱的食材和做法。")
     return {"recipe_id": str(record.pk), "title": data["title"], "revision": digest(data),
             "servings": recipe["servings"], "serving_unit": recipe["serving_unit"],
-            "ingredients": recipe["ingredients"]}
+            "ingredients": recipe["ingredients"], "menu_only": data.get("menu_only", False)}
 
 
 def portions(value, recipe):
@@ -58,6 +58,16 @@ def range_days(start, end):
 
 
 def clean_source(values):
+    if values.get("slot"):
+        key = values["slot"]
+        if not uuid_string(key):
+            raise ValidationError("餐次编号无效。")
+        slot = Record.objects.filter(kind="recipe_meal", pk=key, deleted=False).first()
+        if slot is None:
+            raise ValidationError("餐次已移除或尚未同步。")
+        entries = Record.objects.filter(kind="recipe_plan", deleted=False, draft__slot=key).order_by("pk")
+        return {"slot": key}, [(str(rec.pk), rec.draft["recipe"], rec.draft["target"]) for rec in entries], (
+            slot.draft["title"] + " · 采购清单")
     if values.get("recipe"):
         key = values["recipe"]
         if not uuid_string(key):
@@ -138,10 +148,20 @@ def validate_private(kind, data, live):
         raise ValidationError("餐单和采购清单只能保存为私有记录。")
     if not data["title"].strip() or len(data["title"]) > 240:
         raise ValidationError("私有记录名称无效。")
+    if kind == "recipe_meal":
+        if type(data.get("number")) is not int or not integer(data["number"], 9999):
+            raise ValidationError("餐次编号无效。")
+        return
     if kind == "recipe_plan":
-        day(data.get("date"))
+        if "slot" in data:
+            if not uuid_string(data["slot"]) or "date" in data or "meal" in data:
+                raise ValidationError("按餐排餐的餐次无效。")
+        else:
+            day(data.get("date"))
+            if data.get("meal") not in MEALS:
+                raise ValidationError("周餐单餐次无效。")
         recipe = data.get("recipe")
-        if data.get("meal") not in MEALS or not isinstance(recipe, dict) or not uuid_string(recipe.get("recipe_id")):
+        if not isinstance(recipe, dict) or not uuid_string(recipe.get("recipe_id")):
             raise ValidationError("餐次或菜谱来源无效。")
         if not isinstance(recipe.get("title"), str) or not isinstance(recipe.get("serving_unit"), str):
             raise ValidationError("餐单菜谱快照无效。")
@@ -154,7 +174,10 @@ def validate_private(kind, data, live):
     source = data.get("source")
     if not isinstance(source, dict):
         raise ValidationError("采购来源无效。")
-    if "recipe" in source:
+    if "slot" in source:
+        if set(source) != {"slot"} or not uuid_string(source["slot"]):
+            raise ValidationError("采购餐次无效。")
+    elif "recipe" in source:
         if not uuid_string(source["recipe"]) or (source.get("servings") is not None and not integer(source["servings"])):
             raise ValidationError("单道菜的采购来源无效。")
     else:

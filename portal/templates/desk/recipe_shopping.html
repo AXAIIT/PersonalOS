@@ -25,6 +25,7 @@
 {% if preview %}
 <section class="panel recipe-day">
   <h2>{{ preview.title }}预览</h2>
+  {% if preview.incomplete %}<p class="notice">以下菜品的食材可能尚未录全，清单按已录入的食材生成：{{ preview.incomplete|join:"、" }}。</p>{% endif %}
   <ul class="recipe-shopping-lines">
     {% for row in preview.rows %}<li>{{ row.label }}{% if row.optional %}（可选）{% endif %}{% if row.changed %} · 数量或说明有变化{% elif row.new %} · 新增{% endif %}{% if row.sources %}<small> · {{ row.sources|join:"、" }}</small>{% endif %}</li>{% endfor %}
     {% for row in preview.removed %}<li><s>{{ row.label }}</s> · 将移出清单</li>{% endfor %}
@@ -39,6 +40,7 @@
 {% if active_list %}
 <section class="panel recipe-day">
   <h2>{{ active_list.title }}</h2>
+  {% if active_list.draft.incomplete %}<p class="notice">食材待核对：{{ active_list.draft.incomplete|join:"、" }}。</p>{% endif %}
   <div class="recipe-inline"><a href="?list={{ active_list.id }}&amp;refresh=1">根据来源更新</a>
     {% if copy_text %}<button type="button" data-copy-shopping>复制待买项</button><span data-copy-status role="status"></span>{% endif %}</div>
   {% if copy_text %}<details><summary>待买项文本</summary><textarea data-shopping-text readonly rows="4">{{ copy_text }}</textarea></details>{% endif %}

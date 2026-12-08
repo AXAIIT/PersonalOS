@@ -16,9 +16,11 @@
   <div class="recipe-actions">
     {% if cooking %}<a class="button" href="{{ details_url }}">返回完整菜谱</a><button type="button" class="button" data-awake hidden>保持屏幕常亮</button>
     {% elif steps %}<a class="button primary" href="{{ cook_url }}">{% icon "cooking-pot" %} 开始做饭</a>{% endif %}
-    {% if request.user.is_superuser and ingredients %}
+    {% if request.user.is_superuser %}
+      {% if menu_only or ingredients %}
       <a class="button" href="{% url 'recipe-plan' %}?recipe={{ recipe_id }}">加入餐单</a>
-      <a class="button" href="{% url 'recipe-shopping' %}?recipe={{ recipe_id }}{% if target %}&amp;servings={{ target }}{% endif %}">生成采购清单</a>
+      {% if ingredients %}<a class="button" href="{% url 'recipe-shopping' %}?recipe={{ recipe_id }}{% if target %}&amp;servings={{ target }}{% endif %}">生成采购清单</a>{% endif %}
+      {% endif %}
     {% endif %}
   </div>
   {% if target %}
@@ -30,6 +32,7 @@
     </form>
   {% elif recipe.serving_text %}<p>份量 · {{ recipe.serving_text }}</p>{% endif %}
   {% if not cooking %}
+    {% if menu_only and not steps %}<p class="reading-meta">制作步骤待补充</p>{% endif %}
     {% if recipe.serving_text and target %}<p>{{ recipe.serving_text }}</p>{% endif %}
     <dl class="recipe-facts">
       {% if recipe.prep %}<div><dt>准备</dt><dd>{{ recipe.prep }} 分钟</dd></div>{% endif %}

@@ -1,0 +1,35 @@
+{% load ui_icons %}
+<article class="recipe-plan-entry">
+  <div class="recipe-plan-entry-summary">
+    <div class="recipe-plan-thumb">
+      {% if entry.cover %}<img src="/files/{{ entry.cover }}/" alt="" loading="lazy">{% else %}{% module_icon "recipes" %}{% endif %}
+    </div>
+    <div class="recipe-plan-entry-text">
+      {% if entry.meal_label %}<small>{{ entry.meal_label }}</small>{% endif %}
+      <h3>{% if entry.source_live %}<a href="{% url 'recipe-detail' entry.source %}">{{ entry.title }}</a>
+      {% elif entry.source_exists %}<a href="{% url 'desk-preview' entry.source %}?page=1">{{ entry.title }}</a>
+      {% else %}{{ entry.title }}{% endif %}</h3>
+      {% if entry.target %}<small>{{ entry.target }} {{ entry.recipe.serving_unit }}</small>{% endif %}
+      {% if not entry.source_exists %}<small>来源暂不可打开</small>{% endif %}
+    </div>
+  </div>
+  <details{% if entry.id|stringformat:"s" == editing %} open{% endif %}>
+    <summary>调整</summary>
+    <form method="post" class="recipe-inline">
+      {% csrf_token %}<input type="hidden" name="id" value="{{ entry.id }}"><input type="hidden" name="base_version" value="{{ entry.version }}">
+      {% if flex %}
+        <input type="hidden" name="mode" value="meals">
+        <label>移动到 <select name="slot">{% for slot in slots %}<option value="{{ slot.id }}"{% if slot.id|stringformat:"s" == entry.slot %} selected{% endif %}>{{ slot.title }}</option>{% endfor %}</select></label>
+      {% else %}
+        <label>日期 <input name="date" type="date" value="{{ entry.input_date }}" required></label>
+        <label>餐次 <select name="meal">{% for key, label in meals %}<option value="{{ key }}"{% if key == entry.input_meal %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+      {% endif %}
+      {% if entry.recipe.servings %}<label>份量（{{ entry.recipe.serving_unit }}） <input type="number" name="target" min="1" max="99" value="{{ entry.input_target|default_if_none:'' }}"></label>{% endif %}
+      <div class="actions">
+        <button name="action" value="edit">保存</button>
+        {% if entry.source_exists %}<button name="action" value="refresh">使用最新配方</button>{% endif %}
+        <button name="action" value="delete" class="danger" formnovalidate>移除</button>
+      </div>
+    </form>
+  </details>
+</article>

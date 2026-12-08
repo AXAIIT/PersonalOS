@@ -2,13 +2,25 @@
   {% for hidden in row.hidden_fields %}{{ hidden }}{{ hidden.errors }}{% endfor %}
   <span hidden>{{ row.ORDER }}{{ row.DELETE }}</span>
   {{ row.non_field_errors }}
-  <div class="recipe-fields">
-    {% for field in row.visible_fields %}
-      {% if field.name != 'ORDER' and field.name != 'DELETE' %}
-        <label class="field">{{ field.label }}{{ field }}{{ field.errors }}</label>
-      {% endif %}
-    {% endfor %}
-  </div>
+  {% if row_kind == 'ingredient' %}
+    <div class="recipe-fields">
+      {% include "desk/editor_field.html" with field=row.name %}
+      {% include "desk/editor_field.html" with field=row.amount %}
+      {% include "desk/editor_field.html" with field=row.unit %}
+      {% include "desk/editor_field.html" with field=row.raw %}
+      {% include "desk/editor_field.html" with field=row.group %}
+      <label class="recipe-check">{{ row.optional }} {{ row.optional.label }}</label>
+    </div>
+  {% else %}
+    {% include "desk/editor_field.html" with field=row.text %}
+    <details class="recipe-step-options"{% if row.seconds.errors or row.image.errors %} open{% endif %}>
+      <summary>图片与计时（选填）</summary>
+      <div class="recipe-field-grid">
+        {% include "desk/editor_field.html" with field=row.image %}
+        {% include "desk/editor_field.html" with field=row.seconds %}
+      </div>
+    </details>
+  {% endif %}
   <div class="actions">
     <button type="button" data-move="-1">上移</button><button type="button" data-move="1">下移</button>
     <button type="button" data-remove>移除</button>

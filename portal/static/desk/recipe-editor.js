@@ -1,6 +1,15 @@
 (() => {
   const form = document.querySelector("#entry-form");
   if (!form) return;
+  const cover = form.elements.cover;
+  cover?.addEventListener("change", () => {
+    const image = form.querySelector("[data-cover-preview]");
+    const empty = form.querySelector("[data-cover-empty]");
+    image.hidden = !cover.value;
+    empty.hidden = Boolean(cover.value);
+    if (cover.value) image.src = "/files/" + encodeURIComponent(cover.value) + "/";
+    else image.removeAttribute("src");
+  });
 
   const sets = new Map();
   for (const section of form.querySelectorAll("[data-formset]")) {
