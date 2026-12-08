@@ -2,13 +2,9 @@ from collections import OrderedDict
 from unittest.mock import Mock, patch
 
 import requests
-from django.test import SimpleTestCase, override_settings
+from django.test import SimpleTestCase
 
-from . import finance, finance_account
-
-
-PAIR = {"BTCUSDT": {"symbol": "BTCUSDT", "base": "BTC", "quote": "USDT"}}
-READ_ONLY = {name: False for name in finance_account.REQUIRED_OFF} | {"enableReading": True}
+from . import finance
 
 
 class FinanceTest(SimpleTestCase):
@@ -66,8 +62,8 @@ class FinanceTest(SimpleTestCase):
         self.assertIsNone(response.json()["ticker"])
         get.assert_called_once()
         self.mock_catalog.return_value = False
-        for url in ("/finance/", "/finance/services/", "/finance/api/v1/markets/",
-                    "/finance/account/", "/finance/api/v1/account/balances/"):
+        for url in ("/finance/", "/finance/strategy/", "/finance/market/spot/BTCUSDT/",
+                    "/finance/api/v1/markets/"):
             self.assertEqual(self.client.get(url).status_code, 404)
 
     @patch("portal.finance.requests.get")
@@ -94,41 +90,6 @@ class FinanceTest(SimpleTestCase):
         self.assertEqual(data["candles"]["data"][0][4], "1.8")
         self.assertIn("/alpha-trade/agg-trades?", get.call_args.args[0])
 
-    @override_settings(PROFILE="local")
-    @patch("portal.finance_account.finance_credentials.read", return_value=None)
-    def test_account_routes_require_admin_and_local_connection(self, read):
-        path = "/finance/api/v1/account/balances/"
-        response = self.client.get(path)
-        self.assertEqual(response.status_code, 403)
-        self.assertIn("no-store", response.headers["Cache-Control"])
-        self.assertEqual(self.client.get(path, REMOTE_ADDR="192.0.2.10").status_code, 404)
-        read.assert_not_called()
-        with patch("portal.finance_account.access", return_value=True):
-            response = self.client.get(path)
-            self.assertEqual(response.status_code, 503)
-            self.assertIn("尚未配置", response.json()["error"])
-
-    @override_settings(PROFILE="local")
-    @patch("portal.finance_account.access", return_value=True)
-    @patch("portal.finance_account.finance_credentials.read", return_value=("test-key", "test-secret"))
-    @patch("portal.finance_account.signed_get")
-    @patch("portal.finance_account.market_snapshots", return_value={"data": PAIR, "time": None})
-    def test_account_verifies_scope_and_uses_read_endpoint(self, market, get, read, access):
-        path = "/finance/api/v1/account/balances/"
-        get.return_value = {**READ_ONLY, "enableFutures": True}
-        self.assertEqual(self.client.get(path).status_code, 503)
-        self.assertEqual(get.call_count, 1)
-        get.side_effect = [READ_ONLY, {"balances": [{"asset": "USDT", "free": "1.2", "locked": "0"}]}]
-        result = self.client.get(path)
-        self.assertEqual(result.json()["rows"], [["USDT", "1.2", "0"]])
-        self.assertNotIn(b"test-key", result.content)
-        self.assertEqual(get.call_args.args[0], "/api/v3/account")
-
-    @patch("portal.finance_account.requests.get", return_value=Mock(ok=True, status_code=200, json=Mock(return_value=[])))
-    def test_signed_queries_reject_undeclared_endpoints_before_network(self, get):
-        with self.assertRaises(finance_account.AccountError):
-            finance_account.signed_get("/fapi/v1/order", ("test-key", "test-secret"))
-        get.assert_not_called()
-        finance_account.signed_get("/fapi/v3/positionRisk", ("test-key", "test-secret"))
-        self.assertTrue(get.call_args.args[0].startswith("https://fapi.binance.com/fapi/v3/positionRisk?"))
-        self.assertFalse(get.call_args.kwargs["allow_redirects"])
+    def test_retired_finance_routes_are_unavailable(self):
+        for path in ("/finance/services/", "/finance/account/", "/finance/api/v1/account/balances/"):
+            self.assertEqual(self.client.get(path).status_code, 404)

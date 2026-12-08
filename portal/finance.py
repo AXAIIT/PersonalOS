@@ -9,7 +9,6 @@ from time import monotonic, time
 from urllib.parse import urlencode
 
 import requests
-from django.conf import settings
 from django.http import Http404, JsonResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_safe
@@ -28,24 +27,8 @@ MARKETS = {
     "options": ("期权", "https://eapi.binance.com", "/eapi/v1/"),
     "alpha": ("Alpha", "https://www.binance.com", "/bapi/defi/v1/public/alpha-trade/"),
 }
-PRODUCTS = (
-    ("现货", "行情、K 线、盘口与逐笔成交", "站内公开", "/markets/overview"),
-    ("U 本位合约", "标记价、资金费率、未平仓量与合约行情", "当前不可达", "/futures/BTCUSDT"),
-    ("币本位合约", "永续与交割合约", "当前不可达", "/delivery/btcusd_perpetual"),
-    ("期权", "到期日、行权价、报价和波动率", "当前不可达", "/options"),
-    ("Alpha", "代币目录、K 线、深度与聚合成交", "站内公开", "/alpha"),
-    ("股票与股票期权", "股票行情和产品目录", "原站查看", "/stocks"),
-    ("理财与质押", "本机授权后查询活期与定期持仓，其他产品在币安查看", "站内只读", "/earn"),
-    ("广场", "帖子和个性化内容", "原站查看", "/square"),
-    ("跟单", "跟单榜单和交易员资料", "原站查看", "/copy-trading"),
-    ("公告", "上新、下架和服务公告", "原站查看", "/support/announcement"),
-    ("个人账户", "现货余额、订单、成交及充提记录，需本机授权", "站内只读", "/my/wallet/account/overview"),
-    ("C2C", "本机授权后查询订单历史，挂牌和商家在币安查看", "站内只读", "https://p2p.binance.com/zh-CN"),
-    ("兑换与法币", "本机授权后查询兑换历史，买币与法币流水在币安查看", "站内只读", "/convert"),
-    ("借贷与杠杆", "本机授权后查询全仓杠杆资产，借贷产品在币安查看", "站内只读", "/loan"),
-    ("Web3 钱包", "链上资产、行情与应用", "原站查看", "https://web3.binance.com/zh-CN"),
-    ("机构与 VIP", "机构产品和账户服务", "原站查看", "/vip-institutional-services"),
-)
+OFFICIAL_MARKETS = {"spot": "/markets/overview", "usdm": "/futures/BTCUSDT",
+                    "coinm": "/delivery/btcusd_perpetual", "options": "/options", "alpha": "/alpha"}
 
 _cache = OrderedDict()
 _guard = Lock()
@@ -235,10 +218,13 @@ def valid_symbol(symbol):
     return 1 <= len(symbol) <= 60 and symbol.replace("-", "").replace("_", "").isalnum()
 
 
-def template_context(page, market="spot"):
-    return {"active": "finance", "finance_page": page, "finance_local": settings.PROFILE == "local",
-            "market": market, "market_title": MARKETS[market][0],
-            "markets": [(code, config[0]) for code, config in MARKETS.items()]}
+def market_template(request, market, symbol=""):
+    return render(request, "portal/finance.html", {
+        "active": "finance", "finance_page": "market", "market": market, "symbol": symbol,
+        "intervals": INTERVALS, "official_market": BINANCE + OFFICIAL_MARKETS[market],
+        "market_title": MARKETS[market][0],
+        "markets": [(code, config[0]) for code, config in MARKETS.items()],
+    })
 
 
 @require_safe
@@ -247,7 +233,7 @@ def overview(request):
     market = request.GET.get("market", "spot")
     if market not in MARKETS:
         raise Http404
-    return render(request, "portal/finance.html", template_context("overview", market))
+    return market_template(request, market, FAVORITES[0] if market == "spot" else "")
 
 
 @require_safe
@@ -256,19 +242,13 @@ def detail(request, market, symbol):
     # Route validation is cheap. The data endpoint separately checks the Binance catalog.
     if market not in MARKETS or not valid_symbol(symbol):
         raise Http404
-    return render(request, "portal/finance.html", {
-        **template_context("detail", market), "symbol": symbol, "intervals": INTERVALS,
-    })
+    return market_template(request, market, symbol)
 
 
 @require_safe
-def services(request):
+def strategy(request):
     check_enabled()
-    return render(request, "portal/finance.html", {
-        **template_context("services"),
-        "products": [(title, scope, status, path if path.startswith("https://") else BINANCE + path)
-                     for title, scope, status, path in PRODUCTS],
-    })
+    return render(request, "portal/finance.html", {"active": "finance", "finance_page": "strategy"})
 
 
 @require_safe
