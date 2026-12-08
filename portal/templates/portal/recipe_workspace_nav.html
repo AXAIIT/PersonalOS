@@ -1,0 +1,8 @@
+{% load ui_icons %}
+{% with page=request.resolver_match.url_name %}
+<nav class="recipe-nav recipe-portal-nav" aria-label="菜谱功能">
+  <a href="{% url 'recipes' %}"{% if page == 'recipes' %} aria-current="page"{% endif %}>{% module_icon 'recipes' %}菜谱</a>
+  <a href="{% url 'recipe-front-plan' %}"{% if page == 'recipe-front-plan' %} aria-current="page"{% endif %}>{% icon 'layout-grid' %}餐单</a>
+  <a href="{% url 'recipe-front-shopping' %}"{% if page == 'recipe-front-shopping' %} aria-current="page"{% endif %}>{% icon 'files' %}采购清单</a>
+</nav>
+{% endwith %}

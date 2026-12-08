@@ -19,12 +19,8 @@
   <div class="recipe-actions">
     {% if cooking %}<a class="button" href="{{ details_url }}">返回完整菜谱</a><button type="button" class="button" data-awake hidden>保持屏幕常亮</button>
     {% elif steps %}<a class="button primary" href="{{ cook_url }}">{% icon "cooking-pot" %} 开始做饭</a>{% endif %}
-    {% if request.user.is_superuser %}
-      {% if menu_only or ingredients %}
-      <a class="button" href="{% url 'recipe-plan' %}?recipe={{ recipe_id }}">加入餐单</a>
-      {% if ingredients %}<a class="button" href="{% url 'recipe-shopping' %}?recipe={{ recipe_id }}{% if target %}&amp;servings={{ target }}{% endif %}">生成采购清单</a>{% endif %}
-      {% endif %}
-    {% endif %}
+    {% if recipe_plan_url %}<a class="button" href="{{ recipe_plan_url }}?recipe={{ recipe_id }}">加入餐单</a>{% endif %}
+    {% if recipe_shopping_url %}<a class="button" href="{{ recipe_shopping_url }}?recipe={{ recipe_id }}{% if target %}&amp;servings={{ target }}{% endif %}#shopping-preview">生成采购清单</a>{% endif %}
   </div>
   {% if target %}
     <form class="recipe-servings recipe-actions" method="get">

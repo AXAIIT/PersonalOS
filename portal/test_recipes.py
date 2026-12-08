@@ -241,6 +241,56 @@ class RecipeWorkflowTest(TestCase):
         self.assertEqual([(slot["id"], slot["title"]) for slot in page.context["slots"]],
                          [(old.pk, "第 1 餐"), (page.context["active_slot"]["id"], "第 2 餐")])
 
+    @override_settings(PROFILE="local")
+    def test_loopback_front_workbench_shares_plans_and_lists_without_admin_login(self):
+        recipe = self.draft()
+        self.publish(recipe)
+        hidden_recipe = write(uuid4(), "recipes", {**recipe.draft, "title": "仅后台菜谱"}, None, False, 0, "draft")
+        browser = Client(enforce_csrf_checks=True, HTTP_HOST="127.0.0.1")
+        plan_url, shopping_url = "/recipes/plan/", "/recipes/shopping/"
+        self.assertContains(browser.get("/recipes/"), f'href="{plan_url}"')
+        self.assertContains(browser.get(f"/recipes/{recipe.pk}/"), f'{plan_url}?recipe={recipe.pk}')
+        page = browser.get(plan_url)
+        self.assertContains(page, 'id="main-content"')
+        self.assertNotContains(page, hidden_recipe.title)
+        self.assertIn("no-store", page["Cache-Control"])
+        token = browser.cookies[settings.CSRF_COOKIE_NAME].value
+
+        date_string = "2026-12-08"
+        entry = {"action": "add", "date": date_string, "meal": "dinner", "recipe": recipe.pk}
+        self.assertEqual(browser.post(plan_url, entry).status_code, 403)
+        self.assertEqual(browser.post(plan_url, {**entry, "csrfmiddlewaretoken": token},
+                                      HTTP_ORIGIN="https://outside.example").status_code, 403)
+        self.assertContains(browser.post(plan_url, {**entry, "csrfmiddlewaretoken": token, "recipe": hidden_recipe.pk}),
+                            "来源菜谱已经删除或尚未同步")
+        self.assertEqual(browser.post(plan_url, {**entry, "csrfmiddlewaretoken": token}).url,
+                         plan_url + "?week=" + date_string)
+        self.assertContains(self.client.get("/admin/recipes/plan/", {"week": date_string}), "番茄炒蛋")
+
+        self.assertIsNone(browser.get(shopping_url, {"recipe": hidden_recipe.pk}).context["preview"])
+        admin_preview = self.client.get("/admin/recipes/shopping/", {"recipe": hidden_recipe.pk}).context["preview"]
+        rejected = browser.post(shopping_url, {"action": "confirm", "ticket": admin_preview["ticket"],
+                                               "csrfmiddlewaretoken": token})
+        self.assertContains(rejected, "来源菜谱已删除或尚未同步")
+        preview = browser.get(shopping_url, {"start": date_string, "end": date_string}).context["preview"]
+        result = browser.post(shopping_url, {"action": "confirm", "ticket": preview["ticket"],
+                                            "csrfmiddlewaretoken": token})
+        self.assertEqual(result.status_code, 302)
+        self.assertTrue(result.url.startswith(shopping_url + "?list="))
+        self.assertContains(self.client.get("/admin/recipes/shopping/"), "2026-12-08 至 2026-12-08")
+        self.assertEqual(browser.get("/admin/recipes/plan/").status_code, 302)
+        self.assertEqual(browser.get("/admin/recipes/shopping/").status_code, 302)
+
+    def test_only_direct_loopback_visitors_or_admins_can_use_front_workspace(self):
+        browser = Client(HTTP_HOST="127.0.0.1")
+        for url in ("/recipes/plan/", "/recipes/shopping/"):
+            with self.subTest(url=url), override_settings(PROFILE="local"):
+                self.assertEqual(browser.get(url, REMOTE_ADDR="192.0.2.12", HTTP_X_FORWARDED_FOR="127.0.0.1").status_code, 404)
+                self.assertEqual(browser.get(url, HTTP_FORWARDED="for=192.0.2.12").status_code, 404)
+            with override_settings(PROFILE="peer-test"):
+                self.assertEqual(browser.get(url).status_code, 404)
+                self.assertContains(self.client.get(url), 'id="main-content"')
+
     def test_import_parsers_and_endpoint_keep_source_unpublished(self):
         candidates = parse_page(b'''<script type="application/ld+json">
           {"@graph":[{"@type":"Recipe","name":"Egg","recipeYield":"2 servings","totalTime":"PT15M",

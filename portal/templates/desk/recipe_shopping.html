@@ -1,11 +1,13 @@
-{% extends "desk/base.html" %}
-{% load static %}
+{% extends workspace_base %}
+{% load static ui_icons %}
 {% block title %}采购清单{% endblock %}
-{% block page_assets %}{% include "desk/recipe_assets.html" %}<script defer src="{% static 'desk/recipe-shopping.js' %}"></script>{% endblock %}
+{% block page_assets %}{% include "ui/recipe_select_assets.html" %}<script defer src="{% static 'desk/recipe-shopping.js' %}"></script>{% endblock %}
+{% block crumbs %}<a href="{% url 'recipes' %}">菜谱</a><span aria-hidden="true">/</span><span aria-current="page">采购清单</span>{% endblock %}
 {% block content %}
-<div class="recipe-planner">
-<div class="page-heading"><h1>采购清单</h1></div>
-{% include "desk/recipe_nav.html" %}
+<div class="recipe-planner theme-recipes{% if front_workspace %} recipe-front-workbench{% endif %}">
+<header class="page-heading">{% if front_workspace %}<span class="heading-icon">{% icon 'files' %}</span>{% endif %}<h1>采购清单</h1></header>
+{% if front_workspace %}{% include "portal/recipe_workspace_nav.html" %}{% else %}{% include "desk/recipe_nav.html" %}{% endif %}
+{% include "ui/recipe_workspace_messages.html" %}
 <div class="recipe-calendar-layout" data-range-picker>
   <section class="panel recipe-plan-section recipe-month-panel" id="shopping-range" aria-labelledby="recipe-calendar-month">
     {% include "desk/recipe_calendar.html" with range_picker=True %}
@@ -14,7 +16,7 @@
   <div class="recipe-agenda">
     <section class="panel recipe-plan-section">
       <h2>按日期采购</h2>
-      <form class="recipe-range-form" action="{% url 'recipe-shopping' %}#shopping-preview" method="get">
+      <form class="recipe-range-form" action="{{ shopping_url }}#shopping-preview" method="get">
         <div class="recipe-range-fields">
           <label>开始日期 <input type="date" name="start" value="{{ start|date:'Y-m-d' }}" min="{{ first_day|date:'Y-m-d' }}" max="{{ last_day|date:'Y-m-d' }}" required></label>
           <label>结束日期 <input type="date" name="end" value="{{ end|date:'Y-m-d' }}" min="{{ first_day|date:'Y-m-d' }}" max="{{ last_day|date:'Y-m-d' }}" required></label>
@@ -25,7 +27,7 @@
     {% if recipes %}
     <section class="panel recipe-plan-section">
       <h2>按菜谱采购</h2>
-      <form class="recipe-inline" action="{% url 'recipe-shopping' %}#shopping-preview" method="post">
+      <form class="recipe-inline" action="{{ shopping_url }}#shopping-preview" method="post">
         {% csrf_token %}<input type="hidden" name="action" value="preview">
         <div class="recipe-inline-field"><label for="shopping-recipe">菜名</label><select id="shopping-recipe" name="recipe" data-recipe-select required><option value="">请选择菜品</option>{% for item in recipes %}<option value="{{ item.id }}" data-cover="{{ item.cover }}">{{ item.title }}{% if not item.live %}（私用）{% endif %}</option>{% endfor %}</select></div>
         <label>份量 <input type="number" name="servings" min="1" max="99" placeholder="基准份量"></label>

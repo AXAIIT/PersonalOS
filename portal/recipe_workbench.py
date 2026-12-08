@@ -1,18 +1,21 @@
 from calendar import Calendar, monthrange
 from collections import defaultdict
 from datetime import timedelta
+from functools import wraps
 from uuid import uuid4
 
 from django.contrib import messages
 from django.core import signing
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
+from . import public
 from .content import Conflict, write
 from .desk import admin
 from .models import Record
@@ -20,6 +23,30 @@ from .recipe_data import can_plan, recipe_for, uuid_string
 from .recipe_kitchen import (FIRST_DAY, LAST_DAY, MAX_MEAL_NUMBER, MEALS, STATUSES, active_meals,
                              clean_source, day, digest, display_line, manual_line, merge_lines,
                              numbered_meals, portions, shopping_key, shopping_lines, snapshot, validate_private)
+from .recipe_views import front_workspace_allowed
+
+
+def workbench_access(view):
+    admin_view = admin(view)
+
+    @wraps(view)
+    def access(request, *, front=False):
+        if not front:
+            return admin_view(request)
+        if not front_workspace_allowed(request):
+            raise Http404
+        public.get_module("recipes")
+        return view(request, front=True)
+
+    return access
+
+
+def workbench_context(front):
+    return {
+        "front_workspace": front, "workspace_base": "portal/base.html" if front else "desk/base.html",
+        "plan_url": reverse("recipe-front-plan" if front else "recipe-plan"),
+        "shopping_url": reverse("recipe-front-shopping" if front else "recipe-shopping"),
+    }
 
 
 def optional_day(value, fallback=None):
@@ -58,8 +85,11 @@ def expected(value):
     raise ValidationError("页面版本无效，请重新加载。")
 
 
-def recipes():
-    for record in Record.objects.filter(kind="recipes", deleted=False).order_by("title", "id"):
+def recipes(*, published_only=False):
+    records = Record.objects.filter(kind="recipes", deleted=False).order_by("title", "id")
+    if published_only:
+        records = records.filter(live__isnull=False)
+    for record in records:
         data = record.live or record.draft
         recipe = recipe_for(data)
         if can_plan(data):
@@ -99,7 +129,7 @@ def save_slot(post):
 
 
 @transaction.atomic
-def save_plan(post):
+def save_plan(post, *, published_only=False):
     action = post.get("action")
     record = None
     if action in {"edit", "refresh", "delete"} and uuid_string(post.get("id")):
@@ -115,7 +145,8 @@ def save_plan(post):
         source = record.draft["recipe"]["recipe_id"] if record else post.get("recipe")
         if not uuid_string(source):
             raise ValidationError("请选择一道菜谱。")
-        found = Record.objects.filter(kind="recipes", deleted=False, pk=source).first()
+        sources = Record.objects.filter(kind="recipes", deleted=False, pk=source)
+        found = (sources.filter(live__isnull=False) if published_only else sources).first()
         if found is None:
             raise ValidationError("来源菜谱已经删除或尚未同步。")
         recipe = snapshot(found)
@@ -131,16 +162,17 @@ def save_plan(post):
     return private_save(record.pk if record else uuid4(), "recipe_plan", data, base)
 
 
-@admin
 @never_cache
+@workbench_access
 @require_http_methods(["GET", "POST"])
-def plan(request):
+def plan(request, *, front=False):
     current = timezone.localdate()
     submitted = request.POST if request.method == "POST" else {}
     picked = optional_day(request.GET.get("week"), current)
     monday, sunday = week_bounds(picked)
     flex = request.GET.get("mode") == "meals" or submitted.get("mode") == "meals"
-    plan_url = reverse("recipe-plan")
+    workspace = workbench_context(front)
+    plan_url = workspace["plan_url"]
     if request.method == "POST":
         try:
             action = submitted.get("action", "")
@@ -148,7 +180,7 @@ def plan(request):
                 slot = save_slot(submitted)
                 messages.success(request, "餐次已保存。" if not slot.deleted else "已移除餐次。")
                 return redirect(plan_url + "?mode=meals" + ("" if slot.deleted else f"&slot={slot.pk}"))
-            entry = save_plan(submitted)
+            entry = save_plan(submitted, published_only=front)
             messages.success(request, "餐单已保存。")
             if "slot" in entry.draft:
                 return redirect(plan_url + "?mode=meals&slot=" + entry.draft["slot"])
@@ -156,7 +188,7 @@ def plan(request):
         except (Conflict, ValidationError) as exc:
             messages.error(request, " ".join(exc.messages) if isinstance(exc, ValidationError) else str(exc))
     records = Record.objects.filter(kind="recipe_plan", deleted=False).order_by("updated", "pk")
-    choices = list(recipes())
+    choices = list(recipes(published_only=front))
     available = {record["id"]: record for record in choices}
     calendar, slots, active_slot = None, [], None
     if flex:
@@ -182,7 +214,7 @@ def plan(request):
               for key, label in MEALS.items()] if not flex else []
     selected = submitted.get("recipe", request.GET.get("recipe", ""))
     return render(request, "desk/recipe_plan.html", {
-        "calendar": calendar, "meals": MEALS.items(), "start": monday, "end": sunday, "picked": picked,
+        **workspace, "calendar": calendar, "meals": MEALS.items(), "start": monday, "end": sunday, "picked": picked,
         "today": current, "flex": flex, "slots": slots, "active_slot": active_slot, "entries": entries,
         "agenda": agenda,
         "editing": submitted.get("id"),
@@ -193,8 +225,8 @@ def plan(request):
     })
 
 
-def proposed_list(values):
-    source, entries, title = clean_source(values)
+def proposed_list(values, *, published_only=False):
+    source, entries, title = clean_source(values, published_only=published_only)
     key = shopping_key(source)
     current = Record.objects.filter(kind="recipe_list", pk=key).first()
     old = current.draft["lines"] if current and not current.deleted else []
@@ -218,9 +250,9 @@ def proposed_list(values):
 
 
 @transaction.atomic
-def confirm_list(post):
+def confirm_list(post, *, published_only=False):
     signed = signing.loads(post.get("ticket", ""), salt="recipe-shopping", max_age=3600)
-    source, entries, title = clean_source(signed["source"])
+    source, entries, title = clean_source(signed["source"], published_only=published_only)
     key = shopping_key(source)
     current = Record.objects.filter(kind="recipe_list", pk=key).first()
     version = current.version if current else 0
@@ -264,22 +296,23 @@ def edit_list(post):
     return private_save(record.pk, record.kind, data, expected(post.get("base_version")))
 
 
-@admin
 @never_cache
+@workbench_access
 @require_http_methods(["GET", "POST"])
-def shopping(request):
+def shopping(request, *, front=False):
     record_key = request.GET.get("list")
     values = request.POST if request.method == "POST" else request.GET
     preview = None
     manual_value = ""
-    list_url = reverse("recipe-shopping")
+    workspace = workbench_context(front)
+    list_url = workspace["shopping_url"]
     if request.method == "POST":
         action = request.POST.get("action")
         try:
             if action == "preview":
-                preview = proposed_list(request.POST)
+                preview = proposed_list(request.POST, published_only=front)
             else:
-                result = confirm_list(request.POST) if action == "confirm" else edit_list(request.POST)
+                result = confirm_list(request.POST, published_only=front) if action == "confirm" else edit_list(request.POST)
                 return redirect(list_url + f"?list={result.pk}#shopping-list")
         except (Conflict, ValidationError, signing.BadSignature) as exc:
             record_key = request.POST.get("list") or record_key
@@ -289,7 +322,7 @@ def shopping(request):
             if action == "confirm":
                 try:
                     latest = signing.loads(request.POST.get("ticket", ""), salt="recipe-shopping")
-                    preview = proposed_list(latest["source"])
+                    preview = proposed_list(latest["source"], published_only=front)
                 except (ValidationError, signing.BadSignature):
                     pass
     else:
@@ -298,7 +331,7 @@ def shopping(request):
             values = found.draft["source"]
         if values.get("recipe") or values.get("slot") or ("start" in values and not request.GET.get("month")):
             try:
-                preview = proposed_list(values)
+                preview = proposed_list(values, published_only=front)
             except ValidationError as exc:
                 messages.error(request, " ".join(exc.messages))
     records = Record.objects.filter(kind="recipe_list", deleted=False).order_by("-updated", "id")
@@ -317,9 +350,9 @@ def shopping(request):
     range_end = optional_day(selected_range.get("end")) if "end" in selected_range else week_end
     focus = optional_day(request.GET.get("month"), range_start or range_end or today)
     return render(request, "desk/recipe_shopping.html", {
-        "records": saved_lists, "active_list": active, "lines": lines, "preview": preview,
+        **workspace, "records": saved_lists, "active_list": active, "lines": lines, "preview": preview,
         "active_list_title": current_titles.get(active.draft["source"].get("slot"), active.title) if active else "",
-        "recipes": list(recipes()), "statuses": STATUSES.items(), "manual_value": manual_value,
+        "recipes": list(recipes(published_only=front)), "statuses": STATUSES.items(), "manual_value": manual_value,
         "start": range_start, "end": range_end, "today": today, "week_start": week_start, "week_end": week_end,
         "first_day": FIRST_DAY, "last_day": LAST_DAY,
         "calendar": month_calendar(focus, today, Record.objects.filter(kind="recipe_plan", deleted=False)),

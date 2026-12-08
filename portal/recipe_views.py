@@ -1,7 +1,8 @@
 import hashlib
 import json
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
+from django.conf import settings
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
@@ -12,9 +13,19 @@ from . import public
 from .desk import admin
 from .feeds import collection_batch
 from .models import Record
-from .recipe_data import (SPLIT, food_key, integer, match_recipe, normalized, recipe_for,
+from .recipe_data import (SPLIT, can_plan, food_key, integer, match_recipe, normalized, recipe_for,
                           recipe_search_rank, recipe_search_words, scaled_rows, uuid_string)
 from .recipe_import import canonical_url, import_url
+
+
+def front_workspace_allowed(request):
+    if request.user.is_active and request.user.is_superuser:
+        return True
+    if settings.PROFILE not in {"local", "test"} or request.META.get("REMOTE_ADDR") not in {"127.0.0.1", "::1"}:
+        return False
+    if any(request.META.get(header) for header in ("HTTP_FORWARDED", "HTTP_X_FORWARDED_FOR", "HTTP_X_FORWARDED_HOST")):
+        return False
+    return urlsplit("//" + request.get_host()).hostname in {"127.0.0.1", "localhost", "::1"}
 
 
 def file_url(key):
@@ -72,6 +83,7 @@ def listing(request):
     return render(request, template, {**page, "module": module, "q": q, "category": category,
                   "tag": tag, "filter_groups": filter_groups,
                   "foods": sorted(foods), "have": have, "active": "recipes",
+                  "recipe_workspace": front_workspace_allowed(request),
                   "items": page["page"].object_list})
 
 
@@ -87,8 +99,14 @@ def presentation(request, rec, data, *, preview=False):
     cook_url = "?" + urlencode({**args, "mode": "cook"})
     snapshot = hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:20]
     ingredients = list(scaled_rows(recipe, target))
+    plan_url = shopping_url = ""
+    if preview and request.user.is_active and request.user.is_superuser:
+        plan_url, shopping_url = reverse("recipe-plan"), reverse("recipe-shopping")
+    elif not preview and front_workspace_allowed(request):
+        plan_url, shopping_url = reverse("recipe-front-plan"), reverse("recipe-front-shopping")
     return {"recipe": recipe, "ingredients": ingredients, "target": target, "cooking": cooking,
             "cook_url": cook_url, "details_url": details_url, "cover_url": file_url(recipe["cover"]),
+            "recipe_plan_url": plan_url if can_plan(data) else "", "recipe_shopping_url": shopping_url if ingredients else "",
             "menu_only": data.get("menu_only", False),
             "tag_list": [tag.strip() for tag in SPLIT.split(data.get("tags", "")) if tag.strip()],
             "steps": [{**row, "url": file_url(row["image"])} for row in recipe["steps"]],

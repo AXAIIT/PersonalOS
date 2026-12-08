@@ -1,19 +1,21 @@
-{% extends "desk/base.html" %}
+{% extends workspace_base %}
 {% load static ui_icons %}
 {% block title %}餐单{% endblock %}
-{% block page_assets %}{% include "desk/recipe_assets.html" %}<script defer src="{% static 'desk/recipe-plan.js' %}"></script>{% endblock %}
+{% block page_assets %}{% include "ui/recipe_select_assets.html" %}<script defer src="{% static 'desk/recipe-plan.js' %}"></script>{% endblock %}
+{% block crumbs %}<a href="{% url 'recipes' %}">菜谱</a><span aria-hidden="true">/</span><span aria-current="page">餐单</span>{% endblock %}
 {% block content %}
-<div class="recipe-planner">
-  <div class="page-heading"><h1>餐单</h1></div>
-  {% include "desk/recipe_nav.html" %}
+<div class="recipe-planner theme-recipes{% if front_workspace %} recipe-front-workbench{% endif %}">
+  <header class="page-heading">{% if front_workspace %}<span class="heading-icon">{% icon 'layout-grid' %}</span>{% endif %}<h1>餐单</h1></header>
+  {% if front_workspace %}{% include "portal/recipe_workspace_nav.html" %}{% else %}{% include "desk/recipe_nav.html" %}{% endif %}
+  {% include "ui/recipe_workspace_messages.html" %}
   <nav class="recipe-plan-tabs" aria-label="排餐方式">
-    <a href="{% url 'recipe-plan' %}{% if selected %}?recipe={{ selected|urlencode }}{% endif %}"{% if not flex %} aria-current="page"{% endif %}>{% icon "layout-grid" %} 日历排餐</a>
-    <a href="{% url 'recipe-plan' %}?mode=meals{% if selected %}&amp;recipe={{ selected|urlencode }}{% endif %}"{% if flex %} aria-current="page"{% endif %}>{% module_icon "recipes" %} 按餐排餐</a>
+    <a href="{{ plan_url }}{% if selected %}?recipe={{ selected|urlencode }}{% endif %}"{% if not flex %} aria-current="page"{% endif %}>{% icon "layout-grid" %} 日历排餐</a>
+    <a href="{{ plan_url }}?mode=meals{% if selected %}&amp;recipe={{ selected|urlencode }}{% endif %}"{% if flex %} aria-current="page"{% endif %}>{% module_icon "recipes" %} 按餐排餐</a>
   </nav>
   {% if flex %}
     <div class="recipe-plan-tools">
       <form method="post">{% csrf_token %}<input type="hidden" name="mode" value="meals"><button class="primary" name="action" value="slot-add">新增一餐</button></form>
-      {% if active_slot and entries %}<a class="button" href="{% url 'recipe-shopping' %}?slot={{ active_slot.id }}#shopping-preview">生成本餐采购清单</a>{% endif %}
+      {% if active_slot and entries %}<a class="button" href="{{ shopping_url }}?slot={{ active_slot.id }}#shopping-preview">生成本餐采购清单</a>{% endif %}
     </div>
     {% if slots %}
     <nav class="recipe-slot-nav" aria-label="餐次">
@@ -52,7 +54,7 @@
         </form>
         {% endif %}
       {% endif %}
-      {% if not flex %}<a class="button small recipe-week-shopping" href="{% url 'recipe-shopping' %}?start={{ start|date:'Y-m-d' }}&amp;end={{ end|date:'Y-m-d' }}#shopping-preview">生成所在周采购清单</a>{% endif %}
+      {% if not flex %}<a class="button small recipe-week-shopping" href="{{ shopping_url }}?start={{ start|date:'Y-m-d' }}&amp;end={{ end|date:'Y-m-d' }}#shopping-preview">生成所在周采购清单</a>{% endif %}
     </section>
     {% if not flex or active_slot %}
     <section class="panel recipe-plan-section">
