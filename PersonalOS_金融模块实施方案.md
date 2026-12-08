@@ -15,13 +15,14 @@
 | 一 · 现货看盘 | 全量可交易现货、搜索、计价币筛选、自选、涨跌榜和成交额排行。详情包括最新价、24 小时涨跌及高低价、成交额、K 线、成交量、盘口和逐笔成交。 | 默认 BTC/USDT，初始自选 BTC/USDT、ETH/USDT、BNB/USDT。任意受支持交易对可以打开。切换交易对、周期、主题时数据对应，断线显示最近快照与更新时间。 |
 | 二 · 合约、期权与专业看盘 | U 本位和币本位永续与交割合约，标记价、指数价、资金费率、结算时间、未平仓量及多空统计。期权按标的和到期日展示行权价、看涨看跌报价、隐含波动率及可取得的 Greeks。扩充深度图、技术指标和价格提醒。 | 各市场分别验证目录、详情、刷新和断线。独立标注标记价、指数价和成交价。提醒仅在行情新鲜且页面运行时对同一次阈值跨越提示一次。受限市场显示说明和原站入口。 |
 | 三 · 其他公开市场 | Alpha 代币与交易对目录、币种资料和行情。后续按官方公开接口接入经过验证的其他产品。 | 核对数据来源、可用性和单位，逐产品记录真实数据验收结果。 |
-| 四 · 投资策略 | 提供独立导航和直达路由。首篇为《定投真的能穿越牛熊吗？》，附章节时间戳、历史快照和交互图表。 | 从金融页和直链打开文章，在桌面和手机切换指数、起始月、持有年数与结果口径。 |
+| 四 · 投资策略 | 提供策略目录与独立文章。首篇为《定投真的能穿越牛熊吗？》，附章节时间戳、历史快照和交互图表。 | 从金融页进入目录并打开文章。通过直链打开文章，在桌面和手机切换指数、起始月、持有年数与结果口径。 |
 
 [合约行情](https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data) · [期权行情](https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-options/api/rest-api/market-data) · [股票行情](https://developers.binance.com/en/docs/catalog/advanced-trading-stocks-trading/api/rest-api/market-data)
 
 ## 3. 实现规格
 
-- `/finance/` 打开市场工作区，默认显示 BTC/USDT。宽屏并排显示交易对和看盘区，窄屏上下排列，选择交易对后定位到看盘区。在同一市场内切换交易对时保留筛选与分页。旧交易对直链 `/finance/market/<market>/<symbol>/` 仍能打开同一工作区，并定位到该交易对。`/finance/strategy/` 为投资策略页。模块停用后页面和行情接口同时关闭。
+- `/finance/` 打开市场工作区，默认显示 BTC/USDT。宽屏并排显示交易对和看盘区，窄屏上下排列，选择交易对后定位到看盘区。在同一市场内切换交易对时保留筛选与分页。旧交易对直链 `/finance/market/<market>/<symbol>/` 仍能打开同一工作区，并定位到该交易对。`/finance/strategy/` 为策略目录，`/finance/strategy/<slug>/` 为文章详情。模块停用后页面和行情接口同时关闭。
+- 新文章在 [策略目录定义](./portal/finance_strategies.py) 登记唯一标识、标题、摘要和模板，模板继承 `portal/finance_strategy.html`。目录自动显示登记的文章，每篇可按需加载自己的数据和交互资源。
 - K 线周期为 `1m`、`5m`、`15m`、`1h`、`4h`、`1d`，默认 `15m`。本地打包 Apache 2.0 许可的 Lightweight Charts v5.3.0，保留许可证和署名。图表库绘制 PersonalOS 传入的币安数据，无需 TradingView 账户或订阅。功能图标沿用 Lucide。[图表库版本](https://github.com/tradingview/lightweight-charts/releases/tag/v5.3.0) · [产品说明](https://tradingview.github.io/lightweight-charts/docs/product-comparison)
 - `/finance/api/v1/markets/` 返回目录和行情快照，`/finance/api/v1/market/<market>/<symbol>/` 返回详情。首屏加载 300 根 K 线、20 档盘口和 50 笔成交。只接受已知市场、交易对和周期，分别返回来源、数据时间、状态，价格与数量保留十进制字符串。
 - Django 使用固定的官方 REST 地址。现货使用 `exchangeInfo`、`ticker/24hr`、`klines`、`depth`、`trades`。浏览器直连 `data-stream.binance.vision`，市场列表和看盘区复用一条连接。列表订阅当前可见交易对，看盘区订阅所选交易对。切换时撤销旧订阅，忽略旧交易对或周期的迟到数据。
@@ -41,4 +42,4 @@
 | 现货 | 上线市场搜索、自选、排序、K 线和成交量、盘口、逐笔成交、累计深度及页面内价格提醒。 |
 | Alpha | 接入代币和交易对目录、行情快照、K 线、盘口、聚合成交及币安提供的代币指标。 |
 | U 本位、币本位、期权 | 提供市场入口和官方 REST 读取路径。此前在本机验收环境收到 HTTP 451。页面显示访问状态并提供对应原站链接。 |
-| 投资策略 | 可从金融导航进入。首篇提供定投成本演示、历史路径回放、五年到十五年滚动比较、新增投入占比和案例结果。 |
+| 投资策略 | 可从金融导航进入，每篇文章有独立入口。定投文章提供成本演示、历史路径回放、五年到十五年滚动比较、新增投入占比和案例结果。 |

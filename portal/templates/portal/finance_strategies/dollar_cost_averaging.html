@@ -1,7 +1,16 @@
+{% extends "portal/finance_strategy.html" %}
 {% load static ui_icons %}
+
+{% block page_assets %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'portal/strategy-dca.css' %}">
+<script defer src="{% static 'vendor/lightweight-charts/lightweight-charts.standalone.production.js' %}"></script>
+<script defer src="{% static 'portal/strategy-dca.js' %}"></script>
+{% endblock %}
+{% block finance_strategy %}
 <article class="dca-article" id="dca" aria-labelledby="dca-title">
   <header class="dca-hero">
-    <h2 id="dca-title">定投真的能穿越牛熊吗？</h2>
+    <h2 id="dca-title">{{ strategy_entry.title }}</h2>
     <p class="dca-intro">从沪深300、日经225和纳斯达克100的历史高位出发，比较七个指数的月度回测，看懂成本变低、账户回本和长期收益之间的关系。</p>
     <p class="dca-source">视频作者 Ocean-8848 <span aria-hidden="true">·</span> 行情截至 2026 年 11 月 13 日 <span aria-hidden="true">·</span>
       <a href="https://www.bilibili.com/video/BV1ocsG64EdC/" target="_blank" rel="noopener noreferrer">打开原视频 {% icon "external-link" %}</a>
@@ -145,3 +154,4 @@
     </div>
   </div>
 </article>
+{% endblock %}

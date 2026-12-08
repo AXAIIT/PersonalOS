@@ -62,7 +62,8 @@ class FinanceTest(SimpleTestCase):
         self.assertIsNone(response.json()["ticker"])
         get.assert_called_once()
         self.mock_catalog.return_value = False
-        for url in ("/finance/", "/finance/strategy/", "/finance/market/spot/BTCUSDT/",
+        for url in ("/finance/", "/finance/strategy/", "/finance/strategy/dollar-cost-averaging/",
+                    "/finance/market/spot/BTCUSDT/",
                     "/finance/api/v1/markets/"):
             self.assertEqual(self.client.get(url).status_code, 404)
 

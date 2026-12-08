@@ -1,16 +1,12 @@
 {% extends "portal/base.html" %}
 {% load static ui_icons %}
-{% block title %}{% if finance_page == 'strategy' %}投资策略 · {% elif symbol %}{{ symbol }} · {% endif %}金融{% endblock %}
-{% block crumbs %}{% if finance_page == 'strategy' %}<a href="{% url 'finance' %}">金融</a><span aria-hidden="true">/</span><span aria-current="page">投资策略</span>{% else %}<span aria-current="page">金融</span>{% endif %}{% endblock %}
+{% block title %}{% if symbol %}{{ symbol }} · {% endif %}金融{% endblock %}
+{% block crumbs %}<span aria-current="page">金融</span>{% endblock %}
 {% block page_assets %}
 <link rel="stylesheet" href="{% static 'portal/finance.css' %}">
 {% if finance_page == 'market' %}
 <script defer src="{% static 'vendor/lightweight-charts/lightweight-charts.standalone.production.js' %}"></script>
 <script defer src="{% static 'portal/finance.js' %}"></script>
-{% elif finance_page == 'strategy' %}
-<link rel="stylesheet" href="{% static 'portal/strategy-dca.css' %}">
-<script defer src="{% static 'vendor/lightweight-charts/lightweight-charts.standalone.production.js' %}"></script>
-<script defer src="{% static 'portal/strategy-dca.js' %}"></script>
 {% endif %}
 {% endblock %}
 {% block content %}
@@ -24,7 +20,7 @@
   </header>
   <nav class="finance-nav" aria-label="金融导航">
     <a href="{% url 'finance' %}"{% if finance_page == 'market' %} aria-current="page"{% endif %}>市场</a>
-    <a href="{% url 'finance-strategy' %}"{% if finance_page == 'strategy' %} aria-current="page"{% endif %}>投资策略</a>
+    <a href="{% url 'finance-strategy' %}"{% if finance_page == 'strategy' %} aria-current="{% if strategy_entry %}true{% else %}page{% endif %}"{% endif %}>投资策略</a>
   </nav>
   {% if finance_page == 'market' %}
     <div class="finance-market-bar">
@@ -108,8 +104,8 @@
     </div>
     </section>
     </div>
-  {% elif finance_page == 'strategy' %}
-    {% include "portal/strategy_dca.html" %}
+  {% else %}
+    {% block finance_strategy %}{% endblock %}
   {% endif %}
 </section>
 {% endblock %}

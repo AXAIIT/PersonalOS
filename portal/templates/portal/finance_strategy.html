@@ -1,0 +1,36 @@
+{% extends "portal/finance.html" %}
+{% load static ui_icons %}
+
+{% block title %}{% if strategy_entry %}{{ strategy_entry.title }} · {% endif %}投资策略 · 金融{% endblock %}
+{% block crumbs %}
+<a href="{% url 'finance' %}">金融</a><span aria-hidden="true">/</span>
+{% if strategy_entry %}
+  <a href="{% url 'finance-strategy' %}">投资策略</a><span aria-hidden="true">/</span>
+  <span aria-current="page">{{ strategy_entry.title }}</span>
+{% else %}
+  <span aria-current="page">投资策略</span>
+{% endif %}
+{% endblock %}
+{% block page_assets %}
+{{ block.super }}
+{% if not strategy_entry %}
+<link rel="stylesheet" href="{% static 'portal/finance-strategy.css' %}">
+{% endif %}
+{% endblock %}
+{% block finance_strategy %}
+<section class="strategy-directory" aria-labelledby="strategy-directory-title">
+  <h2 id="strategy-directory-title">投资策略</h2>
+  <ul class="strategy-entries">
+    {% for entry in strategy_entries %}
+      <li{% if entry.legacy_anchor %} id="{{ entry.legacy_anchor }}"{% endif %}>
+        <a class="strategy-entry" href="{% url 'finance-strategy-detail' entry.slug %}">
+          <span class="strategy-entry-icon">{% icon "file-text" %}</span>
+          <span><strong>{{ entry.title }}</strong><span class="strategy-entry-summary">{{ entry.summary }}</span></span>
+        </a>
+      </li>
+    {% empty %}
+      <li class="strategy-empty">暂无文章。</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

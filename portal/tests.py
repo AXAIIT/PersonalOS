@@ -115,13 +115,26 @@ class LocalWebsiteTest(TestCase):
         strategy = self.visitor.get("/finance/strategy/")
         self.assertContains(strategy, '<a href="/finance/strategy/" aria-current="page">投资策略</a>', html=True)
         self.assertContains(strategy, "定投真的能穿越牛熊吗？")
-        self.assertContains(strategy, static("portal/strategy-dca-data.json"))
+        self.assertNotContains(strategy, static("portal/strategy-dca.js"))
         self.assertNotContains(finance, "定投真的能穿越牛熊吗？")
         self.assertNotContains(strategy, "data-markets")
         self.assertNotContains(strategy, "data-chart")
         self.assertEqual(self.visitor.get("/admin/").status_code, 302)
         self.assertEqual(self.visitor.post("/admin/new/documents/", {"title": "公开写入"}).status_code, 302)
         self.assertFalse(Record.objects.exists())
+
+    def test_strategy_directory_and_standalone_article(self):
+        directory = "/finance/strategy/"
+        article = directory + "dollar-cost-averaging/"
+        index = self.visitor.get(directory)
+        self.assertContains(index, f'href="{article}"', count=1)
+        self.assertNotContains(index, "data-dca-history")
+
+        page = self.visitor.get(article)
+        self.assertContains(page, f'<a href="{directory}">投资策略</a>', html=True)
+        self.assertContains(page, f'<a href="{directory}" aria-current="true">投资策略</a>', html=True)
+        self.assertContains(page, static("portal/strategy-dca-data.json"))
+        self.assertEqual(self.visitor.get(directory + "missing/").status_code, 404)
 
     def test_creation_page_uses_content_hashed_layout_css(self):
         stylesheet = static("desk/workspace.css")

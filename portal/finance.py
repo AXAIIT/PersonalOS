@@ -14,6 +14,7 @@ from django.shortcuts import render
 from django.views.decorators.http import require_safe
 
 from .catalog import enabled
+from .finance_strategies import STRATEGIES
 
 
 SPOT = "https://data-api.binance.vision"
@@ -248,7 +249,21 @@ def detail(request, market, symbol):
 @require_safe
 def strategy(request):
     check_enabled()
-    return render(request, "portal/finance.html", {"active": "finance", "finance_page": "strategy"})
+    return render(request, "portal/finance_strategy.html", {
+        "active": "finance", "finance_page": "strategy",
+        "strategy_entries": [{"slug": slug, **entry} for slug, entry in STRATEGIES.items()],
+    })
+
+
+@require_safe
+def strategy_detail(request, slug):
+    check_enabled()
+    entry = STRATEGIES.get(slug)
+    if entry is None:
+        raise Http404
+    return render(request, entry["template"], {
+        "active": "finance", "finance_page": "strategy", "strategy_entry": entry,
+    })
 
 
 @require_safe

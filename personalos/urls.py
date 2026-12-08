@@ -23,6 +23,7 @@ urlpatterns = [
     path("recipes/<uuid:key>/", recipe_views.detail, name="recipe-detail"),
     path("finance/", finance.overview, name="finance"),
     path("finance/strategy/", finance.strategy, name="finance-strategy"),
+    path("finance/strategy/<slug:slug>/", finance.strategy_detail, name="finance-strategy-detail"),
     path("finance/market/<slug:market>/<str:symbol>/", finance.detail, name="finance-market"),
     path("finance/api/v1/markets/", finance.markets_api, name="finance-api-markets"),
     path("finance/api/v1/depth/<str:symbol>/", finance.depth_api, name="finance-api-depth"),
