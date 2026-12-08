@@ -7,45 +7,40 @@
   <div class="page-heading"><h1>餐单</h1></div>
   {% include "desk/recipe_nav.html" %}
   <nav class="recipe-plan-tabs" aria-label="排餐方式">
-    <a href="{% url 'recipe-plan' %}{% if selected %}?recipe={{ selected|urlencode }}{% endif %}"{% if not flex %} aria-current="page"{% endif %}>{% icon "layout-grid" %} 周餐单</a>
+    <a href="{% url 'recipe-plan' %}{% if selected %}?recipe={{ selected|urlencode }}{% endif %}"{% if not flex %} aria-current="page"{% endif %}>{% icon "layout-grid" %} 日历排餐</a>
     <a href="{% url 'recipe-plan' %}?mode=meals{% if selected %}&amp;recipe={{ selected|urlencode }}{% endif %}"{% if flex %} aria-current="page"{% endif %}>{% module_icon "recipes" %} 按餐排餐</a>
   </nav>
   {% if flex %}
     <div class="recipe-plan-tools">
       <form method="post">{% csrf_token %}<input type="hidden" name="mode" value="meals"><button class="primary" name="action" value="slot-add">新增一餐</button></form>
-      {% if active_slot and entries %}<a class="button" href="{% url 'recipe-shopping' %}?slot={{ active_slot.id }}">生成本餐采购清单</a>{% endif %}
+      {% if active_slot and entries %}<a class="button" href="{% url 'recipe-shopping' %}?slot={{ active_slot.id }}#shopping-preview">生成本餐采购清单</a>{% endif %}
     </div>
     {% if slots %}
     <nav class="recipe-slot-nav" aria-label="餐次">
       {% for slot in slots %}<a href="?mode=meals&amp;slot={{ slot.id }}{% if selected %}&amp;recipe={{ selected|urlencode }}{% endif %}"{% if slot.id == active_slot.id %} aria-current="page"{% endif %}>{{ slot.title }}</a>{% endfor %}
     </nav>
     {% endif %}
-  {% else %}
-    <div class="recipe-plan-tools">
-      <div class="recipe-week-heading">
-        <a class="button" href="?week={{ previous|date:'Y-m-d' }}{% if selected %}&amp;recipe={{ selected|urlencode }}{% endif %}">上一周</a>
-        <strong>{{ start|date:"Y-m-d" }} 至 {{ end|date:"m-d" }}</strong>
-        <a class="button" href="?week={{ next|date:'Y-m-d' }}{% if selected %}&amp;recipe={{ selected|urlencode }}{% endif %}">下一周</a>
-      </div>
-      <a class="button" href="{% url 'recipe-shopping' %}?start={{ start|date:'Y-m-d' }}&amp;end={{ end|date:'Y-m-d' }}">生成本周采购清单</a>
-    </div>
-    <nav class="recipe-week-nav" aria-label="选择日期">
-      {% for day in days %}
-      <a href="?week={{ day.date|date:'Y-m-d' }}{% if selected %}&amp;recipe={{ selected|urlencode }}{% endif %}"{% if day.date == picked %} aria-current="date"{% endif %}>
-        <span>{% if day.date == today %}今天{% else %}{{ day.date|date:"D" }}{% endif %}</span>
-        <strong>{{ day.date|date:"m-d" }}</strong>
-        {% if day.count %}<small>{{ day.count }} 道菜</small>{% endif %}
-      </a>
-      {% endfor %}
-    </nav>
   {% endif %}
-  <div class="recipe-plan-grid">
+  <div class="{% if flex %}recipe-plan-grid{% else %}recipe-calendar-layout{% endif %}">
+    {% if not flex %}
+      <section class="panel recipe-plan-section recipe-month-panel" aria-labelledby="recipe-calendar-month">
+        {% include "desk/recipe_calendar.html" %}
+      </section>
+      <div class="recipe-agenda">
+    {% endif %}
     <section class="panel recipe-plan-section">
-      <h2>{% if flex %}{{ active_slot.title|default:"按餐排餐" }}{% else %}{{ picked|date:"m-d D" }}{% endif %}</h2>
+      <h2>{% if flex %}{{ active_slot.title|default:"按餐排餐" }}{% else %}{{ picked|date:"n月j日 D" }}{% endif %}</h2>
       {% if entries %}
-        <div class="recipe-plan-entries">
-          {% for entry in entries %}{% include "desk/recipe_plan_entry.html" %}{% endfor %}
-        </div>
+        {% if flex %}<div class="recipe-plan-entries">
+          {% for entry in entries %}{% include "desk/recipe_plan_entry.html" %}{% endfor %}</div>
+        {% else %}
+          {% for group in agenda %}{% if group.entries %}
+            <section class="recipe-agenda-group">
+              <h3>{{ group.label }}</h3>
+              <div class="recipe-plan-entries">{% for entry in group.entries %}{% include "desk/recipe_plan_entry.html" with grouped=True %}{% endfor %}</div>
+            </section>
+          {% endif %}{% endfor %}
+        {% endif %}
       {% elif flex and not active_slot %}
         <p class="recipe-plan-empty">新增第一餐后即可自由加入菜品。</p>
       {% else %}
@@ -57,6 +52,7 @@
         </form>
         {% endif %}
       {% endif %}
+      {% if not flex %}<a class="button small recipe-week-shopping" href="{% url 'recipe-shopping' %}?start={{ start|date:'Y-m-d' }}&amp;end={{ end|date:'Y-m-d' }}#shopping-preview">生成所在周采购清单</a>{% endif %}
     </section>
     {% if not flex or active_slot %}
     <section class="panel recipe-plan-section">
@@ -85,6 +81,7 @@
       {% else %}<p class="recipe-plan-empty">录入菜谱或菜单条目后即可排餐。</p>{% endif %}
     </section>
     {% endif %}
+    {% if not flex %}</div>{% endif %}
   </div>
 </div>
 {% endblock %}

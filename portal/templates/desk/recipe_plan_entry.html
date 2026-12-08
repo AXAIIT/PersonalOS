@@ -5,7 +5,7 @@
       {% if entry.cover %}<img src="/files/{{ entry.cover }}/" alt="" loading="lazy">{% else %}{% module_icon "recipes" %}{% endif %}
     </div>
     <div class="recipe-plan-entry-text">
-      {% if entry.meal_label %}<small>{{ entry.meal_label }}</small>{% endif %}
+      {% if entry.meal_label and not grouped %}<small>{{ entry.meal_label }}</small>{% endif %}
       <h3>{% if entry.source_live %}<a href="{% url 'recipe-detail' entry.source %}">{{ entry.title }}</a>
       {% elif entry.source_exists %}<a href="{% url 'desk-preview' entry.source %}?page=1">{{ entry.title }}</a>
       {% else %}{{ entry.title }}{% endif %}</h3>

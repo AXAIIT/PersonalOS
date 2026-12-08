@@ -3,27 +3,40 @@
 {% block title %}采购清单{% endblock %}
 {% block page_assets %}{% include "desk/recipe_assets.html" %}<script defer src="{% static 'desk/recipe-shopping.js' %}"></script>{% endblock %}
 {% block content %}
+<div class="recipe-planner">
 <div class="page-heading"><h1>采购清单</h1></div>
 {% include "desk/recipe_nav.html" %}
-<section class="panel recipe-day">
-  <h2>生成采购清单</h2>
-  <form class="recipe-inline" method="post">
-    {% csrf_token %}<input type="hidden" name="action" value="preview">
-    <label>从餐单开始日 <input type="date" name="start" value="{{ start|date:'Y-m-d' }}" required></label>
-    <label>结束日 <input type="date" name="end" value="{{ end|date:'Y-m-d' }}" required></label>
-    <button type="submit">预览日期范围</button>
-  </form>
-  {% if recipes %}
-  <form class="recipe-inline" method="post">
-    {% csrf_token %}<input type="hidden" name="action" value="preview">
-    <div class="recipe-inline-field"><label for="shopping-recipe">单道菜</label><select id="shopping-recipe" name="recipe" data-recipe-select required><option value="">请选择菜品</option>{% for item in recipes %}<option value="{{ item.id }}" data-cover="{{ item.cover }}">{{ item.title }}{% if not item.live %}（私用）{% endif %}</option>{% endfor %}</select></div>
-    <label>份量 <input type="number" name="servings" min="1" max="99" placeholder="基准份量"></label>
-    <button type="submit">预览单道菜</button>
-  </form>
-  {% endif %}
-</section>
+<div class="recipe-calendar-layout" data-range-picker>
+  <section class="panel recipe-plan-section recipe-month-panel" id="shopping-range" aria-labelledby="recipe-calendar-month">
+    {% include "desk/recipe_calendar.html" with range_picker=True %}
+    <p class="recipe-range-status" aria-live="polite" data-range-status hidden></p>
+  </section>
+  <div class="recipe-agenda">
+    <section class="panel recipe-plan-section">
+      <h2>按日期采购</h2>
+      <form class="recipe-range-form" action="{% url 'recipe-shopping' %}#shopping-preview" method="get">
+        <div class="recipe-range-fields">
+          <label>开始日期 <input type="date" name="start" value="{{ start|date:'Y-m-d' }}" min="{{ first_day|date:'Y-m-d' }}" max="{{ last_day|date:'Y-m-d' }}" required></label>
+          <label>结束日期 <input type="date" name="end" value="{{ end|date:'Y-m-d' }}" min="{{ first_day|date:'Y-m-d' }}" max="{{ last_day|date:'Y-m-d' }}" required></label>
+        </div>
+        <button class="primary" type="submit">预览日期范围</button>
+      </form>
+    </section>
+    {% if recipes %}
+    <section class="panel recipe-plan-section">
+      <h2>按菜谱采购</h2>
+      <form class="recipe-inline" action="{% url 'recipe-shopping' %}#shopping-preview" method="post">
+        {% csrf_token %}<input type="hidden" name="action" value="preview">
+        <div class="recipe-inline-field"><label for="shopping-recipe">菜名</label><select id="shopping-recipe" name="recipe" data-recipe-select required><option value="">请选择菜品</option>{% for item in recipes %}<option value="{{ item.id }}" data-cover="{{ item.cover }}">{{ item.title }}{% if not item.live %}（私用）{% endif %}</option>{% endfor %}</select></div>
+        <label>份量 <input type="number" name="servings" min="1" max="99" placeholder="基准份量"></label>
+        <button type="submit">预览单道菜</button>
+      </form>
+    </section>
+    {% endif %}
+  </div>
+</div>
 {% if preview %}
-<section class="panel recipe-day">
+<section class="panel recipe-day" id="shopping-preview">
   <h2>{{ preview.title }}预览</h2>
   {% if preview.incomplete %}<p class="notice">以下菜品的食材可能尚未录全，清单按已录入的食材生成：{{ preview.incomplete|join:"、" }}。</p>{% endif %}
   <ul class="recipe-shopping-lines">
@@ -38,8 +51,8 @@
 </section>
 {% endif %}
 {% if active_list %}
-<section class="panel recipe-day">
-  <h2>{{ active_list.title }}</h2>
+<section class="panel recipe-day" id="shopping-list">
+  <h2>{{ active_list_title }}</h2>
   {% if active_list.draft.incomplete %}<p class="notice">食材待核对：{{ active_list.draft.incomplete|join:"、" }}。</p>{% endif %}
   <div class="recipe-inline"><a href="?list={{ active_list.id }}&amp;refresh=1">根据来源更新</a>
     {% if copy_text %}<button type="button" data-copy-shopping>复制待买项</button><span data-copy-status role="status"></span>{% endif %}</div>
@@ -73,4 +86,5 @@
   <h2>已保存的清单</h2>
   <ul>{% for record in records %}<li><a href="?list={{ record.id }}">{{ record.title }}</a></li>{% empty %}<li>暂无清单</li>{% endfor %}</ul>
 </section>
+</div>
 {% endblock %}

@@ -170,6 +170,77 @@ class RecipeWorkflowTest(TestCase):
         self.assertEqual(Operation.objects.get(record=slot).state, "waiting")
         peer.request.assert_not_called()
 
+    def test_active_meal_numbers_close_gaps_and_dont_reuse_ids(self):
+        uri = "/admin/recipes/plan/?mode=meals"
+        slots = [write(uuid4(), "recipe_meal", {"title": f"第 {number} 餐", "number": number},
+                       None, False, 0, "draft") for number in (13, 14, 15)]
+        page = self.client.get(uri)
+        self.assertEqual([slot["title"] for slot in page.context["slots"]], ["第 1 餐", "第 2 餐", "第 3 餐"])
+
+        def remove(slot):
+            reply = self.client.post(uri, {"action": "slot-delete", "mode": "meals", "slot": slot.pk,
+                                           "base_version": slot.version})
+            self.assertEqual(reply.status_code, 302)
+
+        first, middle, last = slots
+        remove(middle)
+        record = self.draft()
+        self.client.post(uri, {"mode": "meals", "action": "add", "recipe": record.pk, "slot": last.pk})
+        shopping = self.client.get("/admin/recipes/shopping/", {"slot": last.pk})
+        self.assertEqual(shopping.context["preview"]["title"], "第 2 餐 · 采购清单")
+        reply = self.client.post(uri, {"mode": "meals", "action": "slot-add"}, follow=True)
+        newest = reply.context["active_slot"]
+        self.assertEqual(newest["title"], "第 3 餐")
+        self.assertNotIn(newest["id"], [slot.pk for slot in slots])
+        remove(Record.objects.get(pk=newest["id"]))
+        remove(first)
+        entry = Record.objects.get(kind="recipe_plan", draft__slot=str(last.pk))
+        self.client.post(uri, {"mode": "meals", "action": "delete", "id": entry.pk, "base_version": entry.version})
+        remove(last)
+        reply = self.client.post(uri, {"mode": "meals", "action": "slot-add"}, follow=True)
+        self.assertEqual(reply.context["active_slot"]["title"], "第 1 餐")
+        self.assertEqual(Record.objects.filter(kind="recipe_meal", deleted=True).count(), 4)
+
+    def test_calendar_shows_day_agenda_and_cross_month_shopping(self):
+        record = self.draft()
+        plan_url = "/admin/recipes/plan/"
+        shopping_url = "/admin/recipes/shopping/"
+        for date_string, meal in [("2028-02-29", "lunch"), ("2028-03-01", "dinner")]:
+            response = self.client.post(plan_url, {"action": "add", "recipe": record.pk,
+                                                   "date": date_string, "meal": meal})
+            self.assertEqual(response.status_code, 302)
+        page = self.client.get(plan_url, {"week": "2028-02-29"})
+        calendar = page.context["calendar"]
+        self.assertEqual(calendar["month"], date(2028, 2, 1))
+        self.assertEqual(calendar["navigation"][1]["date"], date(2028, 3, 1))
+        tiles = {tile["date"]: tile for tile in calendar["days"]}
+        self.assertEqual(tiles[date(2028, 2, 29)]["titles"], ["番茄炒蛋"])
+        self.assertFalse(tiles[date(2028, 3, 1)]["current"])
+        self.assertEqual([group["label"] for group in page.context["agenda"] if group["entries"]], ["午餐"])
+
+        page = self.client.get(shopping_url, {"month": "2028-03-01", "start": "2028-02-29", "end": ""})
+        self.assertEqual(page.context["start"], date(2028, 2, 29))
+        self.assertIsNone(page.context["end"])
+        self.assertIsNone(page.context["preview"])
+        page = self.client.get(shopping_url, {"start": "2028-02-29", "end": "2028-03-01"})
+        self.assertEqual(page.context["end"], date(2028, 3, 1))
+        self.assertIn("鸡蛋 6 个", [row["label"] for row in page.context["preview"]["rows"]])
+        saved = self.client.post(shopping_url, {"action": "confirm", "ticket": page.context["preview"]["ticket"]},
+                                 follow=True)
+        self.assertEqual(saved.context["start"], date(2028, 2, 29))
+        self.assertEqual(saved.context["end"], date(2028, 3, 1))
+        self.assertContains(saved, 'id="shopping-list"')
+        self.assertContains(self.client.get(shopping_url, {"start": "2028-02-29", "end": "2028-04-01"}), "最多 31 天")
+        last = self.client.get(plan_url, {"week": "2100-12-31"})
+        self.assertIsNone(last.context["calendar"]["navigation"][1]["date"])
+        self.assertEqual(last.context["end"], date(2100, 12, 31))
+
+    def test_legacy_meal_order_at_limit_keeps_existing_id(self):
+        old = write(uuid4(), "recipe_meal", {"title": "第 9999 餐", "number": 9999}, None, False, 0, "draft")
+        page = self.client.post("/admin/recipes/plan/?mode=meals", {"mode": "meals", "action": "slot-add"}, follow=True)
+        self.assertEqual([(slot["id"], slot["title"]) for slot in page.context["slots"]],
+                         [(old.pk, "第 1 餐"), (page.context["active_slot"]["id"], "第 2 餐")])
+
     def test_import_parsers_and_endpoint_keep_source_unpublished(self):
         candidates = parse_page(b'''<script type="application/ld+json">
           {"@graph":[{"@type":"Recipe","name":"Egg","recipeYield":"2 servings","totalTime":"PT15M",

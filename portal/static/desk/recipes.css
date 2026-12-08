@@ -43,17 +43,44 @@
 .recipe-plan-tabs { display: flex; gap: .35rem; border-bottom: 1px solid var(--line); margin-bottom: 1rem; }
 .recipe-plan-tabs a { display: inline-flex; align-items: center; gap: .45rem; padding: .65rem .9rem; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; }
 .recipe-plan-tabs a[aria-current] { border-color: var(--recipe-ink); color: var(--ink); font-weight: 650; }
-.recipe-plan-tools, .recipe-week-heading { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
-.recipe-plan-tools { justify-content: space-between; margin-bottom: .7rem; }
-.recipe-week-nav { display: grid; grid-template-columns: repeat(7, minmax(3.15rem, 1fr)); gap: .35rem; overflow: auto; padding: .2rem .12rem .45rem; margin-bottom: .75rem; }
+.recipe-plan-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .55rem; margin-bottom: .7rem; }
 .recipe-slot-nav { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: 1rem; }
-.recipe-week-nav a, .recipe-slot-nav a { display: grid; justify-items: center; align-content: center; gap: .12rem; min-height: 3rem; padding: .5rem .36rem; text-align: center; background: var(--surface); border: 1px solid var(--line); border-radius: .55rem; color: var(--ink); text-decoration: none; }
-.recipe-week-nav a[aria-current], .recipe-slot-nav a[aria-current] { background: var(--recipe-tint); color: var(--recipe-ink); border-color: var(--control); }
-.recipe-week-nav span, .recipe-week-nav small { font-size: .8rem; }
-.recipe-slot-nav a { padding-inline: .9rem; }
+.recipe-slot-nav a { display: grid; place-items: center; min-height: 3rem; padding: .5rem .9rem; background: var(--surface); border: 1px solid var(--line); border-radius: .55rem; color: var(--ink); text-decoration: none; }
+.recipe-slot-nav a[aria-current] { background: var(--recipe-tint); color: var(--recipe-ink); border-color: var(--control); }
+.recipe-calendar-layout, .recipe-agenda { display: grid; grid-template-columns: minmax(0, 1fr); gap: .85rem; align-items: start; }
+.recipe-calendar-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .35rem .6rem; margin-bottom: .55rem; }
+.recipe-calendar-toolbar h2 { margin: 0; font-variant-numeric: tabular-nums; }
+.recipe-calendar-controls { display: flex; align-items: center; gap: .3rem; }
+.recipe-calendar-arrow { width: 2rem; padding-inline: 0; }
+.recipe-calendar-arrow svg { transform: rotate(-90deg); }
+.recipe-calendar-back svg { transform: rotate(90deg); }
+.recipe-calendar-weekdays, .recipe-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .25rem; }
+.recipe-calendar-weekdays { padding-block: .4rem; text-align: center; color: var(--muted); font-size: .82rem; }
+.recipe-calendar-day { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: .15rem; min-height: 2.8rem; min-width: 0; padding: .24rem .14rem; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: .45rem; text-decoration: none; font-size: .86rem; }
+.recipe-calendar-day[data-other-month] { background: var(--canvas); color: var(--muted); }
+.recipe-calendar-day:is(a, button):hover { background: var(--hover); border-color: var(--control); color: var(--ink); }
+.recipe-calendar-day:is([data-in-range], [data-range-edge], [aria-current]) { background: var(--recipe-tint); color: var(--recipe-ink); }
+.recipe-calendar-day:is([data-range-edge], [aria-current]) { border-color: var(--control); }
+.recipe-calendar-day:focus-visible { outline-offset: -2px; }
+.recipe-date-number { display: grid; flex: none; place-items: center; width: 1.65rem; height: 1.65rem; border: 1px solid transparent; border-radius: 50%; font-variant-numeric: tabular-nums; }
+[data-today] .recipe-date-number { border-color: var(--recipe-ink); color: var(--recipe-ink); }
+:is([aria-current], [data-range-edge]) .recipe-date-number { background: var(--recipe-ink); color: var(--surface); font-weight: 650; }
+.recipe-calendar-marker { height: .3rem; width: .3rem; background: var(--recipe-ink); border-radius: 50%; }
+.recipe-calendar-titles, .recipe-calendar-count { display: none; }
+.recipe-agenda-group { margin-block: .85rem; }
+.recipe-agenda-group > h3 { margin-bottom: .35rem; font-size: .88rem; color: var(--recipe-ink); }
+.recipe-week-shopping { margin-top: .45rem; }
+.recipe-range-form, .recipe-range-fields { display: grid; gap: .6rem; }
+.recipe-range-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.recipe-range-fields label { display: grid; gap: .22rem; font-size: .88rem; }
+.recipe-range-fields input { display: block; width: 100%; min-width: 0; min-height: 2.65rem; padding: .4rem; border: 1px solid var(--control); border-radius: .55rem; color: var(--ink); background: var(--surface); font-size: .9rem; }
+.recipe-range-form > button { justify-self: start; }
+.recipe-range-status { margin-top: .75rem; min-height: 1.3rem; font-size: .88rem; color: var(--muted); }
+.recipe-range-status[data-range-error] { color: var(--danger); }
 .recipe-plan-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(17rem, 1fr); gap: .85rem; align-items: start; }
 .recipe-plan-section { padding: clamp(.8rem, 2vw, 1.25rem); min-width: 0; }
 .recipe-plan-section h2 { margin: 0 0 .65rem; font-size: 1.2rem; }
+.recipe-plan-section .recipe-calendar-toolbar h2 { margin: 0; }
 .recipe-plan-empty { color: var(--muted); padding: .75rem 0; }
 .recipe-plan-entries { display: grid; gap: .6rem; }
 .recipe-plan-entry { display: grid; gap: .65rem; border: 1px solid var(--line); border-radius: .65rem; padding: .55rem; min-width: 0; }
@@ -87,14 +114,20 @@
 @media (max-width: 77rem) {
   .recipe-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+@media (width >= 48rem) {
+  .recipe-calendar-day { min-height: 4.6rem; align-items: start; padding: .3rem; }
+  .recipe-calendar-titles { display: grid; gap: .14rem; width: 100%; font-size: .75rem; }
+  .recipe-calendar-titles span { display: block; padding: 0 .3rem; background: var(--recipe-tint); color: var(--recipe-ink); border-radius: .22rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .recipe-calendar-count, .recipe-calendar-titles small { display: block; padding-inline: .3rem; color: var(--muted); font-size: .72rem; }
+  .recipe-calendar-marker { display: none; }
+}
+@media (width >= 70rem) {
+  .recipe-calendar-layout { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); }
+}
 @media (max-width: 42rem) {
   .recipe-plan-grid, .recipe-basics { grid-template-columns: minmax(0, 1fr); }
   .recipe-basics .recipe-cover-picker { grid-template-columns: minmax(5rem, 8rem) minmax(0, 1fr); align-items: center; }
   .recipe-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .recipe-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .recipe-nav .recipe-nav-create { margin-inline-start: 0; }
-  .recipe-week-nav { grid-template-columns: repeat(7, minmax(2.75rem, 1fr)); }
-  .recipe-week-nav a { white-space: nowrap; padding-inline: .2rem; }
-  .recipe-week-nav span, .recipe-week-nav small { font-size: .72rem; }
-  .recipe-week-nav strong { font-size: .84rem; }
 }

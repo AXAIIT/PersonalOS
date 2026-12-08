@@ -15,16 +15,27 @@ from .recipe_data import (NAMESPACE, UNITS, can_plan, food_key, format_quantity,
 
 MEALS = {"breakfast": "早餐", "lunch": "午餐", "dinner": "晚餐", "snack": "加餐"}
 STATUSES = {"pending": "待买", "bought": "已买", "home": "家里已有"}
+FIRST_DAY, LAST_DAY = date(1900, 1, 1), date(2100, 12, 31)
+MAX_MEAL_NUMBER = 9999
 
 
 def day(value):
     try:
         result = date.fromisoformat(value)
-        if result.isoformat() == value and 1900 <= result.year <= 2100:
+        if result.isoformat() == value and FIRST_DAY <= result <= LAST_DAY:
             return result
     except (TypeError, ValueError):
         pass
     raise ValidationError("请输入有效的日期。")
+
+
+def active_meals():
+    return Record.objects.filter(kind="recipe_meal", deleted=False).order_by("draft__number", "pk")
+
+
+def numbered_meals():
+    return [{**record, "title": f"第 {number} 餐"} for number, record in
+            enumerate(active_meals().values("id", "version"), start=1)]
 
 
 def digest(data):
@@ -62,12 +73,12 @@ def clean_source(values):
         key = values["slot"]
         if not uuid_string(key):
             raise ValidationError("餐次编号无效。")
-        slot = Record.objects.filter(kind="recipe_meal", pk=key, deleted=False).first()
+        slot = next((slot for slot in numbered_meals() if str(slot["id"]) == key), None)
         if slot is None:
             raise ValidationError("餐次已移除或尚未同步。")
         entries = Record.objects.filter(kind="recipe_plan", deleted=False, draft__slot=key).order_by("pk")
         return {"slot": key}, [(str(rec.pk), rec.draft["recipe"], rec.draft["target"]) for rec in entries], (
-            slot.draft["title"] + " · 采购清单")
+            slot["title"] + " · 采购清单")
     if values.get("recipe"):
         key = values["recipe"]
         if not uuid_string(key):
@@ -149,7 +160,7 @@ def validate_private(kind, data, live):
     if not data["title"].strip() or len(data["title"]) > 240:
         raise ValidationError("私有记录名称无效。")
     if kind == "recipe_meal":
-        if type(data.get("number")) is not int or not integer(data["number"], 9999):
+        if type(data.get("number")) is not int or not integer(data["number"], MAX_MEAL_NUMBER):
             raise ValidationError("餐次编号无效。")
         return
     if kind == "recipe_plan":
