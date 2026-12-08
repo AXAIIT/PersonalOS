@@ -3,10 +3,10 @@
 
 {% block title %}{% if strategy_entry %}{{ strategy_entry.title }} · {% endif %}投资策略 · 金融{% endblock %}
 {% block crumbs %}
-<a href="{% url 'finance' %}">金融</a><span aria-hidden="true">/</span>
+<a class="strategy-crumb-finance" href="{% url 'finance' %}">金融</a><span class="strategy-crumb-finance" aria-hidden="true">/</span>
 {% if strategy_entry %}
-  <a href="{% url 'finance-strategy' %}">投资策略</a><span aria-hidden="true">/</span>
-  <span aria-current="page">{{ strategy_entry.title }}</span>
+  <a class="strategy-crumb-parent" href="{% url 'finance-strategy' %}">投资策略</a><span aria-hidden="true">/</span>
+  <span class="crumb-current strategy-crumb-current" aria-current="page">{{ strategy_entry.title }}</span>
 {% else %}
   <span aria-current="page">投资策略</span>
 {% endif %}

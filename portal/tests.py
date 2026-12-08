@@ -131,7 +131,7 @@ class LocalWebsiteTest(TestCase):
         self.assertNotContains(index, "data-dca-history")
 
         page = self.visitor.get(article)
-        self.assertContains(page, f'<a href="{directory}">投资策略</a>', html=True)
+        self.assertContains(page, f'<a class="strategy-crumb-parent" href="{directory}">投资策略</a>', html=True)
         self.assertContains(page, f'<a href="{directory}" aria-current="true">投资策略</a>', html=True)
         self.assertContains(page, static("portal/strategy-dca-data.json"))
         self.assertEqual(self.visitor.get(directory + "missing/").status_code, 404)

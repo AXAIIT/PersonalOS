@@ -1,7 +1,6 @@
 .strategy-directory {
   display: grid;
   gap: 1rem;
-  max-width: 63rem;
   min-width: 0;
   margin-block: clamp(1rem, 3vw, 1.65rem) 2rem;
 }

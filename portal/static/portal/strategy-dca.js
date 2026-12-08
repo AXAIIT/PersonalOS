@@ -24,6 +24,41 @@
   const observeTheme = update => new MutationObserver(update)
     .observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
 
+  function initContents() {
+    const chapters = Array.from(article.querySelectorAll(".dca-toc a"), link => ({
+      link, section: document.getElementById(link.hash.slice(1)),
+    }));
+    let active;
+    let frame;
+    function update() {
+      frame = undefined;
+      const readingLine = Math.min(window.innerHeight / 4, 160);
+      const bottom = document.documentElement.scrollHeight - window.innerHeight - window.scrollY <= 2;
+      const chapter = bottom ? chapters.at(-1) : chapters.findLast(({section}) => section.getBoundingClientRect().top <= readingLine);
+      const next = (chapter ?? chapters[0]).link;
+      if (next === active) return;
+      active?.removeAttribute("aria-current");
+      next.setAttribute("aria-current", "location");
+      active = next;
+    }
+    function scheduleUpdate() {
+      frame ??= window.requestAnimationFrame(update);
+    }
+    window.addEventListener("scroll", scheduleUpdate, {passive: true});
+    window.addEventListener("resize", scheduleUpdate);
+    window.addEventListener("hashchange", scheduleUpdate);
+    new ResizeObserver(scheduleUpdate).observe(article);
+    update();
+  }
+
+  function setRangeValue(input, value, label) {
+    input.value = value;
+    input.setAttribute("aria-valuetext", label);
+    const span = Number(input.max) - Number(input.min);
+    const progress = span > 0 ? (Number(input.value) - Number(input.min)) / span : 0;
+    input.style.setProperty("--dca-progress", progress * 100 + "%");
+  }
+
   function fillSelect(select, options, selected) {
     select.replaceChildren(...options.map(([value, label]) => new Option(label, value)));
     select.value = selected;
@@ -100,8 +135,9 @@
       const average = monthly * prices.length / bought.reduce((sum, value) => sum + value, 0);
       const arithmetic = prices.reduce((sum, price) => sum + price, 0) / prices.length;
       const last = prices.at(-1);
-      find(root, "end-price").textContent = decimal.format(last) + " 元";
-      input.setAttribute("aria-valuetext", decimal.format(last) + " 元");
+      const label = decimal.format(last) + " 元";
+      find(root, "end-price").textContent = label;
+      setRangeValue(input, last, label);
       buttons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.scenario === input.value)));
       renderBars(find(root, "cost-bars"), prices.map((price, i) => ({
         name: "第 " + (i + 1) + " 月 · " + decimal.format(price) + " 元",
@@ -162,8 +198,7 @@
 
     function readRow(index, moveCursor = false) {
       const row = rows[index];
-      time.value = index;
-      time.setAttribute("aria-valuetext", row.time);
+      setRangeValue(time, index, row.time);
       find(root, "history-date").textContent = row.time;
       find(root, "history-principal").textContent = yuan(row.principal);
       find(root, "history-value").textContent = yuan(row.value);
@@ -184,7 +219,7 @@
       time.max = rows.length - 1;
       time.disabled = rows.length < 2;
       [first, second].forEach((series, i) => series.setData(rows.map(row => snapshot(row.time, row[view.keys[i]]))));
-      chart.applyOptions({localization: {priceFormatter: view.format}});
+      chart.applyOptions({localization: {priceFormatter: value => view.format(value)}});
       chart.timeScale().fitContent();
       renderKey(find(root, "history-key"), [[view.labels[0], "--dca-first"], [view.labels[1], "--dca-second", true]],
         () => chart.timeScale().fitContent());
@@ -296,6 +331,7 @@
 
   function initDilution(root) {
     const slider = find(root, "dilution-time");
+    const presets = root.querySelectorAll("[data-dilution-preset]");
     const date = month => ({year: 2000 + Math.floor((month - 1) / 12), month: (month - 1) % 12 + 1, day: 1});
     const monthAt = time => (time.year - 2000) * 12 + time.month;
     const timeLabel = time => "第 " + monthAt(time) + " 次";
@@ -309,14 +345,15 @@
     chart.timeScale().fitContent();
 
     function update(month, moveCursor = false) {
-      slider.value = month;
-      slider.setAttribute("aria-valuetext", "第 " + month + " 次");
-      find(root, "dilution-month").textContent = "第 " + month + " 次";
+      const label = "第 " + month + " 次";
+      setRangeValue(slider, month, label);
+      presets.forEach(button => button.setAttribute("aria-pressed", String(Number(button.dataset.dilutionPreset) === month)));
+      find(root, "dilution-month").textContent = label;
       find(root, "dilution-readout").textContent = "第 " + month + " 次定投，最新一笔占累计本金的 " + percent(1 / month, 2) + "。";
       if (moveCursor) chart.setCrosshairPosition(1 / month, date(month), series);
     }
     slider.addEventListener("input", () => update(Number(slider.value), true));
-    root.querySelectorAll("[data-dilution-preset]").forEach(button => button.addEventListener("click", () => {
+    presets.forEach(button => button.addEventListener("click", () => {
       chart.timeScale().fitContent();
       update(Number(button.dataset.dilutionPreset), true);
     }));
@@ -349,6 +386,7 @@
     find(root, "exit-controls").hidden = false;
   }
 
+  initContents();
   initCost(find(article, "dca-cost"));
   initExits(find(article, "dca-exits"));
   const history = find(article, "dca-history");

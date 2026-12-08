@@ -24,12 +24,15 @@
 
   <div class="dca-layout">
     <nav class="dca-toc" aria-label="文章目录">
-      <a href="#dca-cost">定投如何摊低成本</a>
-      <a href="#dca-peaks">从山顶出发</a>
-      <a href="#dca-rolling">定投与一次性买入</a>
-      <a href="#dca-dilution">为什么越投越钝</a>
-      <a href="#dca-exits">三种退出规则</a>
-      <a href="#dca-method">结论与数据口径</a>
+      <div class="dca-toc-title">{% icon "library-big" %}<span>文章目录</span></div>
+      <ul>
+        <li><a href="#dca-cost">定投如何摊低成本</a></li>
+        <li><a href="#dca-peaks">从山顶出发</a></li>
+        <li><a href="#dca-rolling">定投与一次性买入</a></li>
+        <li><a href="#dca-dilution">为什么越投越钝</a></li>
+        <li><a href="#dca-exits">三种退出规则</a></li>
+        <li><a href="#dca-method">结论与数据口径</a></li>
+      </ul>
     </nav>
     <div class="dca-body">
       <section id="dca-cost" class="dca-section" aria-labelledby="dca-cost-title">
@@ -39,7 +42,7 @@
         <figure class="dca-figure" data-dca-cost>
           <figcaption>三个月的价格、平均成本与买入份额</figcaption>
           <div class="dca-controls" data-cost-controls hidden>
-            <label>第三个月价格 <output data-end-price></output><input data-end-price-input type="range" min="2" max="18" step=".5" value="10"></label>
+            <label class="dca-range"><span class="dca-range-label"><span>第三个月价格</span><output data-end-price></output></span><input data-end-price-input type="range" min="2" max="18" step=".5" value="10"></label>
             <div class="dca-actions"><button type="button" class="button" data-scenario="10">跌后回升</button><button type="button" class="button" data-scenario="3">继续下跌</button></div>
           </div>
           <div class="dca-bars" data-cost-bars></div>
@@ -62,11 +65,11 @@
               <button type="button" class="button" data-peak="chinext,2026-06" aria-pressed="false">创业板指下跌</button>
             </div>
             <div class="dca-inputs">
-              <label>指数 <select data-history-index></select></label>
-              <label>起始月份 <select data-history-start></select></label>
-              <label>图表 <select data-history-view><option value="return">账面收益</option><option value="cost">指数与成本</option><option value="value">已投与市值</option></select></label>
+              <label>指数 <span class="finance-select"><select data-history-index></select>{% icon "chevron-down" %}</span></label>
+              <label>起始月份 <span class="finance-select"><select data-history-start></select>{% icon "chevron-down" %}</span></label>
+              <label>图表 <span class="finance-select"><select data-history-view><option value="return">账面收益</option><option value="cost">指数与成本</option><option value="value">已投与市值</option></select>{% icon "chevron-down" %}</span></label>
             </div>
-            <label>回放时点 <output data-history-date></output><input data-history-time type="range" min="0" value="0" step="1"></label>
+            <label class="dca-range"><span class="dca-range-label"><span>回放时点</span><output data-history-date></output></span><input data-history-time type="range" min="0" value="0" step="1"></label>
           </div>
           <div class="dca-key" data-history-key></div>
           <div class="dca-plot" data-history-plot role="img" aria-label="所选指数和起点的历史定投路径" hidden></div>
@@ -86,8 +89,8 @@
         <figure class="dca-figure" data-dca-rolling>
           <figcaption>七个指数的滚动结果</figcaption>
           <div class="dca-inputs" data-rolling-controls hidden>
-            <label>持有年数 <select data-rolling-years><option value="5">5 年</option><option value="10">10 年</option><option value="15">15 年</option></select></label>
-            <label>比较指标 <select data-rolling-metric><option value="loss">定投期末亏损占比</option><option value="wins">定投跑赢一次性买入占比</option></select></label>
+            <label>持有年数 <span class="finance-select"><select data-rolling-years><option value="5">5 年</option><option value="10">10 年</option><option value="15">15 年</option></select>{% icon "chevron-down" %}</span></label>
+            <label>比较指标 <span class="finance-select"><select data-rolling-metric><option value="loss">定投期末亏损占比</option><option value="wins">定投跑赢一次性买入占比</option></select>{% icon "chevron-down" %}</span></label>
           </div>
           <div class="dca-bars" data-rolling-bars></div>
           <div class="dca-key" data-rolling-key></div>
@@ -103,8 +106,8 @@
         <figure class="dca-figure" data-dca-dilution>
           <figcaption>单笔新增投入占累计本金的比例</figcaption>
           <div class="dca-controls" data-dilution-controls hidden>
-            <label>第几次投入 <output data-dilution-month></output><input type="range" min="1" max="240" value="120" step="1" data-dilution-time></label>
-            <div class="dca-actions"><button class="button" type="button" data-dilution-preset="12">1 年</button><button class="button" type="button" data-dilution-preset="120">10 年</button><button class="button" type="button" data-dilution-preset="240">20 年</button></div>
+            <label class="dca-range"><span class="dca-range-label"><span>第几次投入</span><output data-dilution-month></output></span><input type="range" min="1" max="240" value="120" step="1" data-dilution-time></label>
+            <div class="dca-actions" role="group" aria-label="投入年数预设"><button class="button" type="button" data-dilution-preset="12" aria-pressed="false">1 年</button><button class="button" type="button" data-dilution-preset="120" aria-pressed="true">10 年</button><button class="button" type="button" data-dilution-preset="240" aria-pressed="false">20 年</button></div>
           </div>
           <div class="dca-plot dca-plot-short" data-dilution-plot role="img" aria-label="1 至 240 次投入时最新一笔占累计本金的比例" hidden></div>
           <p class="dca-readout" data-dilution-readout aria-live="polite">第 120 次定投，最新一笔占累计本金的 0.83%。</p>
@@ -118,8 +121,8 @@
         <figure class="dca-figure" data-dca-exits>
           <figcaption>原视频中的三种规则对比</figcaption>
           <div class="dca-inputs" data-exit-controls hidden>
-            <label>起点 <select data-exit-index><option value="csi">沪深300 · 2007-10</option><option value="chinext">创业板指 · 2015-06</option><option value="sp">标普500 · 2000-08</option></select></label>
-            <label>收益口径 <select data-exit-metric><option value="0">累计收益</option><option value="1">资金加权年化</option></select></label>
+            <label>起点 <span class="finance-select"><select data-exit-index><option value="csi">沪深300 · 2007-10</option><option value="chinext">创业板指 · 2015-06</option><option value="sp">标普500 · 2000-08</option></select>{% icon "chevron-down" %}</span></label>
+            <label>收益口径 <span class="finance-select"><select data-exit-metric><option value="0">累计收益</option><option value="1">资金加权年化</option></select>{% icon "chevron-down" %}</span></label>
           </div>
           <div class="dca-bars" data-exit-bars></div>
           <details class="dca-details"><summary>查看完整结果</summary>

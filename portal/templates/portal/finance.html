@@ -34,12 +34,12 @@
     <section class="finance-market-list finance-panel" aria-labelledby="finance-market-title">
     <header class="finance-card-head">
       <h2 id="finance-market-title">交易对</h2>
-      <label class="finance-only-favorites"><input data-only-favorites type="checkbox"> 仅自选</label>
+      <label class="finance-check"><input data-only-favorites type="checkbox">{% icon "check" %}<span>仅自选</span></label>
     </header>
     <div class="finance-controls">
       <label class="search-field">{% icon "search" %}<span class="sr-only">搜索交易对</span><input data-search type="search" placeholder="搜索交易对" autocomplete="off"></label>
-      <label>计价币 <select data-quote><option value="">全部</option></select></label>
-      <label>排序 <select data-sort><option value="value">24h 成交额</option><option value="gain">涨幅</option><option value="loss">跌幅</option><option value="symbol">名称</option></select></label>
+      <label>计价币 <span class="finance-select"><select data-quote><option value="">全部</option></select>{% icon "chevron-down" %}</span></label>
+      <label>排序 <span class="finance-select"><select data-sort><option value="value">24h 成交额</option><option value="gain">涨幅</option><option value="loss">跌幅</option><option value="symbol">名称</option></select>{% icon "chevron-down" %}</span></label>
     </div>
     <template data-bookmark-icon>{% icon "bookmark" %}</template>
     <div class="finance-table-scroll" role="region" aria-label="交易对列表" tabindex="0"><table class="finance-table">
@@ -75,7 +75,10 @@
       <article class="finance-panel finance-chart-panel" id="finance-chart-panel" data-panel="chart">
         <header class="finance-card-head">
           <h3>K 线</h3>
-          <div class="finance-chart-controls"><label><input type="checkbox" data-average> MA20</label><label><span class="sr-only">K 线周期</span><select data-interval>{% for period in intervals %}<option{% if period == '15m' %} selected{% endif %}>{{ period }}</option>{% endfor %}</select></label></div>
+          <div class="finance-chart-controls">
+            <label class="finance-check"><input type="checkbox" data-average>{% icon "check" %}<span>MA20</span></label>
+            <label class="finance-select"><span class="sr-only">K 线周期</span><select data-interval>{% for period in intervals %}<option{% if period == '15m' %} selected{% endif %}>{{ period }}</option>{% endfor %}</select>{% icon "chevron-down" %}</label>
+          </div>
         </header>
         <p class="finance-panel-state" data-state="candles"></p>
         <div data-chart class="finance-chart" aria-label="价格 K 线与成交量"></div>
