@@ -77,7 +77,8 @@ def info(request):
         fields["recipes"].remove("recipe")
     return JsonResponse({"protocol": PROTOCOL, "epoch": str(state().epoch), "group": group(),
                          "release": settings.RELEASE, "fields": fields,
-                         "private_recipe_kinds": sorted(PRIVATE_KINDS) if settings.RECIPE_SYNC_WRITES else []})
+                         "private_recipe_kinds": sorted(PRIVATE_KINDS) if settings.RECIPE_SYNC_WRITES else [],
+                         "manual_recipe_lists": settings.RECIPE_SYNC_WRITES})
 
 
 @endpoint
@@ -267,6 +268,8 @@ def transfer_out(peer, caps):
             if op.record.kind in {"recipe_plan", "recipe_list"} and (
                     "slot" in op.data["draft"] or "slot" in op.data["draft"].get("source", {})):
                 incompatible = incompatible or "recipe_meal" not in caps.get("private_recipe_kinds", ())
+            if op.record.kind == "recipe_list" and op.data["draft"]["source"].get("manual"):
+                incompatible = incompatible or not caps.get("manual_recipe_lists")
             if op.record.kind in CONTENT:
                 fields = set(caps["fields"].get(op.record.kind, ()))
                 incompatible = any(set(v or {}) - fields for v in (op.data["draft"], op.data["live"])) or (

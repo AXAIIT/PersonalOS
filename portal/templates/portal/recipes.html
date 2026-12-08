@@ -19,7 +19,19 @@
   </form>
   <section class="recipe-pantry" aria-labelledby="recipe-pantry-title">
     <h2 id="recipe-pantry-title">常备佐料</h2>
-    <ul>{% for ingredient in pantry_seasonings %}<li><strong>{{ ingredient }}</strong><span>佐料</span></li>{% endfor %}</ul>
+    <ul{% if recipe_workspace %} class="recipe-pantry-interactive"{% endif %}>
+      {% for key, ingredient in pantry_seasonings %}
+      <li>
+        <div class="recipe-pantry-heading"><strong>{{ ingredient }}</strong><span>佐料</span></div>
+        {% if recipe_workspace %}
+        <div class="recipe-pantry-actions">
+          <a href="{% url 'recipe-front-plan' %}?recipe={{ key }}#plan-pick" aria-label="{{ ingredient }}加入餐单">加入餐单</a>
+          <a href="{% url 'recipe-front-shopping' %}?seasoning={{ key }}#shopping-add-seasoning" aria-label="{{ ingredient }}加入采购">加入采购</a>
+        </div>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
   </section>
   {% if items %}{% include "portal/recipe_batch.html" %}
   {% else %}<div class="empty-box"><p>{% if q or have or category or tag %}没有匹配的菜谱{% else %}暂无已发布的菜谱{% endif %}</p></div>{% endif %}

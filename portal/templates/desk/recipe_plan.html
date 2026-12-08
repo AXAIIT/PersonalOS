@@ -23,7 +23,7 @@
     </nav>
     {% endif %}
   {% endif %}
-  <div class="{% if flex %}recipe-plan-grid{% else %}recipe-calendar-layout{% endif %}">
+  <div class="{% if flex %}recipe-agenda{% else %}recipe-calendar-layout{% endif %}">
     {% if not flex %}
       <section class="panel recipe-plan-section recipe-month-panel" aria-labelledby="recipe-calendar-month">
         {% include "desk/recipe_calendar.html" %}
@@ -56,34 +56,50 @@
       {% endif %}
       {% if not flex %}<a class="button small recipe-day-shopping" href="{{ shopping_url }}?start={{ picked|date:'Y-m-d' }}&amp;end={{ picked|date:'Y-m-d' }}#shopping-preview">生成当天采购清单</a>{% endif %}
     </section>
-    {% if not flex or active_slot %}
-    <section class="panel recipe-plan-section">
-      <h2>加入菜品</h2>
-      {% if recipes %}
-        <form method="post" class="recipe-plan-form" data-recipe-pick>
-          {% csrf_token %}<input type="hidden" name="action" value="add">
-          {% if flex %}
-          <input type="hidden" name="mode" value="meals"><input type="hidden" name="slot" value="{{ active_slot.id }}">
-          {% else %}
-          <input type="hidden" name="date" value="{{ selected_date }}">
-          {% endif %}
-          <label for="plan-recipe">菜名</label>
-          <select id="plan-recipe" name="recipe" data-recipe-select required>
-            <option value="">请选择菜品</option>
-            {% for item in recipes %}<option value="{{ item.id }}" data-cover="{{ item.cover }}" data-servings="{{ item.servings|default_if_none:'' }}"{% if item.id == selected %} selected{% endif %}>{{ item.title }}{% if not item.live %}（私用）{% endif %}</option>{% endfor %}
-          </select>
-          {% if not flex %}
-          <label for="plan-meal">餐次</label>
-          <select id="plan-meal" name="meal" data-recipe-select>{% for key, label in meals %}<option value="{{ key }}"{% if key == selected_meal %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
-          {% endif %}
-          <label data-plan-portions>份量 <input name="target" type="number" min="1" max="99" value="{{ selected_target|default_if_none:'' }}" placeholder="基准份量"></label>
-          <img data-plan-cover class="recipe-plan-cover" alt="所选菜品封面"{% if selected_recipe.cover %} src="/files/{{ selected_recipe.cover }}/"{% else %} hidden{% endif %}>
-          <button class="primary" type="submit">加入餐单</button>
-        </form>
-      {% else %}<p class="recipe-plan-empty">录入菜谱或菜单条目后即可排餐。</p>{% endif %}
-    </section>
-    {% endif %}
     {% if not flex %}</div>{% endif %}
   </div>
+  {% if not flex or active_slot %}
+  <section class="panel recipe-plan-section recipe-plan-picker" id="plan-pick" aria-labelledby="plan-pick-title">
+    <h2 id="plan-pick-title">加入餐单</h2>
+    <form method="post" class="recipe-plan-form" data-recipe-pick>
+      {% csrf_token %}<input type="hidden" name="action" value="add-many">
+      <div class="recipe-pick-filters">
+        {% if flex %}
+        <input type="hidden" name="mode" value="meals">
+        <div class="recipe-inline-field">
+          <label for="plan-meal">餐次</label>
+          <select id="plan-meal" name="slot" data-recipe-select>{% for slot in slots %}<option value="{{ slot.id }}"{% if slot.id == active_slot.id %} selected{% endif %}>{{ slot.title }}</option>{% endfor %}</select>
+        </div>
+        {% else %}
+        <label class="recipe-inline-field">日期 <input type="date" name="date" value="{{ picked|date:'Y-m-d' }}" min="{{ first_day|date:'Y-m-d' }}" max="{{ last_day|date:'Y-m-d' }}" required></label>
+        <div class="recipe-inline-field">
+          <label for="plan-meal">餐次</label>
+          <select id="plan-meal" name="meal" data-recipe-select>{% for key, label in meals %}<option value="{{ key }}"{% if key == selected_meal %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        </div>
+        {% endif %}
+        <label class="recipe-inline-field" data-pick-search hidden>筛选菜品或佐料 <input type="search" placeholder="输入名称" autocomplete="off"></label>
+      </div>
+      <fieldset class="recipe-pick-fieldset">
+        <legend>勾选菜品和佐料</legend>
+        <div class="recipe-pick-grid">
+          {% for item in recipes %}
+          <label class="recipe-pick-choice" data-pick-choice="{{ item.title }}{% if item.pantry %} 佐料{% endif %}">
+            <input type="checkbox" name="recipes" value="{{ item.id }}"{% if item.id in selected_choices %} checked{% endif %}>
+            <span class="recipe-plan-thumb">
+              {% if item.cover %}<img src="/files/{{ item.cover }}/" alt="" loading="lazy">{% elif item.pantry %}{% icon "plus" %}{% else %}{% module_icon "recipes" %}{% endif %}
+            </span>
+            <span class="recipe-pick-name">{{ item.title }}{% if item.pantry %} <small class="recipe-seasoning-badge">佐料</small>{% elif not item.live %} <small>私用</small>{% endif %}</span>
+          </label>
+          {% endfor %}
+        </div>
+        <p class="recipe-plan-empty" data-pick-empty hidden>没有匹配的菜品或佐料。</p>
+      </fieldset>
+      <div class="recipe-pick-actions">
+        <button class="primary" type="submit">加入餐单</button>
+        <span role="status" data-pick-count hidden></span>
+      </div>
+    </form>
+  </section>
+  {% endif %}
 </div>
 {% endblock %}

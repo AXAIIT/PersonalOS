@@ -8,6 +8,23 @@
 <header class="page-heading">{% if front_workspace %}<span class="heading-icon">{% icon 'files' %}</span>{% endif %}<h1>采购清单</h1></header>
 {% if front_workspace %}{% include "portal/recipe_workspace_nav.html" %}{% else %}{% include "desk/recipe_nav.html" %}{% endif %}
 {% include "ui/recipe_workspace_messages.html" %}
+{% if seasoning_name %}
+<section class="panel recipe-plan-section recipe-seasoning-purchase" id="shopping-add-seasoning">
+  <h2>加入采购清单</h2>
+  <p><strong>{{ seasoning_name }}</strong> <small class="recipe-seasoning-badge">佐料</small></p>
+  <form class="recipe-inline" method="post" action="{{ shopping_url }}?seasoning={{ seasoning_id }}#shopping-add-seasoning">
+    {% csrf_token %}<input type="hidden" name="action" value="add-seasoning"><input type="hidden" name="seasoning" value="{{ seasoning_id }}">
+    <div class="recipe-inline-field">
+      <label for="seasoning-list">采购清单</label>
+      <select id="seasoning-list" name="list" data-recipe-select>
+        <option value="">自选采购清单</option>
+        {% for record in records %}{% if record.id != manual_list_id %}<option value="{{ record.id }}">{{ record.title }}</option>{% endif %}{% endfor %}
+      </select>
+    </div>
+    <button class="primary" type="submit">加入采购清单</button>
+  </form>
+</section>
+{% endif %}
 {% if meal_purchase %}
 <div class="recipe-plan-tools">
   <a class="button small" href="{{ plan_url }}?mode=meals{% if meal_slot %}&amp;slot={{ meal_slot }}{% endif %}">返回按餐排餐</a>
@@ -67,41 +84,67 @@
   </form>
 </section>
 {% endif %}
+<section class="panel recipe-plan-section recipe-saved" aria-labelledby="shopping-saved-title">
+  <div class="recipe-saved-heading">
+    <h2 id="shopping-saved-title">已保存的清单</h2>
+    {% if records %}<span>{{ records|length }} 张清单</span>{% endif %}
+  </div>
+  {% if records %}
+  <ul class="recipe-saved-grid">
+    {% for record in records %}
+    <li><a class="recipe-saved-card" href="?list={{ record.id }}#shopping-list" data-saved-list="{{ record.id }}"{% if active_list.id == record.id %} aria-current="true"{% endif %}>
+      <span class="recipe-saved-icon">{% icon "files" %}</span>
+      <span class="recipe-saved-content">
+        <small>{{ record.type }}</small><strong>{{ record.title }}</strong>
+        <span class="recipe-saved-counts"><span>共 {{ record.count }} 项</span><span data-saved-pending>{{ record.pending }} 项待买</span></span>
+      </span>
+      <span class="recipe-saved-arrow">{% icon "chevron-down" %}</span>
+    </a></li>
+    {% endfor %}
+  </ul>
+  {% else %}<div class="recipe-saved-empty">{% icon "files" %}<p>暂无清单。确认采购预览后，清单会保存在这里。</p></div>{% endif %}
+</section>
 {% if active_list %}
-<section class="panel recipe-day" id="shopping-list">
-  <h2>{{ active_list_title }}</h2>
+<section class="panel recipe-plan-section recipe-saved-detail" id="shopping-list">
+  <div class="recipe-purchase-heading">
+    <h2>{{ active_list_title }}</h2>
+    {% if lines %}
+    <form class="recipe-purchase-save" id="shopping-status-form" method="post" data-purchase-status>
+      {% csrf_token %}<input type="hidden" name="action" value="statuses"><input type="hidden" name="list" value="{{ active_list.id }}"><input type="hidden" name="base_version" value="{{ active_list.version }}">
+      <span data-purchase-feedback role="status" hidden>未保存的更改每分钟自动保存。</span>
+      <button class="primary" type="submit">更新状态</button>
+    </form>
+    {% endif %}
+  </div>
   {% if active_list.draft.incomplete %}<p class="notice">食材待核对：{{ active_list.draft.incomplete|join:"、" }}。</p>{% endif %}
-  <div class="recipe-inline"><a href="?list={{ active_list.id }}&amp;refresh=1">根据来源更新</a>
-    {% if copy_text %}<button type="button" data-copy-shopping>复制待买项</button><span data-copy-status role="status"></span>{% endif %}</div>
-  {% if copy_text %}<details><summary>待买项文本</summary><textarea data-shopping-text readonly rows="4">{{ copy_text }}</textarea></details>{% endif %}
-  <ul class="recipe-shopping-lines">
+  <ul class="recipe-purchase-rows">
   {% for row in lines %}
-    <li>
-      {% if row.seasoning %}<small class="recipe-seasoning-badge">佐料</small> {% endif %}<strong>{{ row.label }}</strong>{% if row.optional %}（可选）{% endif %}{% if row.sources %}<small> · {{ row.sources|join:"、" }}</small>{% endif %}
-      <form class="recipe-inline" method="post">
-        {% csrf_token %}<input type="hidden" name="list" value="{{ active_list.id }}"><input type="hidden" name="row" value="{{ row.id }}"><input type="hidden" name="base_version" value="{{ active_list.version }}">
-        <div class="recipe-inline-field"><label for="shopping-status-{{ row.id }}">状态</label><select id="shopping-status-{{ row.id }}" name="status" data-recipe-select>{% for key, label in statuses %}<option value="{{ key }}"{% if key == row.status %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
-        <button name="action" value="status">更新状态</button>
-      </form>
+    <li class="recipe-purchase-row" data-state="{{ row.status }}">
+      <div class="recipe-purchase-item">
+        <div><strong>{{ row.label }}</strong>{% if row.seasoning %} <small class="recipe-seasoning-badge">佐料</small>{% endif %}{% if row.optional %} <small>可选</small>{% endif %}</div>
+        {% if row.sources %}<small>{{ row.sources|join:"、" }}</small>{% endif %}
+      </div>
+      <div class="recipe-purchase-state">
+        <label class="recipe-purchase-state-label" for="shopping-status-{{ row.id }}">{{ row.name }}的采购状态</label>
+        <select id="shopping-status-{{ row.id }}" form="shopping-status-form" name="status-{{ row.id }}" data-recipe-select data-purchase-row="{{ row.id }}">{% for key, label in statuses %}<option value="{{ key }}"{% if key == row.status %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+      </div>
       {% if row.manual %}
-      <form class="recipe-inline" method="post">
-        {% csrf_token %}<input type="hidden" name="list" value="{{ active_list.id }}"><input type="hidden" name="row" value="{{ row.id }}"><input type="hidden" name="base_version" value="{{ active_list.version }}">
-        <label>手动项 <input name="name" value="{{ row.name }}" maxlength="240" required></label>
-        <button name="action" value="rename">改名</button><button name="action" value="remove" formnovalidate>移除</button>
-      </form>
+      <details class="recipe-purchase-edit"><summary>编辑手动项</summary>
+        <form class="recipe-inline" method="post">
+          {% csrf_token %}<input type="hidden" name="list" value="{{ active_list.id }}"><input type="hidden" name="row" value="{{ row.id }}"><input type="hidden" name="base_version" value="{{ active_list.version }}">
+          <label>手动项 <input name="name" value="{{ row.name }}" maxlength="240" required></label>
+          <button name="action" value="rename">改名</button><button name="action" value="remove" formnovalidate>移除</button>
+        </form>
+      </details>
       {% endif %}
     </li>
   {% empty %}<li>清单暂无采购项。</li>{% endfor %}
   </ul>
-  <form class="recipe-inline" method="post">
+  <form class="recipe-inline recipe-purchase-manual" method="post">
     {% csrf_token %}<input type="hidden" name="action" value="manual"><input type="hidden" name="list" value="{{ active_list.id }}"><input type="hidden" name="base_version" value="{{ active_list.version }}">
     <label>手动采购项 <input name="name" value="{{ manual_value }}" maxlength="240" required></label><button type="submit">添加</button>
   </form>
 </section>
 {% endif %}
-<section class="panel recipe-day">
-  <h2>已保存的清单</h2>
-  <ul>{% for record in records %}<li><a href="?list={{ record.id }}">{{ record.title }}</a></li>{% empty %}<li>暂无清单</li>{% endfor %}</ul>
-</section>
 </div>
 {% endblock %}

@@ -1,3 +1,4 @@
+import json
 from calendar import Calendar, monthrange
 from collections import defaultdict
 from datetime import timedelta
@@ -8,7 +9,7 @@ from django.contrib import messages
 from django.core import signing
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -20,10 +21,10 @@ from .content import Conflict, write
 from .desk import admin
 from .models import Record
 from .recipe_data import can_plan, recipe_for, uuid_string
-from .recipe_kitchen import (FIRST_DAY, LAST_DAY, MAX_MEAL_NUMBER, MEALS, STATUSES, active_meals,
+from .recipe_kitchen import (FIRST_DAY, LAST_DAY, MANUAL_SOURCE, MAX_MEAL_NUMBER, MEALS, PANTRY_CHOICES, STATUSES, active_meals,
                              clean_source, day, digest, display_line, listed_purchase_rows, manual_line, merge_lines,
-                             numbered_meals, portions, purchase_seasoning, shopping_key, shopping_lines, snapshot,
-                             validate_private)
+                             numbered_meals, pantry_snapshot, portions, purchase_name, purchase_seasoning,
+                             shopping_key, shopping_lines, snapshot, validate_private)
 from .recipe_views import front_workspace_allowed
 
 
@@ -141,11 +142,14 @@ def save_plan(post, *, published_only=False):
         source = record.draft["recipe"]["recipe_id"] if record else post.get("recipe")
         if not uuid_string(source):
             raise ValidationError("请选择一道菜谱。")
-        sources = Record.objects.filter(kind="recipes", deleted=False, pk=source)
-        found = (sources.filter(live__isnull=False) if published_only else sources).first()
-        if found is None:
-            raise ValidationError("来源菜谱已经删除或尚未同步。")
-        recipe = snapshot(found)
+        if source in PANTRY_CHOICES:
+            recipe = pantry_snapshot(source)
+        else:
+            sources = Record.objects.filter(kind="recipes", deleted=False, pk=source)
+            found = (sources.filter(live__isnull=False) if published_only else sources).first()
+            if found is None:
+                raise ValidationError("来源菜谱已经删除或尚未同步。")
+            recipe = snapshot(found)
     target = portions(post.get("target"), recipe)
     data = {"title": recipe["title"], "recipe": recipe, "target": target}
     slot = post.get("slot")
@@ -156,6 +160,19 @@ def save_plan(post, *, published_only=False):
     else:
         data.update(date=day(post.get("date")).isoformat(), meal=post.get("meal"))
     return private_save(record.pk if record else uuid4(), "recipe_plan", data, base)
+
+
+@transaction.atomic
+def add_plan_choices(post, *, published_only):
+    selected = dict.fromkeys(post.getlist("recipes"))
+    if not selected:
+        raise ValidationError("请至少勾选一道菜或一项佐料。")
+    values = post.copy()
+    values["action"] = "add"
+    for key in selected:
+        values["recipe"] = key
+        entry = save_plan(values, published_only=published_only)
+    return entry, len(selected)
 
 
 @never_cache
@@ -175,15 +192,23 @@ def plan(request, *, front=False):
                 slot = save_slot(submitted)
                 messages.success(request, "餐次已保存。" if not slot.deleted else "已移除餐次。")
                 return redirect(plan_url + "?mode=meals" + ("" if slot.deleted else f"&slot={slot.pk}"))
-            entry = save_plan(submitted, published_only=front)
-            messages.success(request, "餐单已保存。")
+            if action == "add-many":
+                entry, count = add_plan_choices(submitted, published_only=front)
+                messages.success(request, f"已加入 {count} 项。")
+            else:
+                entry = save_plan(submitted, published_only=front)
+                messages.success(request, "餐单已保存。")
             if "slot" in entry.draft:
                 return redirect(plan_url + "?mode=meals&slot=" + entry.draft["slot"])
             return redirect(plan_url + "?week=" + entry.draft["date"])
         except (Conflict, ValidationError) as exc:
             messages.error(request, " ".join(exc.messages) if isinstance(exc, ValidationError) else str(exc))
+            if action == "add-many" and not flex:
+                picked = optional_day(submitted.get("date"), picked)
     records = Record.objects.filter(kind="recipe_plan", deleted=False).order_by("updated", "pk")
     choices = list(recipes(published_only=front))
+    pantry = [{"id": key, "title": name, "pantry": True} for key, name in PANTRY_CHOICES.items()]
+    choices.extend(pantry)
     available = {record["id"]: record for record in choices}
     calendar, slots, active_slot = None, [], None
     if flex:
@@ -201,22 +226,21 @@ def plan(request, *, front=False):
         values = submitted if submitted.get("id") == str(record.pk) else {}
         item = available.get(source, {})
         entry = {"id": record.pk, "version": record.version, **data, "source_exists": source in available,
-                 "source_live": item.get("live"), "source": source, "cover": item.get("cover"),
+                 "source_live": item.get("live"), "source": source, "cover": item.get("cover"), "pantry": item.get("pantry"),
                  "input_date": values.get("date", data.get("date")), "input_meal": values.get("meal", data.get("meal")),
                  "input_target": values.get("target", data["target"]), "meal_label": MEALS.get(data.get("meal"))}
         entries.append(entry)
     agenda = [{"label": label, "entries": [entry for entry in entries if entry.get("meal") == key]}
               for key, label in MEALS.items()] if not flex else []
     selected = submitted.get("recipe", request.GET.get("recipe", ""))
+    selected_choices = submitted.getlist("recipes") if submitted.get("action") == "add-many" else [selected]
     return render(request, "desk/recipe_plan.html", {
         **workspace, "calendar": calendar, "meals": MEALS.items(), "picked": picked,
         "today": current, "flex": flex, "slots": slots, "active_slot": active_slot, "entries": entries,
         "agenda": agenda,
         "editing": submitted.get("id"),
-        "recipes": choices, "selected": selected, "selected_recipe": available.get(selected),
-        "selected_date": submitted.get("date") if submitted.get("action") == "add" else
-                         picked.isoformat(),
-        "selected_meal": submitted.get("meal", "dinner"), "selected_target": submitted.get("target"),
+        "recipes": choices, "selected": selected, "selected_choices": selected_choices,
+        "first_day": FIRST_DAY, "last_day": LAST_DAY, "selected_meal": submitted.get("meal", "dinner"),
     })
 
 
@@ -279,6 +303,49 @@ def confirm_list(post, *, published_only=False):
 
 
 @transaction.atomic
+def add_shopping_seasoning(post):
+    name = PANTRY_CHOICES.get(post.get("seasoning"))
+    if not name:
+        raise ValidationError("请选择一项常备佐料。")
+    key = post.get("list")
+    records = Record.objects.filter(kind="recipe_list")
+    if key:
+        record = records.filter(pk=key, deleted=False).first() if uuid_string(key) else None
+        if record is None:
+            raise ValidationError("所选清单已移除或不存在。")
+    else:
+        key = shopping_key(MANUAL_SOURCE)
+        record = records.filter(pk=key).first()
+    data = record.draft if record and not record.deleted else {
+        "title": "自选采购清单", "source": MANUAL_SOURCE, "include_optional": False, "lines": [],
+    }
+    visible = listed_purchase_rows(data["lines"], include_seasonings=data.get("include_seasonings", False))
+    if any(purchase_name(row["name"]) == purchase_name(name) for row in visible):
+        return record
+    data["lines"].append(manual_line(name))
+    return private_save(key, "recipe_list", data, record.version if record else 0)
+
+
+def update_statuses(post, record):
+    rows = {row["id"]: row for row in listed_purchase_rows(
+        record.draft["lines"], include_seasonings=record.draft.get("include_seasonings", False))}
+    try:
+        values = (json.loads(post["selections"]) if "selections" in post else
+                  {key.removeprefix("status-"): value for key, value in post.items() if key.startswith("status-")})
+    except (ValueError, RecursionError) as exc:
+        raise ValidationError("采购项状态无效。") from exc
+    if not isinstance(values, dict) or any(key not in rows or not isinstance(value, str) or value not in STATUSES
+                                           for key, value in values.items()):
+        raise ValidationError("采购项或状态已变化，请重新打开清单。")
+    changes = {key: value for key, value in values.items() if rows[key]["status"] != value}
+    if not changes:
+        return record
+    for key, value in changes.items():
+        rows[key]["status"] = value
+    return private_save(record.pk, record.kind, record.draft, expected(post.get("base_version")))
+
+
+@transaction.atomic
 def edit_list(post):
     key = post.get("list")
     if not uuid_string(key):
@@ -287,7 +354,9 @@ def edit_list(post):
     data = record.draft
     lines = data["lines"]
     action = post.get("action")
-    if action == "manual":
+    if action == "statuses":
+        return update_statuses(post, record)
+    elif action == "manual":
         lines.append(manual_line(post.get("name", "")))
     else:
         row = next((row for row in lines if row["id"] == post.get("row")), None)
@@ -312,21 +381,38 @@ def shopping(request, *, front=False):
     values = request.POST if request.method == "POST" else request.GET
     preview = None
     manual_value = ""
+    seasoning_key = values.get("seasoning")
     workspace = workbench_context(front)
     list_url = workspace["shopping_url"]
     if request.method == "POST":
         action = request.POST.get("action")
+        json_status = action == "statuses" and request.headers.get("Accept") == "application/json"
         try:
             if action == "preview":
                 preview = proposed_list(request.POST, published_only=front)
             else:
-                result = confirm_list(request.POST, published_only=front) if action == "confirm" else edit_list(request.POST)
+                if action == "confirm":
+                    result = confirm_list(request.POST, published_only=front)
+                elif action == "add-seasoning":
+                    result = add_shopping_seasoning(request.POST)
+                    messages.success(request, f"{PANTRY_CHOICES[seasoning_key]}已在采购清单中。")
+                else:
+                    result = edit_list(request.POST)
+                if json_status:
+                    rows = listed_purchase_rows(result.draft["lines"],
+                                                include_seasonings=result.draft.get("include_seasonings", False))
+                    return JsonResponse({"version": result.version, "statuses": {row["id"]: row["status"] for row in rows}})
+                if action == "statuses":
+                    messages.success(request, "采购状态已更新。")
                 return redirect(list_url + f"?list={result.pk}#shopping-list")
         except (Conflict, ValidationError, signing.BadSignature) as exc:
+            error = (" ".join(exc.messages) if isinstance(exc, ValidationError) else
+                     str(exc) if isinstance(exc, Conflict) else "预览已过期，请重新生成。")
+            if json_status:
+                return JsonResponse({"error": error}, status=409 if isinstance(exc, Conflict) else 400)
             record_key = request.POST.get("list") or record_key
             manual_value = request.POST.get("name", "")
-            messages.error(request, " ".join(exc.messages) if isinstance(exc, ValidationError) else
-                           str(exc) if isinstance(exc, Conflict) else "预览已过期，请重新生成。")
+            messages.error(request, error)
             if action == "confirm":
                 try:
                     latest = signing.loads(request.POST.get("ticket", ""), salt="recipe-shopping")
@@ -344,7 +430,7 @@ def shopping(request, *, front=False):
             except ValidationError as exc:
                 messages.error(request, " ".join(exc.messages))
     records = Record.objects.filter(kind="recipe_list", deleted=False).order_by("-updated", "id")
-    active = get_object_or_404(records, pk=record_key) if uuid_string(record_key) else None
+    active = records.filter(pk=record_key).first() if uuid_string(record_key) else None
     active_source = active.draft["source"] if active else {}
     if preview:
         slot_key = preview["source"].get("slot")
@@ -352,22 +438,28 @@ def shopping(request, *, front=False):
         slot_key = active_source.get("slot")
     else:
         slot_key = values.get("slot") or request.GET.get("slot")
-    if slot_key:
-        records = records.filter(draft__source__slot=slot_key) if uuid_string(slot_key) else records.none()
     current_titles = {str(slot["id"]): slot["title"] + " · 采购清单" for slot in numbered_meals()}
-    saved_lists = [{"id": record.pk, "title": current_titles.get(record.draft["source"].get("slot"), record.title)}
-                   for record in records]
-    lines = []
-    if active:
-        saved_rows = listed_purchase_rows(active.draft["lines"], include_seasonings=active.draft.get("include_seasonings", False))
-        lines = [{**display_line(row), "seasoning": purchase_seasoning(row)} for row in saved_rows]
+    saved_lists, lines = [], []
+    for record in records:
+        source = record.draft["source"]
+        if slot_key and source.get("slot") != slot_key:
+            continue
+        rows = listed_purchase_rows(record.draft["lines"], include_seasonings=record.draft.get("include_seasonings", False))
+        saved_lists.append({
+            "id": record.pk, "title": current_titles.get(source.get("slot"), record.title),
+            "type": "按餐" if "slot" in source else "按菜谱" if "recipe" in source else "自选" if "manual" in source else "按日期",
+            "count": len(rows), "pending": sum(row["status"] == "pending" for row in rows),
+        })
+        if active and record.pk == active.pk:
+            lines = [{**display_line(row), "seasoning": purchase_seasoning(row)} for row in rows]
     lines.sort(key=lambda row: (row["status"] != "pending", row["optional"]))
     context = {
         **workspace, "records": saved_lists, "active_list": active, "lines": lines, "preview": preview,
         "active_list_title": current_titles.get(active_source.get("slot"), active.title) if active else "",
         "meal_purchase": bool(slot_key), "meal_slot": slot_key if uuid_string(slot_key) else "",
         "statuses": STATUSES.items(), "manual_value": manual_value,
-        "copy_text": "\n".join(row["label"] for row in lines if row["status"] == "pending"),
+        "seasoning_id": seasoning_key, "seasoning_name": PANTRY_CHOICES.get(seasoning_key),
+        "manual_list_id": shopping_key(MANUAL_SOURCE),
     }
     if not slot_key:
         today = timezone.localdate()

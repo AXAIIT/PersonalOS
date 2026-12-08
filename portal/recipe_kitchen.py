@@ -25,6 +25,8 @@ SEASONING_NAMES = set(PANTRY_SEASONINGS) | {
     "料酒", "白胡椒", "白胡椒粉", "胡椒粉", "味精", "鸡精", "米醋", "陈醋", "白醋", "香醋",
 }
 COOKING_WATER = {"水", "清水", "温开水", "冷水", "开水", "温水", "凉白开", "沸水"}
+PANTRY_CHOICES = {str(uuid5(NAMESPACE, f"pantry:{name}")): name for name in PANTRY_SEASONINGS}
+MANUAL_SOURCE = {"manual": True}
 # Legacy ingredients can contain an entire line, such as “盐少许”.
 STAPLE_AMOUNT = re.compile(r"\s|[0-9½¼¾]|适量|少许|约|若干|[（(：:]")
 
@@ -60,6 +62,13 @@ def snapshot(record):
     return {"recipe_id": str(record.pk), "title": data["title"], "revision": digest(data),
             "servings": recipe["servings"], "serving_unit": recipe["serving_unit"],
             "ingredients": recipe["ingredients"], "menu_only": data.get("menu_only", False)}
+
+
+def pantry_snapshot(key):
+    name = PANTRY_CHOICES[key]
+    ingredients = [{"id": key, "name": name, "raw": "", "amount": "", "unit": "", "group": "佐料", "optional": False}]
+    return {"recipe_id": key, "title": name, "revision": digest(ingredients),
+            "servings": None, "serving_unit": "", "ingredients": ingredients}
 
 
 def portions(value, recipe):
@@ -220,7 +229,9 @@ def validate_private(kind, data, live):
     source = data.get("source")
     if not isinstance(source, dict):
         raise ValidationError("采购来源无效。")
-    if "slot" in source:
+    if set(source) == {"manual"} and source["manual"] is True:
+        pass
+    elif "slot" in source:
         if set(source) != {"slot"} or not uuid_string(source["slot"]):
             raise ValidationError("采购餐次无效。")
     elif "recipe" in source:

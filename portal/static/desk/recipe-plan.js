@@ -1,18 +1,27 @@
 for (const form of document.querySelectorAll("[data-recipe-pick]")) {
-  const choices = form.elements.recipe;
-  const cover = form.querySelector("[data-plan-cover]");
-  const portions = form.querySelector("[data-plan-portions]");
-  function update() {
-    const option = choices.selectedOptions[0];
-    const asset = option?.dataset.cover;
-    cover.hidden = !asset;
-    if (asset) cover.src = "/files/" + encodeURIComponent(asset) + "/";
-    else cover.removeAttribute("src");
-    portions.hidden = !option?.dataset.servings;
+  const search = form.querySelector("[data-pick-search]");
+  const filter = search.querySelector("input");
+  const empty = form.querySelector("[data-pick-empty]");
+  const choices = [...form.querySelectorAll("[data-pick-choice]")];
+  const count = form.querySelector("[data-pick-count]");
+  const submit = form.querySelector('button[type="submit"]');
+
+  function showCount() {
+    const selected = form.querySelectorAll('input[name="recipes"]:checked').length;
+    count.textContent = `已选 ${selected} 项`;
+    submit.disabled = selected === 0;
   }
-  choices.addEventListener("change", () => {
-    form.elements.target.value = "";
-    update();
+
+  filter.addEventListener("input", () => {
+    const words = filter.value.normalize("NFKC").toLowerCase().trim().split(/\s+/);
+    for (const choice of choices) {
+      const title = choice.dataset.pickChoice.normalize("NFKC").toLowerCase();
+      choice.hidden = !words.every(word => title.includes(word));
+    }
+    empty.hidden = choices.some(choice => !choice.hidden);
   });
-  update();
+  form.addEventListener("change", showCount);
+  search.hidden = false;
+  count.hidden = false;
+  showCount();
 }
