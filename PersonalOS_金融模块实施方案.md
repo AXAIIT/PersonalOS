@@ -4,7 +4,7 @@
 
 建设网页版的公开行情终端。金融模块设「市场」和「投资策略」两个子模块。市场把交易对目录与看盘合在一个页面，支持现货、合约、期权和 Alpha，保留币安与欧易官网入口。遇到地区限制或接口故障，页面显示数据源状态并提供原站入口。交易与个人账户操作在交易所原站完成。
 
-沿用 Django、Waitress、`/finance/`、模块启停和 PersonalOS 界面。「投资策略」首版仅提供空白页面。
+沿用 Django、Waitress、`/finance/`、模块启停和 PersonalOS 界面。「投资策略」首篇以七个指数的历史月线说明定投机制，提供可交互的历史回放、滚动比较和参数演示。
 
 方案制定时，现货公开价格、交易对信息和 K 线接口返回 HTTP 200，Chrome 收到 BTC/USDT 逐笔成交。现货主 API 域名及两个合约探测返回 HTTP 451，期权探测遇到 TLS 握手失败。各产品单独验收。[公开行情](https://developers.binance.com/en/docs/products/spot/faqs/market_data_only) · [币安 API 目录](https://developers.binance.com/en/docs/catalog)
 
@@ -15,7 +15,7 @@
 | 一 · 现货看盘 | 全量可交易现货、搜索、计价币筛选、自选、涨跌榜和成交额排行。详情包括最新价、24 小时涨跌及高低价、成交额、K 线、成交量、盘口和逐笔成交。 | 默认 BTC/USDT，初始自选 BTC/USDT、ETH/USDT、BNB/USDT。任意受支持交易对可以打开。切换交易对、周期、主题时数据对应，断线显示最近快照与更新时间。 |
 | 二 · 合约、期权与专业看盘 | U 本位和币本位永续与交割合约，标记价、指数价、资金费率、结算时间、未平仓量及多空统计。期权按标的和到期日展示行权价、看涨看跌报价、隐含波动率及可取得的 Greeks。扩充深度图、技术指标和价格提醒。 | 各市场分别验证目录、详情、刷新和断线。独立标注标记价、指数价和成交价。提醒仅在行情新鲜且页面运行时对同一次阈值跨越提示一次。受限市场显示说明和原站入口。 |
 | 三 · 其他公开市场 | Alpha 代币与交易对目录、币种资料和行情。后续按官方公开接口接入经过验证的其他产品。 | 核对数据来源、可用性和单位，逐产品记录真实数据验收结果。 |
-| 四 · 投资策略 | 提供独立导航和直达路由，首版保持空白。 | 可从金融页打开或通过链接直接访问，导航正确高亮。 |
+| 四 · 投资策略 | 提供独立导航和直达路由。首篇为《定投真的能穿越牛熊吗？》，附章节时间戳、历史快照和交互图表。 | 从金融页和直链打开文章，在桌面和手机切换指数、起始月、持有年数与结果口径。 |
 
 [合约行情](https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data) · [期权行情](https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-options/api/rest-api/market-data) · [股票行情](https://developers.binance.com/en/docs/catalog/advanced-trading-stocks-trading/api/rest-api/market-data)
 
@@ -41,4 +41,4 @@
 | 现货 | 上线市场搜索、自选、排序、K 线和成交量、盘口、逐笔成交、累计深度及页面内价格提醒。 |
 | Alpha | 接入代币和交易对目录、行情快照、K 线、盘口、聚合成交及币安提供的代币指标。 |
 | U 本位、币本位、期权 | 提供市场入口和官方 REST 读取路径。此前在本机验收环境收到 HTTP 451。页面显示访问状态并提供对应原站链接。 |
-| 投资策略 | 空白页面，可从金融导航进入。 |
+| 投资策略 | 可从金融导航进入。首篇提供定投成本演示、历史路径回放、五年到十五年滚动比较、新增投入占比和案例结果。 |

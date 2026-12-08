@@ -7,6 +7,10 @@
 {% if finance_page == 'market' %}
 <script defer src="{% static 'vendor/lightweight-charts/lightweight-charts.standalone.production.js' %}"></script>
 <script defer src="{% static 'portal/finance.js' %}"></script>
+{% elif finance_page == 'strategy' %}
+<link rel="stylesheet" href="{% static 'portal/strategy-dca.css' %}">
+<script defer src="{% static 'vendor/lightweight-charts/lightweight-charts.standalone.production.js' %}"></script>
+<script defer src="{% static 'portal/strategy-dca.js' %}"></script>
 {% endif %}
 {% endblock %}
 {% block content %}
@@ -104,6 +108,8 @@
     </div>
     </section>
     </div>
+  {% elif finance_page == 'strategy' %}
+    {% include "portal/strategy_dca.html" %}
   {% endif %}
 </section>
 {% endblock %}
