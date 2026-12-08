@@ -19,7 +19,7 @@
   </form>
   <section class="recipe-pantry" aria-labelledby="recipe-pantry-title">
     <h2 id="recipe-pantry-title">常备佐料</h2>
-    <ul>{% for ingredient in pantry_seasonings %}<li>{{ ingredient }}</li>{% endfor %}</ul>
+    <ul>{% for ingredient in pantry_seasonings %}<li><strong>{{ ingredient }}</strong><span>佐料</span></li>{% endfor %}</ul>
   </section>
   {% if items %}{% include "portal/recipe_batch.html" %}
   {% else %}<div class="empty-box"><p>{% if q or have or category or tag %}没有匹配的菜谱{% else %}暂无已发布的菜谱{% endif %}</p></div>{% endif %}

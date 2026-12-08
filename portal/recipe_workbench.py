@@ -22,7 +22,8 @@ from .models import Record
 from .recipe_data import can_plan, recipe_for, uuid_string
 from .recipe_kitchen import (FIRST_DAY, LAST_DAY, MAX_MEAL_NUMBER, MEALS, STATUSES, active_meals,
                              clean_source, day, digest, display_line, listed_purchase_rows, manual_line, merge_lines,
-                             numbered_meals, portions, shopping_key, shopping_lines, snapshot, validate_private)
+                             numbered_meals, portions, purchase_seasoning, shopping_key, shopping_lines, snapshot,
+                             validate_private)
 from .recipe_views import front_workspace_allowed
 
 
@@ -224,23 +225,31 @@ def proposed_list(values, *, published_only=False):
     key = shopping_key(source)
     current = Record.objects.filter(kind="recipe_list", pk=key).first()
     old = current.draft["lines"] if current and not current.deleted else []
-    generated = shopping_lines(entries)
+    generated = shopping_lines(entries, include_seasonings=True)
     incomplete = list(dict.fromkeys(recipe["title"] for _, recipe, _ in entries if recipe.get("menu_only")))
     if not generated and current is None:
         raise ValidationError("所选来源没有可采购的食材。" + (" 菜单条目的食材可以在菜谱页补充。" if incomplete else ""))
     version = current.version if current else 0
     ticket = signing.dumps({"source": source, "version": version, "digest": digest([entries, generated])},
                            salt="recipe-shopping")
-    old_by_key = {row["id"]: row for row in listed_purchase_rows(old) if not row.get("manual")}
+    include_seasonings = current.draft.get("include_seasonings", False) if current else False
+    old_by_key = {row["id"]: row for row in listed_purchase_rows(old, include_seasonings=include_seasonings)
+                  if not row.get("manual")}
     new_keys = {row["id"] for row in generated}
     rows = []
     for row in generated:
         prior = old_by_key.get(row["id"])
         changed = prior and any(prior[field] != row[field] for field in ("amount", "unit", "note"))
         rows.append({**display_line(row), "changed": changed, "new": prior is None})
-    return {"title": title, "source": source, "ticket": ticket, "rows": rows, "incomplete": incomplete,
-            "optional": any(row["optional"] for row in rows),
-            "removed": [display_line(row) for key, row in old_by_key.items() if key not in new_keys],
+    removed = [{**display_line(row), "seasoning": purchase_seasoning(row)}
+               for key, row in old_by_key.items() if key not in new_keys]
+    ingredients = [row for row in rows if not purchase_seasoning(row)]
+    return {"title": title, "source": source, "ticket": ticket, "rows": ingredients, "incomplete": incomplete,
+            "optional": any(row["optional"] for row in ingredients),
+            "seasonings": [row for row in rows if purchase_seasoning(row)],
+            "removed": [row for row in removed if not purchase_seasoning(row)],
+            "removed_seasonings": [row for row in removed if purchase_seasoning(row)],
+            "include_seasonings": include_seasonings,
             "include_optional": current.draft.get("include_optional", False) if current else False}
 
 
@@ -251,13 +260,16 @@ def confirm_list(post, *, published_only=False):
     key = shopping_key(source)
     current = Record.objects.filter(kind="recipe_list", pk=key).first()
     version = current.version if current else 0
-    generated = shopping_lines(entries)
+    generated = shopping_lines(entries, include_seasonings=True)
     if version != signed["version"] or digest([entries, generated]) != signed["digest"] or source != signed["source"]:
         raise Conflict("采购来源或清单已变化，请核对新的预览后确认。")
     include_optional = post.get("optional") == "on"
+    include_seasonings = post.get("seasonings") == "on"
     old = current.draft["lines"] if current and not current.deleted else []
-    lines = merge_lines(generated, old, include_optional)
+    lines = merge_lines(generated, old, include_optional, include_seasonings=include_seasonings)
     data = {"title": title, "source": source, "include_optional": include_optional, "lines": lines}
+    if include_seasonings:
+        data["include_seasonings"] = True
     incomplete = list(dict.fromkeys(recipe["title"] for _, recipe, _ in entries if recipe.get("menu_only")))
     if incomplete:
         data["incomplete"] = incomplete
@@ -345,7 +357,10 @@ def shopping(request, *, front=False):
     current_titles = {str(slot["id"]): slot["title"] + " · 采购清单" for slot in numbered_meals()}
     saved_lists = [{"id": record.pk, "title": current_titles.get(record.draft["source"].get("slot"), record.title)}
                    for record in records]
-    lines = [display_line(row) for row in listed_purchase_rows(active.draft["lines"])] if active else []
+    lines = []
+    if active:
+        saved_rows = listed_purchase_rows(active.draft["lines"], include_seasonings=active.draft.get("include_seasonings", False))
+        lines = [{**display_line(row), "seasoning": purchase_seasoning(row)} for row in saved_rows]
     lines.sort(key=lambda row: (row["status"] != "pending", row["optional"]))
     context = {
         **workspace, "records": saved_lists, "active_list": active, "lines": lines, "preview": preview,

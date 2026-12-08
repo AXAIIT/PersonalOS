@@ -245,7 +245,8 @@ class RecipeWorkflowTest(TestCase):
         tree = BeautifulSoup(page.content, "html.parser")
         self.assertEqual([tile["data-calendar-date"] for tile in tree.select("[data-range-edge]")], [today])
         pantry = BeautifulSoup(self.visitor.get("/recipes/").content, "html.parser").select(".recipe-pantry li")
-        self.assertEqual([item.get_text() for item in pantry], ["小葱", "蒜", "姜", "蚝油", "盐", "白糖", "花生油"])
+        self.assertEqual([item.strong.get_text() for item in pantry], ["小葱", "蒜", "姜", "蚝油", "盐", "白糖", "花生油"])
+        self.assertTrue(all(item.span.get_text() == "佐料" for item in pantry))
 
     def test_meal_purchase_omits_calendar_and_automatic_seasoning(self):
         plan_url = "/admin/recipes/plan/?mode=meals"
@@ -280,6 +281,24 @@ class RecipeWorkflowTest(TestCase):
         self.assertNotContains(response, 'type="date"')
         saved.refresh_from_db()
         self.assertEqual(saved.draft["source"], source)
+        self.assertEqual({row["name"] for row in saved.draft["lines"]}, {"鸡蛋", "番茄", "盐"})
+
+        preview = self.client.get(shopping_url, source).context["preview"]
+        self.assertFalse(preview["include_seasonings"])
+        self.assertEqual({row["name"] for row in preview["seasonings"]}, {"小葱", "耗油", "盐少许", "米酒"})
+        response = self.client.post(shopping_url, {"action": "confirm", "ticket": preview["ticket"],
+                                                  "seasonings": "on"}, follow=True)
+        self.assertNotContains(response, 'type="date"')
+        saved.refresh_from_db()
+        self.assertTrue(saved.draft["include_seasonings"])
+        self.assertEqual({row["name"] for row in response.context["lines"]},
+                         {"鸡蛋", "番茄", "盐", "小葱", "耗油", "盐少许", "米酒"})
+        refresh = self.client.get(shopping_url, {"list": saved.pk, "refresh": "1"})
+        self.assertTrue(refresh.context["preview"]["include_seasonings"])
+        self.assertContains(refresh, 'name="seasonings" checked')
+        self.client.post(shopping_url, {"action": "confirm", "ticket": refresh.context["preview"]["ticket"]})
+        saved.refresh_from_db()
+        self.assertFalse(saved.draft.get("include_seasonings"))
         self.assertEqual({row["name"] for row in saved.draft["lines"]}, {"鸡蛋", "番茄", "盐"})
 
     def test_legacy_meal_order_at_limit_keeps_existing_id(self):

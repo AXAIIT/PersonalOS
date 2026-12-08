@@ -71,6 +71,11 @@
 .recipe-day h2 { margin-top: 0; }
 .recipe-shopping-lines { padding-inline-start: 1.3rem; }
 .recipe-shopping-lines li { padding-block: .4rem; overflow-wrap: anywhere; }
+.recipe-purchase-options { margin-bottom: .3rem; }
+.recipe-purchase-preview-form > button { margin-top: .5rem; }
+.recipe-seasoning-badge { padding: .08rem .35rem; border-radius: .3rem; background: var(--recipe-tint); color: var(--recipe-ink); }
+.recipe-purchase-preview-form:not(:has(input[name="seasonings"]:checked)) .recipe-preview-seasoning,
+.recipe-purchase-preview-form:has(input[name="seasonings"]:checked) .recipe-preview-without-seasoning { display: none; }
 .recipe-inline { display: flex; flex-wrap: wrap; align-items: end; gap: .55rem; }
 .recipe-inline > label:has(input:not([type=checkbox])) { display: grid; gap: .3rem; }
 .recipe-inline select, .recipe-inline input { max-width: 100%; }

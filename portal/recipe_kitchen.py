@@ -19,15 +19,14 @@ STATUSES = {"pending": "待买", "bought": "已买", "home": "家里已有"}
 FIRST_DAY, LAST_DAY = date(1900, 1, 1), date(2100, 12, 31)
 MAX_MEAL_NUMBER = 9999
 SEASONING_GROUPS = {"调味", "调味料", "调味品", "调料", "佐料", "蘸料", "香料"}
-KITCHEN_STAPLES = set(PANTRY_SEASONINGS) | {
+SEASONING_NAMES = set(PANTRY_SEASONINGS) | {
     "葱", "葱花", "葱段", "香葱", "大蒜", "蒜头", "蒜瓣", "蒜末", "蒜泥", "生姜", "姜片", "姜丝", "姜末",
     "耗油", "食盐", "白砂糖", "砂糖", "生抽", "老抽", "酱油", "香油", "芝麻油", "食用油", "植物油",
     "料酒", "白胡椒", "白胡椒粉", "胡椒粉", "味精", "鸡精", "米醋", "陈醋", "白醋", "香醋",
-    "水", "清水", "温开水", "冷水", "开水", "温水", "凉白开", "沸水",
 }
+COOKING_WATER = {"水", "清水", "温开水", "冷水", "开水", "温水", "凉白开", "沸水"}
 # Legacy ingredients can contain an entire line, such as “盐少许”.
-STAPLE_LINE = re.compile(r"^(?:" + "|".join(sorted(KITCHEN_STAPLES, key=lambda name: (-len(name), name)))
-                         + r")(?:\s|[0-9½¼¾]|适量|少许|约|若干|[（(：:])")
+STAPLE_AMOUNT = re.compile(r"\s|[0-9½¼¾]|适量|少许|约|若干|[（(：:]")
 
 
 def day(value):
@@ -113,31 +112,41 @@ def shopping_key(source):
     return uuid5(NAMESPACE, f"shopping:{digest(source)}")
 
 
-def is_kitchen_staple(name, group=""):
-    name = food_key(name)
-    return (normalized(group) in SEASONING_GROUPS or name in KITCHEN_STAPLES
-            or STAPLE_LINE.match(name) is not None)
+def purchase_name(name):
+    return food_key(STAPLE_AMOUNT.split(normalized(name), maxsplit=1)[0])
 
 
-def listed_purchase_rows(rows):
-    return [row for row in rows if row.get("manual") or not is_kitchen_staple(row["name"])]
+def purchase_seasoning(row):
+    return bool(row.get("seasoning") or purchase_name(row["name"]) in SEASONING_NAMES)
 
 
-def shopping_lines(entries):
+def listed_purchase_rows(rows, *, include_seasonings=False):
+    return [row for row in rows if row.get("manual") or (
+        purchase_name(row["name"]) not in COOKING_WATER and (include_seasonings or not purchase_seasoning(row)))]
+
+
+def shopping_lines(entries, *, include_seasonings=False):
     rows = {}
     for entry, recipe, target in entries:
         for ingredient in scaled_rows(recipe, target):
             name = ingredient["name"] or ingredient["raw"]
-            if is_kitchen_staple(name, ingredient.get("group", "")):
+            purchase_label = purchase_name(name)
+            named_seasoning = purchase_label in SEASONING_NAMES
+            seasoning = named_seasoning or normalized(ingredient.get("group", "")) in SEASONING_GROUPS
+            if purchase_label in COOKING_WATER or (seasoning and not include_seasonings):
                 continue
             unit, factor = UNITS.get(ingredient["unit"], ("", 1))
             amount = ingredient["scaled"]
             identity = ([food_key(name), unit, ingredient["optional"]] if amount else
                         [entry, ingredient["id"], ingredient["optional"]])
+            if seasoning and not named_seasoning:
+                identity.insert(0, "seasoning")
             key = str(uuid5(NAMESPACE, f"shopping-line:{digest(identity)}"))
             row = rows.setdefault(key, {"id": key, "name": name, "amount": "", "unit": unit,
                                        "note": ingredient["raw"] if ingredient["name"] else "",
                                        "sources": [], "optional": ingredient["optional"], "status": "pending"})
+            if seasoning:
+                row["seasoning"] = True
             if amount:
                 row["amount"] = str(Fraction(row["amount"] or 0) + amount * factor)
             if recipe["title"] not in row["sources"]:
@@ -145,11 +154,13 @@ def shopping_lines(entries):
     return list(rows.values())
 
 
-def merge_lines(generated, old, include_optional):
+def merge_lines(generated, old, include_optional, *, include_seasonings=False):
     previous = {row["id"]: row for row in old}
     result = []
     for row in generated:
-        if row["optional"] and not include_optional:
+        if row.get("seasoning") and not include_seasonings:
+            continue
+        if not row.get("seasoning") and row["optional"] and not include_optional:
             continue
         prior = previous.get(row["id"])
         if prior and all(prior[key] == row[key] for key in ("amount", "unit", "note")):
@@ -217,6 +228,8 @@ def validate_private(kind, data, live):
             raise ValidationError("单道菜的采购来源无效。")
     else:
         range_days(source.get("start"), source.get("end"))
+    if type(data.get("include_seasonings", False)) is not bool:
+        raise ValidationError("采购佐料设置无效。")
     lines = data.get("lines")
     if not isinstance(lines, list) or len(lines) > 3000:
         raise ValidationError("采购清单最多 3000 项。")
@@ -231,7 +244,8 @@ def validate_private(kind, data, live):
         for field, limit in (("amount", 100), ("note", 500)):
             if not isinstance(row.get(field), str) or len(row[field]) > limit:
                 raise ValidationError("采购项用量或说明无效。")
-        if type(row.get("optional")) is not bool or not isinstance(row.get("sources"), list) or any(
+        if (type(row.get("seasoning", False)) is not bool or type(row.get("optional")) is not bool
+                or not isinstance(row.get("sources"), list)) or any(
                 not isinstance(name, str) or len(name) > 240 for name in row["sources"]):
             raise ValidationError("采购项来源无效。")
         if row["amount"]:
