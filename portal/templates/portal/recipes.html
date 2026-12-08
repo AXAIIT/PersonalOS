@@ -13,10 +13,9 @@
     <label><span>我有这些食材<wbr><span class="recipe-filter-note">（用逗号或顿号分隔）</span></span><input name="have" value="{{ have }}" list="available-foods" placeholder="番茄、鸡蛋"></label>
     <datalist id="available-foods">{% for food in foods %}<option value="{{ food }}">{% endfor %}</datalist>
     {% for facet in filter_groups %}{% include "ui/filter_facet.html" with prefix="recipe" %}{% endfor %}
-    <label><span>最长用时（分钟）</span><input type="number" min="1" max="9999" name="max_time" value="{{ maximum|default:'' }}"></label>
-    <div class="recipe-filter-actions"><button class="button primary" type="submit">搜索</button>{% if q or have or category or tag or maximum %}<a class="clear-link" href="{{ module.url }}">清除筛选</a>{% endif %}</div>
+    <div class="recipe-filter-actions"><button class="button primary" type="submit">搜索</button>{% if q or have or category or tag %}<a class="clear-link" href="{{ module.url }}">清除筛选</a>{% endif %}</div>
   </form>
   {% if items %}{% include "portal/recipe_batch.html" %}
-  {% else %}<div class="empty-box"><p>{% if q or have or category or tag or maximum %}没有匹配的菜谱{% else %}暂无已发布的菜谱{% endif %}</p></div>{% endif %}
+  {% else %}<div class="empty-box"><p>{% if q or have or category or tag %}没有匹配的菜谱{% else %}暂无已发布的菜谱{% endif %}</p></div>{% endif %}
 </div>
 {% endblock %}

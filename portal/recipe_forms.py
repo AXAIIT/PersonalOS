@@ -17,7 +17,8 @@ class RecipeForm(EditorForm):
     cook = forms.IntegerField(label="烹饪（分钟）", min_value=1, max_value=9999, required=False)
     total = forms.IntegerField(label="总用时（分钟）", min_value=1, max_value=9999, required=False)
     time_note = forms.CharField(label="用时说明", max_length=300, required=False)
-    cover = forms.ChoiceField(label="封面", choices=(), required=False)
+    cover = forms.ChoiceField(label="封面", choices=(), required=False,
+                             widget=forms.Select(attrs={"data-recipe-select": ""}))
     source_url = forms.URLField(label="原文网址", assume_scheme="https", max_length=2000, required=False)
     source_name = forms.CharField(label="来源或作者", max_length=160, required=False)
     canonical_url = forms.CharField(max_length=2000, required=False, widget=forms.HiddenInput)
@@ -32,6 +33,7 @@ class RecipeForm(EditorForm):
         self.fields["title"].label = "菜名"
         self.fields["summary"].label = "简介"
         self.fields["cover"].choices = images
+        self.fields["files"].widget.attrs["data-recipe-select"] = ""
         self.order_fields(("title", "summary", "category", "tags", "servings", "serving_unit",
                            "serving_text", "prep", "cook", "total", "time_note", "cover",
                            "source_url", "source_name", "imported", "public_use", "files", "body"))
@@ -67,7 +69,8 @@ class IngredientForm(forms.Form):
     raw = forms.CharField(label="原文或备注", max_length=500, required=False, strip=False)
     name = forms.CharField(label="食材名称", max_length=100, required=False)
     amount = forms.CharField(label="数量", max_length=32, required=False, help_text="例如 1/2")
-    unit = forms.ChoiceField(label="单位", required=False, choices=[("", "—"), *((k, k) for k in UNITS)])
+    unit = forms.ChoiceField(label="单位", required=False, choices=[("", "—"), *((k, k) for k in UNITS)],
+                            widget=forms.Select(attrs={"data-recipe-select": ""}))
     group = forms.CharField(label="分组", required=False, max_length=80)
     optional = forms.BooleanField(label="可选", required=False)
 
@@ -76,7 +79,8 @@ class StepForm(forms.Form):
     id = forms.CharField(widget=forms.HiddenInput, required=False)
     text = forms.CharField(label="做法", max_length=4000, widget=forms.Textarea(attrs={"rows": 2}), strip=False)
     seconds = forms.IntegerField(label="建议计时（秒）", min_value=1, max_value=86400, required=False)
-    image = forms.ChoiceField(label="步骤图片", choices=(), required=False)
+    image = forms.ChoiceField(label="步骤图片", choices=(), required=False,
+                             widget=forms.Select(attrs={"data-recipe-select": ""}))
 
     def __init__(self, *args, images, **kwargs):
         super().__init__(*args, **kwargs)

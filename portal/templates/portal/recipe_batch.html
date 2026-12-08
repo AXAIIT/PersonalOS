@@ -1,14 +1,17 @@
+{% load ui_icons %}
 <div data-feed>
   {% if previous_url %}<a class="continuous-previous" href="{{ previous_url }}" rel="prev">浏览上一批</a>{% endif %}
-  <ul class="entry-list" data-feed-items>
+  <ul class="recipe-grid" data-feed-items>
     {% for item in items %}
-    <li id="entry-{{ item.id }}"><a class="entry-row recipe-card" href="{{ item.url }}">
-      {% if item.cover %}<img src="{{ item.cover }}" alt="" loading="lazy">{% endif %}
-      <span class="entry-copy">
-        {% if item.category %}<span class="entry-category">{{ item.category }}</span>{% endif %}
+    <li id="entry-{{ item.id }}"><a class="recipe-card" href="{{ item.url }}">
+      <span class="recipe-card-media">{% if item.cover %}<img src="{{ item.cover }}" alt="" loading="lazy">{% else %}{% module_icon 'recipes' %}{% endif %}</span>
+      <span class="recipe-card-copy">
         <strong>{{ item.title }}</strong>
+        {% if item.category or item.tag_list %}<span class="recipe-card-meta">
+          {% if item.category %}<span class="entry-category">{{ item.category }}</span>{% endif %}
+          {% for label in item.tag_list|slice:':2' %}<span>{{ label }}</span>{% endfor %}
+        </span>{% endif %}
         {% if item.summary %}<span class="entry-summary">{{ item.summary }}</span>{% endif %}
-        {% if item.tags or item.total %}<span class="entry-tags">{{ item.tags }}{% if item.total %} · {{ item.total }} 分钟{% endif %}</span>{% endif %}
         {% if item.match %}<span class="recipe-match">{% if item.match.unresolved %}食材待核对{% elif not item.match.missing %}食材齐全{% endif %}{% if item.match.missing %}还缺 {{ item.match.missing|join:"、" }}{% endif %}</span>{% endif %}
       </span>
     </a></li>

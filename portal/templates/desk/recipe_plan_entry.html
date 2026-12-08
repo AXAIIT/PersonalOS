@@ -19,10 +19,10 @@
       {% csrf_token %}<input type="hidden" name="id" value="{{ entry.id }}"><input type="hidden" name="base_version" value="{{ entry.version }}">
       {% if flex %}
         <input type="hidden" name="mode" value="meals">
-        <label>移动到 <select name="slot">{% for slot in slots %}<option value="{{ slot.id }}"{% if slot.id|stringformat:"s" == entry.slot %} selected{% endif %}>{{ slot.title }}</option>{% endfor %}</select></label>
+        <div class="recipe-inline-field"><label for="plan-slot-{{ entry.id }}">移动到</label><select id="plan-slot-{{ entry.id }}" name="slot" data-recipe-select>{% for slot in slots %}<option value="{{ slot.id }}"{% if slot.id|stringformat:"s" == entry.slot %} selected{% endif %}>{{ slot.title }}</option>{% endfor %}</select></div>
       {% else %}
         <label>日期 <input name="date" type="date" value="{{ entry.input_date }}" required></label>
-        <label>餐次 <select name="meal">{% for key, label in meals %}<option value="{{ key }}"{% if key == entry.input_meal %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <div class="recipe-inline-field"><label for="plan-meal-{{ entry.id }}">餐次</label><select id="plan-meal-{{ entry.id }}" name="meal" data-recipe-select>{% for key, label in meals %}<option value="{{ key }}"{% if key == entry.input_meal %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
       {% endif %}
       {% if entry.recipe.servings %}<label>份量（{{ entry.recipe.serving_unit }}） <input type="number" name="target" min="1" max="99" value="{{ entry.input_target|default_if_none:'' }}"></label>{% endif %}
       <div class="actions">

@@ -12,7 +12,8 @@ from . import public
 from .desk import admin
 from .feeds import collection_batch
 from .models import Record
-from .recipe_data import SPLIT, food_key, integer, match_recipe, normalized, recipe_for, scaled_rows, uuid_string
+from .recipe_data import (SPLIT, food_key, integer, match_recipe, normalized, recipe_for,
+                          recipe_search_rank, recipe_search_words, scaled_rows, uuid_string)
 from .recipe_import import canonical_url, import_url
 
 
@@ -24,9 +25,9 @@ def file_url(key):
 def listing(request):
     module = public.get_module("recipes")
     q = request.GET.get("q", "")[:240].strip()
+    words = recipe_search_words(q)
     category = request.GET.get("category", "")[:100].strip()
     tag = normalized(request.GET.get("tag", "")[:100])
-    maximum = integer(request.GET.get("max_time"), 9999)
     have = request.GET.get("have", "")[:800].strip()
     available = {food_key(term) for term in SPLIT.split(have) if term.strip()}
     items, categories, tags, foods = [], set(), {}, set()
@@ -40,16 +41,16 @@ def listing(request):
         tags.update(item_tags)
         names = {row["name"] for row in recipe["ingredients"] if row["name"]}
         foods.update(names)
-        fields = [item["title"], item.get("summary", ""), item_category, *item_tags, *names,
-                  *(food_key(name) for name in names), *(row["raw"] for row in recipe["ingredients"])]
-        if q and not all(any(term in normalized(field) or food_key(term) in normalized(field)
-                             for field in fields) for term in normalized(q).split()):
-            continue
         if (category and category != item_category) or (tag and tag not in item_tags):
             continue
-        if maximum and (recipe["total"] is None or recipe["total"] > maximum):
-            continue
-        item.update(total=recipe["total"], cover=file_url(recipe["cover"]))
+        if words:
+            fields = [item.get("summary", ""), item_category, *item_tags, *names,
+                      *(row["raw"] for row in recipe["ingredients"])]
+            rank = recipe_search_rank(words, item["title"], fields)
+            if rank is None:
+                continue
+            item["search_rank"] = rank
+        item.update(total=recipe["total"], cover=file_url(recipe["cover"]), tag_list=list(item_tags.values()))
         if available:
             item["match"] = match_recipe(recipe, available)
             if rec.live.get("menu_only"):
@@ -57,7 +58,9 @@ def listing(request):
         items.append(item)
     if available:
         items.sort(key=lambda item: (item["match"]["rank"], len(item["match"]["missing"]),
-                                     item["total"] or 10000))
+                                     item.get("search_rank", 0), item["total"] or 10000))
+    elif words:
+        items.sort(key=lambda item: item["search_rank"])
     page = collection_batch(request, items, 24)
     template = "portal/recipe_batch.html" if request.GET.get("batch") == "1" else "portal/recipes.html"
     filter_groups = [
@@ -68,7 +71,7 @@ def listing(request):
     ]
     return render(request, template, {**page, "module": module, "q": q, "category": category,
                   "tag": tag, "filter_groups": filter_groups,
-                  "foods": sorted(foods), "have": have, "maximum": maximum, "active": "recipes",
+                  "foods": sorted(foods), "have": have, "active": "recipes",
                   "items": page["page"].object_list})
 
 
@@ -87,6 +90,7 @@ def presentation(request, rec, data, *, preview=False):
     return {"recipe": recipe, "ingredients": ingredients, "target": target, "cooking": cooking,
             "cook_url": cook_url, "details_url": details_url, "cover_url": file_url(recipe["cover"]),
             "menu_only": data.get("menu_only", False),
+            "tag_list": [tag.strip() for tag in SPLIT.split(data.get("tags", "")) if tag.strip()],
             "steps": [{**row, "url": file_url(row["image"])} for row in recipe["steps"]],
             "cook_key": f"{rec.id}:{snapshot}:{target}", "recipe_id": rec.id}
 

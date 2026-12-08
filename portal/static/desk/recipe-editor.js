@@ -35,7 +35,7 @@
 
     function inputs(row) {
       return [...row.querySelectorAll("input, select, textarea")].filter(
-        field => !field.name.match(/-(ORDER|DELETE|id)$/)
+        field => field.name && !field.name.match(/-(ORDER|DELETE|id)$/)
       );
     }
 
@@ -85,7 +85,10 @@
           if (!row) return;
           for (const [key, value] of Object.entries(fields)) {
             const input = row.querySelector(`[name$="-${key}"]`);
-            if (input) input.value = value;
+            if (input) {
+              input.value = value;
+              if (input.matches("select")) input.dispatchEvent(new Event("change", {bubbles: true}));
+            }
           }
         });
       },
@@ -132,7 +135,10 @@
         button.addEventListener("click", () => {
           for (const [key, value] of Object.entries(result)) {
             const field = form.elements[key];
-            if (field && !field.value && value !== null) field.value = value;
+            if (field && !field.value && value !== null) {
+              field.value = value;
+              if (field.matches("select")) field.dispatchEvent(new Event("change", {bubbles: true}));
+            }
           }
           form.elements.imported.checked = true;
           form.elements.public_use.checked = false;

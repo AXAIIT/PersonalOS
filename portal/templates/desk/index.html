@@ -1,10 +1,11 @@
 {% extends "desk/base.html" %}
 {% load ui_icons %}
 {% block title %}内容管理{% endblock %}
+{% block page_assets %}{% if kind == 'recipes' %}{% include "desk/recipe_assets.html" %}{% endif %}{% endblock %}
 {% block content_nav %}aria-current="page"{% endblock %}
 {% block content %}
-<div class="page-heading"><h1>内容管理</h1>
-  {% if rows or q or kind %}
+<div class="page-heading"><h1>{% if kind == 'recipes' %}菜谱管理{% else %}内容管理{% endif %}</h1>
+  {% if kind != 'recipes' %}{% if rows or q or kind %}
   <details class="new-menu"><summary class="button primary">{% icon "plus" "create-plus" %}新建内容</summary>
     <ul class="menu-options">
       {% for item in kinds %}
@@ -15,12 +16,16 @@
       {% endfor %}
     </ul>
   </details>
-  {% endif %}
+  {% endif %}{% endif %}
 </div>
+{% if kind == 'recipes' %}{% include "desk/recipe_nav.html" %}{% endif %}
 {% if rows or q or kind %}
 <form class="filters" method="get">
   <label class="grow">搜索内容<input name="q" type="search" value="{{ q }}" placeholder="标题或关键词"></label>
-  <label>内容类型<select name="kind"><option value="">全部类型</option>{% for item in kinds %}<option value="{{ item.key }}"{% if item.key == kind %} selected{% endif %}>{{ item.title }}</option>{% endfor %}</select></label>
+  {% if kind == 'recipes' %}<div class="recipe-inline-field"><label for="desk-content-kind">内容类型</label>
+  {% else %}<label for="desk-content-kind">内容类型{% endif %}
+  <select id="desk-content-kind" name="kind"{% if kind == 'recipes' %} data-recipe-select{% endif %}><option value="">全部类型</option>{% for item in kinds %}<option value="{{ item.key }}"{% if item.key == kind %} selected{% endif %}>{{ item.title }}</option>{% endfor %}</select>
+  {% if kind == 'recipes' %}</div>{% else %}</label>{% endif %}
   <button type="submit">筛选</button>{% if q or kind %}<a class="subtle" href="{% url 'desk-index' %}">清除</a>{% endif %}
 </form>
 {% endif %}

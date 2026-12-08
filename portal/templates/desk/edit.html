@@ -3,11 +3,11 @@
 {% block title %}{% if kind == 'papers' %}{% if record %}编辑论文{% else %}新建论文{% endif %}{% elif kind == 'recipes' %}{% if record %}编辑菜谱{% else %}新建菜谱{% endif %}{% elif record %}编辑内容{% else %}新建内容{% endif %}{% endblock %}
 {% block page_assets %}
 {% if kind == 'papers' %}<link rel="stylesheet" href="{% static 'desk/paper-editor.css' %}"><script defer src="{% static 'desk/paper-editor.js' %}"></script>{% endif %}
-{% if kind == 'recipes' %}<link rel="stylesheet" href="{% static 'desk/recipes.css' %}"><script defer src="{% static 'desk/recipe-editor.js' %}"></script>{% endif %}
+{% if kind == 'recipes' %}{% include "desk/recipe_assets.html" %}<script defer src="{% static 'desk/recipe-editor.js' %}"></script>{% endif %}
 {% endblock %}
 {% block content_nav %}aria-current="page"{% endblock %}
 {% block content %}
-<a class="back" href="/admin/">返回内容管理</a>
+{% if kind != 'recipes' %}<a class="back" href="/admin/">返回内容管理</a>{% endif %}
 <div class="page-heading"><h1>{% if kind == 'papers' %}{% if record %}编辑论文{% else %}新建论文{% endif %}{% elif kind == 'recipes' %}{% if record %}编辑菜谱{% else %}新建菜谱{% endif %}{% elif record %}编辑内容{% else %}新建内容{% endif %}</h1>
   {% if record %}<span class="pill{% if not record.live %} muted{% endif %}">{% if record.deleted %}已删除{% elif record.live %}已有公开版本{% else %}仅草稿{% endif %}</span>{% endif %}
 </div>
@@ -24,7 +24,7 @@
   {% else %}
   {% for field in form.visible_fields %}{% include "desk/editor_field.html" %}{% endfor %}
   {% endif %}
-  <div class="actions"><button class="primary" type="submit">保存草稿</button><a href="/admin/">返回列表</a></div>
+  <div class="actions"><button class="primary" type="submit">保存草稿</button><a href="{% url 'desk-index' %}{% if kind == 'recipes' %}?kind=recipes{% endif %}">返回列表</a></div>
 </form>
 <aside class="edit-aside">
   {% if record %}

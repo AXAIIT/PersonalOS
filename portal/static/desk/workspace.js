@@ -163,7 +163,11 @@
 
     ui.querySelector(".insert-button")?.addEventListener("click", () => {
       const chosen = picker?.selectedOptions[0];
-      if (!chosen || !assetIdPattern.test(chosen.value)) { picker?.focus(); return; }
+      if (!chosen || !assetIdPattern.test(chosen.value)) {
+        const button = picker?.closest(".recipe-select")?.querySelector(".facet-trigger");
+        (button || picker)?.focus();
+        return;
+      }
       const assetId = chosen.value;
       const fileSelector = input.form?.querySelector("select[name='files']");
       if (fileSelector) {

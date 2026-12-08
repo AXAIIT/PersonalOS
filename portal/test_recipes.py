@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
 from uuid import uuid4
 
+from bs4 import BeautifulSoup
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import Client, TestCase, override_settings
@@ -57,6 +58,7 @@ class RecipeWorkflowTest(TestCase):
         self.assertContains(page, 'name="tag" disabled')
         self.assertContains(page, "我有这些食材")
         self.assertContains(page, "（用逗号或顿号分隔）")
+        self.assertNotContains(page, 'name="max_time"')
         self.assertContains(page, "暂无已发布的菜谱")
 
     def test_editor_search_servings_and_legacy(self):
@@ -67,14 +69,30 @@ class RecipeWorkflowTest(TestCase):
         record = self.draft()
         self.assertEqual(self.visitor.get(f"/recipes/{record.id}/").status_code, 404)
         self.publish(record)
-        result = self.visitor.get("/recipes/", {"have": "西红柿、鸡蛋", "max_time": 15})
+        result = self.visitor.get("/recipes/", {"q": "番茄", "have": "西红柿、鸡蛋"})
         self.assertContains(result, "食材齐全")
         self.assertNotContains(result, "旧版菜谱")
         detail = self.visitor.get(f"/recipes/{record.id}/?servings=4&mode=cook")
-        self.assertContains(detail, "鸡蛋 4 个")
+        ingredients = BeautifulSoup(detail.content, "html.parser").select(".recipe-ingredients li")
+        self.assertIn("鸡蛋 4 个", [row.get_text(" ", strip=True) for row in ingredients])
         self.assertContains(detail, "data-timer=\"30\"")
         self.assertEqual([row["text"] for row in detail.context["steps"]], ["切番茄", "炒蛋"])
         self.assertEqual(recipe_for(record.live)["servings"], 2)
+
+    def test_catalogue_fuzzy_title_ranking_and_metadata_filters(self):
+        entries = [("芹菜炒牛肉", "肉菜", "牛肉、快炒"), ("青瓜炒牛肉", "肉菜", "牛肉、黄瓜"),
+                   ("清炒生菜", "素菜", "青菜")]
+        for title, category, tags in entries:
+            data = {"title": title, "category": category, "tags": tags}
+            write(uuid4(), "recipes", data, data, False, 0, "publish")
+        for query, first in [("芹菜牛肉", "芹菜炒牛肉"), ("芹菜抄牛肉", "芹菜炒牛肉"),
+                             ("牛肉，芹菜", "芹菜炒牛肉"), ("黄瓜炒牛肉", "青瓜炒牛肉")]:
+            with self.subTest(query=query):
+                page = self.visitor.get("/recipes/", {"q": query})
+                self.assertEqual(page.context["items"][0]["title"], first)
+                self.assertNotContains(page, "清炒生菜")
+        page = self.visitor.get("/recipes/", {"category": "肉菜", "tag": "黄瓜", "max_time": 1})
+        self.assertEqual([item["title"] for item in page.context["items"]], ["青瓜炒牛肉"])
 
     def test_private_week_snapshot_and_repeatable_generation(self):
         record = self.draft()

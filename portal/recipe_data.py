@@ -20,6 +20,9 @@ UNITS = {
 UNIT_ALIASES = {"g": "克", "kg": "千克", "ml": "毫升", "l": "升", "公斤": "千克"}
 ALIASES = {"西红柿": "番茄", "土豆": "马铃薯", "洋芋": "马铃薯", "玉米棒": "玉米",
            "包菜": "卷心菜", "圆白菜": "卷心菜", "香葱": "小葱", "鸡子": "鸡蛋"}
+SEARCH_ALIASES = {**ALIASES, "青瓜": "黄瓜", "蕃茄": "番茄"}
+SEARCH_ALIAS = re.compile("|".join(sorted(SEARCH_ALIASES, key=len, reverse=True)))
+SEARCH_WORD = re.compile(r"[^\W_]+")
 SPLIT = re.compile(r"[,，、;；\n]+")
 QUANTITY = re.compile(r"[0-9]{1,8}(?:\.[0-9]{1,6}|/[0-9]{1,8})?")
 VULGAR = str.maketrans({"½": "1/2", "¼": "1/4", "¾": "3/4", "⅓": "1/3", "⅔": "2/3"})
@@ -32,6 +35,35 @@ def normalized(value):
 def food_key(value):
     value = normalized(value)
     return ALIASES.get(value, value)
+
+
+def recipe_search_words(value):
+    value = SEARCH_ALIAS.sub(lambda match: SEARCH_ALIASES[match[0]], normalized(value))
+    return SEARCH_WORD.findall(value)
+
+
+def recipe_search_rank(words, title, fields):
+    title = "".join(recipe_search_words(title))
+    if "".join(words) == title:
+        return 0
+    metadata = ["".join(recipe_search_words(field)) for field in fields]
+    ranks = []
+    for word in words:
+        remaining = iter(title)
+        if word in title:
+            ranks.append(1)
+        elif any(word in value for value in metadata):
+            ranks.append(2)
+        elif all(char in remaining for char in word):
+            ranks.append(3)
+        elif len(word) >= 4 and any(
+            sum(left != right for left, right in zip(word, title[start:start + len(word)])) == 1
+            for start in range(len(title) - len(word) + 1)
+        ):
+            ranks.append(4)
+        else:
+            return None
+    return max(ranks)
 
 
 def unit_key(value):

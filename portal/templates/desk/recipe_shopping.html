@@ -1,7 +1,7 @@
 {% extends "desk/base.html" %}
 {% load static %}
 {% block title %}采购清单{% endblock %}
-{% block page_assets %}<link rel="stylesheet" href="{% static 'desk/recipes.css' %}"><script defer src="{% static 'desk/recipe-shopping.js' %}"></script>{% endblock %}
+{% block page_assets %}{% include "desk/recipe_assets.html" %}<script defer src="{% static 'desk/recipe-shopping.js' %}"></script>{% endblock %}
 {% block content %}
 <div class="page-heading"><h1>采购清单</h1></div>
 {% include "desk/recipe_nav.html" %}
@@ -16,7 +16,7 @@
   {% if recipes %}
   <form class="recipe-inline" method="post">
     {% csrf_token %}<input type="hidden" name="action" value="preview">
-    <label>单道菜 <select name="recipe" required><option value="">请选择</option>{% for item in recipes %}<option value="{{ item.id }}">{{ item.title }}{% if not item.live %}（私用）{% endif %}</option>{% endfor %}</select></label>
+    <div class="recipe-inline-field"><label for="shopping-recipe">单道菜</label><select id="shopping-recipe" name="recipe" data-recipe-select required><option value="">请选择菜品</option>{% for item in recipes %}<option value="{{ item.id }}" data-cover="{{ item.cover }}">{{ item.title }}{% if not item.live %}（私用）{% endif %}</option>{% endfor %}</select></div>
     <label>份量 <input type="number" name="servings" min="1" max="99" placeholder="基准份量"></label>
     <button type="submit">预览单道菜</button>
   </form>
@@ -50,7 +50,7 @@
       <strong>{{ row.label }}</strong>{% if row.optional %}（可选）{% endif %}{% if row.sources %}<small> · {{ row.sources|join:"、" }}</small>{% endif %}
       <form class="recipe-inline" method="post">
         {% csrf_token %}<input type="hidden" name="list" value="{{ active_list.id }}"><input type="hidden" name="row" value="{{ row.id }}"><input type="hidden" name="base_version" value="{{ active_list.version }}">
-        <label>状态 <select name="status">{% for key, label in statuses %}<option value="{{ key }}"{% if key == row.status %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <div class="recipe-inline-field"><label for="shopping-status-{{ row.id }}">状态</label><select id="shopping-status-{{ row.id }}" name="status" data-recipe-select>{% for key, label in statuses %}<option value="{{ key }}"{% if key == row.status %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
         <button name="action" value="status">更新状态</button>
       </form>
       {% if row.manual %}

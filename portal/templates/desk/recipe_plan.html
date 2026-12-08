@@ -1,7 +1,7 @@
 {% extends "desk/base.html" %}
 {% load static ui_icons %}
 {% block title %}餐单{% endblock %}
-{% block page_assets %}<link rel="stylesheet" href="{% static 'desk/recipes.css' %}"><script defer src="{% static 'desk/recipe-plan.js' %}"></script>{% endblock %}
+{% block page_assets %}{% include "desk/recipe_assets.html" %}<script defer src="{% static 'desk/recipe-plan.js' %}"></script>{% endblock %}
 {% block content %}
 <div class="recipe-planner">
   <div class="page-heading"><h1>餐单</h1></div>
@@ -70,13 +70,13 @@
           <input type="hidden" name="date" value="{{ selected_date }}">
           {% endif %}
           <label for="plan-recipe">菜名</label>
-          <select id="plan-recipe" name="recipe" required>
+          <select id="plan-recipe" name="recipe" data-recipe-select required>
             <option value="">请选择菜品</option>
             {% for item in recipes %}<option value="{{ item.id }}" data-cover="{{ item.cover }}" data-servings="{{ item.servings|default_if_none:'' }}"{% if item.id == selected %} selected{% endif %}>{{ item.title }}{% if not item.live %}（私用）{% endif %}</option>{% endfor %}
           </select>
           {% if not flex %}
           <label for="plan-meal">餐次</label>
-          <select id="plan-meal" name="meal">{% for key, label in meals %}<option value="{{ key }}"{% if key == selected_meal %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+          <select id="plan-meal" name="meal" data-recipe-select>{% for key, label in meals %}<option value="{{ key }}"{% if key == selected_meal %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
           {% endif %}
           <label data-plan-portions>份量 <input name="target" type="number" min="1" max="99" value="{{ selected_target|default_if_none:'' }}" placeholder="基准份量"></label>
           <img data-plan-cover class="recipe-plan-cover" alt="所选菜品封面"{% if selected_recipe.cover %} src="/files/{{ selected_recipe.cover }}/"{% else %} hidden{% endif %}>

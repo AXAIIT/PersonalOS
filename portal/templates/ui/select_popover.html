@@ -1,0 +1,8 @@
+{% load ui_icons %}
+<button type="button" class="facet-trigger" aria-expanded="false" hidden>
+  <span></span>{% icon "chevron-down" %}
+</button>
+<div class="facet-popover" role="group" hidden>
+  <input type="search" class="facet-search" placeholder="搜索选项…" hidden>
+  <div class="facet-options"></div><p class="facet-empty" hidden>没有匹配的选项</p>
+</div>
