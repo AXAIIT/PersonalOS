@@ -23,48 +23,49 @@
     <a href="{% url 'finance-strategy' %}"{% if finance_page == 'strategy' %} aria-current="page"{% endif %}>投资策略</a>
   </nav>
   {% if finance_page == 'market' %}
-    <div class="finance-source-bar"><p>数据来源 <strong>币安{{ market_title }}</strong></p><p role="status" data-status>正在读取行情…</p></div>
+    <div class="finance-market-bar">
+      <nav class="finance-markets" aria-label="市场类别">
+        {% for key, title in markets %}<a href="{% url 'finance' %}?market={{ key }}"{% if key == market %} aria-current="page"{% endif %}>{{ title }}</a>{% endfor %}
+      </nav>
+      <div class="finance-source-bar"><strong>币安{{ market_title }}</strong><p role="status" data-status>正在读取行情…</p></div>
+    </div>
     <noscript><p>站内行情需启用 JavaScript。</p></noscript>
-    <nav class="finance-markets" aria-label="市场类别">
-      {% for key, title in markets %}<a class="button primary" href="{% url 'finance' %}?market={{ key }}"{% if key == market %} aria-current="page"{% endif %}>{{ title }}</a>{% endfor %}
-    </nav>
     <div class="finance-workspace">
-    <section class="finance-market-list" aria-labelledby="finance-market-title">
-    <h2 id="finance-market-title">交易对</h2>
+    <section class="finance-market-list finance-panel" aria-labelledby="finance-market-title">
+    <header class="finance-card-head">
+      <h2 id="finance-market-title">交易对</h2>
+      <label class="finance-only-favorites"><input data-only-favorites type="checkbox"> 仅自选</label>
+    </header>
     <div class="finance-controls">
       <label class="search-field">{% icon "search" %}<span class="sr-only">搜索交易对</span><input data-search type="search" placeholder="搜索交易对" autocomplete="off"></label>
       <label>计价币 <select data-quote><option value="">全部</option></select></label>
       <label>排序 <select data-sort><option value="value">24h 成交额</option><option value="gain">涨幅</option><option value="loss">跌幅</option><option value="symbol">名称</option></select></label>
-      <label><input data-only-favorites type="checkbox"> 仅自选</label>
     </div>
+    <template data-bookmark-icon>{% icon "bookmark" %}</template>
     <div class="finance-table-scroll" role="region" aria-label="交易对列表" tabindex="0"><table class="finance-table">
-      <thead><tr><th scope="col">自选</th><th scope="col">交易对</th><th scope="col">最新价</th><th scope="col">24h 涨跌</th><th scope="col">24h 成交额</th></tr></thead>
+      <colgroup><col class="finance-col-favorite"><col class="finance-col-pair"><col class="finance-col-price"><col class="finance-col-change"><col class="finance-col-volume"></colgroup>
+      <thead><tr><th scope="col"><span class="sr-only">自选</span></th><th scope="col">交易对</th><th scope="col">最新价</th><th scope="col" title="24 小时涨跌" aria-label="24 小时涨跌">涨跌</th><th scope="col" title="24 小时成交额" aria-label="24 小时成交额">成交额</th></tr></thead>
       <tbody data-markets></tbody>
     </table></div>
     <div class="finance-pagination"><button class="button primary" data-prev disabled>上一页</button><span data-page></span><button class="button primary" data-next disabled>下一页</button></div>
     </section>
-    <section class="finance-watch" aria-labelledby="finance-pair-title">
-    <div class="finance-detail-controls">
-      <h2 id="finance-pair-title" tabindex="-1">{{ symbol|default:"看盘" }}</h2>
-      <button type="button" class="button primary" data-favorite aria-pressed="false" hidden>{% icon "bookmark" %}<span>自选</span></button>
-    </div>
-    <p class="finance-watch-status" data-watch-status role="status">{% if symbol %}正在读取 {{ symbol }} 行情…{% else %}选择交易对查看行情。{% endif %}</p>
-    <p class="finance-watch-status" data-market-fallback hidden><a href="{{ official_market }}" target="_blank" rel="noopener noreferrer">在币安查看{{ market_title }} {% icon "external-link" %}</a></p>
-    <div data-watch-body hidden>
-    <dl class="finance-stats">
+    <section class="finance-summary finance-panel" aria-labelledby="finance-pair-title">
+      <div class="finance-pair">
+        <h2 id="finance-pair-title" tabindex="-1">{{ symbol|default:"看盘" }}</h2>
+        <button type="button" class="button finance-favorite" data-favorite aria-pressed="false" hidden>{% icon "bookmark" %}<span>自选</span></button>
+      </div>
+    <dl class="finance-stats finance-stats-primary" data-watch-stats hidden>
       <div><dt>最新价</dt><dd data-stat="price">—</dd></div><div><dt>24h 涨跌</dt><dd data-stat="change">—</dd></div>
       <div><dt>24h 最高</dt><dd data-stat="high">—</dd></div><div><dt>24h 最低</dt><dd data-stat="low">—</dd></div>
       <div><dt>24h 成交额</dt><dd data-stat="value">—</dd></div>
     </dl>
-    <dl class="finance-stats" data-extra hidden></dl>
-    {% if market == 'alpha' %}<p class="finance-panel-state">Alpha 使用币安公开快照和聚合成交记录。</p>{% endif %}
-    {% if market == 'spot' %}
-    <form class="finance-detail-controls finance-alert" data-alert-form>
-      <label>价格提醒 <input type="number" min="0" step="any" data-threshold placeholder="目标价格"></label>
-      <button class="button primary">设置</button><button class="button primary" type="button" data-clear-alert>清除</button>
-      <p role="status" data-alert-message>页面打开时检测价格跨越。</p>
-    </form>
-    {% endif %}
+      <div class="finance-watch-message">
+        <p class="finance-watch-status" data-watch-status role="status">{% if symbol %}正在读取 {{ symbol }} 行情…{% else %}选择交易对查看行情。{% endif %}</p>
+        <p class="finance-watch-status" data-market-fallback hidden><a href="{{ official_market }}" target="_blank" rel="noopener noreferrer">在币安查看{{ market_title }} {% icon "external-link" %}</a></p>
+      </div>
+    <dl class="finance-stats finance-stats-extra" data-extra hidden></dl>
+    </section>
+    <section class="finance-watch" aria-labelledby="finance-pair-title" data-watch-body hidden>
     <div class="finance-panel-switch" aria-label="看盘视图">
       <button class="button primary" data-panel-target="chart" aria-pressed="true" aria-controls="finance-chart-panel">图表</button>
       <button class="button primary" data-panel-target="depth" aria-pressed="false" aria-controls="finance-depth-panel">盘口</button>
@@ -72,21 +73,34 @@
     </div>
     <div class="finance-detail-grid" data-visible-panel="chart">
       <article class="finance-panel finance-chart-panel" id="finance-chart-panel" data-panel="chart">
-        <header><h3>K 线</h3><label><input type="checkbox" data-average> MA20</label><label>周期 <select data-interval>{% for period in intervals %}<option{% if period == '15m' %} selected{% endif %}>{{ period }}</option>{% endfor %}</select></label></header>
+        <header class="finance-card-head">
+          <h3>K 线</h3>
+          <div class="finance-chart-controls"><label><input type="checkbox" data-average> MA20</label><label><span class="sr-only">K 线周期</span><select data-interval>{% for period in intervals %}<option{% if period == '15m' %} selected{% endif %}>{{ period }}</option>{% endfor %}</select></label></div>
+        </header>
         <p class="finance-panel-state" data-state="candles"></p>
         <div data-chart class="finance-chart" aria-label="价格 K 线与成交量"></div>
-        <p class="finance-attribution">图表绘制 <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener noreferrer">TradingView Lightweight Charts（开源）</a></p>
+        <div class="finance-chart-footer">
+        {% if market == 'spot' %}
+          <details class="finance-alert-controls"><summary>价格提醒</summary>
+            <form class="finance-alert" data-alert-form>
+              <label><span class="sr-only">目标价格</span><input type="number" min="0" step="any" data-threshold placeholder="目标价格"></label>
+              <button class="button primary">设置</button><button class="button primary" type="button" data-clear-alert>清除</button>
+              <p role="status" data-alert-message>页面打开时检测价格跨越。</p>
+            </form>
+          </details>
+        {% endif %}
+          <p class="finance-attribution"><a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener noreferrer">图表绘制 · Lightweight Charts</a></p>
+        </div>
       </article>
       <div class="finance-detail-side">
-        <article class="finance-panel" id="finance-depth-panel" data-panel="depth"><header><h3>盘口</h3></header><p class="finance-panel-state" data-state="depth"></p>
+        <article class="finance-panel" id="finance-depth-panel" data-panel="depth"><header class="finance-card-head"><h3>盘口</h3></header><p class="finance-panel-state" data-state="depth"></p>
           <div class="finance-scroll"><table class="finance-table finance-compact"><thead><tr><th>方向</th><th>价格</th><th>数量</th></tr></thead><tbody data-depth></tbody></table></div>
           <details class="finance-depth-plot"><summary>累计深度</summary><p data-depth-info></p><canvas data-depth-chart aria-label="当前买卖档位的累计数量"></canvas></details>
         </article>
-        <article class="finance-panel" id="finance-trades-panel" data-panel="trades"><header><h3>{% if market == 'alpha' %}聚合成交{% else %}逐笔成交{% endif %}</h3></header><p class="finance-panel-state" data-state="trades"></p>
+        <article class="finance-panel" id="finance-trades-panel" data-panel="trades"><header class="finance-card-head"><h3>{% if market == 'alpha' %}聚合成交{% else %}逐笔成交{% endif %}</h3></header><p class="finance-panel-state" data-state="trades"></p>
           <div class="finance-scroll"><table class="finance-table finance-compact"><thead><tr><th>时间</th><th>价格</th><th>数量</th></tr></thead><tbody data-trades></tbody></table></div>
         </article>
       </div>
-    </div>
     </div>
     </section>
     </div>
