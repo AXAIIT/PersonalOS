@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 from datetime import date
 from fractions import Fraction
 from uuid import uuid4, uuid5
@@ -9,14 +10,24 @@ from uuid import uuid4, uuid5
 from django.core.exceptions import ValidationError
 
 from .models import Record
-from .recipe_data import (NAMESPACE, UNITS, can_plan, food_key, format_quantity, integer,
-                          recipe_for, scaled_rows, uuid_string, validate_rows)
+from .recipe_data import (NAMESPACE, PANTRY_SEASONINGS, UNITS, can_plan, food_key, format_quantity,
+                          integer, normalized, recipe_for, scaled_rows, uuid_string, validate_rows)
 
 
 MEALS = {"breakfast": "早餐", "lunch": "午餐", "dinner": "晚餐", "snack": "加餐"}
 STATUSES = {"pending": "待买", "bought": "已买", "home": "家里已有"}
 FIRST_DAY, LAST_DAY = date(1900, 1, 1), date(2100, 12, 31)
 MAX_MEAL_NUMBER = 9999
+SEASONING_GROUPS = {"调味", "调味料", "调味品", "调料", "佐料", "蘸料", "香料"}
+KITCHEN_STAPLES = set(PANTRY_SEASONINGS) | {
+    "葱", "葱花", "葱段", "香葱", "大蒜", "蒜头", "蒜瓣", "蒜末", "蒜泥", "生姜", "姜片", "姜丝", "姜末",
+    "耗油", "食盐", "白砂糖", "砂糖", "生抽", "老抽", "酱油", "香油", "芝麻油", "食用油", "植物油",
+    "料酒", "白胡椒", "白胡椒粉", "胡椒粉", "味精", "鸡精", "米醋", "陈醋", "白醋", "香醋",
+    "水", "清水", "温开水", "冷水", "开水", "温水", "凉白开", "沸水",
+}
+# Legacy ingredients can contain an entire line, such as “盐少许”.
+STAPLE_LINE = re.compile(r"^(?:" + "|".join(sorted(KITCHEN_STAPLES, key=lambda name: (-len(name), name)))
+                         + r")(?:\s|[0-9½¼¾]|适量|少许|约|若干|[（(：:])")
 
 
 def day(value):
@@ -102,11 +113,23 @@ def shopping_key(source):
     return uuid5(NAMESPACE, f"shopping:{digest(source)}")
 
 
+def is_kitchen_staple(name, group=""):
+    name = food_key(name)
+    return (normalized(group) in SEASONING_GROUPS or name in KITCHEN_STAPLES
+            or STAPLE_LINE.match(name) is not None)
+
+
+def listed_purchase_rows(rows):
+    return [row for row in rows if row.get("manual") or not is_kitchen_staple(row["name"])]
+
+
 def shopping_lines(entries):
     rows = {}
     for entry, recipe, target in entries:
         for ingredient in scaled_rows(recipe, target):
             name = ingredient["name"] or ingredient["raw"]
+            if is_kitchen_staple(name, ingredient.get("group", "")):
+                continue
             unit, factor = UNITS.get(ingredient["unit"], ("", 1))
             amount = ingredient["scaled"]
             identity = ([food_key(name), unit, ingredient["optional"]] if amount else

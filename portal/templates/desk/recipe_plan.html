@@ -2,7 +2,7 @@
 {% load static ui_icons %}
 {% block title %}餐单{% endblock %}
 {% block page_assets %}{% include "ui/recipe_select_assets.html" %}<script defer src="{% static 'desk/recipe-plan.js' %}"></script>{% endblock %}
-{% block crumbs %}<a href="{% url 'recipes' %}">菜谱</a><span aria-hidden="true">/</span><span aria-current="page">餐单</span>{% endblock %}
+{% block crumbs %}<a href="{% url 'recipes' %}">菜谱</a><span aria-hidden="true">/</span><span class="crumb-current" aria-current="page">餐单</span>{% endblock %}
 {% block content %}
 <div class="recipe-planner theme-recipes{% if front_workspace %} recipe-front-workbench{% endif %}">
   <header class="page-heading">{% if front_workspace %}<span class="heading-icon">{% icon 'layout-grid' %}</span>{% endif %}<h1>餐单</h1></header>
@@ -54,7 +54,7 @@
         </form>
         {% endif %}
       {% endif %}
-      {% if not flex %}<a class="button small recipe-week-shopping" href="{{ shopping_url }}?start={{ start|date:'Y-m-d' }}&amp;end={{ end|date:'Y-m-d' }}#shopping-preview">生成所在周采购清单</a>{% endif %}
+      {% if not flex %}<a class="button small recipe-day-shopping" href="{{ shopping_url }}?start={{ picked|date:'Y-m-d' }}&amp;end={{ picked|date:'Y-m-d' }}#shopping-preview">生成当天采购清单</a>{% endif %}
     </section>
     {% if not flex or active_slot %}
     <section class="panel recipe-plan-section">

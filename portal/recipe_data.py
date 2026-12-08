@@ -19,7 +19,8 @@ UNITS = {
 }
 UNIT_ALIASES = {"g": "克", "kg": "千克", "ml": "毫升", "l": "升", "公斤": "千克"}
 ALIASES = {"西红柿": "番茄", "土豆": "马铃薯", "洋芋": "马铃薯", "玉米棒": "玉米",
-           "包菜": "卷心菜", "圆白菜": "卷心菜", "香葱": "小葱", "鸡子": "鸡蛋"}
+           "包菜": "卷心菜", "圆白菜": "卷心菜", "香葱": "小葱", "鸡子": "鸡蛋", "耗油": "蚝油"}
+PANTRY_SEASONINGS = ("小葱", "蒜", "姜", "蚝油", "盐", "白糖", "花生油")
 SEARCH_ALIASES = {**ALIASES, "青瓜": "黄瓜", "蕃茄": "番茄"}
 SEARCH_ALIAS = re.compile("|".join(sorted(SEARCH_ALIASES, key=len, reverse=True)))
 SEARCH_WORD = re.compile(r"[^\W_]+")

@@ -17,6 +17,10 @@
     {% for facet in filter_groups %}{% include "ui/filter_facet.html" with prefix="recipe" %}{% endfor %}
     <div class="recipe-filter-actions"><button class="button primary" type="submit">搜索</button>{% if q or have or category or tag %}<a class="clear-link" href="{{ module.url }}">清除筛选</a>{% endif %}</div>
   </form>
+  <section class="recipe-pantry" aria-labelledby="recipe-pantry-title">
+    <h2 id="recipe-pantry-title">常备佐料</h2>
+    <ul>{% for ingredient in pantry_seasonings %}<li>{{ ingredient }}</li>{% endfor %}</ul>
+  </section>
   {% if items %}{% include "portal/recipe_batch.html" %}
   {% else %}<div class="empty-box"><p>{% if q or have or category or tag %}没有匹配的菜谱{% else %}暂无已发布的菜谱{% endif %}</p></div>{% endif %}
 </div>

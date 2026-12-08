@@ -21,7 +21,7 @@ from .desk import admin
 from .models import Record
 from .recipe_data import can_plan, recipe_for, uuid_string
 from .recipe_kitchen import (FIRST_DAY, LAST_DAY, MAX_MEAL_NUMBER, MEALS, STATUSES, active_meals,
-                             clean_source, day, digest, display_line, manual_line, merge_lines,
+                             clean_source, day, digest, display_line, listed_purchase_rows, manual_line, merge_lines,
                              numbered_meals, portions, shopping_key, shopping_lines, snapshot, validate_private)
 from .recipe_views import front_workspace_allowed
 
@@ -54,11 +54,6 @@ def optional_day(value, fallback=None):
         return day(value)
     except ValidationError:
         return fallback
-
-
-def week_bounds(picked):
-    monday = picked - timedelta(days=picked.weekday())
-    return max(monday, FIRST_DAY), min(monday + timedelta(days=6), LAST_DAY)
 
 
 def month_calendar(picked, today, records):
@@ -169,7 +164,6 @@ def plan(request, *, front=False):
     current = timezone.localdate()
     submitted = request.POST if request.method == "POST" else {}
     picked = optional_day(request.GET.get("week"), current)
-    monday, sunday = week_bounds(picked)
     flex = request.GET.get("mode") == "meals" or submitted.get("mode") == "meals"
     workspace = workbench_context(front)
     plan_url = workspace["plan_url"]
@@ -214,7 +208,7 @@ def plan(request, *, front=False):
               for key, label in MEALS.items()] if not flex else []
     selected = submitted.get("recipe", request.GET.get("recipe", ""))
     return render(request, "desk/recipe_plan.html", {
-        **workspace, "calendar": calendar, "meals": MEALS.items(), "start": monday, "end": sunday, "picked": picked,
+        **workspace, "calendar": calendar, "meals": MEALS.items(), "picked": picked,
         "today": current, "flex": flex, "slots": slots, "active_slot": active_slot, "entries": entries,
         "agenda": agenda,
         "editing": submitted.get("id"),
@@ -235,15 +229,16 @@ def proposed_list(values, *, published_only=False):
     if not generated and current is None:
         raise ValidationError("所选来源没有可采购的食材。" + (" 菜单条目的食材可以在菜谱页补充。" if incomplete else ""))
     version = current.version if current else 0
-    ticket = signing.dumps({"source": source, "version": version, "digest": digest(entries)}, salt="recipe-shopping")
-    old_by_key = {row["id"]: row for row in old if not row.get("manual")}
+    ticket = signing.dumps({"source": source, "version": version, "digest": digest([entries, generated])},
+                           salt="recipe-shopping")
+    old_by_key = {row["id"]: row for row in listed_purchase_rows(old) if not row.get("manual")}
     new_keys = {row["id"] for row in generated}
     rows = []
     for row in generated:
         prior = old_by_key.get(row["id"])
         changed = prior and any(prior[field] != row[field] for field in ("amount", "unit", "note"))
         rows.append({**display_line(row), "changed": changed, "new": prior is None})
-    return {"title": title, "ticket": ticket, "rows": rows, "incomplete": incomplete,
+    return {"title": title, "source": source, "ticket": ticket, "rows": rows, "incomplete": incomplete,
             "optional": any(row["optional"] for row in rows),
             "removed": [display_line(row) for key, row in old_by_key.items() if key not in new_keys],
             "include_optional": current.draft.get("include_optional", False) if current else False}
@@ -256,11 +251,12 @@ def confirm_list(post, *, published_only=False):
     key = shopping_key(source)
     current = Record.objects.filter(kind="recipe_list", pk=key).first()
     version = current.version if current else 0
-    if version != signed["version"] or digest(entries) != signed["digest"] or source != signed["source"]:
+    generated = shopping_lines(entries)
+    if version != signed["version"] or digest([entries, generated]) != signed["digest"] or source != signed["source"]:
         raise Conflict("采购来源或清单已变化，请核对新的预览后确认。")
     include_optional = post.get("optional") == "on"
     old = current.draft["lines"] if current and not current.deleted else []
-    lines = merge_lines(shopping_lines(entries), old, include_optional)
+    lines = merge_lines(generated, old, include_optional)
     data = {"title": title, "source": source, "include_optional": include_optional, "lines": lines}
     incomplete = list(dict.fromkeys(recipe["title"] for _, recipe, _ in entries if recipe.get("menu_only")))
     if incomplete:
@@ -322,7 +318,8 @@ def shopping(request, *, front=False):
             if action == "confirm":
                 try:
                     latest = signing.loads(request.POST.get("ticket", ""), salt="recipe-shopping")
-                    preview = proposed_list(latest["source"], published_only=front)
+                    values = latest["source"]
+                    preview = proposed_list(values, published_only=front)
                 except (ValidationError, signing.BadSignature):
                     pass
     else:
@@ -336,25 +333,36 @@ def shopping(request, *, front=False):
                 messages.error(request, " ".join(exc.messages))
     records = Record.objects.filter(kind="recipe_list", deleted=False).order_by("-updated", "id")
     active = get_object_or_404(records, pk=record_key) if uuid_string(record_key) else None
+    active_source = active.draft["source"] if active else {}
+    if preview:
+        slot_key = preview["source"].get("slot")
+    elif active:
+        slot_key = active_source.get("slot")
+    else:
+        slot_key = values.get("slot") or request.GET.get("slot")
+    if slot_key:
+        records = records.filter(draft__source__slot=slot_key) if uuid_string(slot_key) else records.none()
     current_titles = {str(slot["id"]): slot["title"] + " · 采购清单" for slot in numbered_meals()}
     saved_lists = [{"id": record.pk, "title": current_titles.get(record.draft["source"].get("slot"), record.title)}
                    for record in records]
-    lines = [display_line(row) for row in active.draft["lines"]] if active else []
+    lines = [display_line(row) for row in listed_purchase_rows(active.draft["lines"])] if active else []
     lines.sort(key=lambda row: (row["status"] != "pending", row["optional"]))
-    today = timezone.localdate()
-    week_start, week_end = week_bounds(today)
-    selected_range = values
-    if active and "start" not in values and "end" not in values:
-        selected_range = active.draft["source"]
-    range_start = optional_day(selected_range.get("start")) if "start" in selected_range else week_start
-    range_end = optional_day(selected_range.get("end")) if "end" in selected_range else week_end
-    focus = optional_day(request.GET.get("month"), range_start or range_end or today)
-    return render(request, "desk/recipe_shopping.html", {
+    context = {
         **workspace, "records": saved_lists, "active_list": active, "lines": lines, "preview": preview,
-        "active_list_title": current_titles.get(active.draft["source"].get("slot"), active.title) if active else "",
-        "recipes": list(recipes(published_only=front)), "statuses": STATUSES.items(), "manual_value": manual_value,
-        "start": range_start, "end": range_end, "today": today, "week_start": week_start, "week_end": week_end,
-        "first_day": FIRST_DAY, "last_day": LAST_DAY,
-        "calendar": month_calendar(focus, today, Record.objects.filter(kind="recipe_plan", deleted=False)),
+        "active_list_title": current_titles.get(active_source.get("slot"), active.title) if active else "",
+        "meal_purchase": bool(slot_key), "meal_slot": slot_key if uuid_string(slot_key) else "",
+        "statuses": STATUSES.items(), "manual_value": manual_value,
         "copy_text": "\n".join(row["label"] for row in lines if row["status"] == "pending"),
-    })
+    }
+    if not slot_key:
+        today = timezone.localdate()
+        selected_range = values if "start" in values or "end" in values else active_source
+        range_start = optional_day(selected_range.get("start")) if "start" in selected_range else today
+        range_end = optional_day(selected_range.get("end")) if "end" in selected_range else today
+        focus = optional_day(request.GET.get("month"), range_start or range_end or today)
+        context.update({
+            "recipes": list(recipes(published_only=front)), "start": range_start, "end": range_end, "today": today,
+            "first_day": FIRST_DAY, "last_day": LAST_DAY,
+            "calendar": month_calendar(focus, today, Record.objects.filter(kind="recipe_plan", deleted=False)),
+        })
+    return render(request, "desk/recipe_shopping.html", context)

@@ -14,7 +14,7 @@ from .content import write
 from .models import Operation, Record
 from .recipe_data import recipe_for
 from .recipe_import import parse_page
-from .recipe_kitchen import display_line, shopping_lines
+from .recipe_kitchen import display_line, manual_line, shopping_key, shopping_lines
 from .sync import state, token, transfer_out
 
 
@@ -233,7 +233,54 @@ class RecipeWorkflowTest(TestCase):
         self.assertContains(self.client.get(shopping_url, {"start": "2028-02-29", "end": "2028-04-01"}), "最多 31 天")
         last = self.client.get(plan_url, {"week": "2100-12-31"})
         self.assertIsNone(last.context["calendar"]["navigation"][1]["date"])
-        self.assertEqual(last.context["end"], date(2100, 12, 31))
+        self.assertEqual(last.context["picked"], date(2100, 12, 31))
+
+    def test_new_shopping_calendar_selects_today_only(self):
+        today = timezone.localdate().isoformat()
+        page = self.client.get("/admin/recipes/plan/")
+        self.assertEqual(page.context["picked"].isoformat(), today)
+        self.assertContains(page, f'start={today}&amp;end={today}#shopping-preview')
+        page = self.client.get("/admin/recipes/shopping/")
+        self.assertEqual((page.context["start"].isoformat(), page.context["end"].isoformat()), (today, today))
+        tree = BeautifulSoup(page.content, "html.parser")
+        self.assertEqual([tile["data-calendar-date"] for tile in tree.select("[data-range-edge]")], [today])
+        pantry = BeautifulSoup(self.visitor.get("/recipes/").content, "html.parser").select(".recipe-pantry li")
+        self.assertEqual([item.get_text() for item in pantry], ["小葱", "蒜", "姜", "蚝油", "盐", "白糖", "花生油"])
+
+    def test_meal_purchase_omits_calendar_and_automatic_seasoning(self):
+        plan_url = "/admin/recipes/plan/?mode=meals"
+        shopping_url = "/admin/recipes/shopping/"
+        recipe = self.draft()
+        data = recipe.draft
+        ingredient = data["recipe"]["ingredients"][0]
+        for name, raw, group in [("水", "", "主料"), ("耗油", "", ""), ("", "盐少许", ""),
+                                 ("米酒", "", "佐料")]:
+            data["recipe"]["ingredients"].append({**ingredient, "id":str(uuid4()), "name":name, "raw":raw,
+                                                     "group":group, "amount":"", "unit":""})
+        recipe = write(recipe.pk, recipe.kind, data, None, False, recipe.version, "draft")
+        self.client.post(plan_url, {"mode": "meals", "action": "slot-add"})
+        slot = Record.objects.get(kind="recipe_meal")
+        source = {"slot": str(slot.pk)}
+        self.client.post(plan_url, {"mode": "meals", "action": "add", "recipe": recipe.pk, **source})
+        old_rows = [{**manual_line("花生油"), "manual":False}, manual_line("盐")]
+        saved = write(shopping_key(source), "recipe_list", {"title": "第 1 餐 · 采购清单", "source": source,
+                      "lines": old_rows, "include_optional": True}, None, False, 0, "draft")
+        old = self.client.get(shopping_url, {"list": saved.pk})
+        self.assertNotContains(old, 'type="date"')
+        self.assertEqual([row["name"] for row in old.context["lines"]], ["盐"])
+        preview_page = self.client.get(shopping_url, source)
+        self.assertNotContains(preview_page, 'type="date"')
+        self.assertNotContains(preview_page, "按日期采购")
+        preview = preview_page.context["preview"]
+        self.assertEqual(preview["source"], source)
+        self.assertEqual({row["name"] for row in preview["rows"]}, {"鸡蛋", "番茄"})
+        self.assertFalse(preview["removed"])
+        response = self.client.post(shopping_url, {"action": "confirm", "ticket": preview["ticket"],
+                                                  "optional": "on"}, follow=True)
+        self.assertNotContains(response, 'type="date"')
+        saved.refresh_from_db()
+        self.assertEqual(saved.draft["source"], source)
+        self.assertEqual({row["name"] for row in saved.draft["lines"]}, {"鸡蛋", "番茄", "盐"})
 
     def test_legacy_meal_order_at_limit_keeps_existing_id(self):
         old = write(uuid4(), "recipe_meal", {"title": "第 9999 餐", "number": 9999}, None, False, 0, "draft")

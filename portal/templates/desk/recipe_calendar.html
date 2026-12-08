@@ -4,7 +4,7 @@
     <h2 id="recipe-calendar-month">{{ calendar.month|date:"Y年n月" }}</h2>
     <div class="recipe-calendar-controls">
       {% if range_picker %}
-        <a class="button small" href="?month={{ today|date:'Y-m-d' }}&amp;start={{ week_start|date:'Y-m-d' }}&amp;end={{ week_end|date:'Y-m-d' }}#shopping-range">本周</a>
+        <a class="button small" href="?month={{ today|date:'Y-m-d' }}&amp;start={{ today|date:'Y-m-d' }}&amp;end={{ today|date:'Y-m-d' }}#shopping-range">今天</a>
       {% else %}
         <a class="button small" href="?week={{ today|date:'Y-m-d' }}{% if selected %}&amp;recipe={{ selected|urlencode }}{% endif %}">今天</a>
       {% endif %}

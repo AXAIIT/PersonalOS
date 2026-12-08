@@ -41,7 +41,7 @@
 .recipe-calendar-titles, .recipe-calendar-count { display: none; }
 .recipe-agenda-group { margin-block: .85rem; }
 .recipe-agenda-group > h3 { margin-bottom: .35rem; font-size: .88rem; color: var(--recipe-ink); }
-.recipe-week-shopping { margin-top: .45rem; }
+.recipe-day-shopping { margin-top: .45rem; }
 .recipe-range-form, .recipe-range-fields { display: grid; gap: .6rem; }
 .recipe-range-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .recipe-range-fields label { display: grid; gap: .22rem; font-size: .88rem; }

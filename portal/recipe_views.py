@@ -13,7 +13,7 @@ from . import public
 from .desk import admin
 from .feeds import collection_batch
 from .models import Record
-from .recipe_data import (SPLIT, can_plan, food_key, integer, match_recipe, normalized, recipe_for,
+from .recipe_data import (PANTRY_SEASONINGS, SPLIT, can_plan, food_key, integer, match_recipe, normalized, recipe_for,
                           recipe_search_rank, recipe_search_words, scaled_rows, uuid_string)
 from .recipe_import import canonical_url, import_url
 
@@ -82,7 +82,8 @@ def listing(request):
     ]
     return render(request, template, {**page, "module": module, "q": q, "category": category,
                   "tag": tag, "filter_groups": filter_groups,
-                  "foods": sorted(foods), "have": have, "active": "recipes",
+                  "foods": sorted(foods.union(PANTRY_SEASONINGS)), "have": have, "active": "recipes",
+                  "pantry_seasonings": PANTRY_SEASONINGS,
                   "recipe_workspace": front_workspace_allowed(request),
                   "items": page["page"].object_list})
 

@@ -2,12 +2,18 @@
 {% load static ui_icons %}
 {% block title %}采购清单{% endblock %}
 {% block page_assets %}{% include "ui/recipe_select_assets.html" %}<script defer src="{% static 'desk/recipe-shopping.js' %}"></script>{% endblock %}
-{% block crumbs %}<a href="{% url 'recipes' %}">菜谱</a><span aria-hidden="true">/</span><span aria-current="page">采购清单</span>{% endblock %}
+{% block crumbs %}<a href="{% url 'recipes' %}">菜谱</a><span aria-hidden="true">/</span><span class="crumb-current" aria-current="page">采购清单</span>{% endblock %}
 {% block content %}
 <div class="recipe-planner theme-recipes{% if front_workspace %} recipe-front-workbench{% endif %}">
 <header class="page-heading">{% if front_workspace %}<span class="heading-icon">{% icon 'files' %}</span>{% endif %}<h1>采购清单</h1></header>
 {% if front_workspace %}{% include "portal/recipe_workspace_nav.html" %}{% else %}{% include "desk/recipe_nav.html" %}{% endif %}
 {% include "ui/recipe_workspace_messages.html" %}
+{% if meal_purchase %}
+<div class="recipe-plan-tools">
+  <a class="button small" href="{{ plan_url }}?mode=meals{% if meal_slot %}&amp;slot={{ meal_slot }}{% endif %}">返回按餐排餐</a>
+  <a class="button small" href="{{ shopping_url }}">查看全部采购清单</a>
+</div>
+{% else %}
 <div class="recipe-calendar-layout" data-range-picker>
   <section class="panel recipe-plan-section recipe-month-panel" id="shopping-range" aria-labelledby="recipe-calendar-month">
     {% include "desk/recipe_calendar.html" with range_picker=True %}
@@ -37,6 +43,7 @@
     {% endif %}
   </div>
 </div>
+{% endif %}
 {% if preview %}
 <section class="panel recipe-day" id="shopping-preview">
   <h2>{{ preview.title }}预览</h2>
@@ -44,6 +51,7 @@
   <ul class="recipe-shopping-lines">
     {% for row in preview.rows %}<li>{{ row.label }}{% if row.optional %}（可选）{% endif %}{% if row.changed %} · 数量或说明有变化{% elif row.new %} · 新增{% endif %}{% if row.sources %}<small> · {{ row.sources|join:"、" }}</small>{% endif %}</li>{% endfor %}
     {% for row in preview.removed %}<li><s>{{ row.label }}</s> · 将移出清单</li>{% endfor %}
+    {% if not preview.rows and not preview.removed %}<li>暂无需采购的食材。</li>{% endif %}
   </ul>
   <form class="recipe-inline" method="post">
     {% csrf_token %}<input type="hidden" name="action" value="confirm"><input type="hidden" name="ticket" value="{{ preview.ticket }}">
