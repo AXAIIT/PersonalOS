@@ -28,37 +28,7 @@
 {% if meal_purchase %}
 <div class="recipe-plan-tools">
   <a class="button small" href="{{ plan_url }}{% if meal_archive %}?mode=history&amp;batch={{ meal_archive }}{% else %}?mode=meals{% endif %}{% if meal_slot %}&amp;slot={{ meal_slot }}{% endif %}">返回{% if meal_archive %}排餐历史{% else %}按餐排餐{% endif %}</a>
-  <a class="button small" href="{{ shopping_url }}">查看全部采购清单</a>
-</div>
-{% else %}
-<div class="recipe-calendar-layout" data-range-picker>
-  <section class="panel recipe-plan-section recipe-month-panel" id="shopping-range" aria-labelledby="recipe-calendar-month">
-    {% include "desk/recipe_calendar.html" with range_picker=True %}
-    <p class="recipe-range-status" aria-live="polite" data-range-status hidden></p>
-  </section>
-  <div class="recipe-agenda">
-    <section class="panel recipe-plan-section">
-      <h2>按日期采购</h2>
-      <form class="recipe-range-form" action="{{ shopping_url }}#shopping-preview" method="get">
-        <div class="recipe-range-fields">
-          <label>开始日期 <input type="date" name="start" value="{{ start|date:'Y-m-d' }}" min="{{ first_day|date:'Y-m-d' }}" max="{{ last_day|date:'Y-m-d' }}" required></label>
-          <label>结束日期 <input type="date" name="end" value="{{ end|date:'Y-m-d' }}" min="{{ first_day|date:'Y-m-d' }}" max="{{ last_day|date:'Y-m-d' }}" required></label>
-        </div>
-        <button class="primary" type="submit">预览日期范围</button>
-      </form>
-    </section>
-    {% if recipes %}
-    <section class="panel recipe-plan-section">
-      <h2>按菜谱采购</h2>
-      <form class="recipe-inline" action="{{ shopping_url }}#shopping-preview" method="post">
-        {% csrf_token %}<input type="hidden" name="action" value="preview">
-        <div class="recipe-inline-field"><label for="shopping-recipe">菜名</label><select id="shopping-recipe" name="recipe" data-recipe-select required><option value="">请选择菜品</option>{% for item in recipes %}<option value="{{ item.id }}" data-cover="{{ item.cover }}">{{ item.title }}{% if not item.live %}（私用）{% endif %}</option>{% endfor %}</select></div>
-        <label>份量 <input type="number" name="servings" min="1" max="99" placeholder="基准份量"></label>
-        <button type="submit">预览单道菜</button>
-      </form>
-    </section>
-    {% endif %}
-  </div>
+  <a class="button small" href="{{ shopping_url }}">查看{% if meal_archive %}当前{% else %}全部{% endif %}采购清单</a>
 </div>
 {% endif %}
 {% if preview %}
@@ -84,6 +54,7 @@
   </form>
 </section>
 {% endif %}
+{% if not meal_archive %}
 <section class="panel recipe-plan-section recipe-saved" aria-labelledby="shopping-saved-title">
   <div class="recipe-saved-heading">
     <h2 id="shopping-saved-title">已保存的清单</h2>
@@ -104,6 +75,7 @@
   </ul>
   {% else %}<div class="recipe-saved-empty">{% icon "files" %}<p>暂无清单。确认采购预览后，清单会保存在这里。</p></div>{% endif %}
 </section>
+{% endif %}
 {% if active_list %}
 <section class="panel recipe-plan-section recipe-saved-detail" id="shopping-list">
   <div class="recipe-purchase-heading">

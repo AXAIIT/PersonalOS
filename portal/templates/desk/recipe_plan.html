@@ -85,6 +85,8 @@
       {% endif %}
       {% if not flex %}
         <a class="button small recipe-day-shopping" href="{{ shopping_url }}?start={{ picked|date:'Y-m-d' }}&amp;end={{ picked|date:'Y-m-d' }}#shopping-preview">生成当天采购清单</a>
+      {% elif archived_list %}
+        <a class="button small recipe-day-shopping" href="{{ shopping_url }}?list={{ archived_list }}#shopping-list">本餐采购清单</a>
       {% elif entries %}
         <a class="button small recipe-day-shopping" href="{{ shopping_url }}?slot={{ active_slot.id }}#shopping-preview">本餐采购清单</a>
       {% endif %}
@@ -117,11 +119,13 @@
         <legend>勾选菜品和佐料</legend>
         <div class="recipe-pick-grid">
           {% for item in recipes %}
-          <label class="recipe-pick-choice" data-pick-choice="{{ item.title }}{% if item.pantry %} 佐料{% endif %}">
+          <label class="recipe-pick-choice{% if item.pantry %} recipe-pick-seasoning{% endif %}" data-pick-choice="{{ item.title }}{% if item.pantry %} 佐料{% endif %}">
             <input type="checkbox" name="recipes" value="{{ item.id }}"{% if item.id in selected_choices %} checked{% endif %}>
+            {% if not item.pantry %}
             <span class="recipe-plan-thumb">
-              {% if item.cover %}<img src="/files/{{ item.cover }}/" alt="" loading="lazy">{% elif item.pantry %}{% icon "plus" %}{% else %}{% module_icon "recipes" %}{% endif %}
+              {% if item.cover %}<img src="/files/{{ item.cover }}/" alt="" loading="lazy">{% else %}{% module_icon "recipes" %}{% endif %}
             </span>
+            {% endif %}
             <span class="recipe-pick-name">{{ item.title }}{% if item.pantry %} <small class="recipe-seasoning-badge">佐料</small>{% elif not item.live %} <small>私用</small>{% endif %}</span>
           </label>
           {% endfor %}

@@ -226,6 +226,7 @@ def plan(request, *, front=False):
     choices.extend(pantry)
     available = {record["id"]: record for record in choices}
     calendar, slots, active_slot, archives, archive = None, [], None, [], None
+    archived_list = None
     if flex:
         if history:
             batches = (archived_meals().values_list("draft__archive__id", "draft__archive__at")
@@ -239,6 +240,10 @@ def plan(request, *, front=False):
         key = submitted.get("slot") or request.GET.get("slot")
         active_slot = next((slot for slot in slots if str(slot["id"]) == key), slots[0] if slots else None)
         records = records.filter(draft__slot=str(active_slot["id"])) if active_slot else records.none()
+        if history and active_slot:
+            list_key = shopping_key({"slot": str(active_slot["id"])})
+            archived_list = (Record.objects.filter(pk=list_key, kind="recipe_list", deleted=False)
+                             .values_list("pk", flat=True).first())
     else:
         calendar = month_calendar(picked, current, records)
         records = records.filter(draft__date=picked.isoformat())
@@ -260,7 +265,7 @@ def plan(request, *, front=False):
     return render(request, "desk/recipe_plan.html", {
         **workspace, "calendar": calendar, "meals": MEALS.items(), "picked": picked,
         "today": current, "flex": flex, "slots": slots, "active_slot": active_slot, "entries": entries,
-        "agenda": agenda, "history": history, "archives": archives, "archive": archive,
+        "agenda": agenda, "history": history, "archives": archives, "archive": archive, "archived_list": archived_list,
         "batch_version": meal_batch_version(slots) if flex and not history and slots else "",
         "editing": submitted.get("id"),
         "recipes": choices, "selected": selected, "selected_choices": selected_choices,
@@ -466,16 +471,23 @@ def shopping(request, *, front=False):
     saved_lists, lines = [], []
     for record in records:
         source = record.draft["source"]
-        if slot_key and source.get("slot") != slot_key:
+        source_slot = source.get("slot")
+        if slot_key and source_slot != slot_key:
+            continue
+        archived = source_slot in archived_slots
+        selected = active and record.pk == active.pk
+        if archived and not selected:
             continue
         rows = listed_purchase_rows(record.draft["lines"], include_seasonings=record.draft.get("include_seasonings", False))
+        if selected:
+            lines = [{**display_line(row), "seasoning": purchase_seasoning(row)} for row in rows]
+        if archived:
+            continue
         saved_lists.append({
-            "id": record.pk, "title": current_titles.get(source.get("slot"), record.title),
+            "id": record.pk, "title": current_titles.get(source_slot, record.title),
             "type": "按餐" if "slot" in source else "按菜谱" if "recipe" in source else "自选" if "manual" in source else "按日期",
             "count": len(rows), "pending": sum(row["status"] == "pending" for row in rows),
         })
-        if active and record.pk == active.pk:
-            lines = [{**display_line(row), "seasoning": purchase_seasoning(row)} for row in rows]
     lines.sort(key=lambda row: (row["status"] != "pending", row["optional"]))
     context = {
         **workspace, "records": saved_lists, "active_list": active, "lines": lines, "preview": preview,
@@ -486,15 +498,4 @@ def shopping(request, *, front=False):
         "seasoning_id": seasoning_key, "seasoning_name": PANTRY_CHOICES.get(seasoning_key),
         "manual_list_id": shopping_key(MANUAL_SOURCE),
     }
-    if not slot_key:
-        today = timezone.localdate()
-        selected_range = values if "start" in values or "end" in values else active_source
-        range_start = optional_day(selected_range.get("start")) if "start" in selected_range else today
-        range_end = optional_day(selected_range.get("end")) if "end" in selected_range else today
-        focus = optional_day(request.GET.get("month"), range_start or range_end or today)
-        context.update({
-            "recipes": list(recipes(published_only=front)), "start": range_start, "end": range_end, "today": today,
-            "first_day": FIRST_DAY, "last_day": LAST_DAY,
-            "calendar": month_calendar(focus, today, Record.objects.filter(kind="recipe_plan", deleted=False)),
-        })
     return render(request, "desk/recipe_shopping.html", context)
