@@ -27,7 +27,7 @@
 {% endif %}
 {% if meal_purchase %}
 <div class="recipe-plan-tools">
-  <a class="button small" href="{{ plan_url }}?mode=meals{% if meal_slot %}&amp;slot={{ meal_slot }}{% endif %}">返回按餐排餐</a>
+  <a class="button small" href="{{ plan_url }}{% if meal_archive %}?mode=history&amp;batch={{ meal_archive }}{% else %}?mode=meals{% endif %}{% if meal_slot %}&amp;slot={{ meal_slot }}{% endif %}">返回{% if meal_archive %}排餐历史{% else %}按餐排餐{% endif %}</a>
   <a class="button small" href="{{ shopping_url }}">查看全部采购清单</a>
 </div>
 {% else %}

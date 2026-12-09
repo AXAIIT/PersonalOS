@@ -14,6 +14,7 @@
       {% if not entry.source_exists %}<small>来源暂不可打开</small>{% endif %}
     </div>
   </div>
+  {% if not history %}
   <details{% if entry.id|stringformat:"s" == editing %} open{% endif %}>
     <summary>调整</summary>
     <form method="post" class="recipe-inline">
@@ -33,4 +34,5 @@
       </div>
     </form>
   </details>
+  {% endif %}
 </article>

@@ -275,7 +275,7 @@ class RecipeWorkflowTest(TestCase):
         self.assertFalse(Record.objects.filter(kind="recipe_plan").exists())
         added = self.client.post(plan_url, {**values, "recipes": [recipe.pk, salt, salt]}, follow=True)
         self.assertEqual([item["title"] for item in added.context["entries"]], ["番茄炒蛋", "盐"])
-        self.assertContains(added, "已加入 2 项")
+        self.assertNotContains(added, "已加入 2 项")
         meal = self.client.post(plan_url, {"action": "slot-add", "mode": "meals"}, follow=True)
         slot = meal.context["active_slot"]["id"]
         added = self.client.post(plan_url, {"action": "add-many", "mode": "meals", "slot": slot,
@@ -297,6 +297,52 @@ class RecipeWorkflowTest(TestCase):
         added = self.client.post(shopping_url, {**post, "list": shopping_key({"slot": str(slot)})}, follow=True)
         self.assertTrue(any(row["name"] == "盐" and row["manual"] for row in added.context["lines"]))
         self.assertNotContains(added, 'type="date"')
+
+    @override_settings(PROFILE="local")
+    def test_archive_meal_batch_keeps_history_and_starts_numbering_again(self):
+        browser = Client(HTTP_HOST="localhost")
+        browser.force_login(get_user_model().objects.get(username="cook"))
+        plan = "/recipes/plan/?mode=meals"
+        history = "/recipes/plan/?mode=history"
+        shopping = "/recipes/shopping/"
+        recipe = self.draft()
+        self.publish(recipe)
+        for _ in range(2):
+            current = browser.post(plan, {"action": "slot-add", "mode": "meals"}, follow=True)
+            self.assertNotContains(current, "餐次已保存。")
+        first, second = current.context["slots"]
+        browser.post(plan, {"action": "add", "recipe": recipe.pk, "slot": first["id"]})
+        entry = Record.objects.get(kind="recipe_plan")
+        preview = browser.get(shopping, {"slot": first["id"]}).context["preview"]
+        browser.post(shopping, {"action": "confirm", "ticket": preview["ticket"]})
+        token = current.context["batch_version"]
+        closed = browser.post(plan, {"action": "archive", "batch_version": token}, follow=True)
+        self.assertFalse(closed.context["slots"])
+        self.assertFalse(closed.context["entries"])
+        past = browser.get(history)
+        batch = past.context["archive"]
+        self.assertEqual(batch["count"], 2)
+        self.assertEqual([item["id"] for item in past.context["slots"]], [first["id"], second["id"]])
+        self.assertContains(past, recipe.title)
+        self.assertNotContains(past, 'id="plan-pick"')
+        self.assertNotContains(past, "使用最新配方")
+        past_shopping = browser.get(shopping, {"slot": first["id"]})
+        self.assertEqual(past_shopping.context["preview"]["source"], preview["source"])
+        self.assertContains(past_shopping, "返回排餐历史")
+        deleted = browser.post(plan, {"action": "delete", "id": entry.pk, "base_version": entry.version})
+        self.assertContains(deleted, "已归档的餐单可以查看")
+        self.assertEqual(Record.objects.get(pk=entry.pk).version, entry.version)
+        browser.post(plan, {"action": "add", "recipe": recipe.pk, "slot": first["id"]})
+        self.assertEqual(Record.objects.filter(kind="recipe_plan").count(), 1)
+
+        new = browser.post(plan, {"action": "slot-add", "mode": "meals"}, follow=True)
+        self.assertEqual([slot["title"] for slot in new.context["slots"]], ["第 1 餐"])
+        self.assertNotEqual(new.context["active_slot"]["id"], first["id"])
+        stale = browser.post(plan, {"action": "archive", "batch_version": token})
+        self.assertContains(stale, "当前排餐已变化")
+        new = browser.get(plan)
+        self.assertEqual(len(new.context["slots"]), 1)
+        self.assertEqual(browser.get(history).context["archive"]["id"], batch["id"])
 
     @override_settings(PROFILE="local")
     def test_shopping_bulk_statuses_are_atomic(self):

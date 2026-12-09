@@ -1,7 +1,7 @@
 import json
 from calendar import Calendar, monthrange
 from collections import defaultdict
-from datetime import timedelta
+from datetime import datetime, timedelta
 from functools import wraps
 from uuid import uuid4
 
@@ -9,6 +9,7 @@ from django.contrib import messages
 from django.core import signing
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Count
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -22,7 +23,7 @@ from .access import owner_required
 from .models import Record
 from .recipe_data import can_plan, recipe_for, uuid_string
 from .recipe_kitchen import (FIRST_DAY, LAST_DAY, MANUAL_SOURCE, MAX_MEAL_NUMBER, MEALS, PANTRY_CHOICES, STATUSES, active_meals,
-                             clean_source, day, digest, display_line, listed_purchase_rows, manual_line, merge_lines,
+                             archived_meals, clean_source, day, digest, display_line, listed_purchase_rows, manual_line, merge_lines,
                              numbered_meals, pantry_snapshot, portions, purchase_name, purchase_seasoning,
                              shopping_key, shopping_lines, snapshot, validate_private)
 
@@ -120,6 +121,22 @@ def save_slot(post):
     return private_save(slot.pk, slot.kind, slot.draft, expected(post.get("base_version")), deleted=True)
 
 
+def meal_batch_version(slots):
+    return digest([(str(slot["id"]), slot["version"]) for slot in slots])
+
+
+@transaction.atomic
+def archive_meal_batch(post):
+    slots = numbered_meals()
+    if not slots or meal_batch_version(slots) != post.get("batch_version"):
+        raise Conflict("当前排餐已变化，请重新核对后归档。")
+    archive = {"id": str(uuid4()), "at": timezone.now().isoformat()}
+    for number, slot in enumerate(slots, start=1):
+        private_save(slot["id"], "recipe_meal", {
+            "title": slot["title"], "number": number, "archive": archive,
+        }, slot["version"])
+
+
 @transaction.atomic
 def save_plan(post, *, published_only=False):
     action = post.get("action")
@@ -129,6 +146,8 @@ def save_plan(post, *, published_only=False):
     elif action != "add":
         raise ValidationError("餐单操作无效。")
     base = expected(post.get("base_version", "0"))
+    if record and record.draft.get("slot") and archived_meals().filter(pk=record.draft["slot"]).exists():
+        raise ValidationError("已归档的餐单可以查看。请在当前排餐中安排菜品。")
     if record and action == "delete":
         return private_save(record.pk, record.kind, record.draft, base, deleted=True)
     if record and action == "edit":
@@ -149,8 +168,8 @@ def save_plan(post, *, published_only=False):
     data = {"title": recipe["title"], "recipe": recipe, "target": target}
     slot = post.get("slot")
     if slot:
-        if not uuid_string(slot) or not Record.objects.filter(kind="recipe_meal", pk=slot, deleted=False).exists():
-            raise ValidationError("排餐餐次已移除或不存在。")
+        if not uuid_string(slot) or not active_meals().filter(pk=slot).exists():
+            raise ValidationError("请选择当前排餐中的餐次。")
         data["slot"] = slot
     else:
         data.update(date=day(post.get("date")).isoformat(), meal=post.get("meal"))
@@ -167,7 +186,7 @@ def add_plan_choices(post, *, published_only):
     for key in selected:
         values["recipe"] = key
         entry = save_plan(values, published_only=published_only)
-    return entry, len(selected)
+    return entry
 
 
 @never_cache
@@ -177,7 +196,8 @@ def plan(request, *, front=False):
     current = timezone.localdate()
     submitted = request.POST if request.method == "POST" else {}
     picked = optional_day(request.GET.get("week"), current)
-    flex = request.GET.get("mode") == "meals" or submitted.get("mode") == "meals"
+    history = request.GET.get("mode") == "history"
+    flex = history or request.GET.get("mode") == "meals" or submitted.get("mode") == "meals"
     workspace = workbench_context(front)
     plan_url = workspace["plan_url"]
     if request.method == "POST":
@@ -185,14 +205,14 @@ def plan(request, *, front=False):
             action = submitted.get("action", "")
             if action in {"slot-add", "slot-delete"}:
                 slot = save_slot(submitted)
-                messages.success(request, "餐次已保存。" if not slot.deleted else "已移除餐次。")
                 return redirect(plan_url + "?mode=meals" + ("" if slot.deleted else f"&slot={slot.pk}"))
+            if action == "archive":
+                archive_meal_batch(submitted)
+                return redirect(plan_url + "?mode=meals")
             if action == "add-many":
-                entry, count = add_plan_choices(submitted, published_only=front)
-                messages.success(request, f"已加入 {count} 项。")
+                entry = add_plan_choices(submitted, published_only=front)
             else:
                 entry = save_plan(submitted, published_only=front)
-                messages.success(request, "餐单已保存。")
             if "slot" in entry.draft:
                 return redirect(plan_url + "?mode=meals&slot=" + entry.draft["slot"])
             return redirect(plan_url + "?week=" + entry.draft["date"])
@@ -205,9 +225,17 @@ def plan(request, *, front=False):
     pantry = [{"id": key, "title": name, "pantry": True} for key, name in PANTRY_CHOICES.items()]
     choices.extend(pantry)
     available = {record["id"]: record for record in choices}
-    calendar, slots, active_slot = None, [], None
+    calendar, slots, active_slot, archives, archive = None, [], None, [], None
     if flex:
-        slots = numbered_meals()
+        if history:
+            batches = (archived_meals().values_list("draft__archive__id", "draft__archive__at")
+                       .annotate(count=Count("pk")).order_by("-draft__archive__at", "-draft__archive__id"))
+            archives = [{"id": key, "at": datetime.fromisoformat(at), "count": count} for key, at, count in batches]
+            requested = request.GET.get("batch")
+            archive = next((batch for batch in archives if batch["id"] == requested), archives[0] if archives else None)
+            slots = numbered_meals(archive["id"]) if archive else []
+        else:
+            slots = numbered_meals()
         key = submitted.get("slot") or request.GET.get("slot")
         active_slot = next((slot for slot in slots if str(slot["id"]) == key), slots[0] if slots else None)
         records = records.filter(draft__slot=str(active_slot["id"])) if active_slot else records.none()
@@ -232,7 +260,8 @@ def plan(request, *, front=False):
     return render(request, "desk/recipe_plan.html", {
         **workspace, "calendar": calendar, "meals": MEALS.items(), "picked": picked,
         "today": current, "flex": flex, "slots": slots, "active_slot": active_slot, "entries": entries,
-        "agenda": agenda,
+        "agenda": agenda, "history": history, "archives": archives, "archive": archive,
+        "batch_version": meal_batch_version(slots) if flex and not history and slots else "",
         "editing": submitted.get("id"),
         "recipes": choices, "selected": selected, "selected_choices": selected_choices,
         "first_day": FIRST_DAY, "last_day": LAST_DAY, "selected_meal": submitted.get("meal", "dinner"),
@@ -390,15 +419,12 @@ def shopping(request, *, front=False):
                     result = confirm_list(request.POST, published_only=front)
                 elif action == "add-seasoning":
                     result = add_shopping_seasoning(request.POST)
-                    messages.success(request, f"{PANTRY_CHOICES[seasoning_key]}已在采购清单中。")
                 else:
                     result = edit_list(request.POST)
                 if json_status:
                     rows = listed_purchase_rows(result.draft["lines"],
                                                 include_seasonings=result.draft.get("include_seasonings", False))
                     return JsonResponse({"version": result.version, "statuses": {row["id"]: row["status"] for row in rows}})
-                if action == "statuses":
-                    messages.success(request, "采购状态已更新。")
                 return redirect(list_url + f"?list={result.pk}#shopping-list")
         except (Conflict, ValidationError, signing.BadSignature) as exc:
             error = (" ".join(exc.messages) if isinstance(exc, ValidationError) else
@@ -434,6 +460,9 @@ def shopping(request, *, front=False):
     else:
         slot_key = values.get("slot") or request.GET.get("slot")
     current_titles = {str(slot["id"]): slot["title"] + " · 采购清单" for slot in numbered_meals()}
+    archived_slots = {str(key): (title + " · 采购清单", batch) for key, title, batch in
+                      archived_meals().values_list("pk", "title", "draft__archive__id")}
+    current_titles.update({key: title for key, (title, _) in archived_slots.items()})
     saved_lists, lines = [], []
     for record in records:
         source = record.draft["source"]
@@ -452,6 +481,7 @@ def shopping(request, *, front=False):
         **workspace, "records": saved_lists, "active_list": active, "lines": lines, "preview": preview,
         "active_list_title": current_titles.get(active_source.get("slot"), active.title) if active else "",
         "meal_purchase": bool(slot_key), "meal_slot": slot_key if uuid_string(slot_key) else "",
+        "meal_archive": archived_slots.get(slot_key, (None, None))[1],
         "statuses": STATUSES.items(), "manual_value": manual_value,
         "seasoning_id": seasoning_key, "seasoning_name": PANTRY_CHOICES.get(seasoning_key),
         "manual_list_id": shopping_key(MANUAL_SOURCE),

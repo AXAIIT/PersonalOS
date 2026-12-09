@@ -10,19 +10,48 @@
   {% include "ui/recipe_workspace_messages.html" %}
   <nav class="recipe-plan-tabs" aria-label="排餐方式">
     <a href="{{ plan_url }}{% if selected %}?recipe={{ selected|urlencode }}{% endif %}"{% if not flex %} aria-current="page"{% endif %}>{% icon "layout-grid" %} 日历排餐</a>
-    <a href="{{ plan_url }}?mode=meals{% if selected %}&amp;recipe={{ selected|urlencode }}{% endif %}"{% if flex %} aria-current="page"{% endif %}>{% module_icon "recipes" %} 按餐排餐</a>
+    <a href="{{ plan_url }}?mode=meals{% if selected %}&amp;recipe={{ selected|urlencode }}{% endif %}"{% if flex and not history %} aria-current="page"{% endif %}>{% module_icon "recipes" %} 按餐排餐</a>
+    <a href="{{ plan_url }}?mode=history"{% if history %} aria-current="page"{% endif %}>{% icon "files" %} 排餐历史</a>
   </nav>
+  {% if history %}
+  <section class="panel recipe-plan-section recipe-meal-history" aria-label="归档批次">
+    <h2>排餐历史</h2>
+    {% if archives %}
+      <ul class="recipe-saved-grid">
+      {% for batch in archives %}
+        <li>
+          <a class="recipe-saved-card" href="?mode=history&amp;batch={{ batch.id }}"{% if archive.id == batch.id %} aria-current="true"{% endif %}>
+            <span class="recipe-saved-icon">{% icon "files" %}</span>
+            <span class="recipe-saved-content"><strong>{{ batch.at|date:"Y-m-d H:i:s" }}</strong><small>{{ batch.count }} 餐</small></span>
+            <span class="recipe-saved-arrow">{% icon "chevron-down" %}</span>
+          </a>
+        </li>
+      {% endfor %}
+      </ul>
+    {% else %}
+      <p class="recipe-plan-empty">归档后的按餐餐单会显示在这里。</p>
+    {% endif %}
+  </section>
+  {% endif %}
   {% if flex %}
+    {% if not history %}
     <div class="recipe-plan-tools">
       <form method="post">{% csrf_token %}<input type="hidden" name="mode" value="meals"><button class="primary" name="action" value="slot-add">新增一餐</button></form>
-      {% if active_slot and entries %}<a class="button" href="{{ shopping_url }}?slot={{ active_slot.id }}#shopping-preview">生成本餐采购清单</a>{% endif %}
+      {% if slots %}
+      <form method="post">
+        {% csrf_token %}<input type="hidden" name="mode" value="meals"><input type="hidden" name="batch_version" value="{{ batch_version }}">
+        <button name="action" value="archive" type="submit">归档本轮排餐</button>
+      </form>
+      {% endif %}
     </div>
+    {% endif %}
     {% if slots %}
     <nav class="recipe-slot-nav" aria-label="餐次">
-      {% for slot in slots %}<a href="?mode=meals&amp;slot={{ slot.id }}{% if selected %}&amp;recipe={{ selected|urlencode }}{% endif %}"{% if slot.id == active_slot.id %} aria-current="page"{% endif %}>{{ slot.title }}</a>{% endfor %}
+      {% for slot in slots %}<a href="{% if history %}?mode=history&amp;batch={{ archive.id }}{% else %}?mode=meals{% endif %}&amp;slot={{ slot.id }}{% if selected %}&amp;recipe={{ selected|urlencode }}{% endif %}"{% if slot.id == active_slot.id %} aria-current="page"{% endif %}>{{ slot.title }}</a>{% endfor %}
     </nav>
     {% endif %}
   {% endif %}
+  {% if not history or active_slot %}
   <div class="{% if flex %}recipe-agenda{% else %}recipe-calendar-layout{% endif %}">
     {% if not flex %}
       <section class="panel recipe-plan-section recipe-month-panel" aria-labelledby="recipe-calendar-month">
@@ -47,18 +76,23 @@
         <p class="recipe-plan-empty">新增第一餐后即可自由加入菜品。</p>
       {% else %}
         <p class="recipe-plan-empty">这一{% if flex %}餐{% else %}天{% endif %}还没有安排菜品。</p>
-        {% if flex and active_slot %}
+        {% if flex and active_slot and not history %}
         <form method="post">{% csrf_token %}<input type="hidden" name="mode" value="meals">
           <input type="hidden" name="slot" value="{{ active_slot.id }}"><input type="hidden" name="base_version" value="{{ active_slot.version }}">
           <button class="small" name="action" value="slot-delete">移除空餐次</button>
         </form>
         {% endif %}
       {% endif %}
-      {% if not flex %}<a class="button small recipe-day-shopping" href="{{ shopping_url }}?start={{ picked|date:'Y-m-d' }}&amp;end={{ picked|date:'Y-m-d' }}#shopping-preview">生成当天采购清单</a>{% endif %}
+      {% if not flex %}
+        <a class="button small recipe-day-shopping" href="{{ shopping_url }}?start={{ picked|date:'Y-m-d' }}&amp;end={{ picked|date:'Y-m-d' }}#shopping-preview">生成当天采购清单</a>
+      {% elif entries %}
+        <a class="button small recipe-day-shopping" href="{{ shopping_url }}?slot={{ active_slot.id }}#shopping-preview">本餐采购清单</a>
+      {% endif %}
     </section>
     {% if not flex %}</div>{% endif %}
   </div>
-  {% if not flex or active_slot %}
+  {% endif %}
+  {% if not history and active_slot or not flex %}
   <section class="panel recipe-plan-section recipe-plan-picker" id="plan-pick" aria-labelledby="plan-pick-title">
     <h2 id="plan-pick-title">加入餐单</h2>
     <form method="post" class="recipe-plan-form" data-recipe-pick>

@@ -3,7 +3,7 @@
 import hashlib
 import json
 import re
-from datetime import date
+from datetime import date, datetime
 from fractions import Fraction
 from uuid import uuid4, uuid5
 
@@ -42,12 +42,17 @@ def day(value):
 
 
 def active_meals():
-    return Record.objects.filter(kind="recipe_meal", deleted=False).order_by("draft__number", "pk")
+    return Record.objects.filter(kind="recipe_meal", deleted=False, draft__archive__isnull=True).order_by("draft__number", "pk")
 
 
-def numbered_meals():
+def archived_meals():
+    return Record.objects.filter(kind="recipe_meal", deleted=False, draft__archive__id__isnull=False)
+
+
+def numbered_meals(archive=None):
+    meals = active_meals() if archive is None else archived_meals().filter(draft__archive__id=archive).order_by("draft__number", "pk")
     return [{**record, "title": f"第 {number} 餐"} for number, record in
-            enumerate(active_meals().values("id", "version"), start=1)]
+            enumerate(meals.values("id", "version"), start=1)]
 
 
 def digest(data):
@@ -92,12 +97,14 @@ def clean_source(values, *, published_only=False):
         key = values["slot"]
         if not uuid_string(key):
             raise ValidationError("餐次编号无效。")
-        slot = next((slot for slot in numbered_meals() if str(slot["id"]) == key), None)
-        if slot is None:
+        archived = archived_meals().filter(pk=key).first()
+        title = archived.title if archived else next(
+            (slot["title"] for slot in numbered_meals() if str(slot["id"]) == key), None)
+        if title is None:
             raise ValidationError("餐次已移除或尚未同步。")
         entries = Record.objects.filter(kind="recipe_plan", deleted=False, draft__slot=key).order_by("pk")
         return {"slot": key}, [(str(rec.pk), rec.draft["recipe"], rec.draft["target"]) for rec in entries], (
-            slot["title"] + " · 采购清单")
+            title + " · 采购清单")
     if values.get("recipe"):
         key = values["recipe"]
         if not uuid_string(key):
@@ -206,6 +213,15 @@ def validate_private(kind, data, live):
     if kind == "recipe_meal":
         if type(data.get("number")) is not int or not integer(data["number"], MAX_MEAL_NUMBER):
             raise ValidationError("餐次编号无效。")
+        if "archive" in data:
+            archive = data["archive"]
+            try:
+                if not isinstance(archive, dict) or set(archive) != {"id", "at"} or not uuid_string(archive["id"]):
+                    raise ValueError
+                if datetime.fromisoformat(archive["at"]).utcoffset() is None:
+                    raise ValueError
+            except (TypeError, ValueError) as exc:
+                raise ValidationError("排餐归档信息无效。") from exc
         return
     if kind == "recipe_plan":
         if "slot" in data:
