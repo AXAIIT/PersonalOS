@@ -3,13 +3,13 @@
 {% block title %}{{ module.title }}{% endblock %}
 {% block page_assets %}<link rel="stylesheet" href="{% static 'ui/filter-facet.css' %}">
 <link rel="stylesheet" href="{% static 'portal/recipes.css' %}">
-{% if recipe_workspace %}<link rel="stylesheet" href="{% static 'ui/recipe-workbench.css' %}">{% endif %}
+<link rel="stylesheet" href="{% static 'ui/recipe-workbench.css' %}">
 <script defer src="{% static 'ui/filter-facet.js' %}"></script>{% endblock %}
 {% block crumbs %}<span aria-current="page">{{ module.title }}</span>{% endblock %}
 {% block content %}
 <div class="section-page theme-recipes">
   <header class="page-heading"><span class="heading-icon">{% module_icon 'recipes' %}</span><h1>{{ module.title }}</h1></header>
-  {% if recipe_workspace %}{% include "portal/recipe_workspace_nav.html" %}{% endif %}
+  {% include "portal/recipe_workspace_nav.html" %}
   <form class="recipe-filters" method="get" role="search">
     <label><span>查找菜谱</span><input type="search" name="q" value="{{ q }}" placeholder="菜名或食材"></label>
     <label><span>我有这些食材<wbr><span class="recipe-filter-note">（用逗号或顿号分隔）</span></span><input name="have" value="{{ have }}" list="available-foods" placeholder="番茄、鸡蛋"></label>
@@ -19,16 +19,14 @@
   </form>
   <section class="recipe-pantry" aria-labelledby="recipe-pantry-title">
     <h2 id="recipe-pantry-title">常备佐料</h2>
-    <ul{% if recipe_workspace %} class="recipe-pantry-interactive"{% endif %}>
+    <ul class="recipe-pantry-interactive">
       {% for key, ingredient in pantry_seasonings %}
       <li>
         <div class="recipe-pantry-heading"><strong>{{ ingredient }}</strong><span>佐料</span></div>
-        {% if recipe_workspace %}
         <div class="recipe-pantry-actions">
           <a href="{% url 'recipe-front-plan' %}?recipe={{ key }}#plan-pick" aria-label="{{ ingredient }}加入餐单">加入餐单</a>
           <a href="{% url 'recipe-front-shopping' %}?seasoning={{ key }}#shopping-add-seasoning" aria-label="{{ ingredient }}加入采购">加入采购</a>
         </div>
-        {% endif %}
       </li>
       {% endfor %}
     </ul>

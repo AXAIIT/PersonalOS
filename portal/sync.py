@@ -19,7 +19,7 @@ from django.views.decorators.http import require_POST
 
 from .catalog import CONTENT, DEFAULTS, FIELDS, module_id
 from .content import Conflict, blob_path, ensure_files, image_type, rich_html, safe_url, store_blob, write
-from .desk import admin
+from .access import owner_required as admin
 from .models import Asset, Change, Operation, Receipt, Record, SyncState
 from .paper_data import matching_papers, validate_paper
 from .recipe_data import PRIVATE_KINDS, validate_recipe

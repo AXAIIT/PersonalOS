@@ -60,6 +60,7 @@ if (purchaseForm && window.fetch) {
   const selects = [...list.querySelectorAll("[data-purchase-row]")];
   const saved = new Map(selects.map(select => [select, select.value]));
   const feedback = purchaseForm.querySelector("[data-purchase-feedback]");
+  const login = purchaseForm.querySelector("[data-purchase-login]");
   const button = purchaseForm.querySelector("button");
   const pending = document.querySelector("[data-saved-list][aria-current] [data-saved-pending]");
   let saving;
@@ -92,7 +93,14 @@ if (purchaseForm && window.fetch) {
     saving = fetch(location.href, {method: "POST", body: formData, headers: {Accept: "application/json"}})
       .then(async response => {
         const result = await response.json();
+        if (response.status === 401) {
+          login.href = result.login_url;
+          login.hidden = false;
+          show("登录已失效，状态尚未保存。请重新登录。", true);
+          return false;
+        }
         if (!response.ok) throw new Error(result.error || "保存失败，请重试。");
+        login.hidden = true;
         for (const version of list.querySelectorAll('[name="base_version"]')) version.value = result.version;
         for (const select of selects) {
           const value = result.statuses[select.dataset.purchaseRow];

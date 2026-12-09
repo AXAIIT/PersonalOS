@@ -9,7 +9,7 @@ from django.contrib import messages
 from django.core import signing
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.http import Http404, JsonResponse
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -18,27 +18,22 @@ from django.views.decorators.http import require_http_methods
 
 from . import public
 from .content import Conflict, write
-from .desk import admin
+from .access import owner_required
 from .models import Record
 from .recipe_data import can_plan, recipe_for, uuid_string
 from .recipe_kitchen import (FIRST_DAY, LAST_DAY, MANUAL_SOURCE, MAX_MEAL_NUMBER, MEALS, PANTRY_CHOICES, STATUSES, active_meals,
                              clean_source, day, digest, display_line, listed_purchase_rows, manual_line, merge_lines,
                              numbered_meals, pantry_snapshot, portions, purchase_name, purchase_seasoning,
                              shopping_key, shopping_lines, snapshot, validate_private)
-from .recipe_views import front_workspace_allowed
 
 
 def workbench_access(view):
-    admin_view = admin(view)
-
+    @owner_required
     @wraps(view)
     def access(request, *, front=False):
-        if not front:
-            return admin_view(request)
-        if not front_workspace_allowed(request):
-            raise Http404
-        public.get_module("recipes")
-        return view(request, front=True)
+        if front:
+            public.get_module("recipes")
+        return view(request, front=front)
 
     return access
 

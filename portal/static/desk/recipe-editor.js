@@ -117,7 +117,7 @@
     existing.hidden = true;
     try {
       const response = await fetch(panel.dataset.importUrl, {
-        method: "POST",
+        method: "POST", headers: {Accept: "application/json"},
         body: new URLSearchParams({url, current: panel.dataset.current,
           csrfmiddlewaretoken: form.elements.csrfmiddlewaretoken.value}),
       });

@@ -2,6 +2,7 @@ from datetime import date
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
+from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
 from bs4 import BeautifulSoup
@@ -254,79 +255,77 @@ class RecipeWorkflowTest(TestCase):
 
     @override_settings(PROFILE="local")
     def test_pantry_cards_and_bulk_meal_plan(self):
-        self.visitor = Client(HTTP_HOST="localhost")
         recipe = self.draft()
         self.publish(recipe)
         salt = next(key for key, name in PANTRY_CHOICES.items() if name == "盐")
         plan_url = "/recipes/plan/"
         shopping_url = "/recipes/shopping/"
-        pantry = BeautifulSoup(self.visitor.get("/recipes/").content, "html.parser")
+        pantry = BeautifulSoup(self.client.get("/recipes/").content, "html.parser")
         plan_link = pantry.select_one('[aria-label="盐加入餐单"]')["href"]
         purchase_link = pantry.select_one('[aria-label="盐加入采购"]')["href"]
-        plan = self.visitor.get(plan_link)
+        plan = self.client.get(plan_link)
         self.assertContains(plan, f'value="{salt}" checked')
-        self.assertContains(self.visitor.get(purchase_link), "自选采购清单")
-        remote = self.visitor.get("/recipes/", REMOTE_ADDR="192.0.2.1")
-        self.assertNotContains(remote, "盐加入餐单")
+        self.assertContains(self.client.get(purchase_link), "自选采购清单")
+        guest = self.visitor.get(purchase_link, REMOTE_ADDR="192.0.2.1")
+        self.assertEqual(guest.status_code, 302)
 
         values = {"action": "add-many", "date": "2028-02-29", "meal": "lunch"}
-        failed = self.visitor.post(plan_url, {**values, "recipes": [recipe.pk, uuid4()]})
+        failed = self.client.post(plan_url, {**values, "recipes": [recipe.pk, uuid4()]})
         self.assertContains(failed, "来源菜谱已经删除或尚未同步")
         self.assertFalse(Record.objects.filter(kind="recipe_plan").exists())
-        added = self.visitor.post(plan_url, {**values, "recipes": [recipe.pk, salt, salt]}, follow=True)
+        added = self.client.post(plan_url, {**values, "recipes": [recipe.pk, salt, salt]}, follow=True)
         self.assertEqual([item["title"] for item in added.context["entries"]], ["番茄炒蛋", "盐"])
         self.assertContains(added, "已加入 2 项")
-        meal = self.visitor.post(plan_url, {"action": "slot-add", "mode": "meals"}, follow=True)
+        meal = self.client.post(plan_url, {"action": "slot-add", "mode": "meals"}, follow=True)
         slot = meal.context["active_slot"]["id"]
-        added = self.visitor.post(plan_url, {"action": "add-many", "mode": "meals", "slot": slot,
+        added = self.client.post(plan_url, {"action": "add-many", "mode": "meals", "slot": slot,
                                               "recipes": [recipe.pk, salt]}, follow=True)
         self.assertTrue(all("date" not in item for item in added.context["entries"]))
-        preview = self.visitor.get(shopping_url, {"slot": slot}).context["preview"]
+        preview = self.client.get(shopping_url, {"slot": slot}).context["preview"]
         self.assertIn("盐", [row["name"] for row in preview["seasonings"]])
         self.assertNotIn("盐", [row["name"] for row in preview["rows"]])
 
         post = {"action": "add-seasoning", "seasoning": salt}
         for _ in range(2):
-            saved = self.visitor.post(shopping_url, post, follow=True)
+            saved = self.client.post(shopping_url, post, follow=True)
             self.assertContains(saved, "自选采购清单")
             self.assertEqual([row["name"] for row in saved.context["lines"]], ["盐"])
         manual = Record.objects.get(kind="recipe_list", pk=shopping_key(MANUAL_SOURCE))
         self.assertEqual(manual.version, 1)
         self.assertTrue(manual.draft["lines"][0]["manual"])
-        self.visitor.post(shopping_url, {"action": "confirm", "ticket": preview["ticket"]})
-        added = self.visitor.post(shopping_url, {**post, "list": shopping_key({"slot": str(slot)})}, follow=True)
+        self.client.post(shopping_url, {"action": "confirm", "ticket": preview["ticket"]})
+        added = self.client.post(shopping_url, {**post, "list": shopping_key({"slot": str(slot)})}, follow=True)
         self.assertTrue(any(row["name"] == "盐" and row["manual"] for row in added.context["lines"]))
         self.assertNotContains(added, 'type="date"')
 
     @override_settings(PROFILE="local")
     def test_shopping_bulk_statuses_are_atomic(self):
-        self.visitor = Client(HTTP_HOST="localhost")
         url = "/recipes/shopping/"
         first, second = manual_line("鸡蛋"), manual_line("花生油")
         saved = write(shopping_key(MANUAL_SOURCE), "recipe_list", {
             "title": "自选采购清单", "source": MANUAL_SOURCE, "lines": [first, second],
         }, None, False, 0, "draft")
-        page = self.visitor.get(url, {"list": saved.pk})
+        page = self.client.get(url, {"list": saved.pk})
         self.assertContains(page, "更新状态", count=1)
         self.assertNotContains(page, "根据来源更新")
         self.assertNotContains(page, "复制待买项")
         self.assertContains(page, "2 项待买")
         values = {"action": "statuses", "list": saved.pk, "base_version": saved.version}
         payload = {f"status-{first['id']}": "bought", f"status-{second['id']}": "home"}
-        bad = self.visitor.post(url, {**values, **payload, f"status-{second['id']}": "invalid"},
+        bad = self.client.post(url, {**values, **payload, f"status-{second['id']}": "invalid"},
                                 HTTP_ACCEPT="application/json")
         self.assertEqual(bad.status_code, 400)
         saved.refresh_from_db()
         self.assertEqual([row["status"] for row in saved.draft["lines"]], ["pending", "pending"])
-        page = self.visitor.post(url, {**values, **payload}, follow=True)
+        page = self.client.post(url, {**values, **payload}, follow=True)
         self.assertContains(page, "0 项待买")
         saved.refresh_from_db()
         self.assertEqual(saved.version, 2)
         self.assertEqual([row["status"] for row in saved.draft["lines"]], ["bought", "home"])
-        stale = self.visitor.post(url, {**values, "selections": f'{{"{first["id"]}":"pending"}}'},
+        stale = self.client.post(url, {**values, "selections": f'{{"{first["id"]}":"pending"}}'},
                                   HTTP_ACCEPT="application/json")
         self.assertEqual(stale.status_code, 409)
-        saved_page = self.visitor.post(url, {**values, "base_version": 2, "selections": f'{{"{first["id"]}":"pending"}}'},
+        saved_page = self.client.post(url, {**values, "base_version": 2, "selections": f'{{"{first["id"]}":"pending"}}'},
                                        HTTP_ACCEPT="application/json")
         self.assertEqual(saved_page.json(), {"version": 3, "statuses": {first["id"]: "pending", second["id"]: "home"}})
 
@@ -390,7 +389,7 @@ class RecipeWorkflowTest(TestCase):
                          [(old.pk, "第 1 餐"), (page.context["active_slot"]["id"], "第 2 餐")])
 
     @override_settings(PROFILE="local")
-    def test_loopback_front_workbench_shares_plans_and_lists_without_admin_login(self):
+    def test_logged_in_front_workbench_shares_plans_and_lists(self):
         recipe = self.draft()
         self.publish(recipe)
         hidden_recipe = write(uuid4(), "recipes", {**recipe.draft, "title": "仅后台菜谱"}, None, False, 0, "draft")
@@ -398,6 +397,7 @@ class RecipeWorkflowTest(TestCase):
         plan_url, shopping_url = "/recipes/plan/", "/recipes/shopping/"
         self.assertContains(browser.get("/recipes/"), f'href="{plan_url}"')
         self.assertContains(browser.get(f"/recipes/{recipe.pk}/"), f'{plan_url}?recipe={recipe.pk}')
+        browser.force_login(get_user_model().objects.get(username="cook"))
         page = browser.get(plan_url)
         self.assertContains(page, 'id="main-content"')
         self.assertNotContains(page, hidden_recipe.title)
@@ -426,18 +426,28 @@ class RecipeWorkflowTest(TestCase):
         self.assertEqual(result.status_code, 302)
         self.assertTrue(result.url.startswith(shopping_url + "?list="))
         self.assertContains(self.client.get("/admin/recipes/shopping/"), "2026-12-08 至 2026-12-08")
-        self.assertEqual(browser.get("/admin/recipes/plan/").status_code, 302)
-        self.assertEqual(browser.get("/admin/recipes/shopping/").status_code, 302)
+        self.assertEqual(browser.get("/admin/recipes/plan/").status_code, 200)
+        self.assertEqual(browser.get("/admin/recipes/shopping/").status_code, 200)
 
-    def test_only_direct_loopback_visitors_or_admins_can_use_front_workspace(self):
-        browser = Client(HTTP_HOST="127.0.0.1")
-        for url in ("/recipes/plan/", "/recipes/shopping/"):
-            with self.subTest(url=url), override_settings(PROFILE="local"):
-                self.assertEqual(browser.get(url, REMOTE_ADDR="192.0.2.12", HTTP_X_FORWARDED_FOR="127.0.0.1").status_code, 404)
-                self.assertEqual(browser.get(url, HTTP_FORWARDED="for=192.0.2.12").status_code, 404)
-            with override_settings(PROFILE="peer-test"):
-                self.assertEqual(browser.get(url).status_code, 404)
-                self.assertContains(self.client.get(url), 'id="main-content"')
+    def test_front_workspace_blocks_guest_writes_even_with_valid_csrf_on_loopback(self):
+        browser = Client(enforce_csrf_checks=True, HTTP_HOST="127.0.0.1")
+        browser.get("/admin/login/")
+        csrf = browser.cookies[settings.CSRF_COOKIE_NAME].value
+        plan = "/recipes/plan/?mode=meals"
+        shopping = "/recipes/shopping/"
+        for profile in ("local", "test", "peer-local", "peer-test"):
+            with self.subTest(profile=profile), override_settings(PROFILE=profile):
+                for url in (plan, shopping):
+                    denied = browser.get(url)
+                    self.assertEqual(denied.status_code, 302)
+                    self.assertEqual(parse_qs(urlsplit(denied.url).query)["next"], [url])
+                post = browser.post(plan, {"action": "slot-add", "mode": "meals", "csrfmiddlewaretoken": csrf})
+                self.assertEqual(post.status_code, 302)
+                post = browser.post(shopping, {"action": "statuses", "csrfmiddlewaretoken": csrf},
+                                    HTTP_ACCEPT="application/json")
+                self.assertEqual(post.status_code, 401)
+                self.assertIn("/admin/login/", post.json()["login_url"])
+        self.assertFalse(Record.objects.filter(kind__in=["recipe_meal", "recipe_plan", "recipe_list"]).exists())
 
     def test_import_parsers_and_endpoint_keep_source_unpublished(self):
         candidates = parse_page(b'''<script type="application/ld+json">

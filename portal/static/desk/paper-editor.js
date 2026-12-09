@@ -29,7 +29,7 @@ if (paperImport) {
       const body = new URLSearchParams({identifier: value, current: paperImport.dataset.current});
       const response = await fetch(paperImport.dataset.paperImport, {
         method: "POST", body,
-        headers: {"X-CSRFToken": paperEditor.elements.csrfmiddlewaretoken.value},
+        headers: {Accept: "application/json", "X-CSRFToken": paperEditor.elements.csrfmiddlewaretoken.value},
         signal: AbortSignal.timeout(15000),
       });
       const result = await response.json();

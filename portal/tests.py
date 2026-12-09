@@ -1,16 +1,23 @@
 import re
+from datetime import timedelta
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from urllib.parse import parse_qs, urlsplit
+from unittest.mock import patch
 from uuid import uuid4
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.contrib.sessions.models import Session
 from django.core.management import call_command
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.templatetags.static import static
 from django.test import Client, TestCase, override_settings
+from django.utils import timezone
 from PIL import Image
 
+from .access import SESSION_DEADLINE
 from .content import write
 from .models import Asset, Operation, Record, Revision
 from .sync import state, token
@@ -33,6 +40,51 @@ class LocalWebsiteTest(TestCase):
         self.addCleanup(override.disable)
         self.client.force_login(get_user_model().objects.create_superuser("owner", password="test-only"))
         self.visitor = Client()
+
+    def test_login_has_a_fixed_deadline_and_preserves_requested_page(self):
+        destination = "/recipes/plan/?mode=meals"
+        browser = Client()
+        login = browser.post("/admin/login/", {"username": "owner", "password": "test-only", "next": destination})
+        self.assertRedirects(login, destination)
+        cookie = login.cookies[settings.SESSION_COOKIE_NAME]
+        self.assertIn(int(cookie["max-age"]), range(28800 - 2, 28800 + 1))
+        key = browser.session.session_key
+        cutoff = Session.objects.get(pk=key).expire_date
+        self.assertAlmostEqual(browser.session[SESSION_DEADLINE], cutoff.timestamp(), places=5)
+
+        with patch("portal.access.timezone.now", return_value=cutoff - timedelta(minutes=1)):
+            added = browser.post(destination, {"mode": "meals", "action": "slot-add"})
+            self.assertEqual(added.status_code, 302)
+            self.assertEqual(Record.objects.filter(kind="recipe_meal").count(), 1)
+            self.assertEqual(Session.objects.get(pk=key).expire_date, cutoff)
+
+        with patch("portal.access.timezone.now", return_value=cutoff):
+            denied = browser.post(destination, {"mode": "meals", "action": "slot-add"})
+            self.assertEqual(denied.status_code, 302)
+            self.assertEqual(parse_qs(urlsplit(denied.url).query)["next"], [destination])
+            self.assertEqual(Record.objects.filter(kind="recipe_meal").count(), 1)
+        self.assertEqual(int(denied.cookies[settings.SESSION_COOKIE_NAME]["max-age"]), 0)
+        self.assertEqual(Session.objects.get(pk=key).expire_date, cutoff)
+
+    def test_old_sessions_and_non_owner_accounts_cannot_access_private_pages(self):
+        self.assertEqual(self.visitor.get("/admin/account/").status_code, 302)
+        for url in ("/register/", "/signup/"):
+            self.assertEqual(self.visitor.get(url).status_code, 404)
+        self.assertEqual(self.client.get("/admin/password_reset/").status_code, 404)
+        self.assertContains(self.visitor.get("/admin/login/"), "登录有效期为 8 小时。")
+
+        ordinary = get_user_model().objects.create_user("ordinary", password="test-only", is_staff=True)
+        attempt = self.visitor.post("/admin/login/", {"username": ordinary.username, "password": "test-only"})
+        self.assertContains(attempt, "请使用管理员账号登录。")
+        self.visitor.force_login(ordinary)
+        self.assertEqual(self.visitor.get("/admin/account/").status_code, 403)
+        self.assertEqual(self.visitor.get("/recipes/plan/").status_code, 403)
+
+        session = self.client.session
+        del session[SESSION_DEADLINE]
+        session.save()
+        self.assertEqual(self.client.get("/admin/").status_code, 302)
+        self.assertEqual(self.client.get("/recipes/").status_code, 200)
 
     def new_document(self, title, **fields):
         response = self.client.post("/admin/new/documents/", {"title": title, "base_version": 0, **fields})

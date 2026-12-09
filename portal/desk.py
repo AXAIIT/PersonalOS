@@ -3,7 +3,6 @@ import uuid
 from pathlib import Path
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth.decorators import user_passes_test
 from django.core import signing
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -15,6 +14,7 @@ from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_POST
 
 from . import paper_forms, paper_views, public, recipe_forms
+from .access import owner_required as admin
 from .catalog import CONTENT, DEFAULTS, module_id, modules
 from .content import Conflict, ensure_files, references, register_asset, safe_url, store_blob, write
 from .feeds import collection_batch
@@ -24,7 +24,6 @@ from .paper_data import folded, matching_papers, validate_paper
 from .paper_metadata import MetadataError, lookup
 from .recipe_data import validate_recipe
 
-admin = user_passes_test(lambda u: u.is_active and u.is_superuser, login_url="/admin/login/")
 CREATION_DESCRIPTIONS = {
     "recipes": "记录食材、用量和做法",
     "skills": "整理使用方法和示例",

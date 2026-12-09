@@ -112,6 +112,7 @@
     <form class="recipe-purchase-save" id="shopping-status-form" method="post" data-purchase-status>
       {% csrf_token %}<input type="hidden" name="action" value="statuses"><input type="hidden" name="list" value="{{ active_list.id }}"><input type="hidden" name="base_version" value="{{ active_list.version }}">
       <span data-purchase-feedback role="status" hidden>未保存的更改每分钟自动保存。</span>
+      <a data-purchase-login target="_blank" rel="noopener" hidden>重新登录</a>
       <button class="primary" type="submit">更新状态</button>
     </form>
     {% endif %}

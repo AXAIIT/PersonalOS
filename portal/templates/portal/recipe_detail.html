@@ -14,12 +14,13 @@
     {% if tag_list %}<ul class="recipe-detail-tags" aria-label="菜谱标签">{% for tag in tag_list %}<li>{{ tag }}</li>{% endfor %}</ul>{% endif %}
   </header>
   {% if not cooking and cover_url %}<img class="recipe-cover" src="{{ cover_url }}" alt="{{ item.title }}成品">{% endif %}
-  {% if cooking or steps or ingredients or menu_only or recipe.serving_text or target or recipe.prep or recipe.cook or recipe.total or recipe.time_note %}
+  {% if recipe_edit_url or cooking or steps or ingredients or menu_only or recipe.serving_text or target or recipe.prep or recipe.cook or recipe.total or recipe.time_note %}
   <div class="recipe-overview">
   <div class="recipe-actions">
     {% if cooking %}<a class="button" href="{{ details_url }}">返回完整菜谱</a><button type="button" class="button" data-awake hidden>保持屏幕常亮</button>
     {% elif steps %}<a class="button primary" href="{{ cook_url }}">{% icon "cooking-pot" %} 开始做饭</a>{% endif %}
     {% if recipe_plan_url %}<a class="button" href="{{ recipe_plan_url }}?recipe={{ recipe_id }}">加入餐单</a>{% endif %}
+    {% if recipe_edit_url and not cooking %}<a class="button" href="{{ recipe_edit_url }}">编辑菜谱</a>{% endif %}
     {% if recipe_shopping_url %}<a class="button" href="{{ recipe_shopping_url }}?recipe={{ recipe_id }}{% if target %}&amp;servings={{ target }}{% endif %}#shopping-preview">生成采购清单</a>{% endif %}
   </div>
   {% if target %}

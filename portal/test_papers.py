@@ -561,7 +561,7 @@ class PaperTest(TestCase):
         self.assertEqual(client.post("/admin/papers/metadata/", {"identifier": "1706.03762"}).status_code, 403)
         ordinary = get_user_model().objects.create_user("ordinary")
         client.force_login(ordinary)
-        self.assertEqual(client.get("/admin/new/papers/").status_code, 302)
+        self.assertEqual(client.get("/admin/new/papers/").status_code, 403)
 
     def test_missing_attachment_stays_draft(self):
         asset = self.image()

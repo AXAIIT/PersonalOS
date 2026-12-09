@@ -42,6 +42,7 @@ if HTTPS_HOST and PROFILE == "peer-local":
     CSRF_COOKIE_SECURE = True
     WAGTAILADMIN_BASE_URL = f"https://{HTTPS_HOST}"
 SESSION_COOKIE_NAME = "personalos_" + PROFILE + "_session"
+SESSION_COOKIE_AGE = 8 * 60 * 60
 CSRF_COOKIE_NAME = "personalos_" + PROFILE + "_csrf"
 INSTALLED_APPS = [
     "portal", "wagtail.users", "wagtail.snippets", "wagtail.documents", "wagtail.images",
@@ -52,7 +53,8 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware", "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware", "django.middleware.csrf.CsrfViewMiddleware",
-    "django.contrib.auth.middleware.AuthenticationMiddleware", "django.contrib.messages.middleware.MessageMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware", "portal.access.OwnerSessionMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 ROOT_URLCONF = "personalos.urls"
@@ -83,3 +85,4 @@ if not HTTPS_HOST or PROFILE != "peer-local":
     WAGTAILADMIN_BASE_URL = f"http://127.0.0.1:{PORT}"
 WAGTAILADMIN_PERMITTED_LANGUAGES = [("zh-hans", "简体中文")]
 WAGTAIL_ENABLE_UPDATE_CHECK = False
+WAGTAIL_PASSWORD_RESET_ENABLED = False
