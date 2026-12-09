@@ -40,7 +40,7 @@ conda run -n PersonalOS --no-capture-output python -s manage.py import_papernote
 | 入口 | 地址 | 使用方式 |
 |---|---|---|
 | [启动PersonalOS.cmd](./启动PersonalOS.cmd) | http://127.0.0.1:8780/ | 日常部署版。从最新的本地稳定标签启动，安装副本置于 `%LOCALAPPDATA%\PersonalOS\releases`，首次使用为空库。 |
-| [启动开发副本.cmd](./启动开发副本.cmd) | http://127.0.0.1:8781/ | 运行当前工作目录中的代码，首次启动复制正式版资料。依赖一致时使用与正式版相同的 `PersonalOS` 解释器。 |
+| [启动测试版.cmd](./启动测试版.cmd) | http://127.0.0.1:8781/ | 运行当前工作目录中的代码，首次启动复制正式版资料。依赖一致时使用与正式版相同的 `PersonalOS` 解释器。 |
 | [启动测试同步站.cmd](./启动测试同步站.cmd) | http://127.0.0.1:8783/ | 为开发副本开启独立的回环同步站，并自动配对。可用它验证两端同步。 |
 
 各环境的数据库、附件和本地配置分别保存在 `%LOCALAPPDATA%\PersonalOS\data\<环境>`。管理员为 `admin`，随机生成的初始密码见对应目录的 `首次登录.txt`。进入对应站点的 `/admin/` 登录。再次运行同一个一键启动脚本时，脚本会停止对应环境的旧服务，再启动新实例。关闭启动窗口或在窗口中按 Ctrl+C 也可停止服务。
@@ -57,7 +57,7 @@ GitHub 克隆版以稳定标签确定日常部署版本，更新用 `git fetch -
 
 ```powershell
 conda run -n PersonalOS python scripts/refresh_test_data.py
-.\启动开发副本.cmd
+.\启动测试版.cmd
 ```
 
 脚本以只读方式打开正式库，通过 SQLite 备份接口制作一致快照，复制附件并核对摘要。旧副本的数据、静态缓存和配置备份到 `%LOCALAPPDATA%\PersonalOS\backups\test-before-refresh-*`。开发副本沿用正式版账号密码，启动时生成独立的会话密钥与静态资源。同步配置留在对应环境。
