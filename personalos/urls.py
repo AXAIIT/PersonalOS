@@ -28,6 +28,7 @@ urlpatterns = [
     path("finance/api/v1/markets/", finance.markets_api, name="finance-api-markets"),
     path("finance/api/v1/depth/<str:symbol>/", finance.depth_api, name="finance-api-depth"),
     path("finance/api/v1/market/<slug:market>/<str:symbol>/", finance.detail_api, name="finance-api-market"),
+    path("finance/api/v1/history/<slug:market>/<str:symbol>/", finance.history_api, name="finance-api-history"),
     path("files/<uuid:key>/", public.file_view, name="public-file"),
     path("admin/", desk.index, name="desk-index"), path("admin/new/<slug:kind>/", desk.edit, name="desk-new"),
     path("admin/edit/<uuid:key>/", desk.edit, name="desk-edit"),

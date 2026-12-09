@@ -1,11 +1,14 @@
 import gzip
 from collections import OrderedDict
+from datetime import UTC, datetime
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
 
 import requests
 from django.test import SimpleTestCase
 
-from . import finance
+from . import finance, finance_history
 
 
 class FinanceTest(SimpleTestCase):
@@ -119,3 +122,41 @@ class FinanceTest(SimpleTestCase):
             for path in (f"/finance/?market={market}", f"/finance/market/{market}/BTCUSDT/",
                          f"/finance/api/v1/markets/?market={market}", f"/finance/api/v1/market/{market}/BTCUSDT/"):
                 self.assertEqual(self.client.get(path).status_code, 404)
+
+    @patch("portal.finance.upstream_get")
+    @patch("portal.finance.market_context")
+    def test_history_reuses_local_closed_window_and_reports_source_start(self, context, upstream):
+        context.return_value = ({"symbol": "BTCUSDT"}, {"state": "ok"})
+        first = int(datetime(2020, 1, 1, tzinfo=UTC).timestamp() * 1000)
+        day = finance_history.DAY
+        candles = [[first + i * day, "1", "3", "1", "2", "7"] for i in range(3)]
+        upstream.side_effect = lambda url, **kw: Mock(status_code=200, json=Mock(
+            return_value=candles[:1] if "startTime=0" in url else candles))
+        with TemporaryDirectory() as work:
+            with self.settings(DATA_ROOT=Path(work)):
+                url = "/finance/api/v1/history/spot/BTCUSDT/"
+                query = {"interval": "1d", "before": first + 3 * day}
+                initial = self.client.get(url, query).json()
+                self.assertEqual(initial["data"], candles)
+                self.assertEqual(initial["earliest"], first)
+                self.assertIsNone(initial["nextBefore"])
+                self.assertEqual(initial["cache"], "saved")
+                finance._cache.clear()
+                repeat = self.client.get(url, query).json()
+                self.assertEqual(repeat["cache"], "local")
+                self.assertEqual(repeat["data"], candles)
+                self.assertEqual(upstream.call_count, 3)
+                self.assertEqual(self.client.get(url, {"before": "invalid"}).status_code, 400)
+                self.assertEqual(self.client.get("/finance/api/v1/history/tradfi/XAUUSDT/",
+                                                 {**query, "interval": "1s"}).status_code, 400)
+
+    def test_derived_periods_use_utc_open_high_low_close_and_total_volume(self):
+        sample = [[60_000, "8", "9", "7", "9", "3"], [120_000, "9", "12", "8", "11", "5"],
+                  [180_000, "11", "13", "10", "10", "7"]]
+        self.assertEqual(finance_history.display_rows(sample, "2m", trim_first=True),
+                         [[120_000, "9", "13", "8", "10", "12"]])
+        self.assertEqual(finance_history.display_rows(sample, "line"), sample)
+        with self.assertRaises(ValueError):
+            finance_history.candle_rows([[60_000, "8", "9", "7", "10", "3"]])
+        with self.assertRaises(ValueError):
+            finance_history.candle_rows(sample[:2] + [sample[0]])

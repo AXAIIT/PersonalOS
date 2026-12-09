@@ -78,14 +78,36 @@
     <div class="finance-detail-grid" data-visible-panel="chart">
       <article class="finance-panel finance-chart-panel" id="finance-chart-panel" data-panel="chart">
         <header class="finance-card-head">
-          <h3>K 线</h3>
+          <h3 data-chart-heading>K 线</h3>
           <div class="finance-chart-controls">
-            <label class="finance-check"><input type="checkbox" data-average><span>MA20</span></label>
-            <label class="finance-select"><span class="sr-only">K 线周期</span><select data-interval>{% for period in intervals %}<option{% if period == '15m' %} selected{% endif %}>{{ period }}</option>{% endfor %}</select>{% icon "chevron-down" %}</label>
+            <details class="finance-menu">
+              <summary>主图指标 {% icon "chevron-down" %}</summary>
+              <div class="finance-menu-content finance-indicators" data-indicators></div>
+            </details>
+            <details class="finance-menu" data-period-menu>
+              <summary><span class="sr-only">图表周期</span><span data-period-label>15分</span> {% icon "chevron-down" %}</summary>
+              <div class="finance-menu-content">
+                <div class="finance-periods" aria-label="图表周期">
+                  {% for code, label, allowed, base in intervals %}
+                  <button type="button" data-period="{{ code }}" aria-pressed="{% if code == '15m' %}true{% else %}false{% endif %}"{% if not allowed %} disabled title="币安合约接口无秒级 K 线"{% endif %}>{{ label }}</button>
+                  {% endfor %}
+                </div>
+                {% if market == 'tradfi' %}<p class="finance-panel-state">币安合约接口无秒级 K 线。</p>{% endif %}
+              </div>
+              <select data-interval hidden aria-label="图表周期">
+                {% for code, label, allowed, base in intervals %}<option value="{{ code }}" data-native="{{ base }}"{% if code == '15m' %} selected{% endif %}{% if not allowed %} disabled{% endif %}>{{ label }}</option>{% endfor %}
+              </select>
+            </details>
           </div>
         </header>
+        <p class="finance-chart-legend" data-chart-legend hidden></p>
         <p class="finance-panel-state" data-state="candles"></p>
         <div data-chart class="finance-chart" aria-label="价格 K 线与成交量"></div>
+        <div class="finance-chart-history">
+          <div><button type="button" class="button" data-more-history>更早</button>
+          <button type="button" class="button" data-all-history>全部日线</button></div>
+          <p class="finance-panel-state" role="status" data-history-status></p>
+        </div>
         <div class="finance-chart-footer">
         {% if market == 'spot' %}
           <details class="finance-alert-controls"><summary>价格提醒</summary>

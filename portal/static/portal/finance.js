@@ -65,7 +65,7 @@
       (snapshot.time ? " · " + formatTime(snapshot.time) : ""));
   }
 
-  function live(onMessage, onState, refresh, missingSnapshot) {
+  function live(onMessage, onState, refresh, missingSnapshot, periodicSnapshot) {
     const backoff = [1000, 2000, 4000, 8000, 16000, 30000];
     let socket, reconnect, offline, hidden, generation = 0, attempt = 0;
     let desired = new Set();
@@ -151,7 +151,7 @@
       if (document.hidden) return;
       const incomplete = missingSnapshot();
       if (!incomplete) quickAttempts = 0;
-      if (ready && !incomplete) return;
+      if (ready && !incomplete && !periodicSnapshot()) return;
       const quick = incomplete && quickAttempts < 2;
       const now = performance.now();
       if (now - lastPoll < (quick ? 4000 : 15000)) return;
@@ -353,19 +353,37 @@
     const watchStatus = find("[data-watch-status]");
     const fallback = find("[data-market-fallback]");
     const chartRoot = find("[data-chart]");
+    const periodMenu = find("[data-period-menu]");
+    const indicatorMenu = find("[data-indicators]");
+    const chartLegend = find("[data-chart-legend]");
+    const allHistory = find("[data-all-history]");
+    const moreHistory = find("[data-more-history]");
+    const historyStatus = find("[data-history-status]");
     const store = {trades: [], depth: null, ticker: null, candles: new Map()};
-    let chart, candleSeries, volumeSeries, averageSeries, pair, connected = false, last, loading = false, revision = 0, request;
+    let chart, candleSeries, lineSeries, volumeSeries, pair, connected = false, last, loading = false, revision = 0, request;
     let historyState;
+    let olderRequest, historyCursor, earliest, historyEnded = false, historyError = "", fromCache = "";
+    let loadAllPending = false, chartGesture = false, latestTime = 0, liveCandle;
     let centeredBook = false, focusAfterLoad = false;
     let threshold = null, previousPrice = null;
     const alertMessage = find("[data-alert-message]");
-    const average = find("[data-average]");
+    const indicatorOptions = [
+      ["MA5", 5, "ma", "#a46d27"], ["MA10", 10, "ma", "#7c75dc"], ["MA20", 20, "ma", "#b37b37"],
+      ["MA60", 60, "ma", "#2d949c"], ["MA120", 120, "ma", "#b85686"],
+      ["EMA12", 12, "ema", "#4793db"], ["EMA26", 26, "ema", "#d27842"],
+      ["BOLL20", 20, "boll", "#597abd"], ["Donchian20", 20, "donchian", "#9176b9"]
+    ];
+    const indicatorSeries = new Map();
+    const selectedIndicators = new Set();
     const depthCanvas = find("[data-depth-chart]");
     const depthInfo = find("[data-depth-info]");
     let fullBook, waitingDepth = [], bookRevision = 0, bookLoading = false, bookRetry = 0;
     const names = {group: "资产类别", markPrice: "标记价", indexPrice: "指数价",
       lastFundingRate: "资金费率", nextFundingTime: "下次结算"};
-    const streams = () => [lower + "@ticker", lower + "@kline_" + interval.value, lower + "@depth20@100ms", lower + "@trade",
+    const nativePeriod = () => interval.selectedOptions[0].dataset.native;
+    const periodicSnapshot = () => interval.value !== "line" && nativePeriod() !== interval.value;
+    const streams = () => [lower + "@ticker", lower + "@depth20@100ms", lower + "@trade",
+      ...(periodicSnapshot() ? [] : [lower + "@kline_" + nativePeriod()]),
       ...(depthCanvas.parentElement.open ? [lower + "@depth@100ms"] : [])];
     function watchNote(text) { watchStatus.textContent = text; }
     function showWatchStatus() {
@@ -402,6 +420,7 @@
       focusAfterLoad = false;
       store.trades = [];
       store.candles.clear();
+      resetHistory();
       if (chart) drawCandles(false);
       threshold = previousPrice = null;
       if (alertMessage) {
@@ -444,10 +463,17 @@
         localization: {locale: "zh-CN", timeFormatter: time => new Date(time * 1000).toLocaleString("zh-CN", {hour12: false})}});
       candleSeries = chart.addSeries(lib.CandlestickSeries, {upColor: "#16805b", downColor: "#c34751",
         borderVisible: false, wickUpColor: "#16805b", wickDownColor: "#c34751"});
+      lineSeries = chart.addSeries(lib.LineSeries, {color: "#4788bc", lineWidth: 2, visible: false});
       volumeSeries = chart.addSeries(lib.HistogramSeries, {priceScaleId: "", priceFormat: {type: "volume"}});
       volumeSeries.priceScale().applyOptions({scaleMargins: {top: .8, bottom: 0}});
-      averageSeries = chart.addSeries(lib.LineSeries, {color: "#ab813d", lineWidth: 2, priceLineVisible: false, visible: average.checked});
       new MutationObserver(() => chart.applyOptions(chartTheme())).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+      for (const event of ["pointerdown", "wheel"]) chartRoot.addEventListener(event, () => { chartGesture = true; }, {passive: true});
+      chart.timeScale().subscribeVisibleLogicalRangeChange(range => {
+        if (chartGesture && range && range.from < 18) {
+          chartGesture = false;
+          loadOlder();
+        }
+      });
     }
     function asCandle(row) {
       const [time, open, high, low, close, volume] = row.map(Number);
@@ -639,20 +665,20 @@
           store.ticker = marketTicker(event);
           drawTicker();
         }
-      } else if (event.e === "kline" && event.k.i === interval.value && chart) {
+      } else if (event.e === "kline" && !periodicSnapshot() && event.k.i === nativePeriod() && chart) {
         const k = event.k;
         const row = [k.t, k.o, k.h, k.l, k.c, k.v];
-        if (k.t < Math.max(0, ...store.candles.keys())) return;
+        if (k.t < latestTime) return;
+        const advanced = k.t > latestTime;
+        latestTime = k.t;
+        liveCandle = row;
         store.candles.set(k.t, row);
-        if (store.candles.size > 320) {
-          store.candles.delete(Math.min(...store.candles.keys()));
-          drawCandles(false);
-        } else {
-          const [candle, volume] = asCandle(row);
-          candleSeries.update(candle);
-          volumeSeries.update(volume);
-          if (average.checked) drawAverage();
-        }
+        const [candle, volume] = asCandle(row);
+        if (interval.value === "line") lineSeries.update({time: candle.time, value: candle.close});
+        else candleSeries.update(candle);
+        volumeSeries.update(volume);
+        if (selectedIndicators.size) drawIndicators([...store.candles.values()]);
+        if (advanced) showHistory();
         find('[data-state="candles"]').textContent = "";
       } else if (event.lastUpdateId && (!store.depth || event.lastUpdateId >= store.depth.sequence)) {
         store.depth = {sequence: event.lastUpdateId, bids: event.bids, asks: event.asks};
@@ -676,24 +702,166 @@
     function drawCandles(fit) {
       prepareChart();
       if (!chart) return;
-      const values = [...store.candles.values()].sort((a, b) => a[0] - b[0]).map(asCandle);
+      const rows = [...store.candles.values()];
+      const values = rows.map(asCandle);
+      const isLine = interval.value === "line";
+      latestTime = rows.at(-1)?.[0] || 0;
       chartRoot.setAttribute("aria-label", interval.value + " K 线和成交量，" + values.length + " 根");
-      candleSeries.setData(values.map(value => value[0]));
+      candleSeries.applyOptions({visible: !isLine});
+      lineSeries.applyOptions({visible: isLine});
+      candleSeries.setData(isLine ? [] : values.map(value => value[0]));
+      lineSeries.setData(isLine ? values.map(([candle]) => ({time: candle.time, value: candle.close})) : []);
       volumeSeries.setData(values.map(value => value[1]));
-      if (average.checked) drawAverage();
+      if (selectedIndicators.size) drawIndicators(rows);
       if (fit && values.length) chart.timeScale().fitContent();
     }
-    function drawAverage() {
-      if (!averageSeries) return;
-      const sorted = [...store.candles.values()].sort((a, b) => a[0] - b[0]);
-      const points = [];
-      let sum = 0;
-      for (let i = 0; i < sorted.length; i++) {
-        sum += Number(sorted[i][4]);
-        if (i >= 20) sum -= Number(sorted[i - 20][4]);
-        if (i >= 19) points.push({time: sorted[i][0] / 1000, value: sum / 20});
+    function indicatorValues(rows, period, kind) {
+      const closes = rows.map(row => Number(row[4]));
+      const outputs = Array.from({length: kind === "boll" || kind === "donchian" ? 3 : 1}, () => []);
+      let sum = 0, squares = 0, ema;
+      for (let i = 0; i < rows.length; i++) {
+        const value = closes[i];
+        sum += value;
+        squares += value * value;
+        if (i >= period) {
+          sum -= closes[i - period];
+          squares -= closes[i - period] ** 2;
+        }
+        if (i < period - 1) continue;
+        const mean = sum / period;
+        const time = rows[i][0] / 1000;
+        let points = [mean];
+        if (kind === "ema") {
+          ema = ema === undefined ? mean : ema + (value - ema) * 2 / (period + 1);
+          points = [ema];
+        } else if (kind === "boll") {
+          const spread = 2 * Math.sqrt(Math.max(0, squares / period - mean ** 2));
+          points = [mean, mean + spread, mean - spread];
+        } else if (kind === "donchian") {
+          const window = rows.slice(i - period + 1, i + 1);
+          const high = Math.max(...window.map(row => Number(row[2])));
+          const low = Math.min(...window.map(row => Number(row[3])));
+          points = [(high + low) / 2, high, low];
+        }
+        points.forEach((point, index) => outputs[index].push({time, value: point}));
       }
-      averageSeries.setData(points);
+      return outputs;
+    }
+    function drawIndicators(rows) {
+      if (!chart) return;
+      const labels = [];
+      for (const [name, period, kind, color] of indicatorOptions) {
+        if (!selectedIndicators.has(name)) {
+          for (const series of indicatorSeries.get(name) || []) chart.removeSeries(series);
+          indicatorSeries.delete(name);
+          continue;
+        }
+        const data = indicatorValues(rows, period, kind);
+        if (!indicatorSeries.has(name)) {
+          indicatorSeries.set(name, data.map((_, index) => chart.addSeries(window.LightweightCharts.LineSeries, {
+            color, lineWidth: index ? 1 : 2, lineStyle: index ? 2 : 0, priceLineVisible: false, lastValueVisible: false,
+            crosshairMarkerVisible: false
+          })));
+        }
+        indicatorSeries.get(name).forEach((series, index) => series.setData(data[index]));
+        const label = document.createElement("span");
+        label.style.setProperty("--indicator", color);
+        label.textContent = name;
+        labels.push(label);
+      }
+      chartLegend.replaceChildren(...labels);
+      chartLegend.hidden = !labels.length;
+    }
+    function resetHistory() {
+      olderRequest?.abort();
+      olderRequest = historyCursor = earliest = liveCandle = undefined;
+      historyEnded = loadAllPending = chartGesture = false;
+      historyError = fromCache = "";
+      latestTime = 0;
+      showHistory();
+    }
+    function showHistory() {
+      const text = [];
+      const start = store.candles.keys().next().value;
+      const intraday = ["s", "m", "h"].some(unit => nativePeriod().endsWith(unit));
+      const date = value => new Date(value).toISOString().slice(0, intraday ? 19 : 10).replace("T", " ");
+      if (start != null && latestTime) text.push(date(start) + " 至 " + date(latestTime) + " UTC");
+      if (historyEnded && earliest != null) text.push("币安该品种起点 " + date(earliest));
+      if (interval.value === "1d" && historyEnded) {
+        let previous, gaps = 0;
+        for (const opened of store.candles.keys()) {
+          if (previous !== undefined && opened - previous > 86400000) gaps++;
+          previous = opened;
+        }
+        if (gaps) text.push("日线间隔 " + gaps + " 处");
+      }
+      if (fromCache === "local") text.push("本地历史");
+      if (fromCache === "saved") text.push("历史已保存");
+      if (fromCache === "unavailable") text.push("本地保存失败");
+      if (fromCache === "pending_review") text.push("本地历史待复核");
+      if (olderRequest || loadAllPending) text.push("正在读取历史");
+      else if (historyError) text.push(historyError);
+      historyStatus.textContent = text.join(" · ");
+      moreHistory.disabled = start == null || Boolean(olderRequest) || historyEnded;
+      allHistory.disabled = start == null || Boolean(olderRequest) || loadAllPending;
+    }
+    async function loadOlder(all = false) {
+      if (!pair || !store.candles.size || olderRequest || historyEnded) {
+        if (all && historyEnded) chart?.timeScale().fitContent();
+        return;
+      }
+      const controller = new AbortController();
+      olderRequest = controller;
+      historyError = "";
+      if (all && latestTime) historyCursor = latestTime;
+      showHistory();
+      const url = "history/" + market + "/" + encodeURIComponent(symbol) + "/?interval=" + interval.value;
+      const initialStart = store.candles.keys().next().value;
+      let prepended = 0, changed = false;
+      try {
+        let emptyWindows = 0;
+        do {
+          const before = historyCursor ?? store.candles.keys().next().value;
+          const data = await read(url + "&before=" + before, controller.signal);
+          if (controller.signal.aborted) return;
+          if (data.state !== "ok" || (data.nextBefore != null && data.nextBefore >= before)) {
+            throw new Error("无法验证历史数据，请重试");
+          }
+          earliest = data.earliest;
+          if (data.cache) fromCache = data.cache;
+          historyCursor = data.nextBefore;
+          historyEnded = historyCursor == null;
+          let added = 0;
+          for (const row of data.data) {
+            const previous = store.candles.get(row[0]);
+            if (!previous) {
+              added++;
+              if (row[0] < initialStart) prepended++;
+            }
+            if (!previous || previous.some((value, i) => value !== row[i])) {
+              store.candles.set(row[0], row);
+              changed = true;
+            }
+          }
+          if (changed) store.candles = new Map([...store.candles].sort(([a], [b]) => a - b));
+          if (!added) emptyWindows++;
+          showHistory();
+        } while (!historyEnded && (all || (prepended === 0 && emptyWindows < 3)));
+      } catch {
+        if (!controller.signal.aborted) historyError = "历史暂不可用，可重新加载";
+      } finally {
+        if (olderRequest === controller) {
+          const range = chart?.timeScale().getVisibleLogicalRange();
+          if (changed) {
+            drawCandles(all);
+            if (!all && range) chart.timeScale().setVisibleLogicalRange({from: range.from + prepended, to: range.to + prepended});
+          } else if (all && historyEnded) {
+            chart?.timeScale().fitContent();
+          }
+          olderRequest = undefined;
+          showHistory();
+        }
+      }
     }
     function showPanelState(field, part) {
       const status = find('[data-state="' + field + '"]');
@@ -721,17 +889,32 @@
         historyState = data.candles.state;
         if (data.candles.data) {
           const fit = !store.candles.size;
-          const combined = new Map(data.candles.data.map(row => [row[0], row]));
-          if (connected) store.candles.forEach((row, time) => combined.set(time, row));
-          store.candles = new Map([...combined].sort(([a], [b]) => a - b).slice(-320));
+          const combined = new Map(store.candles);
+          data.candles.data.forEach(row => combined.set(row[0], row));
+          if (connected && liveCandle) combined.set(liveCandle[0], liveCandle);
+          store.candles = new Map([...combined].sort(([a], [b]) => a - b));
           drawCandles(fit);
+          if (loadAllPending && data.candles.state === "ok" && store.candles.size) {
+            loadAllPending = false;
+            loadOlder(true);
+          }
         }
+        if (loadAllPending && data.candles.state !== "ok") {
+          loadAllPending = false;
+          historyError = "日线暂不可用，可重新加载";
+        }
+        showHistory();
         if (wasHidden && !chart) prepareChart();
         if (wasHidden) drawDepth();
         if (focusAfterLoad) focusWatch();
         if (market === "spot") setStreams("watch", streams());
       } catch (error) {
         if (requested === revision) {
+          if (loadAllPending) {
+            loadAllPending = false;
+            historyError = "日线暂不可用，可重新加载";
+            showHistory();
+          }
           watchNote(error.message || "暂时无法取得行情");
           fallback.hidden = false;
         }
@@ -776,13 +959,61 @@
       request?.abort();
       historyState = undefined;
       store.candles.clear();
+      resetHistory();
+      find("[data-period-label]").textContent = interval.selectedOptions[0].text;
+      find("[data-chart-heading]").textContent = interval.value === "line" ? "分时" : "K 线";
+      for (const button of periodMenu.querySelectorAll("[data-period]")) {
+        button.setAttribute("aria-pressed", button.dataset.period === interval.value);
+      }
       drawCandles(false);
       if (pair && market === "spot") setStreams("watch", streams());
       refresh();
     });
-    average.addEventListener("change", () => {
-      averageSeries?.applyOptions({visible: average.checked});
-      if (average.checked) drawAverage();
+    for (const button of periodMenu.querySelectorAll("[data-period]")) {
+      button.addEventListener("click", () => {
+        periodMenu.open = false;
+        periodMenu.querySelector("summary").focus();
+        if (interval.value === button.dataset.period) return;
+        interval.value = button.dataset.period;
+        interval.dispatchEvent(new Event("change"));
+      });
+    }
+    for (const [name] of indicatorOptions) {
+      const label = document.createElement("label");
+      label.className = "finance-check";
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      label.append(input, name);
+      indicatorMenu.append(label);
+      input.addEventListener("change", () => {
+        if (input.checked) selectedIndicators.add(name);
+        else selectedIndicators.delete(name);
+        drawIndicators([...store.candles.values()]);
+      });
+    }
+    const menus = [...root.querySelectorAll(".finance-menu")];
+    for (const menu of menus) {
+      menu.addEventListener("toggle", () => {
+        if (menu.open) menus.filter(other => other !== menu).forEach(other => { other.open = false; });
+      });
+      menu.addEventListener("keydown", event => {
+        if (event.key !== "Escape" || !menu.open) return;
+        menu.open = false;
+        menu.querySelector("summary").focus();
+      });
+    }
+    document.addEventListener("click", event => {
+      for (const menu of menus) if (!menu.contains(event.target)) menu.open = false;
+    });
+    moreHistory.addEventListener("click", () => loadOlder());
+    allHistory.addEventListener("click", () => {
+      if (interval.value === "1d") loadOlder(true);
+      else {
+        interval.value = "1d";
+        interval.dispatchEvent(new Event("change"));
+        loadAllPending = true;
+        showHistory();
+      }
     });
     depthCanvas.parentElement.addEventListener("toggle", () => {
       resetDepthBook();
@@ -812,7 +1043,7 @@
       });
     }
     return {refresh, onEvent: onMarketEvent, onState, setSymbol, syncFavorite, showMarketStatus, focusWatch,
-      missingSnapshot: () => Boolean(symbol && (!historyState || historyState === "unavailable"))};
+      missingSnapshot: () => Boolean(symbol && (!historyState || historyState === "unavailable")), periodicSnapshot};
   }
 
   let selectedSymbol = "", defaultSymbol = root.dataset.symbol;
@@ -826,7 +1057,7 @@
     marketList.onState(value);
     watch.onState(value);
   }, () => Promise.all([marketList.refresh(), watch.refresh()]),
-  () => marketList.missingSnapshot() || watch.missingSnapshot());
+  () => marketList.missingSnapshot() || watch.missingSnapshot(), watch.periodicSnapshot);
 
   function setStreams(group, streams) {
     subscriptionGroups.set(group, streams);
