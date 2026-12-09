@@ -31,24 +31,15 @@
   <a class="button small" href="{{ shopping_url }}">查看{% if meal_archive %}当前{% else %}全部{% endif %}采购清单</a>
 </div>
 {% else %}
-<div class="recipe-calendar-layout" data-range-picker>
-  <section class="panel recipe-plan-section recipe-month-panel" id="shopping-range" aria-labelledby="recipe-calendar-month">
-    {% include "desk/recipe_calendar.html" with range_picker=True %}
-    <p class="recipe-range-status" aria-live="polite" data-range-status hidden></p>
-  </section>
-  <div class="recipe-agenda">
-    <section class="panel recipe-plan-section">
-      <h2>按日期采购</h2>
-      <form class="recipe-range-form" action="{{ shopping_url }}#shopping-preview" method="get">
-        <div class="recipe-range-fields">
-          <label>开始日期 <input type="date" name="start" value="{{ start|date:'Y-m-d' }}" min="{{ first_day|date:'Y-m-d' }}" max="{{ last_day|date:'Y-m-d' }}" required></label>
-          <label>结束日期 <input type="date" name="end" value="{{ end|date:'Y-m-d' }}" min="{{ first_day|date:'Y-m-d' }}" max="{{ last_day|date:'Y-m-d' }}" required></label>
-        </div>
-        <button class="primary" type="submit">预览日期范围</button>
-      </form>
-    </section>
-  </div>
-</div>
+<section class="panel recipe-plan-section recipe-month-panel" id="shopping-range" aria-labelledby="recipe-calendar-month" data-range-picker>
+  {% include "desk/recipe_calendar.html" with range_picker=True %}
+  <form class="recipe-range-form" action="{{ shopping_url }}#shopping-preview" method="get">
+    <input type="hidden" name="start" value="{{ start|date:'Y-m-d' }}">
+    <input type="hidden" name="end" value="{{ end|date:'Y-m-d' }}">
+    <p class="recipe-range-status" aria-live="polite" data-range-status></p>
+    <button class="primary" type="submit"{% if not start or not end %} disabled{% endif %}>预览日期范围</button>
+  </form>
+</section>
 {% endif %}
 {% if preview %}
 <section class="panel recipe-day" id="shopping-preview">

@@ -501,6 +501,6 @@ def shopping(request):
         start = optional_day(selected_range.get("start")) if "start" in selected_range else today
         end = optional_day(selected_range.get("end")) if "end" in selected_range else today
         focus = optional_day(request.GET.get("month"), start or end or today)
-        context.update(start=start, end=end, today=today, first_day=FIRST_DAY, last_day=LAST_DAY,
+        context.update(start=start, end=end, today=today,
                        calendar=month_calendar(focus, today, Record.objects.filter(kind="recipe_plan", deleted=False)))
     return render(request, "desk/recipe_shopping.html", context)

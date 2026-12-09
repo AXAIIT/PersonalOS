@@ -3,6 +3,7 @@ if (rangePicker) {
   const form = rangePicker.querySelector(".recipe-range-form");
   const start = form.elements.start;
   const end = form.elements.end;
+  const preview = form.querySelector('button[type="submit"]');
   const status = rangePicker.querySelector("[data-range-status]");
   const days = [...rangePicker.querySelectorAll("button[data-calendar-date]")];
   const navigation = rangePicker.querySelectorAll("[data-range-month]");
@@ -24,13 +25,13 @@ if (rangePicker) {
       target.searchParams.set("end", last);
       link.href = target.href;
     }
-    const span = first && last ? (end.valueAsNumber - start.valueAsNumber) / 86400000 + 1 : 0;
-    const error = first && last && (span < 1 || span > 31);
-    const message = error ? "结束日期须在开始日期之后或当天，范围最多 31 天。" : "";
-    end.setCustomValidity(message);
-    status.toggleAttribute("data-range-error", Boolean(error));
-    status.textContent = message || (first && last ? `已选 ${span} 天` :
-      (first ? "请选择结束日期，可切换月份。" : "请在日历上选择开始日期。"));
+    const complete = Boolean(first && last);
+    const span = (Date.parse(last) - Date.parse(first)) / 86400000 + 1;
+    const error = complete && !(span >= 1 && span <= 31);
+    preview.disabled = !complete || error;
+    status.toggleAttribute("data-range-error", error);
+    status.textContent = error ? "结束日期须在开始日期之后或当天，范围最多 31 天。" :
+      complete ? `已选 ${span} 天` : first ? "请选择结束日期，可切换月份。" : "请在日历上选择开始日期。";
   }
 
   for (const day of days) {
@@ -49,8 +50,6 @@ if (rangePicker) {
       paintRange();
     });
   }
-  form.addEventListener("input", paintRange);
-  status.hidden = false;
   paintRange();
 }
 
