@@ -22,7 +22,7 @@ $owner = Get-Process -Id $ownerId
 # Open and retain the process handle so shutdown and waiting refer to the same instance.
 $null = $owner.Handle
 $process = Get-CimInstance Win32_Process -Filter "ProcessId=$ownerId"
-$runtimePattern = '^' + [regex]::Escape($RuntimeDirectory) + '\\test-[0-9a-f]{12}\\Scripts\\python\.exe$'
+$runtimePattern = '^' + [regex]::Escape($RuntimeDirectory) + '\\(?:test|dev)-[0-9a-f]{12}\\Scripts\\python\.exe$'
 $knownPython = $process.ExecutablePath -in @($BasePython, $RuntimePython) -or
     ($ProfileName -like '*test' -and $process.ExecutablePath -match $runtimePattern)
 if (-not $knownPython -or $process.CommandLine -notmatch '(?:^|[\\\s"])manage\.py"?\s+runlocal(?:\s|$)') {

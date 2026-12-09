@@ -7,16 +7,28 @@
 
   const list = batch.querySelector("[data-feed-items]");
   const status = batch.querySelector("[data-feed-status]");
+  const sentinel = batch.querySelector("[data-feed-sentinel]");
+  const trigger = sentinel || next;
   const ids = new Set(Array.from(list.children, entry => entry.id));
   let loading = false;
-  const observer = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
+  let hasNext = true;
+  const observer = typeof IntersectionObserver === "function" ? new IntersectionObserver(entries => {
     if (entries.some(entry => entry.isIntersecting)) loadNext();
   }, {rootMargin: "0px 0px 120px"}) : null;
 
+  function watchNext() {
+    if (!observer) return;
+    if (sentinel) {
+      sentinel.hidden = false;
+      next.hidden = true;
+    }
+    observer.observe(trigger);
+  }
+
   async function loadNext() {
-    if (loading || next.hidden) return;
+    if (loading || !hasNext) return;
     loading = true;
-    observer?.unobserve(next);
+    observer?.unobserve(trigger);
     status.textContent = "";
     list.setAttribute("aria-busy", "true");
     next.setAttribute("aria-disabled", "true");
@@ -25,7 +37,7 @@
       const url = new URL(next.href);
       url.searchParams.set("batch", "1");
       const response = await fetch(url);
-      if (!response.ok) throw new Error("Cannot load papers");
+      if (!response.ok) throw new Error("Cannot load next batch");
       const parsed = new DOMParser().parseFromString(await response.text(), "text/html");
       const incoming = parsed.querySelector("[data-feed] [data-feed-items]");
       if (!incoming) throw new Error("Missing list results");
@@ -42,14 +54,21 @@
       if (nextLink) {
         next.href = nextLink.getAttribute("href");
         next.textContent = "继续加载";
-        observer?.observe(next);
+        watchNext();
       } else {
+        hasNext = false;
         next.hidden = true;
-        status.textContent = "已到列表末尾。";
+        if (sentinel) {
+          sentinel.hidden = true;
+        } else {
+          status.textContent = "已到列表末尾。";
+        }
       }
     } catch {
+      if (sentinel) sentinel.hidden = true;
       status.textContent = "加载未完成，请重试。";
       next.textContent = "重试加载";
+      next.hidden = false;
     } finally {
       loading = false;
       list.removeAttribute("aria-busy");
@@ -62,5 +81,5 @@
     event.preventDefault();
     loadNext();
   });
-  observer?.observe(next);
+  watchNext();
 })();

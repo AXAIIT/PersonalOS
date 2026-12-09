@@ -46,21 +46,28 @@ def local_code():
 
 def runtime(source, testing):
     lock = source / "requirements-windows-py313.lock"
-    digest = hashlib.sha256(lock.read_bytes() + (source / "requirements.txt").read_bytes()).hexdigest()
-    python = Path(sys.executable)
-    if testing:
-        env = APP / "runtimes" / ("test-" + digest[:12])
-        python = env / "Scripts" / "python.exe"
-        if not python.is_file():
-            subprocess.run([sys.executable, "-m", "venv", str(env)], check=True)
-    # Validate installed versions on every launch, including after a manual package change.
+    # Prefer the deployment interpreter when the checkout uses the same locked dependencies.
     expected = dict(line.split("==") for line in lock.read_text(encoding="utf-8").splitlines()
                     if line.strip() and not line.startswith("#"))
     probe = "import json,sys,importlib.metadata as m; v=json.loads(sys.argv[1]); sys.exit(any(m.version(k)!=x for k,x in v.items()))"
-    check = subprocess.run([str(python), "-I", "-c", probe, json.dumps(expected)], stderr=subprocess.DEVNULL)
-    if check.returncode:
-        subprocess.run([str(python), "-I", "-m", "pip", "install", "--disable-pip-version-check",
-                        "-r", str(source / "requirements.txt"), "-c", str(lock)], check=True)
+
+    def matches(python):
+        return subprocess.run([str(python), "-I", "-c", probe, json.dumps(expected)],
+                              stderr=subprocess.DEVNULL).returncode == 0
+
+    python = Path(sys.executable)
+    if matches(python):
+        return str(python)
+    if testing:
+        digest = hashlib.sha256(lock.read_bytes() + (source / "requirements.txt").read_bytes()).hexdigest()
+        env = APP / "runtimes" / ("dev-" + digest[:12])
+        python = env / "Scripts" / "python.exe"
+        if not python.is_file():
+            subprocess.run([sys.executable, "-m", "venv", str(env)], check=True)
+        if matches(python):
+            return str(python)
+    subprocess.run([str(python), "-I", "-m", "pip", "install", "--disable-pip-version-check",
+                    "-r", str(source / "requirements.txt"), "-c", str(lock)], check=True)
     return str(python)
 
 
@@ -83,6 +90,9 @@ def main():
             raise SystemExit("无法安全地停止旧实例，已取消启动。")
     if args.profile.startswith("peer-"):
         manage("pairlocal")
+    if args.profile == "test" and not env.get("PERSONALOS_DATA_ROOT") and not (
+            APP / "data" / "test" / "personalos.sqlite3").is_file():
+        subprocess.run([python, str(ROOT / "scripts" / "refresh_test_data.py")], env=env, check=True)
     manage("runlocal", *(["--no-browser"] if args.no_browser else []))
 
 

@@ -2,7 +2,8 @@ from pathlib import Path
 from django.conf import settings
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, render
-from django.views.decorators.cache import never_cache
+from django.utils.cache import add_never_cache_headers, get_conditional_response, patch_cache_control
+from django.utils.http import quote_etag
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_safe
 
@@ -82,19 +83,38 @@ def detail(request, kind, key):
     return render(request, "portal/detail.html", detail_context(rec, rec.live))
 
 
-@never_cache
+def publicly_referenced(key):
+    records = public_records().order_by()
+    if records.filter(kind="recipes", live__recipe__cover=key).exists():
+        return True
+    # Narrow the JSON candidates in SQLite, then verify an actual attachment reference.
+    candidates = records.filter(live__icontains=key).values_list("live", flat=True)
+    return any(key in references(data) for data in candidates.iterator())
+
+
 @require_safe
 def file_view(request, key):
     asset = get_object_or_404(Asset, pk=key)
-    if not request.user.is_active or not request.user.is_superuser:
-        if not any(str(key) in references(rec.live) for rec in public_records()):
-            raise Http404
+    owner = request.user.is_active and request.user.is_superuser
+    visible = publicly_referenced(str(key)) if asset.is_image or not owner else False
+    if not owner and not visible:
+        raise Http404
     try:
         file = blob_path(asset.digest).open("rb")
     except FileNotFoundError:
         raise Http404
-    response = FileResponse(file, filename=Path(asset.name).name, as_attachment=not asset.is_image,
-                            content_type=asset.mime if asset.is_image else "application/octet-stream")
+    etag = quote_etag(asset.digest) if visible and asset.is_image else None
+    response = get_conditional_response(request, etag=etag) if etag else None
+    if response is None:
+        response = FileResponse(file, filename=Path(asset.name).name, as_attachment=not asset.is_image,
+                                content_type=asset.mime if asset.is_image else "application/octet-stream")
+    else:
+        file.close()
+    if etag:
+        response["ETag"] = etag
+        patch_cache_control(response, private=True, no_cache=True)
+    else:
+        add_never_cache_headers(response)
     response["Content-Security-Policy"] = "default-src 'none'; sandbox"
     return response
 

@@ -6,7 +6,7 @@ from personalos import __version__
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 PROFILE = os.getenv("PERSONALOS_PROFILE", "test")
-PROFILES = {"test": ("本地测试版", 8781), "local": ("本地部署版", 8780),
+PROFILES = {"test": ("本地开发副本", 8781), "local": ("本地部署版", 8780),
             "peer-test": ("测试同步站", 8783), "peer-local": ("本地同步演练站", 8782)}
 PROFILE_LABEL, PORT = PROFILES[PROFILE]
 RELEASE = __version__

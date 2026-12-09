@@ -95,6 +95,23 @@ class RecipeWorkflowTest(TestCase):
         page = self.visitor.get("/recipes/", {"category": "肉菜", "tag": "黄瓜", "max_time": 1})
         self.assertEqual([item["title"] for item in page.context["items"]], ["青瓜炒牛肉"])
 
+    def test_catalogue_automatic_pagination_keeps_filtered_fallback(self):
+        for number in range(25):
+            data = {"title": f"家常菜 {number}", "category": "主菜"}
+            write(uuid4(), "recipes", data, data, False, 0, "publish")
+        page = self.visitor.get("/recipes/", {"category": "主菜"})
+        html = BeautifulSoup(page.content, "html.parser")
+        self.assertEqual(len(html.select(".recipe-grid > li")), 24)
+        self.assertTrue(html.select_one("[data-feed-sentinel]").has_attr("hidden"))
+        fallback = html.select_one("[data-feed-next]")
+        self.assertFalse(fallback.has_attr("hidden"))
+        self.assertEqual(fallback["rel"], ["next"])
+        second = self.visitor.get(fallback["href"] + "&batch=1")
+        html = BeautifulSoup(second.content, "html.parser")
+        self.assertEqual(len(html.select(".recipe-grid > li")), 1)
+        self.assertEqual(second.context["category"], "主菜")
+        self.assertIsNone(html.select_one("[data-feed-next]"))
+
     def test_private_week_snapshot_and_repeatable_generation(self):
         record = self.draft()
         today = timezone.localdate().isoformat()

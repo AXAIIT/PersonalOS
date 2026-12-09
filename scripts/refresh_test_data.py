@@ -15,7 +15,7 @@ def require_test_offline():
     with socket.socket() as probe:
         probe.settimeout(1)
         if probe.connect_ex(("127.0.0.1", 8781)) == 0:
-            raise SystemExit("请先停止 8781 测试版，再刷新数据。")
+            raise SystemExit("请先停止 8781 开发副本，再刷新数据。")
 
 
 def copy_snapshot(source, stage):
@@ -70,12 +70,9 @@ def main():
 
 
 def replace_test_files(stage, target, backup):
-    # Keep the static file cache, which is rebuilt from the checkout on startup.
-    names = ("personalos.sqlite3", "personalos.sqlite3-wal", "personalos.sqlite3-shm", "personalos.sqlite3-journal",
-             "demo-initialized", "paper-demo-initialized",
-             "sync.json", "sync.key", "secret.key", "首次登录.txt")
-    previous = [target / name for name in names if (target / name).is_file()]
-    previous.extend(path for path in (target / "private-files").rglob("*") if path.is_file())
+    previous = [path for path in target.rglob("*") if path.is_file()]
+    if any(not path.resolve().is_relative_to(target) for path in previous):
+        raise SystemExit("开发副本包含目录之外的文件链接，刷新已停止。")
     incoming = [path for path in stage.rglob("*") if path.is_file()]
     saved, installed = [], []
     try:

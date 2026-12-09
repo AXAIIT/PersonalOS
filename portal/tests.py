@@ -1,4 +1,5 @@
 import re
+from contextlib import closing
 from datetime import timedelta
 from io import BytesIO
 from pathlib import Path
@@ -115,13 +116,23 @@ class LocalWebsiteTest(TestCase):
         url = f"/documents/{first.id}/"
         self.assertEqual(self.visitor.get(url).status_code, 404)
         self.assertEqual(self.visitor.get(file_url).status_code, 404)
+        with closing(self.client.get(file_url)) as draft_file:
+            self.assertIn("no-store", draft_file["Cache-Control"])
+            self.assertNotIn("ETag", draft_file)
         preview = self.client.get(f"/admin/preview/{first.id}/?page=1")
         self.assertContains(preview, file_url)
         self.assertEqual(preview.headers["X-Frame-Options"], "SAMEORIGIN")
         self.publish(first)
         self.publish(second)
         self.assertContains(self.visitor.get(url), file_url)
-        self.visitor.get(file_url).close()
+        with closing(self.visitor.get(file_url)) as published_file:
+            self.assertEqual(published_file.status_code, 200)
+            self.assertIn("no-cache", published_file["Cache-Control"])
+            self.assertIn("private", published_file["Cache-Control"])
+            etag = published_file["ETag"]
+        revalidated = self.visitor.get(file_url, HTTP_IF_NONE_MATCH=etag)
+        self.assertEqual(revalidated.status_code, 304)
+        self.assertEqual(revalidated["ETag"], etag)
         first.refresh_from_db()
         self.client.post(f"/admin/edit/{first.id}/", {"title": "甲的草稿", "base_version": first.version})
         self.assertNotContains(self.visitor.get(url), "甲的草稿")
@@ -133,8 +144,8 @@ class LocalWebsiteTest(TestCase):
             record.refresh_from_db()
             self.client.post(f"/admin/action/{record.id}/unpublish/", {"base_version": record.version})
             self.assertEqual(self.visitor.get(f"/documents/{record.id}/").status_code, 404)
-            response = self.visitor.get(file_url)
-            self.assertEqual(response.status_code, 200 if record == first else 404)
+            response = self.visitor.get(file_url, HTTP_IF_NONE_MATCH=etag)
+            self.assertEqual(response.status_code, 304 if record == first else 404)
             response.close()
 
     def test_preview_ticket_is_invalidated_and_changes_keep_a_history(self):

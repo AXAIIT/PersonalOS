@@ -1,6 +1,7 @@
 {% if next_url %}
 <div class="continuous-footer">
   <p data-feed-status role="status"></p>
+  {% if feed_automatic %}<span class="continuous-sentinel" data-feed-sentinel aria-hidden="true" hidden></span>{% endif %}
   <a class="button" data-feed-next href="{{ next_url }}" rel="next">继续加载</a>
 </div>
 {% endif %}
