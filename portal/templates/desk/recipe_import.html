@@ -1,10 +1,24 @@
 <details class="recipe-import" data-import-url="{% url 'recipe-import' %}" data-current="{{ record.id|default:'' }}">
   <summary>从网页导入</summary>
-  <div class="actions">
-    <label>菜谱网址 <input data-import-input type="url" placeholder="https://"></label>
+  <div class="recipe-import-actions">
+    <div class="field"><label for="recipe-web-import">菜谱网址</label><input id="recipe-web-import" data-import-input type="url" placeholder="https://"></div>
     <button type="button" data-import>提取菜谱</button>
   </div>
   <p data-import-status role="status"></p>
   <a data-existing hidden>打开已收录的菜谱</a>
   <div data-candidates></div>
+</details>
+<details class="recipe-import" data-text-import-url="{% url 'recipe-import-text' %}">
+  <summary>从结构化文本导入</summary>
+  <div class="field">
+    <label for="recipe-text-import">菜谱文本</label>
+    <textarea id="recipe-text-import" data-text-import-input rows="10" placeholder="{{ recipe_text_example }}"></textarea>
+    <small>食材每行一项，可用「名称 | 数量 | 单位 | 分组 | 备注」填写。步骤每行一条。</small>
+  </div>
+  <div class="actions recipe-import-text-actions">
+    <button type="button" data-copy-recipe-example>复制示例</button>
+    <button type="button" data-import-text>填入表单</button>
+  </div>
+  <textarea data-recipe-example-copy aria-label="示例文本" rows="6" readonly hidden></textarea>
+  <p class="recipe-field-status" data-text-import-status role="status"></p>
 </details>

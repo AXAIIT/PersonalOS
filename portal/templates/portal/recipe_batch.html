@@ -7,8 +7,8 @@
       <span class="recipe-card-media">{% if item.cover %}<img src="{{ item.cover }}" alt="" loading="lazy">{% else %}{% module_icon 'recipes' %}{% endif %}</span>
       <span class="recipe-card-copy">
         <strong>{{ item.title }}</strong>
-        {% if item.category or item.tag_list %}<span class="recipe-card-meta">
-          {% if item.category %}<span class="entry-category">{{ item.category }}</span>{% endif %}
+        {% if item.category_list or item.tag_list %}<span class="recipe-card-meta">
+          {% for label in item.category_list %}<span class="entry-category">{{ label }}</span>{% endfor %}
           {% for label in item.tag_list|slice:':2' %}<span>{{ label }}</span>{% endfor %}
         </span>{% endif %}
         {% if item.summary %}<span class="entry-summary">{{ item.summary }}</span>{% endif %}

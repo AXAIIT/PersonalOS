@@ -30,6 +30,25 @@
   <a class="button small" href="{{ plan_url }}{% if meal_archive %}?mode=history&amp;batch={{ meal_archive }}{% else %}?mode=meals{% endif %}{% if meal_slot %}&amp;slot={{ meal_slot }}{% endif %}">返回{% if meal_archive %}排餐历史{% else %}按餐排餐{% endif %}</a>
   <a class="button small" href="{{ shopping_url }}">查看{% if meal_archive %}当前{% else %}全部{% endif %}采购清单</a>
 </div>
+{% else %}
+<div class="recipe-calendar-layout" data-range-picker>
+  <section class="panel recipe-plan-section recipe-month-panel" id="shopping-range" aria-labelledby="recipe-calendar-month">
+    {% include "desk/recipe_calendar.html" with range_picker=True %}
+    <p class="recipe-range-status" aria-live="polite" data-range-status hidden></p>
+  </section>
+  <div class="recipe-agenda">
+    <section class="panel recipe-plan-section">
+      <h2>按日期采购</h2>
+      <form class="recipe-range-form" action="{{ shopping_url }}#shopping-preview" method="get">
+        <div class="recipe-range-fields">
+          <label>开始日期 <input type="date" name="start" value="{{ start|date:'Y-m-d' }}" min="{{ first_day|date:'Y-m-d' }}" max="{{ last_day|date:'Y-m-d' }}" required></label>
+          <label>结束日期 <input type="date" name="end" value="{{ end|date:'Y-m-d' }}" min="{{ first_day|date:'Y-m-d' }}" max="{{ last_day|date:'Y-m-d' }}" required></label>
+        </div>
+        <button class="primary" type="submit">预览日期范围</button>
+      </form>
+    </section>
+  </div>
+</div>
 {% endif %}
 {% if preview %}
 <section class="panel recipe-day" id="shopping-preview">
@@ -70,7 +89,9 @@
         <span class="recipe-saved-counts"><span>共 {{ record.count }} 项</span><span data-saved-pending>{{ record.pending }} 项待买</span></span>
       </span>
       <span class="recipe-saved-arrow">{% icon "chevron-down" %}</span>
-    </a></li>
+    </a>
+      {% if active_list.id != record.id %}{% include "desk/recipe_list_delete.html" with list_id=record.id list_version=record.version %}{% endif %}
+    </li>
     {% endfor %}
   </ul>
   {% else %}<div class="recipe-saved-empty">{% icon "files" %}<p>暂无清单。确认采购预览后，清单会保存在这里。</p></div>{% endif %}
@@ -89,6 +110,7 @@
     </form>
     {% endif %}
   </div>
+  {% include "desk/recipe_list_delete.html" with list_id=active_list.id list_version=active_list.version %}
   {% if active_list.draft.incomplete %}<p class="notice">食材待核对：{{ active_list.draft.incomplete|join:"、" }}。</p>{% endif %}
   <ul class="recipe-purchase-rows">
   {% for row in lines %}

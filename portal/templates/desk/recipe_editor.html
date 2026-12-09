@@ -1,20 +1,21 @@
-<div class="recipe-editor">
+<div class="recipe-editor" data-recipe-upload-url="{% url 'recipe-upload-image' %}">
   <section class="recipe-editor-section" aria-labelledby="recipe-basics">
     <h2 id="recipe-basics">基础信息</h2>
     <div class="recipe-basics">
-      <div class="recipe-cover-picker">
+      <div class="recipe-cover-picker" data-recipe-image>
         <div class="recipe-cover-frame">
-          <img data-cover-preview{% if form.cover.value %} src="/files/{{ form.cover.value }}/"{% else %} hidden{% endif %} alt="菜谱封面">
-          <span data-cover-empty{% if form.cover.value %} hidden{% endif %}>暂无封面</span>
+          <img data-image-preview{% if form.cover.value %} src="/files/{{ form.cover.value }}/"{% else %} hidden{% endif %} alt="菜谱封面">
+          <span data-image-empty{% if form.cover.value %} hidden{% endif %}>暂无封面</span>
         </div>
         <div class="recipe-cover-choice">{% include "desk/editor_field.html" with field=form.cover %}</div>
+        {% include "desk/recipe_image_upload.html" with image_target="choice" image_label="封面" %}
       </div>
       <div class="recipe-basics-form">
         <div class="recipe-title-field">{% include "desk/editor_field.html" with field=form.title %}</div>
         <div class="recipe-summary-field">{% include "desk/editor_field.html" with field=form.summary %}</div>
         <div class="recipe-field-grid">
-          {% include "desk/editor_field.html" with field=form.category %}
-          {% include "desk/editor_field.html" with field=form.tags %}
+          {% include "desk/recipe_taxonomy.html" with field=form.category options=recipe_taxonomy.categories %}
+          {% include "desk/recipe_taxonomy.html" with field=form.tags options=recipe_taxonomy.tags %}
         </div>
         <label class="recipe-check">{{ form.menu_only }} {{ form.menu_only.label }}</label>
         {{ form.menu_only.errors }}
@@ -33,6 +34,7 @@
     <summary>小贴士与附件</summary>
     {% include "desk/editor_field.html" with field=form.body %}
     {% include "desk/editor_field.html" with field=form.files %}
+    {% include "desk/recipe_image_upload.html" with image_target="files" image_label="图片附件" %}
   </details>
   <details class="recipe-editor-section"{% if form.source_url.errors or form.source_name.errors %} open{% endif %}>
     <summary>来源与导入</summary>

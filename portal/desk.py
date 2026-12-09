@@ -23,6 +23,7 @@ from .models import Asset, Record, Revision
 from .paper_data import folded, matching_papers, validate_paper
 from .paper_metadata import MetadataError, lookup
 from .recipe_data import validate_recipe
+from .recipe_text import EXAMPLE as RECIPE_TEXT_EXAMPLE
 
 CREATION_DESCRIPTIONS = {
     "recipes": "记录食材、用量和做法",
@@ -103,7 +104,8 @@ def edit(request, key=None, kind=None):
         extra = {"evidence": evidence, "figures": figures, "duplicate": duplicate or similar,
                  "identifier_duplicate": bool(duplicate)}
     elif kind == "recipes":
-        extra = {"recipe_rows": (("食材", ingredients), ("制作步骤", steps))}
+        extra = {"recipe_rows": (("食材", ingredients), ("制作步骤", steps)),
+                 "recipe_taxonomy": recipe_forms.taxonomy_options(), "recipe_text_example": RECIPE_TEXT_EXAMPLE}
     return render(request, "desk/edit.html", {"form": form, "record": rec, "kind": kind,
                   "kind_title": CONTENT[kind], "history": history,
                   "preview_url": reverse("desk-preview", args=[key]) if rec else None,

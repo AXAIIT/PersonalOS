@@ -375,6 +375,8 @@ def edit_list(post):
     data = record.draft
     lines = data["lines"]
     action = post.get("action")
+    if action == "delete-list":
+        return private_save(record.pk, record.kind, data, expected(post.get("base_version")), deleted=True)
     if action == "statuses":
         return update_statuses(post, record)
     elif action == "manual":
@@ -422,6 +424,8 @@ def shopping(request):
                     rows = listed_purchase_rows(result.draft["lines"],
                                                 include_seasonings=result.draft.get("include_seasonings", False))
                     return JsonResponse({"version": result.version, "statuses": {row["id"]: row["status"] for row in rows}})
+                if result.deleted:
+                    return redirect(list_url)
                 return redirect(list_url + f"?list={result.pk}#shopping-list")
         except (Conflict, ValidationError, signing.BadSignature) as exc:
             error = (" ".join(exc.messages) if isinstance(exc, ValidationError) else
@@ -477,6 +481,7 @@ def shopping(request):
             continue
         saved_lists.append({
             "id": record.pk, "title": current_titles.get(source_slot, record.title),
+            "version": record.version,
             "type": "按餐" if "slot" in source else "按菜谱" if "recipe" in source else "自选" if "manual" in source else "按日期",
             "count": len(rows), "pending": sum(row["status"] == "pending" for row in rows),
         })
@@ -490,4 +495,12 @@ def shopping(request):
         "seasoning_id": seasoning_key, "seasoning_name": PANTRY_CHOICES.get(seasoning_key),
         "manual_list_id": shopping_key(MANUAL_SOURCE),
     }
+    if not slot_key:
+        today = timezone.localdate()
+        selected_range = values if "start" in values or "end" in values else active_source
+        start = optional_day(selected_range.get("start")) if "start" in selected_range else today
+        end = optional_day(selected_range.get("end")) if "end" in selected_range else today
+        focus = optional_day(request.GET.get("month"), start or end or today)
+        context.update(start=start, end=end, today=today, first_day=FIRST_DAY, last_day=LAST_DAY,
+                       calendar=month_calendar(focus, today, Record.objects.filter(kind="recipe_plan", deleted=False)))
     return render(request, "desk/recipe_shopping.html", context)

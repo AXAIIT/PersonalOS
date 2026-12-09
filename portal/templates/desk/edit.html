@@ -3,7 +3,7 @@
 {% block title %}{% if kind == 'papers' %}{% if record %}编辑论文{% else %}新建论文{% endif %}{% elif kind == 'recipes' %}{% if record %}编辑菜谱{% else %}新建菜谱{% endif %}{% elif record %}编辑内容{% else %}新建内容{% endif %}{% endblock %}
 {% block page_assets %}
 {% if kind == 'papers' %}<link rel="stylesheet" href="{% static 'desk/paper-editor.css' %}"><script defer src="{% static 'desk/paper-editor.js' %}"></script>{% endif %}
-{% if kind == 'recipes' %}{% include "desk/recipe_assets.html" %}<script defer src="{% static 'desk/recipe-editor.js' %}"></script>{% endif %}
+{% if kind == 'recipes' %}{% include "desk/recipe_assets.html" %}<script defer src="{% static 'desk/recipe-editor.js' %}"></script><script defer src="{% static 'desk/recipe-images.js' %}"></script>{% endif %}
 {% endblock %}
 {% block content_nav %}aria-current="page"{% endblock %}
 {% block content %}

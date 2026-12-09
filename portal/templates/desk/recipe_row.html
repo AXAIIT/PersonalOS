@@ -16,7 +16,11 @@
     <details class="recipe-step-options"{% if row.seconds.errors or row.image.errors %} open{% endif %}>
       <summary>图片与计时（选填）</summary>
       <div class="recipe-field-grid">
-        {% include "desk/editor_field.html" with field=row.image %}
+        <div class="recipe-step-image" data-recipe-image>
+          {% include "desk/editor_field.html" with field=row.image %}
+          {% include "desk/recipe_image_upload.html" with image_target="choice" image_label="步骤图片" %}
+          <img data-image-preview{% if row.image.value %} src="/files/{{ row.image.value }}/"{% else %} hidden{% endif %} alt="步骤图片">
+        </div>
         {% include "desk/editor_field.html" with field=row.seconds %}
       </div>
     </details>

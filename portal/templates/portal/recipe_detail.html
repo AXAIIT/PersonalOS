@@ -8,7 +8,7 @@
   <div class="recipe-hero">
   <header class="recipe-heading">
     {% if preview %}<p class="preview-info">草稿预览 · {{ profile_label }}</p>{% endif %}
-    {% if item.category %}<p class="entry-category">{{ item.category }}</p>{% endif %}
+    {% if category_list %}<p class="entry-category">{{ category_list|join:" · " }}</p>{% endif %}
     <h1>{{ item.title }}</h1>
     {% if item.summary %}<p class="reading-summary">{{ item.summary }}</p>{% endif %}
     {% if tag_list %}<ul class="recipe-detail-tags" aria-label="菜谱标签">{% for tag in tag_list %}<li>{{ tag }}</li>{% endfor %}</ul>{% endif %}

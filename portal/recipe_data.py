@@ -33,6 +33,15 @@ def normalized(value):
     return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
 
 
+def taxonomy_terms(value):
+    terms = {}
+    for part in SPLIT.split(value or ""):
+        label = part.strip()
+        if label:
+            terms.setdefault(normalized(label), label)
+    return list(terms.values())
+
+
 def food_key(value):
     value = normalized(value)
     return ALIASES.get(value, value)

@@ -1,5 +1,6 @@
 """Refresh the local test profile from a consistent snapshot of the local deployment."""
 
+import argparse
 import os
 import shutil
 import socket
@@ -51,11 +52,21 @@ def copy_snapshot(source, stage):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="从正式版重建本地开发副本。")
+    parser.add_argument("--replace-test-edits", action="store_true", help="备份并替换现有开发副本里的独立修改。")
+    args = parser.parse_args()
     data = (Path(os.environ["LOCALAPPDATA"]) / "PersonalOS" / "data").resolve()
     source, target = data / "local", data / "test"
     if source.resolve() != source or target.resolve() != target:
         raise SystemExit("正式版和测试版必须使用各自的默认数据目录。")
     require_test_offline()
+    existing = target / "personalos.sqlite3"
+    if existing.is_file() and not args.replace_test_edits:
+        with closing(sqlite3.connect(existing.as_uri() + "?mode=ro", uri=True)) as current:
+            if current.execute("SELECT 1 FROM portal_operation LIMIT 1").fetchone() or current.execute(
+                "SELECT 1 FROM portal_record WHERE remote_version > 0 LIMIT 1"
+            ).fetchone():
+                raise SystemExit("开发副本有独立修改。日常更新请直接启动测试版；确需备份并重建时使用 --replace-test-edits。")
     with TemporaryDirectory(prefix="personalos-test-refresh-", dir=data) as temporary:
         stage = Path(temporary) / "test"
         stage.mkdir()

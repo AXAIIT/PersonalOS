@@ -1,0 +1,21 @@
+<fieldset class="recipe-taxonomy" data-recipe-taxonomy>
+  <legend>{{ field.label }}</legend>
+  <div data-taxonomy-fallback>
+    <label class="recipe-visually-hidden" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {{ field }}
+    <small>{{ field.help_text }}</small>
+  </div>
+  <div data-taxonomy-controls hidden>
+    <div class="recipe-taxonomy-choices" data-taxonomy-choices>
+      {% for option in options %}
+        <label class="recipe-check"><input type="checkbox" value="{{ option }}"> <span>{{ option }}</span></label>
+      {% endfor %}
+    </div>
+    <div class="recipe-taxonomy-add">
+      <input type="text" aria-label="输入新{{ field.label }}" placeholder="输入新{{ field.label }}" data-taxonomy-new>
+      <button type="button" data-taxonomy-add>添加</button>
+    </div>
+    <p class="recipe-field-status" data-taxonomy-status role="status"></p>
+  </div>
+  {{ field.errors }}
+</fieldset>

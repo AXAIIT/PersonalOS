@@ -3,11 +3,16 @@
   <div class="recipe-calendar-toolbar">
     <h2 id="recipe-calendar-month">{{ calendar.month|date:"Y年n月" }}</h2>
     <div class="recipe-calendar-controls">
-      <a class="button small" href="?week={{ today|date:'Y-m-d' }}{% if selected %}&amp;recipe={{ selected|urlencode }}{% endif %}">今天</a>
+      {% if range_picker %}
+        <a class="button small" href="?month={{ today|date:'Y-m-d' }}&amp;start={{ today|date:'Y-m-d' }}&amp;end={{ today|date:'Y-m-d' }}#shopping-range">今天</a>
+      {% else %}
+        <a class="button small" href="?week={{ today|date:'Y-m-d' }}{% if selected %}&amp;recipe={{ selected|urlencode }}{% endif %}">今天</a>
+      {% endif %}
       {% for month in calendar.navigation %}
         {% if month.date %}
           <a class="button small recipe-calendar-arrow{% if forloop.first %} recipe-calendar-back{% endif %}" aria-label="{{ month.label }}"
-             href="?week={{ month.date|date:'Y-m-d' }}{% if selected %}&amp;recipe={{ selected|urlencode }}{% endif %}">{% icon 'chevron-down' %}</a>
+             {% if range_picker %}data-range-month href="?month={{ month.date|date:'Y-m-d' }}&amp;start={{ start|date:'Y-m-d' }}&amp;end={{ end|date:'Y-m-d' }}#shopping-range"
+             {% else %}href="?week={{ month.date|date:'Y-m-d' }}{% if selected %}&amp;recipe={{ selected|urlencode }}{% endif %}"{% endif %}>{% icon 'chevron-down' %}</a>
         {% endif %}
       {% endfor %}
     </div>
@@ -18,19 +23,29 @@
       {% with date=tile.date|date:'Y-m-d' %}
       {% if not tile.enabled %}<div class="recipe-calendar-day" data-other-month aria-hidden="true"><span class="recipe-date-number">{{ tile.date.day }}</span></div>
       {% else %}
-        <a class="recipe-calendar-day" href="?week={{ date }}{% if selected %}&amp;recipe={{ selected|urlencode }}{% endif %}" data-calendar-date="{{ date }}"
+        {% if range_picker %}
+          <button type="button" class="recipe-calendar-day" data-calendar-date="{{ date }}" disabled
+                  aria-pressed="{% if start and end and start <= tile.date and tile.date <= end or tile.date == start or tile.date == end %}true{% else %}false{% endif %}"
+                  {% if start and end and start <= tile.date and tile.date <= end %}data-in-range{% endif %}
+                  {% if tile.date == start or tile.date == end %}data-range-edge{% endif %}
+        {% else %}
+          <a class="recipe-calendar-day" href="?week={{ date }}{% if selected %}&amp;recipe={{ selected|urlencode }}{% endif %}" data-calendar-date="{{ date }}"
              {% if tile.date == picked %}aria-current="date"{% endif %}
+        {% endif %}
              {% if not tile.current %}data-other-month{% endif %}{% if tile.today %}data-today{% endif %}
              aria-label="{{ tile.date|date:'Y年n月j日' }}{% if tile.today %}，今天{% endif %}{% if tile.titles %}，{{ tile.titles|length }} 道菜{% endif %}">
           <span class="recipe-date-number">{{ tile.date.day }}</span>
           {% if tile.titles %}
             <span class="recipe-calendar-marker" aria-hidden="true"></span>
+            {% if range_picker %}<span class="recipe-calendar-count" aria-hidden="true">{{ tile.titles|length }} 道菜</span>
+            {% else %}
               <span class="recipe-calendar-titles" aria-hidden="true">
                 {% for title in tile.titles|slice:':2' %}<span>{{ title }}</span>{% endfor %}
                 {% if tile.titles|length > 2 %}<small>共 {{ tile.titles|length }} 道菜</small>{% endif %}
               </span>
+            {% endif %}
           {% endif %}
-        </a>
+        {% if range_picker %}</button>{% else %}</a>{% endif %}
       {% endif %}
       {% endwith %}
     {% endfor %}

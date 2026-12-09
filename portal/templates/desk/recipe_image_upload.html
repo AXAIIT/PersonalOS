@@ -1,0 +1,8 @@
+<div class="recipe-image-controls" data-image-upload="{{ image_target }}" hidden>
+  <div class="recipe-image-actions">
+    <button type="button" data-choose-image>上传图片</button>
+    <input type="file" data-image-file accept="image/jpeg,image/png,image/webp,image/gif"{% if image_target == "files" or image_target == "body" %} multiple{% endif %} hidden>
+    <div class="recipe-image-paste" contenteditable="plaintext-only" role="textbox" aria-label="{{ image_label }}，粘贴图片" data-image-paste data-placeholder="点此粘贴图片"></div>
+  </div>
+  <p class="recipe-field-status" data-image-status role="status"></p>
+</div>

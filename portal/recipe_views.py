@@ -1,7 +1,9 @@
 import hashlib
 import json
+from pathlib import Path
 from urllib.parse import urlencode
 
+from django.core.exceptions import ValidationError
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
@@ -10,12 +12,15 @@ from django.views.decorators.http import require_POST, require_safe
 
 from . import public
 from .access import owner_required as admin
+from .content import register_asset, store_blob
 from .feeds import collection_batch
 from .models import Record
 from .recipe_data import (PANTRY_SEASONINGS, SPLIT, can_plan, food_key, integer, match_recipe, normalized, recipe_for,
-                          recipe_search_rank, recipe_search_words, scaled_rows, uuid_string)
+                          recipe_search_rank, recipe_search_words, scaled_rows, taxonomy_terms, uuid_string)
+from .recipe_forms import RecipeImageForm
 from .recipe_import import canonical_url, import_url
 from .recipe_kitchen import PANTRY_CHOICES
+from .recipe_text import parse_recipe_text
 
 
 def file_url(key):
@@ -35,23 +40,23 @@ def listing(request):
     for rec in public.public_records("recipes"):
         item = public.card(rec, rec.live)
         recipe = recipe_for(rec.live)
-        item_category = item.get("category", "")
-        if item_category:
-            categories.add(item_category)
-        item_tags = {normalized(term): term.strip() for term in SPLIT.split(item.get("tags", "")) if term.strip()}
+        item_categories = taxonomy_terms(item.get("category", ""))
+        categories.update(item_categories)
+        item_tags = {normalized(term): term for term in taxonomy_terms(item.get("tags", ""))}
         tags.update(item_tags)
         names = {row["name"] for row in recipe["ingredients"] if row["name"]}
         foods.update(names)
-        if (category and category != item_category) or (tag and tag not in item_tags):
+        if (category and category not in item_categories) or (tag and tag not in item_tags):
             continue
         if words:
-            fields = [item.get("summary", ""), item_category, *item_tags, *names,
+            fields = [item.get("summary", ""), *item_categories, *item_tags, *names,
                       *(row["raw"] for row in recipe["ingredients"])]
             rank = recipe_search_rank(words, item["title"], fields)
             if rank is None:
                 continue
             item["search_rank"] = rank
-        item.update(total=recipe["total"], cover=file_url(recipe["cover"]), tag_list=list(item_tags.values()))
+        item.update(total=recipe["total"], cover=file_url(recipe["cover"]),
+                    category_list=item_categories, tag_list=list(item_tags.values()))
         if available:
             item["match"] = match_recipe(recipe, available)
             if rec.live.get("menu_only"):
@@ -95,7 +100,8 @@ def presentation(request, rec, data, *, preview=False):
             "recipe_plan_url": reverse("recipe-front-plan") if not preview and can_plan(data) else "",
             "recipe_shopping_url": reverse("recipe-front-shopping") if not preview and ingredients else "",
             "menu_only": data.get("menu_only", False),
-            "tag_list": [tag.strip() for tag in SPLIT.split(data.get("tags", "")) if tag.strip()],
+            "tag_list": taxonomy_terms(data.get("tags", "")),
+            "category_list": taxonomy_terms(data.get("category", "")),
             "steps": [{**row, "url": file_url(row["image"])} for row in recipe["steps"]],
             "cook_key": f"{rec.id}:{snapshot}:{target}", "recipe_id": rec.id}
 
@@ -127,3 +133,32 @@ def import_recipe(request):
     duplicate = matches.first()
     return JsonResponse({"recipes": results, "canonical_url": resolved,
                          "existing": reverse("desk-edit", args=[duplicate.pk]) if duplicate else ""})
+
+
+@admin
+@require_POST
+@never_cache
+def import_recipe_text(request):
+    try:
+        fields = parse_recipe_text(request.POST.get("text", ""))
+        if fields.get("source_url"):
+            fields["source_url"] = canonical_url(fields["source_url"])
+    except (ValidationError, ValueError) as exc:
+        return JsonResponse({"error": exc.messages[0] if isinstance(exc, ValidationError) else str(exc)}, status=400)
+    return JsonResponse({"fields": fields})
+
+
+@admin
+@require_POST
+@never_cache
+def upload_recipe_image(request):
+    form = RecipeImageForm(request.POST, request.FILES)
+    if not form.is_valid():
+        return JsonResponse({"error": form.errors["image"][0]}, status=400)
+    upload = form.cleaned_data["image"]
+    try:
+        digest, size = store_blob(upload.chunks())
+        asset = register_asset(Path(upload.name).name[:240], "菜谱图片", digest, size)
+    except ValidationError as exc:
+        return JsonResponse({"error": exc.messages[0]}, status=400)
+    return JsonResponse({"id": str(asset.pk), "name": asset.name, "url": file_url(asset.pk)}, status=201)

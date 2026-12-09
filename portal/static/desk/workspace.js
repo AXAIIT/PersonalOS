@@ -129,6 +129,13 @@
     });
     surface.addEventListener("paste", event => {
       event.preventDefault();
+      const uploader = ui.querySelector("[data-image-upload]");
+      const images = [...(event.clipboardData?.files || [])].filter(file => file.type.startsWith("image/"));
+      if (uploader && images.length) {
+        capture();
+        uploader.dispatchEvent(new CustomEvent("recipe-image-paste", {bubbles: true, detail: images}));
+        return;
+      }
       const text = event.clipboardData?.getData("text/plain") || "";
       document.execCommand("insertText", false, text);
       capture(); serialize();
@@ -169,6 +176,7 @@
         return;
       }
       const assetId = chosen.value;
+      options.set(assetId, chosen);
       const fileSelector = input.form?.querySelector("select[name='files']");
       if (fileSelector) {
         const attached = Array.from(fileSelector.options).find(option => option.value === assetId);

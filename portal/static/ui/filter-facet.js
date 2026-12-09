@@ -26,7 +26,7 @@ function enhanceFacet(facet, control, label) {
     facet.classList.toggle("facet-active", facet.hasAttribute("data-filter-facet") && control.value !== "");
     trigger.removeAttribute("aria-invalid");
     facet.querySelector(".facet-error")?.remove();
-    buttons.forEach((button, index) => button.setAttribute("aria-pressed", String(control.options[index].selected)));
+    buttons.forEach((button, index) => button.setAttribute("aria-pressed", String(Boolean(control.options[index]?.selected))));
   }
   function resetSearch() {
     search.value = "";
@@ -64,7 +64,7 @@ function enhanceFacet(facet, control, label) {
     if (focusOptions) (buttons.find(button => button.dataset.value === control.value) || buttons[0])?.focus();
     else if (!search.hidden) search.focus();
   }
-  for (const option of control.options) {
+  function addOption(option) {
     const button = document.createElement("button");
     const name = document.createElement("span");
     button.type = "button";
@@ -97,13 +97,23 @@ function enhanceFacet(facet, control, label) {
     options.append(button);
     buttons.push(button);
   }
-  search.hidden = buttons.length <= 10;
+  function rebuildOptions() {
+    buttons.length = 0;
+    options.replaceChildren();
+    for (const option of control.options) addOption(option);
+    search.hidden = buttons.length <= 10;
+    trigger.disabled = control.disabled || !buttons.length;
+    update();
+    filterOptions();
+  }
   search.addEventListener("input", filterOptions);
-  trigger.disabled = control.disabled || !buttons.length;
   label.htmlFor = trigger.id = control.id + "-button";
   control.hidden = true;
   trigger.hidden = false;
-  update();
+  rebuildOptions();
+  if (control.hasAttribute("data-recipe-asset-options")) {
+    new MutationObserver(rebuildOptions).observe(control, {childList: true});
+  }
   control.addEventListener("change", update);
   control.addEventListener("invalid", event => {
     event.preventDefault();

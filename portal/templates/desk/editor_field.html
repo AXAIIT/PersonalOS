@@ -12,13 +12,14 @@
           <button type="button" data-command="insertOrderedList">编号列表</button>
         </div>
         <div class="rich-surface" contenteditable="true" role="textbox" aria-label="{{ field.label }}" aria-multiline="true"></div>
-        {% if asset_choices %}<div class="asset-insert">
+        {% if asset_choices or kind == 'recipes' %}<div class="asset-insert">
           {% if kind == 'recipes' %}<div class="recipe-inline-field"><label for="recipe-inline-asset">插入文件</label>
           {% else %}<label>插入文件{% endif %}
-          <select class="asset-select"{% if kind == 'recipes' %} id="recipe-inline-asset" data-recipe-select{% endif %}><option value="">选择文件</option>{% for asset in asset_choices %}<option value="{% firstof asset.uuid asset.id %}" data-image="{% if asset.is_image %}yes{% else %}no{% endif %}">{{ asset.name }}</option>{% endfor %}</select>
+          <select class="asset-select"{% if kind == 'recipes' %} id="recipe-inline-asset" data-recipe-select data-recipe-asset-options{% endif %}><option value="">选择文件</option>{% for asset in asset_choices %}<option value="{% firstof asset.uuid asset.id %}" data-image="{% if asset.is_image %}yes{% else %}no{% endif %}">{{ asset.name }}</option>{% endfor %}</select>
           {% if kind == 'recipes' %}</div>{% else %}</label>{% endif %}
           <button type="button" class="insert-button">插入正文</button>
         </div>{% endif %}
+        {% if kind == 'recipes' %}{% include "desk/recipe_image_upload.html" with image_target="body" image_label="小贴士配图" %}{% endif %}
       </div>{% endif %}
       {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
       {{ field.errors }}

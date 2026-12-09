@@ -1,15 +1,64 @@
 (() => {
   const form = document.querySelector("#entry-form");
   if (!form) return;
-  const cover = form.elements.cover;
-  cover?.addEventListener("change", () => {
-    const image = form.querySelector("[data-cover-preview]");
-    const empty = form.querySelector("[data-cover-empty]");
-    image.hidden = !cover.value;
-    empty.hidden = Boolean(cover.value);
-    if (cover.value) image.src = "/files/" + encodeURIComponent(cover.value) + "/";
-    else image.removeAttribute("src");
-  });
+  const csrf = form.elements.csrfmiddlewaretoken.value;
+  const terms = value => value.split(/[,，、;；\n]+/).map(part => part.trim()).filter(Boolean);
+  const keyOf = value => value.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+  for (const group of form.querySelectorAll("[data-recipe-taxonomy]")) {
+    const field = group.querySelector("[data-taxonomy-value]");
+    const choices = group.querySelector("[data-taxonomy-choices]");
+    const input = group.querySelector("[data-taxonomy-new]");
+    const status = group.querySelector("[data-taxonomy-status]");
+    const inputs = () => [...choices.querySelectorAll("input[type=checkbox]")];
+
+    function choice(value) {
+      const existing = inputs().find(input => keyOf(input.value) === keyOf(value));
+      if (existing) return existing;
+      const label = document.createElement("label");
+      label.className = "recipe-check";
+      const checkbox = Object.assign(document.createElement("input"), {type: "checkbox", value});
+      const text = document.createElement("span");
+      text.textContent = value;
+      label.append(checkbox, text);
+      choices.append(label);
+      return checkbox;
+    }
+    function readValue() {
+      inputs().forEach(input => { input.checked = false; });
+      for (const value of terms(field.value)) choice(value).checked = true;
+    }
+    function writeValue() {
+      const value = inputs().filter(input => input.checked).map(input => input.value).join("、");
+      if (field.maxLength > 0 && [...value].length > field.maxLength) {
+        status.textContent = `所选内容最多 ${field.maxLength} 字。`;
+        readValue();
+        return false;
+      }
+      field.value = value;
+      status.textContent = "";
+      return true;
+    }
+    function addTerms() {
+      const newTerms = terms(input.value);
+      if (!newTerms.length) {
+        status.textContent = "请输入名称。";
+        return;
+      }
+      for (const value of newTerms) choice(value).checked = true;
+      if (writeValue()) input.value = "";
+    }
+    choices.addEventListener("change", writeValue);
+    field.addEventListener("change", readValue);
+    group.querySelector("[data-taxonomy-add]").addEventListener("click", addTerms);
+    input.addEventListener("keydown", event => {
+      if (event.key !== "Enter" || event.isComposing) return;
+      event.preventDefault();
+      addTerms();
+    });
+    readValue();
+    group.querySelector("[data-taxonomy-fallback]").hidden = true;
+    group.querySelector("[data-taxonomy-controls]").hidden = false;
+  }
 
   const sets = new Map();
   for (const section of form.querySelectorAll("[data-formset]")) {
@@ -86,12 +135,82 @@
           for (const [key, value] of Object.entries(fields)) {
             const input = row.querySelector(`[name$="-${key}"]`);
             if (input) {
-              input.value = value;
+              if (input.type === "checkbox") input.checked = Boolean(value);
+              else input.value = value;
               if (input.matches("select")) input.dispatchEvent(new Event("change", {bubbles: true}));
             }
           }
         });
       },
+    });
+  }
+
+  function fillFields(fields) {
+    for (const [key, value] of Object.entries(fields)) {
+      const field = form.elements[key];
+      if (!field || field.value.trim() || value === null || value === "") continue;
+      if (key === "body") {
+        const surface = field.closest("[data-rich-field]").querySelector(".rich-surface");
+        if (surface && field.hidden) {
+          surface.replaceChildren(...value.split("\n").map(line => {
+            const paragraph = document.createElement("p");
+            paragraph.textContent = line;
+            return paragraph;
+          }));
+          surface.dispatchEvent(new Event("input", {bubbles: true}));
+          continue;
+        }
+      }
+      field.value = value;
+      field.dispatchEvent(new Event("change", {bubbles: true}));
+    }
+    sets.get("ingredient")?.fill(fields.ingredients || []);
+    sets.get("step")?.fill(fields.steps || []);
+  }
+
+  const textPanel = form.querySelector("[data-text-import-url]");
+  if (textPanel) {
+    const input = textPanel.querySelector("[data-text-import-input]");
+    const status = textPanel.querySelector("[data-text-import-status]");
+    const button = textPanel.querySelector("[data-import-text]");
+    textPanel.querySelector("[data-copy-recipe-example]").addEventListener("click", async () => {
+      const copy = textPanel.querySelector("[data-recipe-example-copy]");
+      try {
+        await navigator.clipboard.writeText(input.placeholder);
+        copy.hidden = true;
+        status.textContent = "已复制示例。";
+      } catch {
+        copy.value = input.placeholder;
+        copy.hidden = false;
+        copy.focus();
+        copy.select();
+        status.textContent = "示例已选中，可直接复制。";
+      }
+    });
+    button.addEventListener("click", async () => {
+      if (!input.value.trim()) {
+        status.textContent = "请粘贴或输入菜谱文本。";
+        return;
+      }
+      button.disabled = true;
+      status.textContent = "正在检查格式…";
+      try {
+        const response = await fetch(textPanel.dataset.textImportUrl, {
+          method: "POST", headers: {Accept: "application/json"},
+          body: new URLSearchParams({text: input.value, csrfmiddlewaretoken: csrf}),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "请重新登录后操作。");
+        fillFields(data.fields);
+        if (data.fields.source_url && form.elements.source_url.value === data.fields.source_url) {
+          form.elements.imported.checked = true;
+        }
+        status.textContent = "已将内容填入空白处。请核对后保存草稿。";
+      } catch (error) {
+        status.textContent = error instanceof SyntaxError ? "读取失败，请重新登录后重试。" : error.message;
+      } finally {
+        button.disabled = false;
+      }
     });
   }
 
@@ -118,8 +237,7 @@
     try {
       const response = await fetch(panel.dataset.importUrl, {
         method: "POST", headers: {Accept: "application/json"},
-        body: new URLSearchParams({url, current: panel.dataset.current,
-          csrfmiddlewaretoken: form.elements.csrfmiddlewaretoken.value}),
+        body: new URLSearchParams({url, current: panel.dataset.current, csrfmiddlewaretoken: csrf}),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
@@ -133,18 +251,10 @@
         button.type = "button";
         button.textContent = result.title;
         button.addEventListener("click", () => {
-          for (const [key, value] of Object.entries(result)) {
-            const field = form.elements[key];
-            if (field && !field.value && value !== null) {
-              field.value = value;
-              if (field.matches("select")) field.dispatchEvent(new Event("change", {bubbles: true}));
-            }
-          }
+          fillFields(result);
           form.elements.imported.checked = true;
           form.elements.public_use.checked = false;
           if (source.value.trim() === url) form.elements.canonical_url.value = data.canonical_url;
-          sets.get("ingredient").fill(result.ingredients);
-          sets.get("step").fill(result.steps);
           status.textContent = "已补入空白处。请核对内容、食材名称和用量，再保存草稿。";
           candidates.replaceChildren();
         });

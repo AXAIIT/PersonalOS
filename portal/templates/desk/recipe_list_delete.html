@@ -1,0 +1,10 @@
+<details class="recipe-list-delete">
+  <summary>删除清单</summary>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="delete-list">
+    <input type="hidden" name="list" value="{{ list_id }}">
+    <input type="hidden" name="base_version" value="{{ list_version }}">
+    <button class="danger small" type="submit">确认删除</button>
+  </form>
+</details>

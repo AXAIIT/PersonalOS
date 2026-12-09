@@ -1,11 +1,26 @@
 from uuid import uuid4
 
 from django import forms
+from django.conf import settings
 
 from .forms import EditorForm
-from .models import Asset
-from .recipe_data import UNITS, legacy_recipe, uuid_string, validate_recipe
+from .models import Asset, Record
+from .recipe_data import UNITS, legacy_recipe, taxonomy_terms, uuid_string, validate_recipe
 from .recipe_import import canonical_url
+
+
+class RecipeImageForm(forms.Form):
+    image = forms.ImageField(
+        error_messages={"required": "请选择或粘贴一张图片。", "invalid_image": "无法读取这张图片。"},
+    )
+
+    def clean_image(self):
+        upload = self.cleaned_data["image"]
+        if upload.size > settings.MAX_ASSET_BYTES:
+            raise forms.ValidationError("单张图片最多 32 MB。")
+        if upload.image.format not in {"PNG", "JPEG", "GIF", "WEBP"}:
+            raise forms.ValidationError("请使用 PNG、JPEG、GIF 或 WebP 图片。")
+        return upload
 
 
 class RecipeForm(EditorForm):
@@ -18,7 +33,7 @@ class RecipeForm(EditorForm):
     total = forms.IntegerField(label="总用时（分钟）", min_value=1, max_value=9999, required=False)
     time_note = forms.CharField(label="用时说明", max_length=300, required=False)
     cover = forms.ChoiceField(label="封面", choices=(), required=False,
-                             widget=forms.Select(attrs={"data-recipe-select": ""}))
+                             widget=forms.Select(attrs={"data-recipe-select": "", "data-recipe-asset-options": ""}))
     source_url = forms.URLField(label="原文网址", assume_scheme="https", max_length=2000, required=False)
     source_name = forms.CharField(label="来源或作者", max_length=160, required=False)
     canonical_url = forms.CharField(max_length=2000, required=False, widget=forms.HiddenInput)
@@ -33,7 +48,10 @@ class RecipeForm(EditorForm):
         self.fields["title"].label = "菜名"
         self.fields["summary"].label = "简介"
         self.fields["cover"].choices = images
-        self.fields["files"].widget.attrs["data-recipe-select"] = ""
+        self.fields["files"].widget.attrs.update({"data-recipe-select": "", "data-recipe-asset-options": ""})
+        for name in ("category", "tags"):
+            self.fields[name].widget.attrs["data-taxonomy-value"] = ""
+        self.fields["category"].help_text = "多个分类用逗号分隔。"
         self.order_fields(("title", "summary", "category", "tags", "servings", "serving_unit",
                            "serving_text", "prep", "cook", "total", "time_note", "cover",
                            "source_url", "source_name", "imported", "public_use", "files", "body"))
@@ -46,6 +64,12 @@ class RecipeForm(EditorForm):
             except ValueError as exc:
                 raise forms.ValidationError(str(exc)) from exc
         return value
+
+    def clean_category(self):
+        return "、".join(taxonomy_terms(self.cleaned_data["category"]))
+
+    def clean_tags(self):
+        return "、".join(taxonomy_terms(self.cleaned_data["tags"]))
 
     def recipe_payload(self, ingredients, steps):
         data = self.payload()
@@ -80,7 +104,7 @@ class StepForm(forms.Form):
     text = forms.CharField(label="做法", max_length=4000, widget=forms.Textarea(attrs={"rows": 2}), strip=False)
     seconds = forms.IntegerField(label="建议计时（秒）", min_value=1, max_value=86400, required=False)
     image = forms.ChoiceField(label="步骤图片", choices=(), required=False,
-                             widget=forms.Select(attrs={"data-recipe-select": ""}))
+                             widget=forms.Select(attrs={"data-recipe-select": "", "data-recipe-asset-options": ""}))
 
     def __init__(self, *args, images, **kwargs):
         super().__init__(*args, **kwargs)
@@ -102,6 +126,18 @@ def editor(request, initial):
     ingredients = Ingredients(post, prefix="ingredient", initial=recipe["ingredients"])
     steps = Steps(post, prefix="step", initial=recipe["steps"], form_kwargs={"images": images})
     return form, ingredients, steps
+
+
+def taxonomy_options():
+    categories, tags = [], []
+    for draft_category, draft_tag, live_category, live_tag in Record.objects.filter(
+        kind="recipes", deleted=False
+    ).values_list("draft__category", "draft__tags", "live__category", "live__tags"):
+        categories.extend((draft_category or "", live_category or ""))
+        tags.extend((draft_tag or "", live_tag or ""))
+    return {key: sorted(taxonomy_terms("、".join(values))) for key, values in (
+        ("categories", categories), ("tags", tags),
+    )}
 
 
 def rows(formset):

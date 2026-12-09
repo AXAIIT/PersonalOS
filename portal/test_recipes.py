@@ -1,4 +1,5 @@
 from datetime import date
+from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
@@ -8,14 +9,17 @@ from uuid import uuid4
 from bs4 import BeautifulSoup
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase, override_settings
 from django.utils import timezone
+from PIL import Image
 
 from .content import write
-from .models import Operation, Record
+from .models import Asset, Operation, Record
 from .recipe_data import recipe_for
 from .recipe_import import parse_page
 from .recipe_kitchen import MANUAL_SOURCE, PANTRY_CHOICES, display_line, manual_line, shopping_key, shopping_lines
+from .recipe_text import EXAMPLE
 from .sync import state, token, transfer_out
 
 
@@ -265,12 +269,70 @@ class RecipeWorkflowTest(TestCase):
         self.assertContains(page, f'start={today}&amp;end={today}#shopping-preview')
         page = self.client.get("/recipes/shopping/")
         self.assertContains(page, "已保存的清单")
-        self.assertNotContains(page, "按日期采购")
+        self.assertContains(page, "按日期采购")
         self.assertNotContains(page, "按菜谱采购")
-        self.assertNotContains(page, 'id="recipe-calendar-month"')
+        self.assertEqual(page.context["start"].isoformat(), today)
+        self.assertEqual(page.context["end"].isoformat(), today)
         pantry = BeautifulSoup(self.visitor.get("/recipes/").content, "html.parser").select(".recipe-pantry li")
         self.assertEqual([item.strong.get_text() for item in pantry], ["小葱", "蒜", "姜", "蚝油", "盐", "白糖", "花生油"])
         self.assertTrue(all(item.span.get_text() == "佐料" for item in pantry))
+
+    def test_editor_image_and_local_text_import(self):
+        path = "/admin/recipes/import-text/"
+        reply = self.client.post(path, {"text": EXAMPLE})
+        self.assertEqual(reply.status_code, 200)
+        fields = reply.json()["fields"]
+        self.assertEqual(fields["servings"], 2)
+        self.assertEqual(fields["ingredients"][0]["amount"], "2")
+        self.assertEqual(fields["steps"][0]["text"], "打散鸡蛋，番茄切块。")
+        self.assertFalse(Record.objects.filter(kind="recipes").exists())
+        error = self.client.post(path, {"text": "菜名：示例\n食材：\n鸡蛋 | 2"})
+        self.assertEqual(error.status_code, 400)
+        self.assertIn("第 3 行", error.json()["error"])
+        self.assertEqual(self.visitor.post(path, {"text": EXAMPLE}, HTTP_ACCEPT="application/json").status_code, 401)
+        editor = BeautifulSoup(self.client.get("/admin/new/recipes/").content, "html.parser")
+        placeholder = editor.select_one("[data-text-import-input]")
+        self.assertEqual(placeholder.get_text().strip(), "")
+        self.assertTrue(placeholder["placeholder"].startswith("菜名："))
+        self.assertIsNotNone(editor.select_one('[data-image-upload="body"]'))
+
+        image_bytes = BytesIO()
+        Image.new("RGB", (4, 4), "red").save(image_bytes, "PNG")
+        upload = "/admin/recipes/images/"
+        saved = self.client.post(upload, {"image": SimpleUploadedFile("photo.png", image_bytes.getvalue())})
+        self.assertEqual(saved.status_code, 201)
+        self.assertEqual(Asset.objects.get(pk=saved.json()["id"]).mime, "image/png")
+        self.assertEqual(self.visitor.get(saved.json()["url"]).status_code, 404)
+        broken = self.client.post(upload, {"image": SimpleUploadedFile("fake.png", b"fake")})
+        self.assertEqual(broken.status_code, 400)
+        self.assertEqual(Asset.objects.count(), 1)
+
+    def test_multiple_recipe_categories_find_same_recipe(self):
+        record = self.draft()
+        data = {**record.draft, "category": "素菜、快手菜", "tags": "番茄、鸡蛋"}
+        write(record.pk, "recipes", data, data, False, record.version, "publish")
+        for category in ("素菜", "快手菜"):
+            page = self.visitor.get("/recipes/", {"category": category})
+            self.assertEqual([item["id"] for item in page.context["items"]], [record.pk])
+            self.assertCountEqual(page.context["items"][0]["category_list"], ["素菜", "快手菜"])
+        self.assertContains(self.client.get("/admin/new/recipes/"), 'value="快手菜"')
+
+    def test_shopping_preview_does_not_save_and_saved_list_can_be_deleted(self):
+        recipe = self.draft()
+        self.publish(recipe)
+        url = "/recipes/shopping/"
+        page = self.client.get(url, {"recipe": recipe.pk})
+        self.assertFalse(Record.objects.filter(kind="recipe_list").exists())
+        self.client.post(url, {"action": "confirm", "ticket": page.context["preview"]["ticket"]})
+        saved = Record.objects.get(kind="recipe_list")
+        self.assertContains(self.client.get(url), "删除清单")
+        request = {"action": "delete-list", "list": saved.pk, "base_version": saved.version}
+        self.assertContains(self.client.post(url, {**request, "base_version": 0}), "内容已有新版本")
+        self.assertRedirects(self.client.post(url, request), url)
+        saved.refresh_from_db()
+        self.assertTrue(saved.deleted)
+        self.assertNotContains(self.client.get(url), str(saved.pk))
+        self.assertFalse(Record.objects.get(pk=recipe.pk).deleted)
 
     @override_settings(PROFILE="local")
     def test_pantry_cards_and_bulk_meal_plan(self):
