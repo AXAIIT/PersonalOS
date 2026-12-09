@@ -9,7 +9,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST, require_safe
 
 from . import public
-from .access import is_owner, owner_required as admin
+from .access import owner_required as admin
 from .feeds import collection_batch
 from .models import Record
 from .recipe_data import (PANTRY_SEASONINGS, SPLIT, can_plan, food_key, integer, match_recipe, normalized, recipe_for,
@@ -89,13 +89,11 @@ def presentation(request, rec, data, *, preview=False):
     cook_url = "?" + urlencode({**args, "mode": "cook"})
     snapshot = hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:20]
     ingredients = list(scaled_rows(recipe, target))
-    plan_url, shopping_url = reverse("recipe-front-plan"), reverse("recipe-front-shopping")
-    if preview and is_owner(request.user):
-        plan_url, shopping_url = reverse("recipe-plan"), reverse("recipe-shopping")
     return {"recipe": recipe, "ingredients": ingredients, "target": target, "cooking": cooking,
             "cook_url": cook_url, "details_url": details_url, "cover_url": file_url(recipe["cover"]),
             "recipe_edit_url": reverse("desk-edit", args=[rec.pk]) if not preview else "",
-            "recipe_plan_url": plan_url if can_plan(data) else "", "recipe_shopping_url": shopping_url if ingredients else "",
+            "recipe_plan_url": reverse("recipe-front-plan") if not preview and can_plan(data) else "",
+            "recipe_shopping_url": reverse("recipe-front-shopping") if not preview and ingredients else "",
             "menu_only": data.get("menu_only", False),
             "tag_list": [tag.strip() for tag in SPLIT.split(data.get("tags", "")) if tag.strip()],
             "steps": [{**row, "url": file_url(row["image"])} for row in recipe["steps"]],

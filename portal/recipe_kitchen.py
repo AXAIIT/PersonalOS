@@ -92,7 +92,7 @@ def range_days(start, end):
     return first, last
 
 
-def clean_source(values, *, published_only=False):
+def clean_source(values):
     if values.get("slot"):
         key = values["slot"]
         if not uuid_string(key):
@@ -109,8 +109,7 @@ def clean_source(values, *, published_only=False):
         key = values["recipe"]
         if not uuid_string(key):
             raise ValidationError("菜谱编号无效。")
-        records = Record.objects.filter(kind="recipes", pk=key, deleted=False)
-        record = (records.filter(live__isnull=False) if published_only else records).first()
+        record = Record.objects.filter(kind="recipes", pk=key, deleted=False, live__isnull=False).first()
         if record is None:
             raise ValidationError("来源菜谱已删除或尚未同步。")
         recipe = snapshot(record)

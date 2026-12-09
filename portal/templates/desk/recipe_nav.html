@@ -2,8 +2,6 @@
 {% with page=request.resolver_match.url_name %}
 <nav class="recipe-nav" aria-label="菜谱工作区">
   <a href="{% url 'desk-index' %}?kind=recipes"{% if page == 'desk-index' or page == 'desk-edit' or page == 'desk-preview' %} aria-current="{% if page == 'desk-index' %}page{% else %}location{% endif %}"{% endif %}>{% module_icon 'recipes' %}菜谱管理</a>
-  <a href="{% url 'recipe-plan' %}"{% if page == 'recipe-plan' %} aria-current="page"{% endif %}>{% icon 'layout-grid' %}餐单</a>
-  <a href="{% url 'recipe-shopping' %}"{% if page == 'recipe-shopping' %} aria-current="page"{% endif %}>{% icon 'files' %}采购清单</a>
   <a class="recipe-nav-create" href="{% url 'desk-new' 'recipes' %}"{% if page == 'desk-new' %} aria-current="page"{% endif %}>{% icon 'plus' %}新建菜谱</a>
 </nav>
 {% endwith %}

@@ -1,12 +1,12 @@
-{% extends workspace_base %}
+{% extends "portal/base.html" %}
 {% load static ui_icons %}
 {% block title %}餐单{% endblock %}
 {% block page_assets %}{% include "ui/recipe_select_assets.html" %}<script defer src="{% static 'desk/recipe-plan.js' %}"></script>{% endblock %}
 {% block crumbs %}<a href="{% url 'recipes' %}">菜谱</a><span aria-hidden="true">/</span><span class="crumb-current" aria-current="page">餐单</span>{% endblock %}
 {% block content %}
-<div class="recipe-planner theme-recipes{% if front_workspace %} recipe-front-workbench{% endif %}">
-  <header class="page-heading">{% if front_workspace %}<span class="heading-icon">{% icon 'layout-grid' %}</span>{% endif %}<h1>餐单</h1></header>
-  {% if front_workspace %}{% include "portal/recipe_workspace_nav.html" %}{% else %}{% include "desk/recipe_nav.html" %}{% endif %}
+<div class="recipe-planner theme-recipes recipe-front-workbench">
+  <header class="page-heading"><span class="heading-icon">{% icon 'layout-grid' %}</span><h1>餐单</h1></header>
+  {% include "portal/recipe_workspace_nav.html" %}
   {% include "ui/recipe_workspace_messages.html" %}
   <nav class="recipe-plan-tabs" aria-label="排餐方式">
     <a href="{{ plan_url }}{% if selected %}?recipe={{ selected|urlencode }}{% endif %}"{% if not flex %} aria-current="page"{% endif %}>{% icon "layout-grid" %} 日历排餐</a>
@@ -126,7 +126,7 @@
               {% if item.cover %}<img src="/files/{{ item.cover }}/" alt="" loading="lazy">{% else %}{% module_icon "recipes" %}{% endif %}
             </span>
             {% endif %}
-            <span class="recipe-pick-name">{{ item.title }}{% if item.pantry %} <small class="recipe-seasoning-badge">佐料</small>{% elif not item.live %} <small>私用</small>{% endif %}</span>
+            <span class="recipe-pick-name">{{ item.title }}{% if item.pantry %} <small class="recipe-seasoning-badge">佐料</small>{% endif %}</span>
           </label>
           {% endfor %}
         </div>

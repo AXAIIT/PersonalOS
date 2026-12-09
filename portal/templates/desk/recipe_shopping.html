@@ -1,12 +1,12 @@
-{% extends workspace_base %}
+{% extends "portal/base.html" %}
 {% load static ui_icons %}
 {% block title %}采购清单{% endblock %}
 {% block page_assets %}{% include "ui/recipe_select_assets.html" %}<script defer src="{% static 'desk/recipe-shopping.js' %}"></script>{% endblock %}
 {% block crumbs %}<a href="{% url 'recipes' %}">菜谱</a><span aria-hidden="true">/</span><span class="crumb-current" aria-current="page">采购清单</span>{% endblock %}
 {% block content %}
-<div class="recipe-planner theme-recipes{% if front_workspace %} recipe-front-workbench{% endif %}">
-<header class="page-heading">{% if front_workspace %}<span class="heading-icon">{% icon 'files' %}</span>{% endif %}<h1>采购清单</h1></header>
-{% if front_workspace %}{% include "portal/recipe_workspace_nav.html" %}{% else %}{% include "desk/recipe_nav.html" %}{% endif %}
+<div class="recipe-planner theme-recipes recipe-front-workbench">
+<header class="page-heading"><span class="heading-icon">{% icon 'files' %}</span><h1>采购清单</h1></header>
+{% include "portal/recipe_workspace_nav.html" %}
 {% include "ui/recipe_workspace_messages.html" %}
 {% if seasoning_name %}
 <section class="panel recipe-plan-section recipe-seasoning-purchase" id="shopping-add-seasoning">

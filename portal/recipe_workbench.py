@@ -31,19 +31,17 @@ from .recipe_kitchen import (FIRST_DAY, LAST_DAY, MANUAL_SOURCE, MAX_MEAL_NUMBER
 def workbench_access(view):
     @owner_required
     @wraps(view)
-    def access(request, *, front=False):
-        if front:
-            public.get_module("recipes")
-        return view(request, front=front)
+    def access(request):
+        public.get_module("recipes")
+        return view(request)
 
     return access
 
 
-def workbench_context(front):
+def workbench_context():
     return {
-        "front_workspace": front, "workspace_base": "portal/base.html" if front else "desk/base.html",
-        "plan_url": reverse("recipe-front-plan" if front else "recipe-plan"),
-        "shopping_url": reverse("recipe-front-shopping" if front else "recipe-shopping"),
+        "plan_url": reverse("recipe-front-plan"),
+        "shopping_url": reverse("recipe-front-shopping"),
     }
 
 
@@ -78,17 +76,12 @@ def expected(value):
     raise ValidationError("页面版本无效，请重新加载。")
 
 
-def recipes(*, published_only=False):
-    records = Record.objects.filter(kind="recipes", deleted=False).order_by("title", "id")
-    if published_only:
-        records = records.filter(live__isnull=False)
+def recipes():
+    records = Record.objects.filter(kind="recipes", deleted=False, live__isnull=False).order_by("title", "id")
     for record in records:
-        data = record.live or record.draft
-        recipe = recipe_for(data)
+        data = record.live
         if can_plan(data):
-            yield {"id": str(record.pk), "title": data["title"], "live": bool(record.live),
-                   "servings": recipe["servings"], "unit": recipe["serving_unit"],
-                   "cover": recipe["cover"], "has_ingredients": bool(recipe["ingredients"])}
+            yield {"id": str(record.pk), "title": data["title"], "cover": recipe_for(data)["cover"]}
 
 
 def private_save(key, kind, data, base, deleted=False):
@@ -138,7 +131,7 @@ def archive_meal_batch(post):
 
 
 @transaction.atomic
-def save_plan(post, *, published_only=False):
+def save_plan(post):
     action = post.get("action")
     record = None
     if action in {"edit", "refresh", "delete"} and uuid_string(post.get("id")):
@@ -159,8 +152,7 @@ def save_plan(post, *, published_only=False):
         if source in PANTRY_CHOICES:
             recipe = pantry_snapshot(source)
         else:
-            sources = Record.objects.filter(kind="recipes", deleted=False, pk=source)
-            found = (sources.filter(live__isnull=False) if published_only else sources).first()
+            found = Record.objects.filter(kind="recipes", deleted=False, live__isnull=False, pk=source).first()
             if found is None:
                 raise ValidationError("来源菜谱已经删除或尚未同步。")
             recipe = snapshot(found)
@@ -177,7 +169,7 @@ def save_plan(post, *, published_only=False):
 
 
 @transaction.atomic
-def add_plan_choices(post, *, published_only):
+def add_plan_choices(post):
     selected = dict.fromkeys(post.getlist("recipes"))
     if not selected:
         raise ValidationError("请至少勾选一道菜或一项佐料。")
@@ -185,20 +177,20 @@ def add_plan_choices(post, *, published_only):
     values["action"] = "add"
     for key in selected:
         values["recipe"] = key
-        entry = save_plan(values, published_only=published_only)
+        entry = save_plan(values)
     return entry
 
 
 @never_cache
 @workbench_access
 @require_http_methods(["GET", "POST"])
-def plan(request, *, front=False):
+def plan(request):
     current = timezone.localdate()
     submitted = request.POST if request.method == "POST" else {}
     picked = optional_day(request.GET.get("week"), current)
     history = request.GET.get("mode") == "history"
     flex = history or request.GET.get("mode") == "meals" or submitted.get("mode") == "meals"
-    workspace = workbench_context(front)
+    workspace = workbench_context()
     plan_url = workspace["plan_url"]
     if request.method == "POST":
         try:
@@ -210,9 +202,9 @@ def plan(request, *, front=False):
                 archive_meal_batch(submitted)
                 return redirect(plan_url + "?mode=meals")
             if action == "add-many":
-                entry = add_plan_choices(submitted, published_only=front)
+                entry = add_plan_choices(submitted)
             else:
-                entry = save_plan(submitted, published_only=front)
+                entry = save_plan(submitted)
             if "slot" in entry.draft:
                 return redirect(plan_url + "?mode=meals&slot=" + entry.draft["slot"])
             return redirect(plan_url + "?week=" + entry.draft["date"])
@@ -221,7 +213,7 @@ def plan(request, *, front=False):
             if action == "add-many" and not flex:
                 picked = optional_day(submitted.get("date"), picked)
     records = Record.objects.filter(kind="recipe_plan", deleted=False).order_by("updated", "pk")
-    choices = list(recipes(published_only=front))
+    choices = list(recipes())
     pantry = [{"id": key, "title": name, "pantry": True} for key, name in PANTRY_CHOICES.items()]
     choices.extend(pantry)
     available = {record["id"]: record for record in choices}
@@ -254,7 +246,7 @@ def plan(request, *, front=False):
         values = submitted if submitted.get("id") == str(record.pk) else {}
         item = available.get(source, {})
         entry = {"id": record.pk, "version": record.version, **data, "source_exists": source in available,
-                 "source_live": item.get("live"), "source": source, "cover": item.get("cover"), "pantry": item.get("pantry"),
+                 "source": source, "cover": item.get("cover"), "pantry": item.get("pantry"),
                  "input_date": values.get("date", data.get("date")), "input_meal": values.get("meal", data.get("meal")),
                  "input_target": values.get("target", data["target"]), "meal_label": MEALS.get(data.get("meal"))}
         entries.append(entry)
@@ -273,8 +265,8 @@ def plan(request, *, front=False):
     })
 
 
-def proposed_list(values, *, published_only=False):
-    source, entries, title = clean_source(values, published_only=published_only)
+def proposed_list(values):
+    source, entries, title = clean_source(values)
     key = shopping_key(source)
     current = Record.objects.filter(kind="recipe_list", pk=key).first()
     old = current.draft["lines"] if current and not current.deleted else []
@@ -307,9 +299,9 @@ def proposed_list(values, *, published_only=False):
 
 
 @transaction.atomic
-def confirm_list(post, *, published_only=False):
+def confirm_list(post):
     signed = signing.loads(post.get("ticket", ""), salt="recipe-shopping", max_age=3600)
-    source, entries, title = clean_source(signed["source"], published_only=published_only)
+    source, entries, title = clean_source(signed["source"])
     key = shopping_key(source)
     current = Record.objects.filter(kind="recipe_list", pk=key).first()
     version = current.version if current else 0
@@ -405,23 +397,23 @@ def edit_list(post):
 @never_cache
 @workbench_access
 @require_http_methods(["GET", "POST"])
-def shopping(request, *, front=False):
+def shopping(request):
     record_key = request.GET.get("list")
     values = request.POST if request.method == "POST" else request.GET
     preview = None
     manual_value = ""
     seasoning_key = values.get("seasoning")
-    workspace = workbench_context(front)
+    workspace = workbench_context()
     list_url = workspace["shopping_url"]
     if request.method == "POST":
         action = request.POST.get("action")
         json_status = action == "statuses" and request.headers.get("Accept") == "application/json"
         try:
             if action == "preview":
-                preview = proposed_list(request.POST, published_only=front)
+                preview = proposed_list(request.POST)
             else:
                 if action == "confirm":
-                    result = confirm_list(request.POST, published_only=front)
+                    result = confirm_list(request.POST)
                 elif action == "add-seasoning":
                     result = add_shopping_seasoning(request.POST)
                 else:
@@ -443,7 +435,7 @@ def shopping(request, *, front=False):
                 try:
                     latest = signing.loads(request.POST.get("ticket", ""), salt="recipe-shopping")
                     values = latest["source"]
-                    preview = proposed_list(values, published_only=front)
+                    preview = proposed_list(values)
                 except (ValidationError, signing.BadSignature):
                     pass
     else:
@@ -452,7 +444,7 @@ def shopping(request, *, front=False):
             values = found.draft["source"]
         if values.get("recipe") or values.get("slot") or ("start" in values and not request.GET.get("month")):
             try:
-                preview = proposed_list(values, published_only=front)
+                preview = proposed_list(values)
             except ValidationError as exc:
                 messages.error(request, " ".join(exc.messages))
     records = Record.objects.filter(kind="recipe_list", deleted=False).order_by("-updated", "id")

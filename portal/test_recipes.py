@@ -114,17 +114,18 @@ class RecipeWorkflowTest(TestCase):
 
     def test_private_week_snapshot_and_repeatable_generation(self):
         record = self.draft()
+        self.publish(record)
         today = timezone.localdate().isoformat()
-        reply = self.client.post("/admin/recipes/plan/", {
+        reply = self.client.post("/recipes/plan/", {
             "action": "add", "recipe": record.id, "date": today, "meal": "dinner", "target": 4,
         })
         self.assertEqual(reply.status_code, 302)
         entry = Record.objects.get(kind="recipe_plan")
         write(record.pk, record.kind, record.draft, None, True, record.version, "delete")
-        self.assertContains(self.client.get(f"/admin/recipes/plan/?week={today}"), "来源暂不可打开")
-        self.assertEqual(self.visitor.get(f"/admin/recipes/plan/?week={today}").status_code, 302)
+        self.assertContains(self.client.get(f"/recipes/plan/?week={today}"), "来源暂不可打开")
+        self.assertEqual(self.visitor.get(f"/recipes/plan/?week={today}").status_code, 302)
         source = {"start": today, "end": today}
-        uri = "/admin/recipes/shopping/"
+        uri = "/recipes/shopping/"
         preview = self.client.get(uri, source).context["preview"]
         self.assertIn("鸡蛋 6 个", [row["label"] for row in preview["rows"]])
         reply = self.client.post(uri, {"action": "confirm", "ticket": preview["ticket"]})
@@ -156,7 +157,7 @@ class RecipeWorkflowTest(TestCase):
         self.assertNotContains(page, "开始做饭")
         self.assertContains(self.visitor.get("/recipes/", {"have": "番茄、鸡蛋"}), "食材待核对")
 
-        uri = "/admin/recipes/plan/?mode=meals"
+        uri = "/recipes/plan/?mode=meals"
         self.assertEqual(self.visitor.get(uri).status_code, 302)
         for _ in range(2):
             self.assertEqual(self.client.post(uri, {"mode": "meals", "action": "slot-add"}).status_code, 302)
@@ -168,10 +169,10 @@ class RecipeWorkflowTest(TestCase):
         entry = Record.objects.get(kind="recipe_plan")
         self.assertNotIn("date", entry.draft)
         self.assertFalse(entry.live)
-        preview = self.client.get("/admin/recipes/shopping/", {"slot": first.id})
+        preview = self.client.get("/recipes/shopping/", {"slot": first.id})
         self.assertContains(preview, "食材可能尚未录全")
         self.assertContains(preview, "鸡蛋 6 个")
-        self.assertNotContains(self.client.get("/admin/recipes/plan/"), "番茄炒蛋</a>")
+        self.assertNotContains(self.client.get("/recipes/plan/"), "番茄炒蛋</a>")
         self.assertEqual(self.client.post(uri, {"mode": "meals", "action": "edit", "id": entry.pk,
                                               "base_version": entry.version, "slot": second.id,
                                               "target": 4}).status_code, 302)
@@ -193,7 +194,7 @@ class RecipeWorkflowTest(TestCase):
         peer.request.assert_not_called()
 
     def test_active_meal_numbers_close_gaps_and_dont_reuse_ids(self):
-        uri = "/admin/recipes/plan/?mode=meals"
+        uri = "/recipes/plan/?mode=meals"
         slots = [write(uuid4(), "recipe_meal", {"title": f"第 {number} 餐", "number": number},
                        None, False, 0, "draft") for number in (13, 14, 15)]
         page = self.client.get(uri)
@@ -207,8 +208,9 @@ class RecipeWorkflowTest(TestCase):
         first, middle, last = slots
         remove(middle)
         record = self.draft()
+        self.publish(record)
         self.client.post(uri, {"mode": "meals", "action": "add", "recipe": record.pk, "slot": last.pk})
-        shopping = self.client.get("/admin/recipes/shopping/", {"slot": last.pk})
+        shopping = self.client.get("/recipes/shopping/", {"slot": last.pk})
         self.assertEqual(shopping.context["preview"]["title"], "第 2 餐 · 采购清单")
         reply = self.client.post(uri, {"mode": "meals", "action": "slot-add"}, follow=True)
         newest = reply.context["active_slot"]
@@ -225,8 +227,9 @@ class RecipeWorkflowTest(TestCase):
 
     def test_calendar_shows_day_agenda_and_cross_month_shopping(self):
         record = self.draft()
-        plan_url = "/admin/recipes/plan/"
-        shopping_url = "/admin/recipes/shopping/"
+        self.publish(record)
+        plan_url = "/recipes/plan/"
+        shopping_url = "/recipes/shopping/"
         for date_string, meal in [("2028-02-29", "lunch"), ("2028-03-01", "dinner")]:
             response = self.client.post(plan_url, {"action": "add", "recipe": record.pk,
                                                    "date": date_string, "meal": meal})
@@ -257,10 +260,10 @@ class RecipeWorkflowTest(TestCase):
 
     def test_plan_defaults_to_today_and_shopping_shows_saved_lists(self):
         today = timezone.localdate().isoformat()
-        page = self.client.get("/admin/recipes/plan/")
+        page = self.client.get("/recipes/plan/")
         self.assertEqual(page.context["picked"].isoformat(), today)
         self.assertContains(page, f'start={today}&amp;end={today}#shopping-preview')
-        page = self.client.get("/admin/recipes/shopping/")
+        page = self.client.get("/recipes/shopping/")
         self.assertContains(page, "已保存的清单")
         self.assertNotContains(page, "按日期采购")
         self.assertNotContains(page, "按菜谱采购")
@@ -408,8 +411,8 @@ class RecipeWorkflowTest(TestCase):
         self.assertEqual(saved_page.json(), {"version": 3, "statuses": {first["id"]: "pending", second["id"]: "home"}})
 
     def test_meal_purchase_omits_calendar_and_automatic_seasoning(self):
-        plan_url = "/admin/recipes/plan/?mode=meals"
-        shopping_url = "/admin/recipes/shopping/"
+        plan_url = "/recipes/plan/?mode=meals"
+        shopping_url = "/recipes/shopping/"
         recipe = self.draft()
         data = recipe.draft
         ingredient = data["recipe"]["ingredients"][0]
@@ -418,6 +421,7 @@ class RecipeWorkflowTest(TestCase):
             data["recipe"]["ingredients"].append({**ingredient, "id":str(uuid4()), "name":name, "raw":raw,
                                                      "group":group, "amount":"", "unit":""})
         recipe = write(recipe.pk, recipe.kind, data, None, False, recipe.version, "draft")
+        self.publish(recipe)
         self.client.post(plan_url, {"mode": "meals", "action": "slot-add"})
         slot = Record.objects.get(kind="recipe_meal")
         source = {"slot": str(slot.pk)}
@@ -462,12 +466,12 @@ class RecipeWorkflowTest(TestCase):
 
     def test_legacy_meal_order_at_limit_keeps_existing_id(self):
         old = write(uuid4(), "recipe_meal", {"title": "第 9999 餐", "number": 9999}, None, False, 0, "draft")
-        page = self.client.post("/admin/recipes/plan/?mode=meals", {"mode": "meals", "action": "slot-add"}, follow=True)
+        page = self.client.post("/recipes/plan/?mode=meals", {"mode": "meals", "action": "slot-add"}, follow=True)
         self.assertEqual([(slot["id"], slot["title"]) for slot in page.context["slots"]],
                          [(old.pk, "第 1 餐"), (page.context["active_slot"]["id"], "第 2 餐")])
 
     @override_settings(PROFILE="local")
-    def test_logged_in_front_workbench_shares_plans_and_lists(self):
+    def test_logged_in_front_workbench_saves_plans_and_lists(self):
         recipe = self.draft()
         self.publish(recipe)
         hidden_recipe = write(uuid4(), "recipes", {**recipe.draft, "title": "仅后台菜谱"}, None, False, 0, "draft")
@@ -491,11 +495,13 @@ class RecipeWorkflowTest(TestCase):
                             "来源菜谱已经删除或尚未同步")
         self.assertEqual(browser.post(plan_url, {**entry, "csrfmiddlewaretoken": token}).url,
                          plan_url + "?week=" + date_string)
-        self.assertContains(self.client.get("/admin/recipes/plan/", {"week": date_string}), "番茄炒蛋")
+        self.assertContains(self.client.get("/recipes/plan/", {"week": date_string}), "番茄炒蛋")
 
         self.assertIsNone(browser.get(shopping_url, {"recipe": hidden_recipe.pk}).context["preview"])
-        admin_preview = self.client.get("/admin/recipes/shopping/", {"recipe": hidden_recipe.pk}).context["preview"]
-        rejected = browser.post(shopping_url, {"action": "confirm", "ticket": admin_preview["ticket"],
+        self.publish(hidden_recipe)
+        retiring = browser.get(shopping_url, {"recipe": hidden_recipe.pk}).context["preview"]
+        write(hidden_recipe.pk, hidden_recipe.kind, hidden_recipe.draft, None, False, hidden_recipe.version, "unpublish")
+        rejected = browser.post(shopping_url, {"action": "confirm", "ticket": retiring["ticket"],
                                                "csrfmiddlewaretoken": token})
         self.assertContains(rejected, "来源菜谱已删除或尚未同步")
         preview = browser.get(shopping_url, {"start": date_string, "end": date_string}).context["preview"]
@@ -503,9 +509,21 @@ class RecipeWorkflowTest(TestCase):
                                             "csrfmiddlewaretoken": token})
         self.assertEqual(result.status_code, 302)
         self.assertTrue(result.url.startswith(shopping_url + "?list="))
-        self.assertContains(self.client.get("/admin/recipes/shopping/"), "2026-12-08 至 2026-12-08")
-        self.assertEqual(browser.get("/admin/recipes/plan/").status_code, 200)
-        self.assertEqual(browser.get("/admin/recipes/shopping/").status_code, 200)
+        self.assertContains(self.client.get("/recipes/shopping/"), "2026-12-08 至 2026-12-08")
+
+    def test_desk_recipe_navigation_retains_creation_without_meal_tools(self):
+        listing = self.client.get("/admin/", {"kind": "recipes"})
+        self.assertContains(listing, 'href="/admin/new/recipes/"')
+        self.assertContains(listing, "新建菜谱")
+        for path in ("/admin/recipes/plan/", "/admin/recipes/shopping/"):
+            self.assertNotContains(listing, path)
+            self.assertEqual(self.client.get(path).status_code, 404)
+            self.assertEqual(self.client.post(path, {"action": "slot-add"}).status_code, 404)
+        self.assertContains(self.client.get("/admin/new/recipes/"), "<h1>新建菜谱</h1>", html=True)
+        recipe = self.draft()
+        preview = self.client.get(f"/admin/preview/{recipe.id}/?page=1")
+        self.assertNotContains(preview, "加入餐单")
+        self.assertNotContains(preview, "生成采购清单")
 
     def test_front_workspace_blocks_guest_writes_even_with_valid_csrf_on_loopback(self):
         browser = Client(enforce_csrf_checks=True, HTTP_HOST="127.0.0.1")
