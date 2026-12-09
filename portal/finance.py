@@ -1,40 +1,57 @@
 """Read-only Binance market snapshots and public finance routes."""
 
 from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from email.utils import parsedate_to_datetime
-from threading import Lock
+from threading import Lock, local
 from time import monotonic, time
 from urllib.parse import urlencode
 
 import requests
 from django.http import Http404, JsonResponse
 from django.shortcuts import render
+from django.views.decorators.gzip import gzip_page
 from django.views.decorators.http import require_safe
 
 from .catalog import enabled
 from .finance_strategies import STRATEGIES
 
 
-SPOT = "https://data-api.binance.vision"
+SPOT = "https://www.binance.com"
 BINANCE = "https://www.binance.com/zh-CN"
 INTERVALS = ("1m", "5m", "15m", "1h", "4h", "1d")
 FAVORITES = ("BTCUSDT", "ETHUSDT", "BNBUSDT")
 MARKETS = {
     "spot": ("现货", SPOT, "/api/v3/"),
-    "usdm": ("U 本位合约", "https://fapi.binance.com", "/fapi/v1/"),
-    "coinm": ("币本位合约", "https://dapi.binance.com", "/dapi/v1/"),
-    "options": ("期权", "https://eapi.binance.com", "/eapi/v1/"),
-    "alpha": ("Alpha", "https://www.binance.com", "/bapi/defi/v1/public/alpha-trade/"),
+    "tradfi": ("传统金融", "https://www.binance.com", "/fapi/v1/"),
 }
-OFFICIAL_MARKETS = {"spot": "/markets/overview", "usdm": "/futures/BTCUSDT",
-                    "coinm": "/delivery/btcusd_perpetual", "options": "/options", "alpha": "/alpha"}
+DEFAULT_SYMBOLS = {"spot": FAVORITES[0], "tradfi": "XAUUSDT"}
+OFFICIAL_MARKETS = {"spot": "/markets/overview", "tradfi": "/futures/XAUUSDT"}
+TRADFI_GROUPS = {
+    "COMMODITY": "商品",
+    "EQUITY": "美股与 ETF",
+    "CN_EQUITY": "中国内地股票",
+    "HK_EQUITY": "港股",
+    "KR_EQUITY": "韩国股票",
+    "TW_EQUITY": "台湾股票",
+    "FX": "外汇",
+}
+TRADFI_NAMES = {
+    "XAU": "黄金", "XAG": "白银", "XPT": "铂金", "XPD": "钯金", "COPPER": "铜",
+    "CL": "WTI 原油", "BZ": "布伦特原油", "NATGAS": "天然气",
+    "SPY": "标普 500 ETF", "QQQ": "纳斯达克 100 ETF",
+    "NVDA": "英伟达", "AAPL": "苹果", "TSLA": "特斯拉", "MSFT": "微软",
+}
+SPOT_CATALOG_PARAMS = {"permissions": "SPOT", "showPermissionSets": "false", "symbolStatus": "TRADING"}
 
 _cache = OrderedDict()
 _guard = Lock()
 _locks = tuple(Lock() for _ in range(32))
 _backoff_until = {}
+_market_workers = ThreadPoolExecutor(max_workers=8, thread_name_prefix="binance-public")
+_connections = local()
 
 
 def timestamp():
@@ -52,27 +69,41 @@ def delay_from(response):
             return 60
 
 
-def snapshot(path, params, ttl, normalize, *, market="spot"):
+def upstream_get(url, **kwargs):
+    if not hasattr(_connections, "session"):
+        _connections.session = requests.Session()
+    return _connections.session.get(url, **kwargs)
+
+
+def upstream_url(path, params, market):
     _, host, prefix = MARKETS[market]
-    url = f"{host}{path if path.startswith('/') else prefix + path}"
+    url = f"{host}{prefix}{path}"
     if params:
         url += "?" + urlencode(params)
+    return url
+
+
+def snapshot(path, params, ttl, normalize, *, market="spot"):
+    url = upstream_url(path, params, market)
     with _locks[hash(url) % len(_locks)]:
         with _guard:
             cached = _cache.get(url)
             if cached and cached[0] > monotonic():
                 return cached[1]
-            held = monotonic() < _backoff_until.get(host, 0)
+            held = monotonic() < _backoff_until.get(market, 0)
         state = "limited" if held else "unavailable"
         if not held:
             try:
-                response = requests.get(url, timeout=(2, 3), allow_redirects=False)
+                response = upstream_get(url, timeout=(2, 3), allow_redirects=False)
                 if response.status_code in (418, 429):
                     state = "limited"
                     with _guard:
-                        _backoff_until[host] = max(_backoff_until.get(host, 0), monotonic() + delay_from(response))
+                        _backoff_until[market] = max(_backoff_until.get(market, 0), monotonic() + delay_from(response))
                 elif response.status_code == 451:
                     state = "restricted"
+                elif response.status_code == 400 and path == "exchangeInfo" and "symbol" in params:
+                    if response.json().get("code") == -1121:
+                        return {"source": "Binance", "time": timestamp(), "state": "ok", "data": {}}
                 elif response.status_code == 200:
                     value = {"source": "Binance", "time": timestamp(), "state": "ok",
                              "data": normalize(response.json())}
@@ -88,18 +119,29 @@ def snapshot(path, params, ttl, normalize, *, market="spot"):
                 "state": state, "stale": bool(cached), "data": cached[1]["data"] if cached else None}
 
 
-def catalog(market="spot"):
+def catalog(market="spot", symbol=None):
     def normalize(payload):
-        if market == "alpha":
-            payload = alpha_data(payload)
-        rows = payload["optionSymbols" if market == "options" else "symbols"]
-        return {row["symbol"]: {"symbol": row["symbol"], "base": row.get("baseAsset", row["symbol"]),
-                                "quote": row.get("quoteAsset", row.get("settleAsset", "")),
-                                **{key: row[key] for key in ("expiryDate", "strikePrice", "side", "contractType")
-                                   if key in row}}
-                for row in rows if row.get("status", row.get("contractStatus")) == "TRADING"
-                and (market != "spot" or row.get("isSpotTradingAllowed"))}
-    return snapshot("get-exchange-info" if market == "alpha" else "exchangeInfo", {}, 600, normalize, market=market)
+        pairs = {}
+        for row in payload["symbols"]:
+            if row.get("status") != "TRADING":
+                continue
+            if market == "spot":
+                if not row.get("isSpotTradingAllowed"):
+                    continue
+            elif row.get("contractType") != "TRADIFI_PERPETUAL":
+                continue
+            symbol, base, quote = row["symbol"], row["baseAsset"], row["quoteAsset"]
+            pair = {"symbol": symbol, "base": base, "quote": quote}
+            if market == "tradfi":
+                pair["group"] = TRADFI_GROUPS.get(row.get("underlyingType"), "其他传统资产")
+                if base in TRADFI_NAMES:
+                    pair["name"] = TRADFI_NAMES[base]
+            pairs[symbol] = pair
+        return pairs
+    params = SPOT_CATALOG_PARAMS if market == "spot" else {}
+    if symbol is not None:
+        params = {"symbol": symbol, "showPermissionSets": "false"}
+    return snapshot("exchangeInfo", params, 600, normalize, market=market)
 
 
 def decimal_text(value):
@@ -108,29 +150,11 @@ def decimal_text(value):
     return value
 
 
-def alpha_data(payload):
-    if payload["code"] != "000000":
-        raise ValueError("Binance Alpha request failed")
-    return payload["data"]
-
-
-def alpha_tokens():
-    def normalize(payload):
-        fields = ("alphaId", "symbol", "name", "chainName", "marketCap", "fdv", "liquidity",
-                  "circulatingSupply", "totalSupply", "holders", "listingTime", "contractAddress")
-        return {row["alphaId"]: {field: row.get(field) for field in fields}
-                for row in alpha_data(payload) if row.get("alphaId")}
-    path = "/bapi/defi/v1/public/wallet-direct/buw/wallet/cex/alpha/all/token/list"
-    return snapshot(path, {}, 600, normalize, market="alpha")
-
-
-def ticker(row, market="spot"):
-    if isinstance(row, list):
-        row = row[0]
+def ticker(row, summary=False):
     fields = {"price": "lastPrice", "change": "priceChangePercent", "value": "quoteVolume",
               "high": "highPrice", "low": "lowPrice"}
-    if market == "options":
-        fields.update(value="amount")
+    if summary:
+        del fields["high"], fields["low"]
     return {**{key: decimal_text(row[source]) for key, source in fields.items() if row.get(source) is not None},
             "time": row.get("closeTime")}
 
@@ -142,11 +166,11 @@ def depth_payload(row):
 
 def market_snapshots(market="spot"):
     def normalize(rows):
-        return {row["symbol"]: ticker(row, market) for row in rows}
-    return snapshot("ticker" if market == "options" else "ticker/24hr", {}, 5, normalize, market=market)
+        return {row["symbol"]: ticker(row, summary=True) for row in rows}
+    return snapshot("ticker/24hr", {}, 5, normalize, market=market)
 
 
-def detail_snapshot(symbol, interval, market="spot"):
+def detail_snapshot(symbol, interval, market="spot", part=""):
     query = {"symbol": symbol}
 
     def candles(rows):
@@ -155,7 +179,7 @@ def detail_snapshot(symbol, interval, market="spot"):
     def trades(rows):
         return [{"id": str(row["id"]), "price": decimal_text(row["price"]),
                  "quantity": decimal_text(row["qty"]).removeprefix("-"), "time": row["time"],
-                 "sell": row["side"] == -1 if market == "options" else row["isBuyerMaker"]}
+                 "sell": row["isBuyerMaker"]}
                 for row in rows]
 
     def premium(data):
@@ -163,41 +187,23 @@ def detail_snapshot(symbol, interval, market="spot"):
         return {**{key: decimal_text(row[key]) for key in ("markPrice", "indexPrice", "lastFundingRate")},
                 "nextFundingTime": row.get("nextFundingTime")}
 
-    def option_marks(rows):
-        return {name: decimal_text(rows[0][name]) for name in
-                ("markPrice", "markIV", "bidIV", "askIV", "delta", "gamma", "theta", "vega")
-                if rows[0].get(name) is not None}
-
-    def selected_ticker(rows):
-        row = next((item for item in rows if item.get("symbol") == symbol), None) if isinstance(rows, list) else rows
-        if row is None or row.get("symbol", symbol) != symbol:
+    def selected_ticker(row):
+        if row.get("symbol", symbol) != symbol:
             raise ValueError("Binance returned a different symbol")
-        return ticker(row, market)
+        return ticker(row)
 
-    if market == "alpha":
-        def alpha_trades(payload):
-            return [{"id": str(row["a"]), "price": decimal_text(row["p"]), "quantity": decimal_text(row["q"]),
-                     "time": row["T"], "sell": row["m"]} for row in alpha_data(payload)]
-        return {
-            "ticker": snapshot("ticker", query, 5, lambda row: ticker(alpha_data(row)), market=market),
-            "candles": snapshot("klines", {**query, "interval": interval, "limit": 300}, 5,
-                                lambda rows: candles(alpha_data(rows)), market=market),
-            "depth": snapshot("fullDepth", {**query, "limit": 20}, 5,
-                              lambda row: depth_payload(alpha_data(row)), market=market),
-            "trades": snapshot("agg-trades", {**query, "limit": 50}, 5, alpha_trades, market=market),
-        }
-    result = {
-        "ticker": snapshot("ticker" if market == "options" else "ticker/24hr", query, 5, selected_ticker, market=market),
-        "candles": snapshot("klines", {**query, "interval": interval, "limit": 300}, 5, candles, market=market),
-        "depth": snapshot("depth", {**query, "limit": 20}, 5, depth_payload, market=market),
-        "trades": snapshot("trades", {**query, "limit": 50}, 5, trades, market=market),
-    }
-    if market in {"usdm", "coinm"}:
-        result["extra"] = snapshot("premiumIndex", query, 5, premium, market=market)
-        result["interest"] = snapshot("openInterest", query, 15, lambda row: decimal_text(row["openInterest"]), market=market)
-    if market == "options":
-        result["extra"] = snapshot("mark", query, 10, option_marks, market=market)
-    return result
+    jobs = {}
+    if part != "activity":
+        jobs["ticker"] = ("ticker/24hr", query, 5, selected_ticker)
+        jobs["candles"] = ("klines", {**query, "interval": interval, "limit": 300}, 5, candles)
+    if part != "chart":
+        jobs["depth"] = ("depth", {**query, "limit": 20}, 5, depth_payload)
+        jobs["trades"] = ("trades", {**query, "limit": 50}, 5, trades)
+        if market == "tradfi":
+            jobs["extra"] = ("premiumIndex", query, 5, premium)
+            jobs["interest"] = ("openInterest", query, 15, lambda row: decimal_text(row["openInterest"]))
+    pending = {name: _market_workers.submit(snapshot, *args, market=market) for name, args in jobs.items()}
+    return {name: result.result() for name, result in pending.items()}
 
 
 def check_enabled():
@@ -208,7 +214,14 @@ def check_enabled():
 def market_context(market, symbol):
     if market not in MARKETS or not valid_symbol(symbol):
         raise Http404
-    info = catalog(market)
+    if market == "spot":
+        url = upstream_url("exchangeInfo", SPOT_CATALOG_PARAMS, market)
+        with _guard:
+            cached = _cache.get(url)
+        # A cold look-up for one spot pair does not wait for the full catalog.
+        info = cached[1] if cached and cached[0] > monotonic() else catalog(market, symbol)
+    else:
+        info = catalog(market)
     symbol_row = (info["data"] or {}).get(symbol)
     if info["data"] is not None and symbol_row is None:
         raise Http404
@@ -224,6 +237,8 @@ def market_template(request, market, symbol=""):
         "active": "finance", "finance_page": "market", "market": market, "symbol": symbol,
         "intervals": INTERVALS, "official_market": BINANCE + OFFICIAL_MARKETS[market],
         "market_title": MARKETS[market][0],
+        "market_source": "币安 TradFi 永续合约" if market == "tradfi" else "币安现货",
+        "asset_groups": tuple(TRADFI_GROUPS.values()) + ("其他传统资产",),
         "markets": [(code, config[0]) for code, config in MARKETS.items()],
     })
 
@@ -234,7 +249,7 @@ def overview(request):
     market = request.GET.get("market", "spot")
     if market not in MARKETS:
         raise Http404
-    return market_template(request, market, FAVORITES[0] if market == "spot" else "")
+    return market_template(request, market, DEFAULT_SYMBOLS[market])
 
 
 @require_safe
@@ -267,35 +282,38 @@ def strategy_detail(request, slug):
 
 
 @require_safe
+@gzip_page
 def markets_api(request):
     check_enabled()
     market = request.GET.get("market", "spot")
     if market not in MARKETS:
         raise Http404
+    prices_request = None if request.GET.get("catalog") == "1" else _market_workers.submit(market_snapshots, market)
     info = catalog(market)
-    if market == "alpha" and info["data"] and request.GET.get("catalog") != "1":
-        tokens = alpha_tokens()["data"] or {}
-        info = {**info, "data": {symbol: {**pair, "label": tokens.get(pair["base"], {}).get("symbol"),
-                                         "name": tokens.get(pair["base"], {}).get("name")}
-                                for symbol, pair in info["data"].items()}}
-    prices = market_snapshots(market) if info["data"] and market != "alpha" and request.GET.get("catalog") != "1" else None
+    prices = prices_request.result() if prices_request else None
+    if not info["data"]:
+        prices = None
+    elif prices and prices["data"] is not None:
+        prices = {**prices, "data": {symbol: price for symbol, price in prices["data"].items()
+                                     if symbol in info["data"]}}
     return JsonResponse({"catalog": info, "ticker": prices, "favorites": FAVORITES if market == "spot" else []})
 
 
 @require_safe
+@gzip_page
 def detail_api(request, market, symbol):
     check_enabled()
     interval = request.GET.get("interval", "15m")
     if interval not in INTERVALS:
         return JsonResponse({"error": "不支持的 K 线周期"}, status=400)
+    part = request.GET.get("part", "")
+    if part not in {"", "chart", "activity"}:
+        return JsonResponse({"error": "不支持的行情分组"}, status=400)
     pair, info = market_context(market, symbol)
     if pair is None:
         error = {"restricted": "数据源限制当前网络访问", "limited": "数据源暂时限流"}
         return JsonResponse({"catalog": info, "error": error.get(info["state"], "暂时无法核对交易对")}, status=503)
-    result = detail_snapshot(symbol, interval, market)
-    if market == "alpha":
-        tokens = alpha_tokens()
-        result["token"] = {**tokens, "data": (tokens["data"] or {}).get(pair["base"])}
+    result = detail_snapshot(symbol, interval, market, part)
     return JsonResponse({"pair": pair, "interval": interval, **result})
 
 

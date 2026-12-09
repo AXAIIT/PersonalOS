@@ -27,7 +27,7 @@
       <nav class="finance-markets" aria-label="市场类别">
         {% for key, title in markets %}<a href="{% url 'finance' %}?market={{ key }}"{% if key == market %} aria-current="page"{% endif %}>{{ title }}</a>{% endfor %}
       </nav>
-      <div class="finance-source-bar"><strong>币安{{ market_title }}</strong><p role="status" data-status>正在读取行情…</p></div>
+      <div class="finance-source-bar"><strong>{{ market_source }}</strong><p role="status" data-status>正在读取行情…</p></div>
     </div>
     <noscript><p>站内行情需启用 JavaScript。</p></noscript>
     <div class="finance-workspace">
@@ -37,8 +37,12 @@
       <label class="finance-check"><input data-only-favorites type="checkbox">{% icon "check" %}<span>仅自选</span></label>
     </header>
     <div class="finance-controls">
-      <label class="search-field">{% icon "search" %}<span class="sr-only">搜索交易对</span><input data-search type="search" placeholder="搜索交易对" autocomplete="off"></label>
+      <label class="search-field">{% icon "search" %}<span class="sr-only">搜索交易对</span><input data-search type="search" placeholder="{% if market == 'tradfi' %}搜索代码或资产名称{% else %}搜索交易对{% endif %}" autocomplete="off"></label>
+      {% if market == 'tradfi' %}
+      <label>资产 <span class="finance-select"><select data-asset><option value="">全部</option>{% for group in asset_groups %}<option>{{ group }}</option>{% endfor %}</select>{% icon "chevron-down" %}</span></label>
+      {% else %}
       <label>计价币 <span class="finance-select"><select data-quote><option value="">全部</option></select>{% icon "chevron-down" %}</span></label>
+      {% endif %}
       <label>排序 <span class="finance-select"><select data-sort><option value="value">24h 成交额</option><option value="gain">涨幅</option><option value="loss">跌幅</option><option value="symbol">名称</option></select>{% icon "chevron-down" %}</span></label>
     </div>
     <template data-bookmark-icon>{% icon "bookmark" %}</template>
@@ -100,7 +104,7 @@
           <div class="finance-scroll"><table class="finance-table finance-compact"><thead><tr><th>方向</th><th>价格</th><th>数量</th></tr></thead><tbody data-depth></tbody></table></div>
           <details class="finance-depth-plot"><summary>累计深度</summary><p data-depth-info></p><canvas data-depth-chart aria-label="当前买卖档位的累计数量"></canvas></details>
         </article>
-        <article class="finance-panel" id="finance-trades-panel" data-panel="trades"><header class="finance-card-head"><h3>{% if market == 'alpha' %}聚合成交{% else %}逐笔成交{% endif %}</h3></header><p class="finance-panel-state" data-state="trades"></p>
+        <article class="finance-panel" id="finance-trades-panel" data-panel="trades"><header class="finance-card-head"><h3>逐笔成交</h3></header><p class="finance-panel-state" data-state="trades"></p>
           <div class="finance-scroll"><table class="finance-table finance-compact"><thead><tr><th>时间</th><th>价格</th><th>数量</th></tr></thead><tbody data-trades></tbody></table></div>
         </article>
       </div>

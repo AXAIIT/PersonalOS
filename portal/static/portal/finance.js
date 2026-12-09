@@ -65,7 +65,7 @@
       (snapshot.time ? " · " + formatTime(snapshot.time) : ""));
   }
 
-  function live(onMessage, onState, refresh) {
+  function live(onMessage, onState, refresh, missingSnapshot) {
     const backoff = [1000, 2000, 4000, 8000, 16000, 30000];
     let socket, reconnect, offline, hidden, generation = 0, attempt = 0;
     let desired = new Set();
@@ -146,6 +146,9 @@
       socket = null;
       onState(false);
     }
+    function poll() {
+      if (!document.hidden && (!ready || missingSnapshot())) refresh();
+    }
     document.addEventListener("visibilitychange", () => {
       clearTimeout(hidden);
       if (document.hidden) {
@@ -158,9 +161,7 @@
         });
       }
     });
-    offline = setInterval(() => {
-      if (!document.hidden && !ready) refresh();
-    }, 15000);
+    offline = setInterval(poll, 15000);
     window.addEventListener("pagehide", () => {
       clearTimeout(hidden);
       clearInterval(offline);
@@ -170,7 +171,7 @@
     window.addEventListener("online", () => { refresh().then(start); });
     window.addEventListener("pageshow", event => {
       if (!event.persisted) return;
-      offline = setInterval(() => { if (!document.hidden && !ready) refresh(); }, 15000);
+      offline = setInterval(poll, 15000);
       refresh().then(start);
     });
     return streams => {
@@ -184,6 +185,7 @@
     const body = find("[data-markets]");
     const search = find("[data-search]");
     const quote = find("[data-quote]");
+    const asset = find("[data-asset]");
     const sort = find("[data-sort]");
     const only = find("[data-only-favorites]");
     const prev = find("[data-prev]");
@@ -221,8 +223,9 @@
     }
     function draw() {
       const term = search.value.trim().toUpperCase().replace(/[ /_-]/g, "");
-      const matches = pairs.filter(pair => [pair.symbol, pair.label, pair.name].some(value =>
-        value?.toUpperCase().replace(/[ /_-]/g, "").includes(term)) && (!quote.value || pair.quote === quote.value) &&
+      const matches = pairs.filter(pair => [pair.symbol, pair.name].some(value =>
+        value?.toUpperCase().replace(/[ /_-]/g, "").includes(term)) &&
+        (!quote?.value || pair.quote === quote.value) && (!asset?.value || pair.group === asset.value) &&
         (!only.checked || favorites.has(pair.symbol)));
       matches.sort((a, b) => {
         const metric = field => Number(prices[b.symbol]?.[field] ?? 0) - Number(prices[a.symbol]?.[field] ?? 0);
@@ -254,9 +257,8 @@
         row.insertCell().append(button);
         const link = document.createElement("a");
         link.href = marketUrl(pair.symbol);
-        link.textContent = market === "spot" ? pair.base + "/" + pair.quote :
-          (pair.label ? pair.label + "/" + pair.quote + " · " + pair.symbol : pair.symbol);
-        link.title = link.textContent;
+        link.textContent = pair.base + "/" + pair.quote;
+        link.title = pair.name ? pair.name + " · " + link.textContent : link.textContent;
         link.addEventListener("click", event => {
           if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
           event.preventDefault();
@@ -293,10 +295,11 @@
         if (result.catalog.data) {
           const initial = !pairs.length;
           pairs = Object.values(result.catalog.data);
-          const current = quote.value;
-          const quotes = [...new Set(pairs.map(pair => pair.quote))].sort();
-          quote.replaceChildren(new Option("全部", ""), ...quotes.map(value => new Option(value, value)));
-          quote.value = initial && market === "spot" && quotes.includes("USDT") ? "USDT" : current;
+          if (quote && initial) {
+            const quotes = [...new Set(pairs.map(pair => pair.quote))].sort();
+            quote.replaceChildren(new Option("全部", ""), ...quotes.map(value => new Option(value, value)));
+            if (quotes.includes("USDT")) quote.value = "USDT";
+          }
           if (!selectedSymbol && pairs.length) {
             defaultSymbol = pairs[0].symbol;
             chooseSymbol(defaultSymbol);
@@ -311,10 +314,11 @@
       }
       finally { loading = false; }
     }
-    for (const input of [search, quote, sort, only]) input.addEventListener(input === search ? "input" : "change", () => { page = 0; draw(); });
+    for (const input of [search, quote || asset, sort, only]) input.addEventListener(input === search ? "input" : "change", () => { page = 0; draw(); });
     prev.addEventListener("click", () => { page--; draw(); });
     next.addEventListener("click", () => { page++; draw(); });
-    return {refresh, onEvent, onState, syncSelection, refreshFavorites};
+    return {refresh, onEvent, onState, syncSelection, refreshFavorites,
+      missingSnapshot: () => !pairs.length || priceState?.state !== "ok"};
   }
 
   function detail() {
@@ -329,6 +333,7 @@
     const chartRoot = find("[data-chart]");
     const store = {trades: [], depth: null, ticker: null, candles: new Map()};
     let chart, candleSeries, volumeSeries, averageSeries, pair, connected = false, last, loading = false, revision = 0, request;
+    let hasHistory = false;
     let centeredBook = false, focusAfterLoad = false;
     let threshold = null, previousPrice = null;
     const alertMessage = find("[data-alert-message]");
@@ -336,12 +341,8 @@
     const depthCanvas = find("[data-depth-chart]");
     const depthInfo = find("[data-depth-info]");
     let fullBook, waitingDepth = [], bookRevision = 0, bookLoading = false, bookRetry = 0;
-    const names = {markPrice: "标记价", indexPrice: "指数价", lastFundingRate: "资金费率",
-      nextFundingTime: "下次结算", markIV: "标记隐含波动率", bidIV: "买方隐含波动率",
-      askIV: "卖方隐含波动率", delta: "Delta", gamma: "Gamma", theta: "Theta", vega: "Vega",
-      name: "代币", chainName: "网络", marketCap: "市值", fdv: "完全稀释估值",
-      liquidity: "流动性", circulatingSupply: "流通量", totalSupply: "供应量", holders: "持有者",
-      expiryDate: "到期日", strikePrice: "行权价", side: "期权类型", contractType: "合约类型"};
+    const names = {group: "资产类别", markPrice: "标记价", indexPrice: "指数价",
+      lastFundingRate: "资金费率", nextFundingTime: "下次结算"};
     const streams = () => [lower + "@ticker", lower + "@kline_" + interval.value, lower + "@depth20@100ms", lower + "@trade",
       ...(depthCanvas.parentElement.open ? [lower + "@depth@100ms"] : [])];
     function watchNote(text) { watchStatus.textContent = text; }
@@ -374,6 +375,7 @@
       request?.abort();
       setStreams("watch", []);
       pair = last = store.depth = store.ticker = null;
+      hasHistory = false;
       connected = centeredBook = false;
       focusAfterLoad = false;
       store.trades = [];
@@ -394,7 +396,7 @@
         stat.removeAttribute("title");
         stat.textContent = empty;
       }
-      for (const status of root.querySelectorAll("[data-state]")) status.textContent = "";
+      for (const status of root.querySelectorAll("[data-state]")) status.textContent = "正在读取…";
       resetDepthBook();
       watchTitle.textContent = next || "看盘";
       watchBody.hidden = watchStats.hidden = favorite.hidden = fallback.hidden = true;
@@ -444,7 +446,7 @@
     }
     function drawExtra(data) {
       const target = find("[data-extra]");
-      const values = Object.entries({...data.pair, ...data.extra?.data, ...data.token?.data})
+      const values = Object.entries({...data.pair, ...data.extra?.data})
         .filter(([key, value]) => names[key] && value != null);
       if (data.interest?.data != null) values.push(["interest", data.interest.data]);
       target.hidden = !values.length;
@@ -453,7 +455,7 @@
         const title = document.createElement("dt");
         const description = document.createElement("dd");
         title.textContent = names[key] || "未平仓量";
-        description.textContent = ["expiryDate", "nextFundingTime"].includes(key) ? (value > 0 ? new Date(value).toLocaleString("zh-CN") : empty) :
+        description.textContent = key === "nextFundingTime" ? (value > 0 ? new Date(value).toLocaleString("zh-CN") : empty) :
           (key === "lastFundingRate" ? changeText(Number(value) * 100) : value);
         item.append(title, description);
         return item;
@@ -671,43 +673,39 @@
       }
       averageSeries.setData(points);
     }
-    async function refresh() {
-      if (!symbol || loading) return;
-      loading = true;
-      const requested = revision;
-      request = new AbortController();
+    function showPanelState(field, part) {
+      const status = find('[data-state="' + field + '"]');
+      status.textContent = part.state === "ok" ? "" :
+        stateText[part.state] + (part.stale ? " · 上次数据 · " + formatTime(part.time) : "");
+    }
+    async function refreshChart(url, signal, requested) {
       try {
-        const data = await read("market/" + market + "/" + encodeURIComponent(symbol) + "/?interval=" + interval.value, request.signal);
+        const data = await read(url + "&part=chart", signal);
         if (requested !== revision) return;
         pair = data.pair;
-        watchTitle.textContent = market === "spot" ? pair.base + "/" + pair.quote : pair.symbol;
+        const label = pair.base + "/" + pair.quote;
+        watchTitle.textContent = pair.name ? pair.name + " · " + label : label;
+        const wasHidden = watchBody.hidden;
         watchBody.hidden = watchStats.hidden = favorite.hidden = false;
         fallback.hidden = true;
-        const official = {spot: "trade/" + encodeURIComponent(pair.base + "_" + pair.quote),
-          usdm: "futures/" + encodeURIComponent(symbol), coinm: "delivery/" + encodeURIComponent(symbol),
-          options: "options", alpha: "alpha"};
-        find("[data-original]").href = "https://www.binance.com/zh-CN/" + official[market];
+        const official = market === "spot" ? "trade/" + encodeURIComponent(pair.base + "_" + pair.quote) :
+          "futures/" + encodeURIComponent(symbol);
+        find("[data-original]").href = "https://www.binance.com/zh-CN/" + official;
         last = data.ticker;
         showWatchStatus();
         if (data.ticker.data && (!store.ticker || store.ticker.time <= data.ticker.data.time)) store.ticker = data.ticker.data;
         drawTicker();
-        drawExtra(data);
-        for (const field of ["candles", "depth", "trades"]) {
-          const part = data[field];
-          find('[data-state="' + field + '"]').textContent = part.state === "ok" ? "" :
-            stateText[part.state] + (part.stale ? " · 上次数据 · " + formatTime(part.time) : "");
-        }
+        showPanelState("candles", data.candles);
         if (data.candles.data) {
+          hasHistory = data.candles.state === "ok";
           const fit = !store.candles.size;
           const combined = new Map(data.candles.data.map(row => [row[0], row]));
           if (connected) store.candles.forEach((row, time) => combined.set(time, row));
           store.candles = new Map([...combined].sort(([a], [b]) => a - b).slice(-320));
           drawCandles(fit);
         }
-        if (data.depth.data && (!store.depth || store.depth.sequence <= data.depth.data.sequence)) store.depth = data.depth.data;
-        if (data.trades.data) mergeTrades(data.trades.data);
-        drawDepth();
-        drawTrades();
+        if (wasHidden && !chart) prepareChart();
+        if (wasHidden) drawDepth();
         if (focusAfterLoad) focusWatch();
         if (market === "spot") setStreams("watch", streams());
       } catch (error) {
@@ -715,6 +713,33 @@
           watchNote(error.message || "暂时无法取得行情");
           fallback.hidden = false;
         }
+      }
+    }
+    async function refreshActivity(url, signal, requested) {
+      try {
+        const data = await read(url + "&part=activity", signal);
+        if (requested !== revision) return;
+        drawExtra(data);
+        if (!connected || !store.depth?.sequence) showPanelState("depth", data.depth);
+        if (!connected || !store.trades.length) showPanelState("trades", data.trades);
+        if (data.depth.data && (!store.depth || store.depth.sequence <= data.depth.data.sequence)) store.depth = data.depth.data;
+        if (data.trades.data) mergeTrades(data.trades.data);
+        if (!watchBody.hidden) drawDepth();
+        drawTrades();
+      } catch {
+        if (requested !== revision) return;
+        if (!store.depth) showPanelState("depth", {state: "unavailable"});
+        if (!store.trades.length) showPanelState("trades", {state: "unavailable"});
+      }
+    }
+    async function refresh() {
+      if (!symbol || loading) return;
+      loading = true;
+      const requested = revision;
+      request = new AbortController();
+      const url = "market/" + market + "/" + encodeURIComponent(symbol) + "/?interval=" + interval.value;
+      try {
+        await Promise.all([refreshChart(url, request.signal, requested), refreshActivity(url, request.signal, requested)]);
       } finally {
         loading = false;
         if (requested !== revision) refresh();
@@ -727,6 +752,7 @@
     interval.addEventListener("change", () => {
       revision++;
       request?.abort();
+      hasHistory = false;
       store.candles.clear();
       drawCandles(false);
       if (pair && market === "spot") setStreams("watch", streams());
@@ -763,7 +789,8 @@
         if (button.dataset.panelTarget === "depth") drawDepth();
       });
     }
-    return {refresh, onEvent: onMarketEvent, onState, setSymbol, syncFavorite, showMarketStatus, focusWatch};
+    return {refresh, onEvent: onMarketEvent, onState, setSymbol, syncFavorite, showMarketStatus, focusWatch,
+      missingSnapshot: () => Boolean(symbol && !hasHistory)};
   }
 
   let selectedSymbol = "", defaultSymbol = root.dataset.symbol;
@@ -776,7 +803,8 @@
   }, value => {
     marketList.onState(value);
     watch.onState(value);
-  }, () => Promise.all([marketList.refresh(), watch.refresh()]));
+  }, () => Promise.all([marketList.refresh(), watch.refresh()]),
+  () => marketList.missingSnapshot() || watch.missingSnapshot());
 
   function setStreams(group, streams) {
     subscriptionGroups.set(group, streams);
