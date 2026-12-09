@@ -218,7 +218,7 @@
       "csi,2005-01": [["2007-09", "2007 年牛市"]],
     };
     const views = {
-      return: {keys: ["gain", "lump"], labels: ["定投累计收益", "起点买入涨跌"], format: signed},
+      return: {keys: ["gain", "lump"], labels: ["定投累计收益", "一次性买入收益"], format: signed},
       cost: {keys: ["close", "cost"], labels: ["指数收盘点位", "定投平均成本"], format: decimal.format},
       value: {keys: ["value", "principal"], labels: ["账户市值", "累计投入"], format: yuan},
     };
@@ -312,20 +312,28 @@
       prefix.push(prefix.at(-1) + 1 / close);
       return prefix;
     }, [0]);
-    return prices.slice(months).map(([, close], i) => {
+    return prices.slice(months).map(([end, close], i) => {
       const [time, startingPrice] = prices[i];
       const dca = close * (reciprocal[i + months] - reciprocal[i]) / months - 1;
       const lump = close / startingPrice - 1;
-      return {time, dca, lump, value: dca - lump};
+      return {time, end, dca, lump, value: dca - lump};
     });
   }
 
   function initRolling(root, dataset) {
     const years = find(root, "rolling-years");
     const metric = find(root, "rolling-metric");
+    const start = find(root, "rolling-start");
     const bars = find(root, "rolling-bars");
     const readout = find(root, "rolling-readout");
-    const chart = makePlot(find(root, "rolling-plot"), value => (value * 100).toFixed(0) + " pp", formatMonth);
+    const plot = find(root, "rolling-plot");
+    const metrics = {
+      loss: {key: "dca", format: value => percent(value, 0), title: "逐个起点的定投期末收益",
+        labels: ["定投盈利或持平", "定投亏损"], matches: row => row.dca < -epsilon},
+      wins: {key: "value", format: value => (value * 100).toFixed(0) + " 个百分点", title: "逐个起点的定投与一次性买入收益差",
+        labels: ["定投领先或持平", "一次性买入领先"], matches: row => row.value > epsilon},
+    };
+    const chart = makePlot(plot, value => metrics[metric.value].format(value), formatMonth);
     const series = chart.addSeries(window.LightweightCharts.HistogramSeries, {
       base: 0, priceLineVisible: false, lastValueVisible: false,
     });
@@ -333,25 +341,41 @@
     let indexRows = {};
     let position;
 
+    function readWindow(row) {
+      const comparison = (row.value >= 0 ? "定投领先 " : "定投落后 ") + (Math.abs(row.value) * 100).toFixed(1) + " 个百分点";
+      readout.textContent = indexNames[selected] + " · " + formatMonth(row.time) + " 至 " + formatMonth(row.end)
+        + " · 定投 " + signed(row.dca) + " · 一次性买入 " + signed(row.lump)
+        + " · " + (Math.abs(row.value) < epsilon ? "两种买法持平" : comparison) + "。";
+    }
+
+    function readSelectedWindow() {
+      chart.clearCrosshairPosition();
+      readWindow(position.get(start.value));
+    }
+
     function renderDetail() {
       const rows = indexRows[selected];
+      const view = metrics[metric.value];
+      const month = start.value ? formatMonth(start.value) : "2007-10";
+      const current = rows.find(row => formatMonth(row.time) === month) ?? rows[0];
       position = new Map(rows.map(row => [row.time, row]));
-      series.setData(rows.map(row => ({time: row.time, value: row.value,
-        color: css(row.value >= 0 ? "--dca-first" : "--dca-negative")})));
+      fillSelect(start, rows.map(({time}) => [time, formatMonth(time)]), current.time);
+      plot.setAttribute("aria-label", view.title);
+      chart.applyOptions({localization: {priceFormatter: view.format}});
+      series.setData(rows.map(row => ({time: row.time, value: row[view.key],
+        color: css(row[view.key] >= 0 ? "--dca-first" : "--dca-negative")})));
       chart.timeScale().fitContent();
-      renderKey(find(root, "rolling-key"), [["定投领先", "--dca-first"], ["一次性买入领先", "--dca-negative"]],
+      renderKey(find(root, "rolling-key"), [[view.labels[0], "--dca-first"], [view.labels[1], "--dca-negative"]],
         () => chart.timeScale().fitContent());
-      readout.textContent = indexNames[selected] + " · " + years.value + " 年 · " + rows.length
-        + " 个起点。图中每根柱是该起点的收益差，单位为百分点。";
+      readSelectedWindow();
     }
 
     function renderSummary() {
       const months = Number(years.value) * 12;
       indexRows = Object.fromEntries(Object.keys(indexNames).map(id => [id, rollingRows(dataset[id], months)]));
-      const condition = metric.value === "loss" ? row => row.dca < -epsilon : row => row.value > epsilon;
       const summary = Object.entries(indexNames).map(([id, name]) => {
         const rows = indexRows[id];
-        const count = rows.filter(condition).length;
+        const count = rows.filter(metrics[metric.value].matches).length;
         const value = rows.length ? count / rows.length : 0;
         return {id, name, value, label: percent(value) + " · " + count + "/" + rows.length};
       });
@@ -364,18 +388,19 @@
       }});
       renderDetail();
     }
-    chart.subscribeCrosshairMove(({time}) => {
-      if (!time || !position) return;
+    chart.subscribeCrosshairMove(({time, sourceEvent}) => {
+      if (!time || !sourceEvent || !position) return;
       const row = position.get(timeKey(time));
-      if (!row) return;
-      readout.textContent = indexNames[selected] + " · " + formatMonth(row.time) + " 起 · 定投 " + signed(row.dca)
-        + " / 一次性 " + signed(row.lump) + " · 收益差 " + (row.value * 100).toFixed(1) + " 个百分点。";
+      if (row) readWindow(row);
     });
+    plot.addEventListener("pointerleave", readSelectedWindow);
     observeTheme(renderDetail);
     years.addEventListener("change", renderSummary);
     metric.addEventListener("change", renderSummary);
+    start.addEventListener("change", readSelectedWindow);
     renderSummary();
     find(root, "rolling-controls").hidden = false;
+    find(root, "rolling-window").hidden = false;
   }
 
   function initDilution(root) {
