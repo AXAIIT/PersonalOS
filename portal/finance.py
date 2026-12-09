@@ -14,6 +14,8 @@ from django.http import Http404, JsonResponse
 from django.shortcuts import render
 from django.views.decorators.gzip import gzip_page
 from django.views.decorators.http import require_safe
+from requests.adapters import HTTPAdapter
+from urllib3.util import Retry
 
 from .catalog import enabled
 from .finance_strategies import STRATEGIES
@@ -71,7 +73,11 @@ def delay_from(response):
 
 def upstream_get(url, **kwargs):
     if not hasattr(_connections, "session"):
-        _connections.session = requests.Session()
+        session = requests.Session()
+        retry = Retry(total=1, allowed_methods={"GET"}, status_forcelist=(502, 503, 504),
+                      raise_on_status=False, respect_retry_after_header=False)
+        session.mount("https://", HTTPAdapter(max_retries=retry))
+        _connections.session = session
     return _connections.session.get(url, **kwargs)
 
 

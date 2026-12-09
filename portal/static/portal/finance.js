@@ -74,6 +74,7 @@
     let lastSend = 0;
     let sendTimer;
     let ready = false, lastPulse = 0, deadline;
+    let lastPoll = performance.now(), quickAttempts = 0;
     function sync() {
       clearTimeout(sendTimer);
       if (socket?.readyState !== WebSocket.OPEN || document.hidden) return;
@@ -147,7 +148,16 @@
       onState(false);
     }
     function poll() {
-      if (!document.hidden && (!ready || missingSnapshot())) refresh();
+      if (document.hidden) return;
+      const incomplete = missingSnapshot();
+      if (!incomplete) quickAttempts = 0;
+      if (ready && !incomplete) return;
+      const quick = incomplete && quickAttempts < 2;
+      const now = performance.now();
+      if (now - lastPoll < (quick ? 4000 : 15000)) return;
+      lastPoll = now;
+      if (quick) quickAttempts++;
+      refresh();
     }
     document.addEventListener("visibilitychange", () => {
       clearTimeout(hidden);
@@ -161,7 +171,7 @@
         });
       }
     });
-    offline = setInterval(poll, 15000);
+    offline = setInterval(poll, 1000);
     window.addEventListener("pagehide", () => {
       clearTimeout(hidden);
       clearInterval(offline);
@@ -171,7 +181,7 @@
     window.addEventListener("online", () => { refresh().then(start); });
     window.addEventListener("pageshow", event => {
       if (!event.persisted) return;
-      offline = setInterval(poll, 15000);
+      offline = setInterval(poll, 1000);
       refresh().then(start);
     });
     return streams => {
@@ -318,7 +328,7 @@
     prev.addEventListener("click", () => { page--; draw(); });
     next.addEventListener("click", () => { page++; draw(); });
     return {refresh, onEvent, onState, syncSelection, refreshFavorites,
-      missingSnapshot: () => !pairs.length || priceState?.state !== "ok"};
+      missingSnapshot: () => !priceState || priceState.state === "unavailable"};
   }
 
   function detail() {
@@ -333,7 +343,7 @@
     const chartRoot = find("[data-chart]");
     const store = {trades: [], depth: null, ticker: null, candles: new Map()};
     let chart, candleSeries, volumeSeries, averageSeries, pair, connected = false, last, loading = false, revision = 0, request;
-    let hasHistory = false;
+    let historyState;
     let centeredBook = false, focusAfterLoad = false;
     let threshold = null, previousPrice = null;
     const alertMessage = find("[data-alert-message]");
@@ -375,7 +385,7 @@
       request?.abort();
       setStreams("watch", []);
       pair = last = store.depth = store.ticker = null;
-      hasHistory = false;
+      historyState = undefined;
       connected = centeredBook = false;
       focusAfterLoad = false;
       store.trades = [];
@@ -696,8 +706,8 @@
         if (data.ticker.data && (!store.ticker || store.ticker.time <= data.ticker.data.time)) store.ticker = data.ticker.data;
         drawTicker();
         showPanelState("candles", data.candles);
+        historyState = data.candles.state;
         if (data.candles.data) {
-          hasHistory = data.candles.state === "ok";
           const fit = !store.candles.size;
           const combined = new Map(data.candles.data.map(row => [row[0], row]));
           if (connected) store.candles.forEach((row, time) => combined.set(time, row));
@@ -752,7 +762,7 @@
     interval.addEventListener("change", () => {
       revision++;
       request?.abort();
-      hasHistory = false;
+      historyState = undefined;
       store.candles.clear();
       drawCandles(false);
       if (pair && market === "spot") setStreams("watch", streams());
@@ -790,7 +800,7 @@
       });
     }
     return {refresh, onEvent: onMarketEvent, onState, setSymbol, syncFavorite, showMarketStatus, focusWatch,
-      missingSnapshot: () => Boolean(symbol && !hasHistory)};
+      missingSnapshot: () => Boolean(symbol && (!historyState || historyState === "unavailable"))};
   }
 
   let selectedSymbol = "", defaultSymbol = root.dataset.symbol;
