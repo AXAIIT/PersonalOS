@@ -19,7 +19,7 @@
 .recipe-slot-nav { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: 1rem; }
 .recipe-slot-nav a { display: grid; place-items: center; min-height: 3rem; padding: .5rem .9rem; background: var(--surface); border: 1px solid var(--line); border-radius: .55rem; color: var(--ink); text-decoration: none; }
 .recipe-slot-nav a[aria-current] { background: var(--recipe-tint); color: var(--recipe-ink); border-color: var(--control); }
-.recipe-calendar-layout, .recipe-agenda { display: grid; grid-template-columns: minmax(0, 1fr); gap: .85rem; align-items: start; }
+.recipe-agenda { display: grid; grid-template-columns: minmax(0, 1fr); gap: .85rem; }
 .recipe-calendar-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .35rem .6rem; margin-bottom: .55rem; }
 .recipe-calendar-toolbar h2 { margin: 0; font-variant-numeric: tabular-nums; }
 .recipe-calendar-controls { display: flex; align-items: center; gap: .3rem; }
@@ -133,9 +133,6 @@
   .recipe-calendar-titles span { display: block; padding: 0 .3rem; background: var(--recipe-tint); color: var(--recipe-ink); border-radius: .22rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .recipe-calendar-count, .recipe-calendar-titles small { display: block; padding-inline: .3rem; color: var(--muted); font-size: .72rem; }
   .recipe-calendar-marker { display: none; }
-}
-@media (width >= 70rem) {
-  .recipe-calendar-layout { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); }
 }
 .recipe-front-workbench .panel { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .recipe-front-workbench .button,

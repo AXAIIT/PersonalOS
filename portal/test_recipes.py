@@ -235,8 +235,14 @@ class RecipeWorkflowTest(TestCase):
         plan_url = "/recipes/plan/"
         shopping_url = "/recipes/shopping/"
         for date_string, meal in [("2028-02-29", "lunch"), ("2028-03-01", "dinner")]:
-            response = self.client.post(plan_url, {"action": "add", "recipe": record.pk,
-                                                   "date": date_string, "meal": meal})
+            page = self.client.get(plan_url, {"week": date_string})
+            picker = BeautifulSoup(page.content, "html.parser").select_one("#plan-pick")
+            selected_date = picker.select_one('input[type="hidden"][name="date"]')["value"]
+            self.assertEqual(selected_date, date_string)
+            self.assertEqual(picker.select_one("time")["datetime"], date_string)
+            self.assertIsNone(picker.select_one('input[type="date"]'))
+            response = self.client.post(plan_url, {"action": "add-many", "recipes": record.pk,
+                                                   "date": selected_date, "meal": meal})
             self.assertEqual(response.status_code, 302)
         page = self.client.get(plan_url, {"week": "2028-02-29"})
         calendar = page.context["calendar"]

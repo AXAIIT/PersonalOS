@@ -261,7 +261,7 @@ def plan(request):
         "batch_version": meal_batch_version(slots) if flex and not history and slots else "",
         "editing": submitted.get("id"),
         "recipes": choices, "selected": selected, "selected_choices": selected_choices,
-        "first_day": FIRST_DAY, "last_day": LAST_DAY, "selected_meal": submitted.get("meal", "dinner"),
+        "selected_meal": submitted.get("meal", "dinner"),
     })
 
 

@@ -52,12 +52,11 @@
     {% endif %}
   {% endif %}
   {% if not history or active_slot %}
-  <div class="{% if flex %}recipe-agenda{% else %}recipe-calendar-layout{% endif %}">
+  <div class="recipe-agenda">
     {% if not flex %}
       <section class="panel recipe-plan-section recipe-month-panel" aria-labelledby="recipe-calendar-month">
         {% include "desk/recipe_calendar.html" %}
       </section>
-      <div class="recipe-agenda">
     {% endif %}
     <section class="panel recipe-plan-section">
       <h2>{% if flex %}{{ active_slot.title|default:"按餐排餐" }}{% else %}{{ picked|date:"n月j日 D" }}{% endif %}</h2>
@@ -91,12 +90,11 @@
         <a class="button small recipe-day-shopping" href="{{ shopping_url }}?slot={{ active_slot.id }}#shopping-preview">本餐采购清单</a>
       {% endif %}
     </section>
-    {% if not flex %}</div>{% endif %}
   </div>
   {% endif %}
   {% if not history and active_slot or not flex %}
   <section class="panel recipe-plan-section recipe-plan-picker" id="plan-pick" aria-labelledby="plan-pick-title">
-    <h2 id="plan-pick-title">加入餐单</h2>
+    <h2 id="plan-pick-title">加入餐单{% if not flex %} · <time datetime="{{ picked|date:'Y-m-d' }}">{{ picked|date:"n月j日" }}</time>{% endif %}</h2>
     <form method="post" class="recipe-plan-form" data-recipe-pick>
       {% csrf_token %}<input type="hidden" name="action" value="add-many">
       <div class="recipe-pick-filters">
@@ -107,7 +105,7 @@
           <select id="plan-meal" name="slot" data-recipe-select>{% for slot in slots %}<option value="{{ slot.id }}"{% if slot.id == active_slot.id %} selected{% endif %}>{{ slot.title }}</option>{% endfor %}</select>
         </div>
         {% else %}
-        <label class="recipe-inline-field">日期 <input type="date" name="date" value="{{ picked|date:'Y-m-d' }}" min="{{ first_day|date:'Y-m-d' }}" max="{{ last_day|date:'Y-m-d' }}" required></label>
+        <input type="hidden" name="date" value="{{ picked|date:'Y-m-d' }}">
         <div class="recipe-inline-field">
           <label for="plan-meal">餐次</label>
           <select id="plan-meal" name="meal" data-recipe-select>{% for key, label in meals %}<option value="{{ key }}"{% if key == selected_meal %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
