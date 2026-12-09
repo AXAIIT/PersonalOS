@@ -8,7 +8,12 @@
 {% block crumbs %}<span aria-current="page">{{ module.title }}</span>{% endblock %}
 {% block content %}
 <div class="section-page theme-recipes">
-  <header class="page-heading"><span class="heading-icon">{% module_icon 'recipes' %}</span><h1>{{ module.title }}</h1></header>
+  <header class="page-heading recipe-page-heading">
+    <span class="heading-icon">{% module_icon 'recipes' %}</span><h1>{{ module.title }}</h1>
+    {% if not request.user.is_authenticated or request.user.is_superuser %}
+    <a class="button primary recipe-create-link" href="{% url 'desk-new' 'recipes' %}">{% icon 'plus' %}新建菜谱</a>
+    {% endif %}
+  </header>
   {% include "portal/recipe_workspace_nav.html" %}
   <form class="recipe-filters" method="get" role="search">
     <label><span>查找菜谱</span><input type="search" name="q" value="{{ q }}" placeholder="菜名或食材"></label>

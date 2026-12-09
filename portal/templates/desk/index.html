@@ -6,16 +6,19 @@
 {% block content %}
 <div class="page-heading"><h1>{% if kind == 'recipes' %}菜谱管理{% else %}内容管理{% endif %}</h1>
   {% if kind != 'recipes' %}{% if rows or q or kind %}
-  <details class="new-menu"><summary class="button primary">{% icon "plus" "create-plus" %}新建内容</summary>
-    <ul class="menu-options">
-      {% for item in kinds %}
-        <li><a class="theme-{{ item.key }}" href="{% url 'desk-new' item.key %}">
-          <span class="create-icon" aria-hidden="true">{% module_icon item.key %}</span>
-          {{ item.title }}
-        </a></li>
-      {% endfor %}
-    </ul>
-  </details>
+  <div class="actions">
+    <a class="button primary" href="{% url 'desk-new' 'recipes' %}">{% icon 'plus' 'create-plus' %}新建菜谱</a>
+    <details class="new-menu"><summary class="button">{% icon "plus" "create-plus" %}新建内容</summary>
+      <ul class="menu-options">
+        {% for item in kinds %}
+          <li><a class="theme-{{ item.key }}" href="{% url 'desk-new' item.key %}">
+            <span class="create-icon" aria-hidden="true">{% module_icon item.key %}</span>
+            {{ item.title }}
+          </a></li>
+        {% endfor %}
+      </ul>
+    </details>
+  </div>
   {% endif %}{% endif %}
 </div>
 {% if kind == 'recipes' %}{% include "desk/recipe_nav.html" %}{% endif %}

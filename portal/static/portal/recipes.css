@@ -1,3 +1,5 @@
+.recipe-page-heading { flex-wrap: wrap; }
+.recipe-create-link { margin-inline-start: auto; gap: .4rem; white-space: nowrap; }
 .recipe-filters {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

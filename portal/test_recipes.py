@@ -599,6 +599,19 @@ class RecipeWorkflowTest(TestCase):
         self.assertNotContains(preview, "加入餐单")
         self.assertNotContains(preview, "生成采购清单")
 
+    def test_recipe_creation_is_visible_from_catalogue_and_content_management(self):
+        recipe_editor = "/admin/new/recipes/"
+        selector = f'.page-heading a[href="{recipe_editor}"]'
+        page = BeautifulSoup(self.visitor.get("/recipes/").content, "html.parser")
+        self.assertEqual(page.select_one(selector).get_text(strip=True), "新建菜谱")
+        login = self.visitor.get(recipe_editor)
+        self.assertRedirects(login, "/admin/login/?next=/admin/new/recipes/")
+        login = self.visitor.post(login.url, {"username": "cook", "password": "test-only", "next": recipe_editor})
+        self.assertRedirects(login, recipe_editor)
+        self.draft()
+        page = BeautifulSoup(self.client.get("/admin/").content, "html.parser")
+        self.assertEqual(page.select_one(selector).get_text(strip=True), "新建菜谱")
+
     def test_front_workspace_blocks_guest_writes_even_with_valid_csrf_on_loopback(self):
         browser = Client(enforce_csrf_checks=True, HTTP_HOST="127.0.0.1")
         browser.get("/admin/login/")
