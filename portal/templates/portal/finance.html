@@ -34,7 +34,7 @@
     <section class="finance-market-list finance-panel" aria-labelledby="finance-market-title">
     <header class="finance-card-head">
       <h2 id="finance-market-title">交易对</h2>
-      <label class="finance-check"><input data-only-favorites type="checkbox">{% icon "check" %}<span>仅自选</span></label>
+      <label class="finance-check"><input data-only-favorites type="checkbox"><span>仅自选</span></label>
     </header>
     <div class="finance-controls">
       <label class="search-field">{% icon "search" %}<span class="sr-only">搜索交易对</span><input data-search type="search" placeholder="{% if market == 'tradfi' %}搜索代码或资产名称{% else %}搜索交易对{% endif %}" autocomplete="off"></label>
@@ -51,7 +51,7 @@
       <thead><tr><th scope="col"><span class="sr-only">自选</span></th><th scope="col">交易对</th><th scope="col">最新价</th><th scope="col" title="24 小时涨跌" aria-label="24 小时涨跌">涨跌</th><th scope="col" title="24 小时成交额" aria-label="24 小时成交额">成交额</th></tr></thead>
       <tbody data-markets></tbody>
     </table></div>
-    <div class="finance-pagination"><button class="button primary" data-prev disabled>上一页</button><span data-page></span><button class="button primary" data-next disabled>下一页</button></div>
+    <p class="finance-list-count" data-list-count></p>
     </section>
     <section class="finance-summary finance-panel" aria-labelledby="finance-pair-title">
       <div class="finance-pair">
@@ -80,7 +80,7 @@
         <header class="finance-card-head">
           <h3>K 线</h3>
           <div class="finance-chart-controls">
-            <label class="finance-check"><input type="checkbox" data-average>{% icon "check" %}<span>MA20</span></label>
+            <label class="finance-check"><input type="checkbox" data-average><span>MA20</span></label>
             <label class="finance-select"><span class="sr-only">K 线周期</span><select data-interval>{% for period in intervals %}<option{% if period == '15m' %} selected{% endif %}>{{ period }}</option>{% endfor %}</select>{% icon "chevron-down" %}</label>
           </div>
         </header>

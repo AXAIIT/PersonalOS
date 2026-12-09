@@ -198,10 +198,10 @@
     const asset = find("[data-asset]");
     const sort = find("[data-sort]");
     const only = find("[data-only-favorites]");
-    const prev = find("[data-prev]");
-    const next = find("[data-next]");
+    const scroller = body.closest(".finance-table-scroll");
+    const count = find("[data-list-count]");
     const bookmarkIcon = find("[data-bookmark-icon]");
-    let pairs = [], prices = {}, priceState, connected = false, page = 0, loading = false;
+    let pairs = [], matches = [], prices = {}, priceState, connected = false, loading = false;
     const size = 30;
     const rows = new Map();
     function onEvent(stream, data) {
@@ -231,9 +231,11 @@
       item.change.title = value?.change != null ? value.change + "%" : "";
       item.value.title = value?.value != null ? decimalDisplay(value.value) + " " + item.quote : "";
     }
-    function draw() {
+    function draw(reset = false) {
+      const position = reset ? 0 : scroller.scrollTop;
+      const limit = reset ? size : Math.max(size, rows.size);
       const term = search.value.trim().toUpperCase().replace(/[ /_-]/g, "");
-      const matches = pairs.filter(pair => [pair.symbol, pair.name].some(value =>
+      matches = pairs.filter(pair => [pair.symbol, pair.name].some(value =>
         value?.toUpperCase().replace(/[ /_-]/g, "").includes(term)) &&
         (!quote?.value || pair.quote === quote.value) && (!asset?.value || pair.group === asset.value) &&
         (!only.checked || favorites.has(pair.symbol)));
@@ -248,12 +250,16 @@
         }
         return a.symbol.localeCompare(b.symbol);
       });
-      const pages = Math.max(1, Math.ceil(matches.length / size));
-      page = Math.min(page, pages - 1);
-      const visible = matches.slice(page * size, (page + 1) * size);
       rows.clear();
       body.replaceChildren();
-      for (const pair of visible) {
+      appendRows(limit);
+      if (!matches.length) cell(body.insertRow(), pairs.length ? "没有符合条件的交易对" : "暂未取得交易对目录").colSpan = 5;
+      scroller.scrollTop = position;
+      count.textContent = matches.length ? matches.length + " 个交易对" : "";
+      syncVisibleTickers();
+    }
+    function appendRows(limit) {
+      for (const pair of matches.slice(rows.size, limit)) {
         const row = body.insertRow();
         const button = document.createElement("button");
         button.type = "button";
@@ -280,11 +286,13 @@
         updateRow(item);
       }
       syncSelection();
-      if (!visible.length) cell(body.insertRow(), pairs.length ? "没有符合条件的交易对" : "暂未取得交易对目录").colSpan = 5;
-      find("[data-page]").textContent = matches.length ? (page + 1) + " / " + pages + " 页 · " + matches.length + " 个交易对" : "";
-      prev.disabled = page === 0;
-      next.disabled = page + 1 >= pages;
-      if (market === "spot") setStreams("list", visible.map(pair => pair.symbol.toLowerCase() + "@ticker"));
+    }
+    function syncVisibleTickers() {
+      if (market !== "spot") return;
+      const rowHeight = body.rows[0]?.offsetHeight || 30;
+      const start = Math.max(0, Math.floor(scroller.scrollTop / rowHeight) - 2);
+      setStreams("list", matches.slice(start, Math.min(start + size, rows.size))
+        .map(pair => pair.symbol.toLowerCase() + "@ticker"));
     }
     function refreshFavorites() {
       if (only.checked) draw();
@@ -324,9 +332,13 @@
       }
       finally { loading = false; }
     }
-    for (const input of [search, quote || asset, sort, only]) input.addEventListener(input === search ? "input" : "change", () => { page = 0; draw(); });
-    prev.addEventListener("click", () => { page--; draw(); });
-    next.addEventListener("click", () => { page++; draw(); });
+    for (const input of [search, quote || asset, sort, only]) input.addEventListener(input === search ? "input" : "change", () => draw(true));
+    scroller.addEventListener("scroll", () => {
+      if (rows.size < matches.length && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 110) {
+        appendRows(rows.size + size);
+      }
+      syncVisibleTickers();
+    }, {passive: true});
     return {refresh, onEvent, onState, syncSelection, refreshFavorites,
       missingSnapshot: () => !priceState || priceState.state === "unavailable"};
   }

@@ -33,13 +33,20 @@ DEFAULT_SYMBOLS = {"spot": FAVORITES[0], "tradfi": "XAUUSDT"}
 OFFICIAL_MARKETS = {"spot": "/markets/overview", "tradfi": "/futures/XAUUSDT"}
 TRADFI_GROUPS = {
     "COMMODITY": "商品",
-    "EQUITY": "美股与 ETF",
+    "EQUITY": "美股",
     "CN_EQUITY": "中国内地股票",
     "HK_EQUITY": "港股",
     "KR_EQUITY": "韩国股票",
     "TW_EQUITY": "台湾股票",
     "FX": "外汇",
 }
+# Cross-referenced with Nasdaq Trader's ETF flag and Binance's non-US listings.
+TRADFI_ETFS = frozenset("""
+    AMDL ANDD ANUU ARTY BITO BWET DAMD DRAM EIDO EWJ EWT EWY EWZ EWZS GDX IBIT IGV INTW
+    IWM KORU KSTR LYTE MSTU MUU MVLL NVD NVDL QQQ RAM SKDD SKUU SMH SNXX SOXL SOXS SOXX SPY
+    SQQQ STXX TBT TMF TQQQ TSLL TZA URNM UVXY XBI XLE ZCSH CSOPSKHYNIX2L CSOPSAMSUNG2L KODEX200
+""".split())
+TRADFI_GROUP_LABELS = ("美股", "ETF", "商品", "中国内地股票", "港股", "韩国股票", "台湾股票", "外汇", "其他传统资产")
 TRADFI_NAMES = {
     "XAU": "黄金", "XAG": "白银", "XPT": "铂金", "XPD": "钯金", "COPPER": "铜",
     "CL": "WTI 原油", "BZ": "布伦特原油", "NATGAS": "天然气",
@@ -139,7 +146,7 @@ def catalog(market="spot", symbol=None):
             symbol, base, quote = row["symbol"], row["baseAsset"], row["quoteAsset"]
             pair = {"symbol": symbol, "base": base, "quote": quote}
             if market == "tradfi":
-                pair["group"] = TRADFI_GROUPS.get(row.get("underlyingType"), "其他传统资产")
+                pair["group"] = "ETF" if base in TRADFI_ETFS else TRADFI_GROUPS.get(row.get("underlyingType"), "其他传统资产")
                 if base in TRADFI_NAMES:
                     pair["name"] = TRADFI_NAMES[base]
             pairs[symbol] = pair
@@ -244,7 +251,7 @@ def market_template(request, market, symbol=""):
         "intervals": INTERVALS, "official_market": BINANCE + OFFICIAL_MARKETS[market],
         "market_title": MARKETS[market][0],
         "market_source": "币安 TradFi 永续合约" if market == "tradfi" else "币安现货",
-        "asset_groups": tuple(TRADFI_GROUPS.values()) + ("其他传统资产",),
+        "asset_groups": TRADFI_GROUP_LABELS,
         "markets": [(code, config[0]) for code, config in MARKETS.items()],
     })
 

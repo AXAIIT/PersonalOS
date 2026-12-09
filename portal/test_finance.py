@@ -78,6 +78,8 @@ class FinanceTest(SimpleTestCase):
                 "contractType": "TRADIFI_PERPETUAL", "underlyingType": "COMMODITY", "status": "TRADING"}
         payloads = {
             "exchangeInfo": {"symbols": [gold,
+                                         {**gold, "symbol": "QQQUSDT", "baseAsset": "QQQ", "underlyingType": "EQUITY"},
+                                         {**gold, "symbol": "TSLAUSDT", "baseAsset": "TSLA", "underlyingType": "EQUITY"},
                                          {**gold, "symbol": "BTCUSDT", "contractType": "PERPETUAL"},
                                          {**gold, "symbol": "DELISTED", "status": "SETTLING"}]},
             "ticker/24hr": [{"symbol": "XAUUSDT", "lastPrice": "4000"},
@@ -88,6 +90,8 @@ class FinanceTest(SimpleTestCase):
         response = self.client.get("/finance/api/v1/markets/?market=tradfi").json()
         self.assertEqual(response["catalog"]["data"]["XAUUSDT"]["group"], "商品")
         self.assertEqual(response["catalog"]["data"]["XAUUSDT"]["name"], "黄金")
+        self.assertEqual(response["catalog"]["data"]["QQQUSDT"]["group"], "ETF")
+        self.assertEqual(response["catalog"]["data"]["TSLAUSDT"]["group"], "美股")
         self.assertEqual(list(response["ticker"]["data"]), ["XAUUSDT"])
         self.assertEqual(self.client.get("/finance/api/v1/market/tradfi/BTCUSDT/").status_code, 404)
         self.assertEqual(get.call_count, 2)
