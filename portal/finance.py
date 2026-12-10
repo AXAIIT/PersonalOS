@@ -53,6 +53,14 @@ TRADFI_NAMES = {
     "CL": "WTI 原油", "BZ": "布伦特原油", "NATGAS": "天然气",
     "SPY": "标普 500 ETF", "QQQ": "纳斯达克 100 ETF",
     "NVDA": "英伟达", "AAPL": "苹果", "TSLA": "特斯拉", "MSFT": "微软",
+    "ANT": "Anthropic", "MDT": "美敦力", "NU": "Nu Holdings",
+}
+# Binance reused these ticker codes after retiring unrelated crypto contracts.
+# ANT's Anthropic predecessor used a different ticker and quoted share count.
+TRADFI_HISTORY_START = {
+    "MDTUSDT": datetime(2026, 10, 21, tzinfo=UTC),
+    "NUUSDT": datetime(2026, 11, 12, tzinfo=UTC),
+    "ANTUSDT": datetime(2026, 11, 17, tzinfo=UTC),
 }
 SPOT_CATALOG_PARAMS = {"permissions": "SPOT", "showPermissionSets": "false", "symbolStatus": "TRADING"}
 
@@ -66,6 +74,11 @@ _connections = local()
 
 def timestamp():
     return datetime.now(UTC).isoformat(timespec="seconds")
+
+
+def history_start(market, symbol):
+    listed = TRADFI_HISTORY_START.get(symbol) if market == "tradfi" else None
+    return int(listed.timestamp() * 1000) if listed else 0
 
 
 def delay_from(response):
@@ -148,6 +161,8 @@ def catalog(market="spot", symbol=None):
             pair = {"symbol": symbol, "base": base, "quote": quote}
             if market == "tradfi":
                 pair["group"] = "ETF" if base in TRADFI_ETFS else TRADFI_GROUPS.get(row.get("underlyingType"), "其他传统资产")
+                if symbol == "ANTUSDT":
+                    pair["group"] = "其他传统资产"
                 if base in TRADFI_NAMES:
                     pair["name"] = TRADFI_NAMES[base]
             pairs[symbol] = pair
@@ -195,9 +210,12 @@ def market_snapshots(market="spot"):
 
 def daily_chart_snapshot(market, symbol, limit):
     local_rows = archived_daily(market, symbol, limit)
-    if not local_rows:
-        return snapshot("klines", {"symbol": symbol, "interval": "1d", "limit": limit}, 5, candle_rows, market=market)
-    start = local_rows["end"]
+    floor = history_start(market, symbol)
+    saved = [row for row in local_rows["data"] if row[0] >= floor] if local_rows else []
+    if not saved:
+        return snapshot("klines", {"symbol": symbol, "interval": "1d", "limit": limit}, 5,
+                        lambda rows: [row for row in candle_rows(rows) if row[0] >= floor], market=market)
+    start = min(local_rows["end"], saved[-1][0] + DAY)
     today = int(time() * 1000) // DAY * DAY
     tail_days = max(1, (today - start) // DAY + 1)
     query = {"symbol": symbol, "interval": "1d", "limit": min(limit, tail_days)}
@@ -205,10 +223,10 @@ def daily_chart_snapshot(market, symbol, limit):
         query["startTime"] = start
     tail = snapshot("klines", query, 5, lambda rows: candle_rows(rows, query.get("startTime", 0)), market=market)
     if tail["state"] == "ok":
-        joined = {row[0]: row for row in local_rows["data"]}
+        joined = {row[0]: row for row in saved}
         joined.update((row[0], row) for row in tail["data"])
         return {**tail, "data": [joined[opened] for opened in sorted(joined)[-limit:]], "cache": "local"}
-    return {**tail, "data": local_rows["data"], "time": local_rows["time"], "cache": "local", "stale": True}
+    return {**tail, "data": saved, "time": local_rows["time"], "cache": "local", "stale": True}
 
 
 def detail_snapshot(symbol, interval, market="spot", part=""):
@@ -236,7 +254,9 @@ def detail_snapshot(symbol, interval, market="spot", part=""):
     if part != "activity":
         jobs["ticker"] = ("ticker/24hr", query, 5, selected_ticker)
         if base_period != "1d":
-            jobs["candles"] = ("klines", {**query, "interval": base_period, "limit": limit}, 5, candle_rows)
+            floor = history_start(market, symbol)
+            jobs["candles"] = ("klines", {**query, "interval": base_period, "limit": limit}, 5,
+                              lambda rows: [row for row in candle_rows(rows) if row[0] >= floor])
     if part != "chart":
         jobs["depth"] = ("depth", {**query, "limit": 20}, 5, depth_payload)
         jobs["trades"] = ("trades", {**query, "limit": 50}, 5, trades)
@@ -358,6 +378,23 @@ def detail_api(request, market, symbol):
     part = request.GET.get("part", "")
     if part not in {"", "chart", "activity"}:
         return JsonResponse({"error": "不支持的行情分组"}, status=400)
+    if request.GET.get("closed") == "1":
+        if part != "chart" or DERIVED.get(interval, interval) != "1d" or not valid_symbol(symbol):
+            return JsonResponse({"error": "不支持的本地日线查询"}, status=400)
+        local_catalog = load_daily_catalog(market)
+        pair = (local_catalog["data"] if local_catalog else {}).get(symbol)
+        limit = 300 if interval == "1d" else WINDOW_BARS
+        saved = archived_daily(market, symbol, limit) if pair else None
+        if not saved:
+            return JsonResponse({"error": "该品种尚无本地日线"}, status=404)
+        floor = history_start(market, symbol)
+        rows = [row for row in saved["data"] if row[0] >= floor]
+        if not rows:
+            return JsonResponse({"error": "该品种尚无本地日线"}, status=404)
+        return JsonResponse({"pair": pair, "interval": interval, "candles": {
+            "state": "ok", "time": saved["time"], "cache": "local",
+            "data": display_rows(rows, interval, trim_first=len(rows) == limit),
+        }})
     pair, info = market_context(market, symbol)
     if pair is None:
         error = {"restricted": "数据源限制当前网络访问", "limited": "数据源暂时限流"}
@@ -381,15 +418,16 @@ def history_api(request, market, symbol):
     before = int(raw)
     base = DERIVED.get(interval, interval)
     query = {"symbol": symbol, "interval": base}
+    floor = history_start(market, symbol)
     archived = daily_boundary(market, symbol) if base == "1d" else None
     if archived:
-        earliest = archived[0]
+        earliest = max(archived[0], floor)
         first = {"source": "Binance", "time": archived[-1], "state": "ok", "cache": "local"}
     else:
         pair, info = market_context(market, symbol)
         if pair is None:
             return JsonResponse({"error": "暂时无法核对交易对", "state": info["state"]}, status=503)
-        first = snapshot("klines", {**query, "startTime": 0, "limit": 1}, 3600, candle_rows, market=market)
+        first = snapshot("klines", {**query, "startTime": floor, "limit": 1}, 3600, candle_rows, market=market)
         if first["state"] != "ok":
             return JsonResponse(first, status=503)
         earliest = first["data"][0][0] if first["data"] else None

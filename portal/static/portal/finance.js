@@ -441,7 +441,8 @@
       for (const status of root.querySelectorAll("[data-state]")) status.textContent = "正在读取…";
       resetDepthBook();
       watchTitle.textContent = next || "看盘";
-      watchBody.hidden = watchStats.hidden = favorite.hidden = fallback.hidden = true;
+      watchBody.hidden = !next;
+      watchStats.hidden = favorite.hidden = fallback.hidden = true;
       find("[data-original]").href = "https://www.binance.com/zh-CN";
       syncFavorite();
       if (next) {
@@ -804,7 +805,7 @@
       else if (historyError) text.push(historyError);
       historyStatus.textContent = text.join(" · ");
       moreHistory.disabled = start == null || Boolean(olderRequest) || historyEnded;
-      allHistory.disabled = start == null || Boolean(olderRequest) || loadAllPending;
+      allHistory.disabled = !symbol || (interval.value === "1d" && start == null) || Boolean(olderRequest) || loadAllPending;
     }
     async function loadOlder(all = false) {
       if (!pair || !store.candles.size || olderRequest || historyEnded) {
@@ -869,9 +870,9 @@
       status.textContent = part.state === "ok" ? "" :
         stateText[part.state] + (part.stale ? " · 上次数据 · " + formatTime(part.time) : "");
     }
-    async function refreshChart(url, signal, requested) {
+    async function refreshChart(url, signal, requested, closed = false) {
       try {
-        const data = await read(url + "&part=chart", signal);
+        const data = await read(url + "&part=chart" + (closed ? "&closed=1" : ""), signal);
         if (requested !== revision) return;
         pair = data.pair;
         const label = pair.base + "/" + pair.quote;
@@ -882,10 +883,12 @@
         const official = market === "spot" ? "trade/" + encodeURIComponent(pair.base + "_" + pair.quote) :
           "futures/" + encodeURIComponent(symbol);
         find("[data-original]").href = "https://www.binance.com/zh-CN/" + official;
-        last = data.ticker;
-        showWatchStatus();
-        if (data.ticker.data && (!store.ticker || store.ticker.time <= data.ticker.data.time)) store.ticker = data.ticker.data;
-        drawTicker();
+        if (!closed) {
+          last = data.ticker;
+          showWatchStatus();
+          if (data.ticker.data && (!store.ticker || store.ticker.time <= data.ticker.data.time)) store.ticker = data.ticker.data;
+          drawTicker();
+        }
         showPanelState("candles", data.candles);
         historyState = data.candles.state;
         if (data.candles.cache === "local" && !fromCache) fromCache = "local";
@@ -911,7 +914,7 @@
         if (focusAfterLoad) focusWatch();
         if (market === "spot") setStreams("watch", streams());
       } catch (error) {
-        if (requested === revision) {
+        if (!closed && requested === revision) {
           if (loadAllPending) {
             loadAllPending = false;
             historyError = "日线暂不可用，可重新加载";
@@ -945,8 +948,10 @@
       const requested = revision;
       request = new AbortController();
       const url = "market/" + market + "/" + encodeURIComponent(symbol) + "/?interval=" + interval.value;
+      const signal = request.signal;
+      const local = nativePeriod() === "1d" && !store.candles.size ? refreshChart(url, signal, requested, true) : Promise.resolve();
       try {
-        await Promise.all([refreshChart(url, request.signal, requested), refreshActivity(url, request.signal, requested)]);
+        await Promise.all([local.then(() => refreshChart(url, signal, requested)), refreshActivity(url, signal, requested)]);
       } finally {
         loading = false;
         if (requested !== revision) refresh();

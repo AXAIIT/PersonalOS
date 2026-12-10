@@ -59,10 +59,11 @@ class BinanceDaily:
 
     def collect(self, market, symbol, before, refresh):
         cached = None if refresh else archived_daily(market, symbol)
-        if cached and cached["end"] >= before:
+        floor = finance.history_start(market, symbol)
+        if cached and cached["end"] >= before and cached["data"][0][0] >= floor and cached["data"][-1][0] >= before - DAY:
             return {"market": market, "symbol": symbol, "state": "saved", "reused": True}
-        rows = list(cached["data"]) if cached else []
-        cursor = cached["end"] if cached else 0
+        rows = [row for row in cached["data"] if row[0] >= floor] if cached else []
+        cursor = max(floor, rows[-1][0] + DAY) if rows else floor
         while cursor < before:
             batch = self.page(market, symbol, cursor, before)
             rows.extend(batch)

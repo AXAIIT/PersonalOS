@@ -171,6 +171,8 @@ class FinanceTest(SimpleTestCase):
         rows = [[opened, "1", "3", "1", "2", "7"] for opened in range(first, end, day)]
         with TemporaryDirectory() as work, self.settings(DATA_ROOT=Path(work)):
             finance_history.save_daily_archive("spot", "BTCUSDT", end, rows, finance.timestamp())
+            pair = {"symbol": "BTCUSDT", "base": "BTC", "quote": "USDT"}
+            finance_history.save_daily_catalog("spot", {"data": {"BTCUSDT": pair}})
             self.assertEqual(finance_history.archived_daily("spot", "BTCUSDT")["data"], rows)
             self.assertEqual(finance_history.archived_daily("spot", "BTCUSDT", 300)["data"], rows[-300:])
             response = self.client.get("/finance/api/v1/history/spot/BTCUSDT/",
@@ -178,9 +180,29 @@ class FinanceTest(SimpleTestCase):
             self.assertEqual(response["earliest"], first)
             self.assertEqual(response["cache"], "local")
             self.assertEqual(response["data"][-1][0], end - day)
+            chart = self.client.get("/finance/api/v1/market/spot/BTCUSDT/",
+                                    {"interval": "1d", "part": "chart", "closed": "1"}).json()
+            self.assertEqual(chart["pair"], pair)
+            self.assertEqual(chart["candles"]["data"], rows[-300:])
+            self.assertEqual(chart["candles"]["cache"], "local")
             get.assert_not_called()
             today = [end, "2", "4", "1", "3", "7"]
             get.return_value = Mock(status_code=200, json=Mock(return_value=[today]))
             chart = finance.daily_chart_snapshot("spot", "BTCUSDT", 300)
             self.assertEqual(chart["data"], [*rows[-299:], today])
             self.assertIn("limit=1&startTime=", get.call_args.args[0])
+
+    def test_reused_tradfi_ticker_excludes_previous_contract(self):
+        from .management.commands.backfill_finance_daily import BinanceDaily
+
+        day = finance_history.DAY
+        listed = finance.history_start("tradfi", "NUUSDT")
+        old = [listed - day, "1", "3", "1", "2", "7"]
+        current = [listed, "14", "15", "13", "14", "20"]
+        cutoff = listed + day
+        with TemporaryDirectory() as work, self.settings(DATA_ROOT=Path(work)):
+            finance_history.save_daily_archive("tradfi", "NUUSDT", cutoff, [old, current], finance.timestamp())
+            course = BinanceDaily()
+            with patch.object(course, "page", return_value=[]):
+                course.collect("tradfi", "NUUSDT", cutoff, False)
+            self.assertEqual(finance_history.archived_daily("tradfi", "NUUSDT")["data"], [current])
