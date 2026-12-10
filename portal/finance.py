@@ -1,5 +1,6 @@
 """Read-only Binance market snapshots and public finance routes."""
 
+import sqlite3
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
@@ -19,7 +20,8 @@ from urllib3.util import Retry
 
 from .catalog import enabled
 from .finance_history import (DAY, DERIVED, PERIODS, WINDOW_BARS, archived_daily, bucket_start, candle_rows,
-                              daily_boundary, display_rows, history_window, load_daily_catalog, supported, window_start)
+                              daily_boundary, display_rows, history_window, load_daily_catalog, save_daily_archive,
+                              supported, window_start)
 from .finance_strategies import STRATEGIES
 
 
@@ -55,12 +57,14 @@ TRADFI_NAMES = {
     "NVDA": "英伟达", "AAPL": "苹果", "TSLA": "特斯拉", "MSFT": "微软",
     "ANT": "Anthropic", "MDT": "美敦力", "NU": "Nu Holdings",
 }
-# Binance reused these ticker codes after retiring unrelated crypto contracts.
+# Binance reused these ticker codes for different instruments.
 # ANT's Anthropic predecessor used a different ticker and quoted share count.
-TRADFI_HISTORY_START = {
-    "MDTUSDT": datetime(2026, 10, 21, tzinfo=UTC),
-    "NUUSDT": datetime(2026, 11, 12, tzinfo=UTC),
-    "ANTUSDT": datetime(2026, 11, 17, tzinfo=UTC),
+HISTORY_START = {
+    ("spot", "LUNAUSDT"): datetime(2022, 5, 31, tzinfo=UTC),
+    ("spot", "LUNATRY"): datetime(2022, 9, 16, tzinfo=UTC),
+    ("tradfi", "MDTUSDT"): datetime(2026, 10, 21, tzinfo=UTC),
+    ("tradfi", "NUUSDT"): datetime(2026, 11, 12, tzinfo=UTC),
+    ("tradfi", "ANTUSDT"): datetime(2026, 11, 17, tzinfo=UTC),
 }
 SPOT_CATALOG_PARAMS = {"permissions": "SPOT", "showPermissionSets": "false", "symbolStatus": "TRADING"}
 
@@ -77,7 +81,7 @@ def timestamp():
 
 
 def history_start(market, symbol):
-    listed = TRADFI_HISTORY_START.get(symbol) if market == "tradfi" else None
+    listed = HISTORY_START.get((market, symbol))
     return int(listed.timestamp() * 1000) if listed else 0
 
 
@@ -208,6 +212,22 @@ def market_snapshots(market="spot"):
     return snapshot("ticker/24hr", {}, 5, normalize, market=market)
 
 
+def keep_closed_tail(market, symbol, tail, today, floor):
+    closed = [row for row in tail if row[0] < today]
+    if not closed:
+        return
+    archive = archived_daily(market, symbol)
+    if not archive or closed[-1][0] <= archive["data"][-1][0]:
+        return
+    rows = {row[0]: row for row in archive["data"] if row[0] >= floor}
+    rows.update((row[0], row) for row in closed)
+    try:
+        save_daily_archive(market, symbol, max(archive["end"], closed[-1][0] + DAY),
+                           [rows[opened] for opened in sorted(rows)], timestamp())
+    except (sqlite3.Error, ValueError):
+        pass
+
+
 def daily_chart_snapshot(market, symbol, limit):
     local_rows = archived_daily(market, symbol, limit)
     floor = history_start(market, symbol)
@@ -223,6 +243,8 @@ def daily_chart_snapshot(market, symbol, limit):
         query["startTime"] = start
     tail = snapshot("klines", query, 5, lambda rows: candle_rows(rows, query.get("startTime", 0)), market=market)
     if tail["state"] == "ok":
+        if "startTime" in query and tail["data"] and tail["data"][0][0] < today:
+            keep_closed_tail(market, symbol, tail["data"], today, floor)
         joined = {row[0]: row for row in saved}
         joined.update((row[0], row) for row in tail["data"])
         return {**tail, "data": [joined[opened] for opened in sorted(joined)[-limit:]], "cache": "local"}
