@@ -34,7 +34,7 @@
     <section class="finance-market-list finance-panel" aria-labelledby="finance-market-title">
     <header class="finance-card-head">
       <h2 id="finance-market-title">交易对</h2>
-      <label class="finance-check"><input data-only-favorites type="checkbox"><span>仅自选</span></label>
+      <label class="finance-check"><input data-only-favorites type="checkbox">{% icon "check" "finance-check-mark" %}<span>仅自选</span></label>
     </header>
     <div class="finance-controls">
       <label class="search-field">{% icon "search" %}<span class="sr-only">搜索交易对</span><input data-search type="search" placeholder="{% if market == 'tradfi' %}搜索代码或资产名称{% else %}搜索交易对{% endif %}" autocomplete="off"></label>
@@ -46,6 +46,7 @@
       <label>排序 <span class="finance-select"><select data-sort><option value="value">24h 成交额</option><option value="gain">涨幅</option><option value="loss">跌幅</option><option value="symbol">名称</option></select>{% icon "chevron-down" %}</span></label>
     </div>
     <template data-bookmark-icon>{% icon "bookmark" %}</template>
+    <template data-check-icon>{% icon "check" "finance-check-mark" %}</template>
     <div class="finance-table-scroll" role="region" aria-label="交易对列表" tabindex="0"><table class="finance-table">
       <colgroup><col class="finance-col-favorite"><col class="finance-col-pair"><col class="finance-col-price"><col class="finance-col-change"><col class="finance-col-volume"></colgroup>
       <thead><tr><th scope="col"><span class="sr-only">自选</span></th><th scope="col">交易对</th><th scope="col">最新价</th><th scope="col" title="24 小时涨跌" aria-label="24 小时涨跌">涨跌</th><th scope="col" title="24 小时成交额" aria-label="24 小时成交额">成交额</th></tr></thead>

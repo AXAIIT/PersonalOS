@@ -355,6 +355,7 @@
     const chartRoot = find("[data-chart]");
     const periodMenu = find("[data-period-menu]");
     const indicatorMenu = find("[data-indicators]");
+    const checkIcon = find("[data-check-icon]");
     const chartLegend = find("[data-chart-legend]");
     const allHistory = find("[data-all-history]");
     const moreHistory = find("[data-more-history]");
@@ -983,7 +984,9 @@
       label.className = "finance-check";
       const input = document.createElement("input");
       input.type = "checkbox";
-      label.append(input, name);
+      const text = document.createElement("span");
+      text.textContent = name;
+      label.append(input, checkIcon.content.cloneNode(true), text);
       indicatorMenu.append(label);
       input.addEventListener("change", () => {
         if (input.checked) selectedIndicators.add(name);
