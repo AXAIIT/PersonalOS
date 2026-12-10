@@ -1,11 +1,13 @@
 """Read-only Binance market snapshots and public finance routes."""
 
+import json
 import sqlite3
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from email.utils import parsedate_to_datetime
+from pathlib import Path
 from threading import Lock, local
 from time import monotonic, time
 from urllib.parse import urlencode
@@ -50,13 +52,7 @@ TRADFI_ETFS = frozenset("""
     SQQQ STXX TBT TMF TQQQ TSLL TZA URNM UVXY XBI XLE ZCSH CSOPSKHYNIX2L CSOPSAMSUNG2L KODEX200
 """.split())
 TRADFI_GROUP_LABELS = ("美股", "ETF", "商品", "中国内地股票", "港股", "韩国股票", "台湾股票", "外汇", "其他传统资产")
-TRADFI_NAMES = {
-    "XAU": "黄金", "XAG": "白银", "XPT": "铂金", "XPD": "钯金", "COPPER": "铜",
-    "CL": "WTI 原油", "BZ": "布伦特原油", "NATGAS": "天然气",
-    "SPY": "标普 500 ETF", "QQQ": "纳斯达克 100 ETF",
-    "NVDA": "英伟达", "AAPL": "苹果", "TSLA": "特斯拉", "MSFT": "微软",
-    "ANT": "Anthropic", "MDT": "美敦力", "NU": "Nu Holdings",
-}
+ASSET_NAMES = json.loads(Path(__file__).with_name("finance_names.json").read_text(encoding="utf-8"))
 # Binance reused these ticker codes for different instruments.
 # ANT's Anthropic predecessor used a different ticker and quoted share count.
 HISTORY_START = {
@@ -150,6 +146,12 @@ def snapshot(path, params, ttl, normalize, *, market="spot"):
                 "state": state, "stale": bool(cached), "data": cached[1]["data"] if cached else None}
 
 
+def describe_pair(market, pair):
+    name = ASSET_NAMES[market].get(pair["base"]) or pair.get("name") or pair["base"]
+    quote_name = ASSET_NAMES["spot"].get(pair["quote"], pair["quote"])
+    return {**pair, "name": name, "quote_name": quote_name}
+
+
 def catalog(market="spot", symbol=None):
     def normalize(payload):
         pairs = {}
@@ -167,9 +169,7 @@ def catalog(market="spot", symbol=None):
                 pair["group"] = "ETF" if base in TRADFI_ETFS else TRADFI_GROUPS.get(row.get("underlyingType"), "其他传统资产")
                 if symbol == "ANTUSDT":
                     pair["group"] = "其他传统资产"
-                if base in TRADFI_NAMES:
-                    pair["name"] = TRADFI_NAMES[base]
-            pairs[symbol] = pair
+            pairs[symbol] = describe_pair(market, pair)
         return pairs
     params = SPOT_CATALOG_PARAMS if market == "spot" else {}
     if symbol is not None:
@@ -182,7 +182,8 @@ def catalog(market="spot", symbol=None):
             if symbol is not None:
                 data = {symbol: data[symbol]} if symbol in data else None
             if data is not None:
-                return {**result, "data": data, "time": local_catalog["time"], "stale": True}
+                labels = {code: describe_pair(market, pair) for code, pair in data.items()}
+                return {**result, "data": labels, "time": local_catalog["time"], "stale": True}
     return result
 
 
@@ -413,7 +414,7 @@ def detail_api(request, market, symbol):
         rows = [row for row in saved["data"] if row[0] >= floor]
         if not rows:
             return JsonResponse({"error": "该品种尚无本地日线"}, status=404)
-        return JsonResponse({"pair": pair, "interval": interval, "candles": {
+        return JsonResponse({"pair": describe_pair(market, pair), "interval": interval, "candles": {
             "state": "ok", "time": saved["time"], "cache": "local",
             "data": display_rows(rows, interval, trim_first=len(rows) == limit),
         }})

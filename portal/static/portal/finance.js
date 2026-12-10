@@ -36,6 +36,13 @@
     return result;
   }
 
+  function assetLabel(code, name) {
+    return name && name.toUpperCase() !== code.toUpperCase() ? code + "（" + name + "）" : code;
+  }
+
+  const pairLabel = pair => assetLabel(pair.base, pair.name) + "/" + pair.quote;
+  const searchKey = value => value.toUpperCase().replace(/[\s/_.()（）-]/g, "");
+
   function toggleFavorite(symbol) {
     if (favorites.has(symbol)) favorites.delete(symbol);
     else favorites.add(symbol);
@@ -234,9 +241,9 @@
     function draw(reset = false) {
       const position = reset ? 0 : scroller.scrollTop;
       const limit = reset ? size : Math.max(size, rows.size);
-      const term = search.value.trim().toUpperCase().replace(/[ /_-]/g, "");
-      matches = pairs.filter(pair => [pair.symbol, pair.name].some(value =>
-        value?.toUpperCase().replace(/[ /_-]/g, "").includes(term)) &&
+      const term = searchKey(search.value);
+      matches = pairs.filter(pair => [pair.symbol, pair.name, pair.quote_name, pairLabel(pair)].some(value =>
+        value && searchKey(value).includes(term)) &&
         (!quote?.value || pair.quote === quote.value) && (!asset?.value || pair.group === asset.value) &&
         (!only.checked || favorites.has(pair.symbol)));
       matches.sort((a, b) => {
@@ -274,7 +281,14 @@
         const link = document.createElement("a");
         link.href = marketUrl(pair.symbol);
         link.textContent = pair.base + "/" + pair.quote;
-        link.title = pair.name ? pair.name + " · " + link.textContent : link.textContent;
+        link.title = pairLabel(pair);
+        if (link.title !== link.textContent) {
+          const name = document.createElement("span");
+          name.className = "finance-pair-name";
+          name.textContent = pair.name;
+          link.append(name);
+        }
+        link.setAttribute("aria-label", link.title);
         link.addEventListener("click", event => {
           if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
           event.preventDefault();
@@ -875,8 +889,7 @@
         const data = await read(url + "&part=chart" + (closed ? "&closed=1" : ""), signal);
         if (requested !== revision) return;
         pair = data.pair;
-        const label = pair.base + "/" + pair.quote;
-        watchTitle.textContent = pair.name ? pair.name + " · " + label : label;
+        watchTitle.textContent = pairLabel(pair);
         const wasHidden = watchBody.hidden;
         watchBody.hidden = watchStats.hidden = favorite.hidden = false;
         fallback.hidden = true;

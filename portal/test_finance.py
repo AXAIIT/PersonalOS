@@ -35,6 +35,8 @@ class FinanceTest(SimpleTestCase):
             status_code=200, json=Mock(return_value=payloads[url.split("/api/v3/")[1].split("?")[0]]))
         response = self.client.get("/finance/api/v1/market/spot/BTCUSDT/")
         self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["pair"]["name"], "比特币")
+        self.assertEqual(response.json()["pair"]["quote_name"], "泰达币")
         self.assertEqual(response.json()["ticker"]["data"]["price"], "0.00000010")
         self.assertEqual(response.json()["depth"]["data"]["sequence"], 23)
         self.assertTrue(response.json()["trades"]["data"][0]["sell"])
@@ -182,7 +184,7 @@ class FinanceTest(SimpleTestCase):
             self.assertEqual(response["data"][-1][0], end - day)
             chart = self.client.get("/finance/api/v1/market/spot/BTCUSDT/",
                                     {"interval": "1d", "part": "chart", "closed": "1"}).json()
-            self.assertEqual(chart["pair"], pair)
+            self.assertEqual(chart["pair"], {**pair, "name": "比特币", "quote_name": "泰达币"})
             self.assertEqual(chart["candles"]["data"], rows[-300:])
             self.assertEqual(chart["candles"]["cache"], "local")
             get.assert_not_called()
