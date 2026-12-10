@@ -888,6 +888,7 @@
         drawTicker();
         showPanelState("candles", data.candles);
         historyState = data.candles.state;
+        if (data.candles.cache === "local" && !fromCache) fromCache = "local";
         if (data.candles.data) {
           const fit = !store.candles.size;
           const combined = new Map(store.candles);

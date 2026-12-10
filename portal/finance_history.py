@@ -27,6 +27,20 @@ DERIVED = {
 UNITS = {"s": 1000, "m": 60_000, "h": 3_600_000, "d": DAY, "w": 7 * DAY}
 WINDOW_BARS = 900
 RECHECK_AFTER = timedelta(days=30)
+WINDOWS_DDL = """CREATE TABLE IF NOT EXISTS windows (
+    market TEXT NOT NULL, symbol TEXT NOT NULL, period TEXT NOT NULL, started INTEGER NOT NULL,
+    ends INTEGER NOT NULL, body TEXT NOT NULL, digest TEXT NOT NULL, checked TEXT NOT NULL,
+    PRIMARY KEY (market, symbol, period, started)
+)"""
+WINDOW_UPSERT = """INSERT INTO windows VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT (market, symbol, period, started) DO UPDATE SET
+    ends=excluded.ends, body=excluded.body, digest=excluded.digest, checked=excluded.checked
+    WHERE excluded.ends >= windows.ends OR windows.digest=?"""
+DAILY_DDL = """CREATE TABLE IF NOT EXISTS daily_archive (
+    market TEXT NOT NULL, symbol TEXT NOT NULL, first_open INTEGER NOT NULL, last_open INTEGER NOT NULL,
+    ends INTEGER NOT NULL, count INTEGER NOT NULL, gaps TEXT NOT NULL, checked TEXT NOT NULL,
+    PRIMARY KEY (market, symbol)
+)"""
 
 
 def supported(market, interval):
@@ -96,18 +110,114 @@ def cache_connection():
     return sqlite3.connect(settings.DATA_ROOT / "binance-candles.sqlite3", timeout=3)
 
 
-def history_window(market, symbol, interval, start, before, fetch):
+def window_values(key, end, rows, checked, replace_digest=""):
+    body = json.dumps(rows, separators=(",", ":"))
+    return (*key, end, body, hashlib.sha256(body.encode("utf-8")).hexdigest(), checked, replace_digest)
+
+
+def daily_boundary(market, symbol):
+    try:
+        with closing(cache_connection()) as db:
+            return db.execute("""SELECT first_open, last_open, ends, count, gaps, checked
+                                 FROM daily_archive WHERE market=? AND symbol=?""", (market, symbol)).fetchone()
+    except sqlite3.Error:
+        return None
+
+
+def save_daily_catalog(market, catalog):
+    body = json.dumps(catalog, ensure_ascii=False, separators=(",", ":"))
+    with closing(cache_connection()) as db, db:
+        db.execute("CREATE TABLE IF NOT EXISTS daily_catalog (market TEXT PRIMARY KEY, body TEXT NOT NULL)")
+        db.execute("INSERT OR REPLACE INTO daily_catalog VALUES (?, ?)", (market, body))
+
+
+def load_daily_catalog(market):
+    path = settings.DATA_ROOT / "binance-candles.sqlite3"
+    if not path.is_file():
+        return None
+    try:
+        with closing(cache_connection()) as db:
+            row = db.execute("SELECT body FROM daily_catalog WHERE market=?", (market,)).fetchone()
+            return json.loads(row[0]) if row else None
+    except (sqlite3.Error, ValueError):
+        return None
+
+
+def archived_daily(market, symbol, limit=None):
+    try:
+        with closing(cache_connection()) as db:
+            db.execute("BEGIN")
+            info = db.execute("""SELECT first_open, last_open, ends, count, gaps, checked
+                                 FROM daily_archive WHERE market=? AND symbol=?""", (market, symbol)).fetchone()
+            if not info:
+                return None
+            first, last, end, count, _, checked = info
+            parts, size, cursor = [], 0, end
+            for start, covered, body, digest in db.execute("""SELECT started, ends, body, digest FROM windows
+                    WHERE market=? AND symbol=? AND period='1d' AND started>=? AND started<?
+                    ORDER BY started DESC""", (market, symbol, first, end)):
+                if (start != max(first, window_start(cursor, "1d")) or covered < cursor
+                        or hashlib.sha256(body.encode("utf-8")).hexdigest() != digest):
+                    return None
+                rows = candle_rows(json.loads(body), start, covered)
+                rows = [row for row in rows if row[0] < cursor]
+                parts.append(rows)
+                size += len(rows)
+                cursor = start
+                if (limit and size >= limit) or cursor == first:
+                    break
+            if cursor != first and (not limit or size < limit):
+                return None
+            rows = [row for part in reversed(parts) for row in part]
+            if not rows or rows[-1][0] != last or (cursor == first and len(rows) != count):
+                return None
+            return {"source": "Binance", "state": "ok", "time": checked, "cache": "local",
+                    "data": rows[-limit:] if limit else rows, "end": end}
+    except (sqlite3.Error, ValueError, TypeError, IndexError, ArithmeticError):
+        return None
+
+
+def save_daily_archive(market, symbol, before, rows, checked):
+    rows = candle_rows(rows, 0, before)
+    if not rows or any(row[0] % DAY for row in rows) or before % DAY:
+        raise ValueError("Missing or unaligned daily candles")
+    first, last = rows[0][0], rows[-1][0]
+    gaps = []
+    previous = first - DAY
+    groups = defaultdict(list)
+    for row in rows:
+        opened = row[0]
+        if opened > previous + DAY:
+            gaps.append([previous + DAY, opened])
+        block = window_start(opened + 1, "1d")
+        groups[block].append(row)
+        previous = opened
+    if last + DAY < before:
+        gaps.append([last + DAY, before])
+    width = DAY * WINDOW_BARS
+    with closing(cache_connection()) as db, db:
+        db.execute(WINDOWS_DDL)
+        db.execute(DAILY_DDL)
+        db.execute("BEGIN IMMEDIATE")
+        prior = db.execute("SELECT ends FROM daily_archive WHERE market=? AND symbol=?", (market, symbol)).fetchone()
+        if prior and prior[0] > before:
+            raise ValueError("Existing archive covers a newer cutoff")
+        db.executemany(WINDOW_UPSERT, (
+            window_values((market, symbol, "1d", max(first, block)), min(before, block + width), groups[block], checked)
+            for block in range(window_start(first + 1, "1d"), before, width)
+        ))
+        db.execute("INSERT OR REPLACE INTO daily_archive VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                   (market, symbol, first, last, before, len(rows), json.dumps(gaps), checked))
+    return first, last, len(rows), gaps
+
+
+def history_window(market, symbol, interval, start, before, fetch, *, prefer_local=False):
     """Use verified closed bars through the saved boundary, fetching only the missing suffix."""
     key = (market, symbol, interval, start)
-    create = """CREATE TABLE IF NOT EXISTS windows (
-        market TEXT NOT NULL, symbol TEXT NOT NULL, period TEXT NOT NULL, started INTEGER NOT NULL,
-        ends INTEGER NOT NULL, body TEXT NOT NULL, digest TEXT NOT NULL, checked TEXT NOT NULL,
-        PRIMARY KEY (market, symbol, period, started)
-    )"""
     query = "SELECT ends, body, digest, checked FROM windows WHERE market=? AND symbol=? AND period=? AND started=?"
     try:
         with closing(cache_connection()) as db, db:
-            db.execute(create)
+            db.execute(WINDOWS_DDL)
             saved = db.execute(query, key).fetchone()
     except sqlite3.Error:
         saved = None
@@ -122,7 +232,7 @@ def history_window(market, symbol, interval, start, before, fetch):
                 covered = end
             except (ValueError, TypeError, IndexError, ArithmeticError):
                 rows = []
-    if covered >= before and not due:
+    if covered >= before and (prefer_local or not due):
         return {"source": "Binance", "time": checked, "state": "ok",
                 "data": [row for row in rows if row[0] < before], "cache": "local"}
     ending = max(covered, before)
@@ -136,16 +246,11 @@ def history_window(market, symbol, interval, start, before, fetch):
         rows = result["data"]
     else:
         rows.extend(result["data"])
-    body = json.dumps(rows, separators=(",", ":"))
-    digest = hashlib.sha256(body.encode("utf-8")).hexdigest()
     try:
         with closing(cache_connection()) as db, db:
-            db.execute(create)
-            db.execute("""INSERT INTO windows VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                          ON CONFLICT (market, symbol, period, started) DO UPDATE SET
-                          ends=excluded.ends, body=excluded.body, digest=excluded.digest, checked=excluded.checked
-                          WHERE excluded.ends >= windows.ends OR windows.digest=?""",
-                       (*key, ending, body, digest, result["time"], saved[2] if saved and covered == start else ""))
+            db.execute(WINDOWS_DDL)
+            db.execute(WINDOW_UPSERT, window_values(key, ending, rows, result["time"],
+                                                    saved[2] if saved and covered == start else ""))
         return {**result, "data": [row for row in rows if row[0] < before], "cache": "saved"}
     except sqlite3.Error:
         return {**result, "data": [row for row in rows if row[0] < before], "cache": "unavailable"}

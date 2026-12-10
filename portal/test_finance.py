@@ -160,3 +160,27 @@ class FinanceTest(SimpleTestCase):
             finance_history.candle_rows([[60_000, "8", "9", "7", "10", "3"]])
         with self.assertRaises(ValueError):
             finance_history.candle_rows(sample[:2] + [sample[0]])
+
+    @patch("portal.finance.upstream_get")
+    def test_archived_history_reads_closed_days_without_binance(self, get):
+        from time import time
+
+        day = finance_history.DAY
+        end = int(time() * 1000) // day * day
+        first = end - 910 * day
+        rows = [[opened, "1", "3", "1", "2", "7"] for opened in range(first, end, day)]
+        with TemporaryDirectory() as work, self.settings(DATA_ROOT=Path(work)):
+            finance_history.save_daily_archive("spot", "BTCUSDT", end, rows, finance.timestamp())
+            self.assertEqual(finance_history.archived_daily("spot", "BTCUSDT")["data"], rows)
+            self.assertEqual(finance_history.archived_daily("spot", "BTCUSDT", 300)["data"], rows[-300:])
+            response = self.client.get("/finance/api/v1/history/spot/BTCUSDT/",
+                                       {"interval": "1d", "before": end}).json()
+            self.assertEqual(response["earliest"], first)
+            self.assertEqual(response["cache"], "local")
+            self.assertEqual(response["data"][-1][0], end - day)
+            get.assert_not_called()
+            today = [end, "2", "4", "1", "3", "7"]
+            get.return_value = Mock(status_code=200, json=Mock(return_value=[today]))
+            chart = finance.daily_chart_snapshot("spot", "BTCUSDT", 300)
+            self.assertEqual(chart["data"], [*rows[-299:], today])
+            self.assertIn("limit=1&startTime=", get.call_args.args[0])

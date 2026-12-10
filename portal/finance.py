@@ -18,8 +18,8 @@ from requests.adapters import HTTPAdapter
 from urllib3.util import Retry
 
 from .catalog import enabled
-from .finance_history import (DERIVED, PERIODS, WINDOW_BARS, bucket_start, candle_rows, display_rows,
-                              history_window, supported, window_start)
+from .finance_history import (DAY, DERIVED, PERIODS, WINDOW_BARS, archived_daily, bucket_start, candle_rows,
+                              daily_boundary, display_rows, history_window, load_daily_catalog, supported, window_start)
 from .finance_strategies import STRATEGIES
 
 
@@ -155,7 +155,16 @@ def catalog(market="spot", symbol=None):
     params = SPOT_CATALOG_PARAMS if market == "spot" else {}
     if symbol is not None:
         params = {"symbol": symbol, "showPermissionSets": "false"}
-    return snapshot("exchangeInfo", params, 600, normalize, market=market)
+    result = snapshot("exchangeInfo", params, 600, normalize, market=market)
+    if result["data"] is None:
+        local_catalog = load_daily_catalog(market)
+        if local_catalog:
+            data = local_catalog["data"]
+            if symbol is not None:
+                data = {symbol: data[symbol]} if symbol in data else None
+            if data is not None:
+                return {**result, "data": data, "time": local_catalog["time"], "stale": True}
+    return result
 
 
 def decimal_text(value):
@@ -184,6 +193,24 @@ def market_snapshots(market="spot"):
     return snapshot("ticker/24hr", {}, 5, normalize, market=market)
 
 
+def daily_chart_snapshot(market, symbol, limit):
+    local_rows = archived_daily(market, symbol, limit)
+    if not local_rows:
+        return snapshot("klines", {"symbol": symbol, "interval": "1d", "limit": limit}, 5, candle_rows, market=market)
+    start = local_rows["end"]
+    today = int(time() * 1000) // DAY * DAY
+    tail_days = max(1, (today - start) // DAY + 1)
+    query = {"symbol": symbol, "interval": "1d", "limit": min(limit, tail_days)}
+    if tail_days <= limit:
+        query["startTime"] = start
+    tail = snapshot("klines", query, 5, lambda rows: candle_rows(rows, query.get("startTime", 0)), market=market)
+    if tail["state"] == "ok":
+        joined = {row[0]: row for row in local_rows["data"]}
+        joined.update((row[0], row) for row in tail["data"])
+        return {**tail, "data": [joined[opened] for opened in sorted(joined)[-limit:]], "cache": "local"}
+    return {**tail, "data": local_rows["data"], "time": local_rows["time"], "cache": "local", "stale": True}
+
+
 def detail_snapshot(symbol, interval, market="spot", part=""):
     query = {"symbol": symbol}
     base_period = DERIVED.get(interval, interval)
@@ -208,7 +235,8 @@ def detail_snapshot(symbol, interval, market="spot", part=""):
     jobs = {}
     if part != "activity":
         jobs["ticker"] = ("ticker/24hr", query, 5, selected_ticker)
-        jobs["candles"] = ("klines", {**query, "interval": base_period, "limit": limit}, 5, candle_rows)
+        if base_period != "1d":
+            jobs["candles"] = ("klines", {**query, "interval": base_period, "limit": limit}, 5, candle_rows)
     if part != "chart":
         jobs["depth"] = ("depth", {**query, "limit": 20}, 5, depth_payload)
         jobs["trades"] = ("trades", {**query, "limit": 50}, 5, trades)
@@ -216,6 +244,8 @@ def detail_snapshot(symbol, interval, market="spot", part=""):
             jobs["extra"] = ("premiumIndex", query, 5, premium)
             jobs["interest"] = ("openInterest", query, 15, lambda row: decimal_text(row["openInterest"]))
     pending = {name: _market_workers.submit(snapshot, *args, market=market) for name, args in jobs.items()}
+    if part != "activity" and base_period == "1d":
+        pending["candles"] = _market_workers.submit(daily_chart_snapshot, market, symbol, limit)
     result = {name: task.result() for name, task in pending.items()}
     candles = result.get("candles")
     if candles and candles["data"]:
@@ -340,6 +370,8 @@ def detail_api(request, market, symbol):
 @gzip_page
 def history_api(request, market, symbol):
     check_enabled()
+    if market not in MARKETS or not valid_symbol(symbol):
+        raise Http404
     interval = request.GET.get("interval", "1d")
     if not supported(market, interval):
         return JsonResponse({"error": "该市场无此周期的可靠数据"}, status=400)
@@ -347,15 +379,20 @@ def history_api(request, market, symbol):
     if not raw.isascii() or not raw.isdigit() or len(raw) > 13 or not 0 < int(raw) <= int(time() * 1000):
         return JsonResponse({"error": "历史游标无效"}, status=400)
     before = int(raw)
-    pair, info = market_context(market, symbol)
-    if pair is None:
-        return JsonResponse({"error": "暂时无法核对交易对", "state": info["state"]}, status=503)
     base = DERIVED.get(interval, interval)
     query = {"symbol": symbol, "interval": base}
-    first = snapshot("klines", {**query, "startTime": 0, "limit": 1}, 3600, candle_rows, market=market)
-    if first["state"] != "ok":
-        return JsonResponse(first, status=503)
-    earliest = first["data"][0][0] if first["data"] else None
+    archived = daily_boundary(market, symbol) if base == "1d" else None
+    if archived:
+        earliest = archived[0]
+        first = {"source": "Binance", "time": archived[-1], "state": "ok", "cache": "local"}
+    else:
+        pair, info = market_context(market, symbol)
+        if pair is None:
+            return JsonResponse({"error": "暂时无法核对交易对", "state": info["state"]}, status=503)
+        first = snapshot("klines", {**query, "startTime": 0, "limit": 1}, 3600, candle_rows, market=market)
+        if first["state"] != "ok":
+            return JsonResponse(first, status=503)
+        earliest = first["data"][0][0] if first["data"] else None
     derived = interval not in (base, "line")
     earliest_bucket = bucket_start(earliest, interval) if earliest is not None and derived else earliest
     if earliest_bucket is None or before <= earliest_bucket:
@@ -369,7 +406,8 @@ def history_api(request, market, symbol):
         return snapshot("klines", {**query, "startTime": start_at, "endTime": before_at - 1, "limit": 1000},
                         60, lambda rows: candle_rows(rows, start_at, before_at), market=market)
 
-    result = history_window(market, symbol, base, start, before, fetch)
+    result = history_window(market, symbol, base, start, before, fetch,
+                            prefer_local=bool(archived and archived[2] >= before))
     if result["state"] != "ok":
         return JsonResponse(result, status=503)
     return JsonResponse({**result, "data": display_rows(result["data"], interval),
