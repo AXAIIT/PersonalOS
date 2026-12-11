@@ -14,13 +14,14 @@ from urllib.parse import urlencode
 
 import requests
 from django.http import Http404, JsonResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.views.decorators.gzip import gzip_page
 from django.views.decorators.http import require_safe
 from requests.adapters import HTTPAdapter
 from urllib3.util import Retry
 
 from .catalog import enabled
+from . import finance_tradfi as tradfi
 from .finance_history import (DAY, DERIVED, PERIODS, WINDOW_BARS, archived_daily, bucket_start, candle_rows,
                               daily_boundary, display_rows, history_window, load_daily_catalog, save_daily_archive,
                               supported, window_start)
@@ -34,8 +35,7 @@ MARKETS = {
     "spot": ("现货", SPOT, "/api/v3/"),
     "tradfi": ("传统金融", "https://www.binance.com", "/fapi/v1/"),
 }
-DEFAULT_SYMBOLS = {"spot": FAVORITES[0], "tradfi": "XAUUSDT"}
-OFFICIAL_MARKETS = {"spot": "/markets/overview", "tradfi": "/futures/XAUUSDT"}
+DEFAULT_SYMBOLS = {"spot": FAVORITES[0], "tradfi": "SPCX"}
 TRADFI_GROUPS = {
     "COMMODITY": "商品",
     "EQUITY": "美股",
@@ -324,12 +324,18 @@ def valid_symbol(symbol):
 
 
 def market_template(request, market, symbol=""):
+    original = market == "tradfi"
+    intervals = [(code, label, code in tradfi.DAILY_PERIODS if original else supported(market, code),
+                  tradfi.actual_period(code) if original else DERIVED.get(code, code))
+                 for code, label in PERIODS if not original or code in tradfi.PERIODS]
     return render(request, "portal/finance.html", {
         "active": "finance", "finance_page": "market", "market": market, "symbol": symbol,
-        "intervals": [(code, label, supported(market, code), DERIVED.get(code, code)) for code, label in PERIODS],
-        "official_market": BINANCE + OFFICIAL_MARKETS[market],
+        "intervals": intervals, "default_period": "1d" if original else "15m",
+        "default_period_label": "1日" if original else "15分",
+        "official_market": BINANCE + "/markets/overview" if not original else "",
         "market_title": MARKETS[market][0],
-        "market_source": "币安 TradFi 永续合约" if market == "tradfi" else "币安现货",
+        "market_source": "原市场行情" if original else "币安现货",
+        "original_aliases": tradfi.ALIASES if original else {},
         "asset_groups": TRADFI_GROUP_LABELS,
         "markets": [(code, config[0]) for code, config in MARKETS.items()],
     })
@@ -347,6 +353,11 @@ def overview(request):
 @require_safe
 def detail(request, market, symbol):
     check_enabled()
+    if market == "tradfi":
+        original = tradfi.resolve(symbol)
+        if original != symbol:
+            return redirect("finance-market", market=market, symbol=original)
+        return market_template(request, market, original)
     # Route validation is cheap. The data endpoint separately checks the Binance catalog.
     if market not in MARKETS or not valid_symbol(symbol):
         raise Http404
@@ -380,6 +391,8 @@ def markets_api(request):
     market = request.GET.get("market", "spot")
     if market not in MARKETS:
         raise Http404
+    if market == "tradfi":
+        return JsonResponse(tradfi.market_data(request.GET.get("catalog") == "1"))
     prices_request = None if request.GET.get("catalog") == "1" else _market_workers.submit(market_snapshots, market)
     info = catalog(market)
     prices = prices_request.result() if prices_request else None
@@ -395,6 +408,11 @@ def markets_api(request):
 @gzip_page
 def detail_api(request, market, symbol):
     check_enabled()
+    if market == "tradfi":
+        interval = request.GET.get("interval", "1d")
+        if interval not in tradfi.PERIODS or request.GET.get("part", "") not in {"", "chart"}:
+            return JsonResponse({"error": "原市场暂未提供该行情类型或周期"}, status=400)
+        return JsonResponse(tradfi.chart_data(tradfi.resolve(symbol), interval))
     interval = request.GET.get("interval", "15m")
     if not supported(market, interval):
         return JsonResponse({"error": "不支持的 K 线周期"}, status=400)
@@ -430,15 +448,20 @@ def detail_api(request, market, symbol):
 @gzip_page
 def history_api(request, market, symbol):
     check_enabled()
-    if market not in MARKETS or not valid_symbol(symbol):
+    if market not in MARKETS or (market != "tradfi" and not valid_symbol(symbol)):
         raise Http404
     interval = request.GET.get("interval", "1d")
-    if not supported(market, interval):
+    allowed = interval in tradfi.PERIODS if market == "tradfi" else supported(market, interval)
+    if not allowed:
         return JsonResponse({"error": "该市场无此周期的可靠数据"}, status=400)
     raw = request.GET.get("before", "")
     if not raw.isascii() or not raw.isdigit() or len(raw) > 13 or not 0 < int(raw) <= int(time() * 1000):
         return JsonResponse({"error": "历史游标无效"}, status=400)
     before = int(raw)
+    if market == "tradfi":
+        result = tradfi.history_data(tradfi.resolve(symbol), interval, before)
+        return JsonResponse(result if result else {"state": "unavailable", "error": "该周期暂无本地原市场历史"},
+                            status=200 if result else 404)
     base = DERIVED.get(interval, interval)
     query = {"symbol": symbol, "interval": base}
     floor = history_start(market, symbol)

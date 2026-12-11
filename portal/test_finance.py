@@ -1,5 +1,7 @@
 import gzip
+import sqlite3
 from collections import OrderedDict
+from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -8,7 +10,7 @@ from unittest.mock import Mock, patch
 import requests
 from django.test import SimpleTestCase
 
-from . import finance, finance_history
+from . import finance, finance_history, finance_tradfi
 
 
 class FinanceTest(SimpleTestCase):
@@ -67,10 +69,11 @@ class FinanceTest(SimpleTestCase):
 
     @patch("portal.finance.upstream_get", return_value=Mock(status_code=451))
     def test_restricted_market_and_disabled_module(self, get):
-        response = self.client.get("/finance/api/v1/markets/?market=tradfi&catalog=1")
-        self.assertEqual(response.json()["catalog"]["state"], "restricted")
-        self.assertIsNone(response.json()["ticker"])
-        get.assert_called_once()
+        with TemporaryDirectory() as work, self.settings(DATA_ROOT=Path(work)):
+            response = self.client.get("/finance/api/v1/markets/?market=spot&catalog=1")
+            self.assertEqual(response.json()["catalog"]["state"], "restricted")
+            self.assertIsNone(response.json()["ticker"])
+            get.assert_called_once()
         self.mock_catalog.return_value = False
         for url in ("/finance/", "/finance/strategy/", "/finance/strategy/dollar-cost-averaging/",
                     "/finance/market/spot/BTCUSDT/",
@@ -78,28 +81,36 @@ class FinanceTest(SimpleTestCase):
             self.assertEqual(self.client.get(url).status_code, 404)
 
     @patch("portal.finance.upstream_get")
-    def test_tradfi_exposes_only_active_traditional_assets(self, get):
-        gold = {"symbol": "XAUUSDT", "baseAsset": "XAU", "quoteAsset": "USDT",
-                "contractType": "TRADIFI_PERPETUAL", "underlyingType": "COMMODITY", "status": "TRADING"}
-        payloads = {
-            "exchangeInfo": {"symbols": [gold,
-                                         {**gold, "symbol": "QQQUSDT", "baseAsset": "QQQ", "underlyingType": "EQUITY"},
-                                         {**gold, "symbol": "TSLAUSDT", "baseAsset": "TSLA", "underlyingType": "EQUITY"},
-                                         {**gold, "symbol": "BTCUSDT", "contractType": "PERPETUAL"},
-                                         {**gold, "symbol": "DELISTED", "status": "SETTLING"}]},
-            "ticker/24hr": [{"symbol": "XAUUSDT", "lastPrice": "4000"},
-                            {"symbol": "BTCUSDT", "lastPrice": "60000"}],
-        }
-        get.side_effect = lambda url, **kwargs: Mock(
-            status_code=200, json=Mock(return_value=payloads[url.split("/fapi/v1/")[1].split("?")[0]]))
-        response = self.client.get("/finance/api/v1/markets/?market=tradfi").json()
-        self.assertEqual(response["catalog"]["data"]["XAUUSDT"]["group"], "商品")
-        self.assertEqual(response["catalog"]["data"]["XAUUSDT"]["name"], "黄金")
-        self.assertEqual(response["catalog"]["data"]["QQQUSDT"]["group"], "ETF")
-        self.assertEqual(response["catalog"]["data"]["TSLAUSDT"]["group"], "美股")
-        self.assertEqual(list(response["ticker"]["data"]), ["XAUUSDT"])
-        self.assertEqual(self.client.get("/finance/api/v1/market/tradfi/BTCUSDT/").status_code, 404)
-        self.assertEqual(get.call_count, 2)
+    def test_tradfi_uses_original_market_and_preserves_missing_values(self, get):
+        from .management.commands.import_tradfi_history import Importer, dated
+
+        with TemporaryDirectory() as work, self.settings(DATA_ROOT=Path(work)):
+            with closing(sqlite3.connect(finance_tradfi.archive_path())) as db, db:
+                for table in finance_tradfi.TABLES:
+                    db.execute(table)
+                importer = Importer(Path(work), db)
+                importer.add("SPCX", [("2026-06-12", "150", "176", "149", "161", 100),
+                                      ("2026-06-15", "161", "165", "155", "159", None)],
+                             "Nasdaq", "https://www.nasdaq.com/market-activity/stocks/spcx/historical", "原股成交")
+                importer.add("CL", [("2020-04-20", None, None, None, "-36.98", None)],
+                             "FRED", "https://fred.stlouisfed.org/series/DCOILWTICO", "参考价", kind="reference")
+            response = self.client.get("/finance/api/v1/markets/?market=tradfi").json()
+            items = response["catalog"]["data"]
+            self.assertEqual(items["SPCX"]["currency"], "USD")
+            self.assertNotIn("quote", items["SPCX"])
+            self.assertNotIn("SPCXUSD1", items)
+            self.assertEqual(items["QQQ"]["group"], "ETF")
+            for legacy in ("SPCXUSD1", "SPCXUSDT"):
+                self.assertRedirects(self.client.get(f"/finance/market/tradfi/{legacy}/"),
+                                     "/finance/market/tradfi/SPCX/", fetch_redirect_response=False)
+            detail = self.client.get("/finance/api/v1/market/tradfi/SPCX/", {"interval": "1M"}).json()
+            self.assertEqual(detail["candles"]["data"], [[dated("2026-06-01"), "150", "176", "149", "159", None]])
+            self.assertEqual(detail["candles"]["missingVolume"], 1)
+            chart = self.client.get("/finance/api/v1/market/tradfi/CL/").json()
+            self.assertEqual(chart["candles"]["data"], [[dated("2020-04-20"), None, None, None, "-36.98", None]])
+            self.assertEqual(self.client.get("/finance/api/v1/market/tradfi/OPENAI/").json()["candles"]["state"], "unavailable")
+            self.assertEqual(self.client.get("/finance/api/v1/market/tradfi/BTCUSDT/").status_code, 404)
+            get.assert_not_called()
 
     @patch("portal.finance.snapshot")
     @patch("portal.finance.catalog")

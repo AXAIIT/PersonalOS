@@ -4,6 +4,8 @@
   const find = selector => root.querySelector(selector);
   const api = "/finance/api/v1/";
   const market = root.dataset.market;
+  const original = market === "tradfi";
+  const entity = original ? "标的" : "交易对";
   const favoritesKey = "personalos.finance.favorites" + (market === "spot" ? "" : "." + market);
   const empty = "—";
   const formatTime = value => new Date(value).toLocaleTimeString("zh-CN", {hour12: false});
@@ -18,13 +20,19 @@
   const wholeVolume = new Intl.NumberFormat("zh-CN", {notation: "compact", maximumFractionDigits: 0});
   const compactPrice = new Intl.NumberFormat("zh-CN", {maximumSignificantDigits: 6, useGrouping: false});
   const tinyPrice = new Intl.NumberFormat("zh-CN", {notation: "scientific", maximumSignificantDigits: 3});
+  const quotedPrice = new Intl.NumberFormat("zh-CN", {maximumSignificantDigits: 7, useGrouping: false});
   const up = value => Number(value) >= 0 ? "finance-up" : "finance-down";
   const favorites = new Set(market === "spot" ? ["BTCUSDT", "ETHUSDT", "BNBUSDT"] : []);
   try {
     const saved = JSON.parse(localStorage.getItem(favoritesKey));
     if (Array.isArray(saved)) {
+      const aliases = original ? JSON.parse(find("#finance-original-aliases").textContent) : {};
       favorites.clear();
-      saved.filter(value => typeof value === "string").forEach(value => favorites.add(value));
+      saved.filter(value => typeof value === "string").forEach(value =>
+        favorites.add(Object.hasOwn(aliases, value) ? aliases[value] : value));
+      if (original && saved.some(value => !favorites.has(value))) {
+        localStorage.setItem(favoritesKey, JSON.stringify([...favorites]));
+      }
     }
   } catch { /* Use defaults when browser storage is unavailable. */ }
 
@@ -40,7 +48,7 @@
     return name && name.toUpperCase() !== code.toUpperCase() ? code + "（" + name + "）" : code;
   }
 
-  const pairLabel = pair => assetLabel(pair.base, pair.name) + "/" + pair.quote;
+  const pairLabel = pair => assetLabel(pair.base, pair.name) + (original ? "" : "/" + pair.quote);
   const searchKey = value => value.toUpperCase().replace(/[\s/_.()（）-]/g, "");
 
   function toggleFavorite(symbol) {
@@ -230,19 +238,26 @@
       const price = decimalDisplay(value?.price);
       item.price.textContent = price.length <= 8 ? price :
         (Number(value.price) < .0001 ? tinyPrice : compactPrice).format(value.price);
+      if (original && item.currency && value?.price != null) {
+        const unit = document.createElement("span");
+        unit.className = "finance-pair-name";
+        unit.textContent = item.currency;
+        item.price.append(unit);
+      }
       item.change.textContent = changeText(value?.change);
       item.change.className = value ? up(value.change) : "";
       const volume = value?.value != null ? compactVolume.format(value.value) : empty;
       item.value.textContent = volume.length > 6 ? wholeVolume.format(value.value) : volume;
       item.price.title = value?.price ?? "";
       item.change.title = value?.change != null ? value.change + "%" : "";
-      item.value.title = value?.value != null ? decimalDisplay(value.value) + " " + item.quote : "";
+      item.value.title = value?.value != null ? decimalDisplay(value.value) + (original ? "" : " " + item.quote) : "";
+      if (original) item.price.title = [value?.price, item.coverage?.unit, item.venue].filter(Boolean).join(" · ");
     }
     function draw(reset = false) {
       const position = reset ? 0 : scroller.scrollTop;
       const limit = reset ? size : Math.max(size, rows.size);
       const term = searchKey(search.value);
-      matches = pairs.filter(pair => [pair.symbol, pair.name, pair.quote_name, pairLabel(pair)].some(value =>
+      matches = pairs.filter(pair => [pair.symbol, pair.name, pair.quote_name, pair.venue, pairLabel(pair)].some(value =>
         value && searchKey(value).includes(term)) &&
         (!quote?.value || pair.quote === quote.value) && (!asset?.value || pair.group === asset.value) &&
         (!only.checked || favorites.has(pair.symbol)));
@@ -260,9 +275,9 @@
       rows.clear();
       body.replaceChildren();
       appendRows(limit);
-      if (!matches.length) cell(body.insertRow(), pairs.length ? "没有符合条件的交易对" : "暂未取得交易对目录").colSpan = 5;
+      if (!matches.length) cell(body.insertRow(), pairs.length ? "没有符合条件的" + entity : "暂未取得" + entity + "目录").colSpan = 5;
       scroller.scrollTop = position;
-      count.textContent = matches.length ? matches.length + " 个交易对" : "";
+      count.textContent = matches.length ? matches.length + " 个" + entity : "";
       syncVisibleTickers();
     }
     function appendRows(limit) {
@@ -280,7 +295,7 @@
         row.insertCell().append(button);
         const link = document.createElement("a");
         link.href = marketUrl(pair.symbol);
-        link.textContent = pair.base + "/" + pair.quote;
+        link.textContent = original ? pair.base : pair.base + "/" + pair.quote;
         link.title = pairLabel(pair);
         if (link.title !== link.textContent) {
           const name = document.createElement("span");
@@ -338,7 +353,8 @@
           }
         }
         if (!selectedSymbol) watch.showMarketStatus(result.catalog.state);
-        report(priceState, connected);
+        if (original) note(Object.keys(result.ticker?.data || {}).length + " 个标的有本地历史");
+        else report(priceState, connected);
         draw();
       } catch {
         note("暂时无法取得行情");
@@ -392,6 +408,8 @@
     const selectedIndicators = new Set();
     const depthCanvas = find("[data-depth-chart]");
     const depthInfo = find("[data-depth-info]");
+    const sourceLink = find("[data-original-source]");
+    const originalCoverage = find("[data-original-coverage]");
     let fullBook, waitingDepth = [], bookRevision = 0, bookLoading = false, bookRetry = 0;
     const names = {group: "资产类别", markPrice: "标记价", indexPrice: "指数价",
       lastFundingRate: "资金费率", nextFundingTime: "下次结算"};
@@ -419,7 +437,7 @@
       watchTitle.scrollIntoView({block: "start"});
     }
     function showMarketStatus(state) {
-      watchNote(stateText[state] || "选择交易对查看行情。");
+      watchNote(stateText[state] || "选择" + entity + "查看行情。");
       fallback.hidden = state === "ok";
     }
     function setSymbol(next) {
@@ -435,6 +453,11 @@
       focusAfterLoad = false;
       store.trades = [];
       store.candles.clear();
+      if (original) {
+        interval.value = "1d";
+        updatePeriod();
+        originalCoverage.hidden = true;
+      }
       resetHistory();
       if (chart) drawCandles(false);
       threshold = previousPrice = null;
@@ -442,10 +465,12 @@
         find("[data-threshold]").value = "";
         alertMessage.textContent = "页面打开时检测价格跨越。";
       }
-      find("[data-depth]").replaceChildren();
-      find("[data-trades]").replaceChildren();
-      depthCanvas.width = depthCanvas.width;
-      depthInfo.textContent = "";
+      if (!original) {
+        find("[data-depth]").replaceChildren();
+        find("[data-trades]").replaceChildren();
+        depthCanvas.width = depthCanvas.width;
+        depthInfo.textContent = "";
+      }
       find("[data-extra]").hidden = true;
       for (const stat of root.querySelectorAll("[data-stat]")) {
         stat.className = "";
@@ -453,17 +478,17 @@
         stat.textContent = empty;
       }
       for (const status of root.querySelectorAll("[data-state]")) status.textContent = "正在读取…";
-      resetDepthBook();
+      if (!original) resetDepthBook();
       watchTitle.textContent = next || "看盘";
       watchBody.hidden = !next;
       watchStats.hidden = favorite.hidden = fallback.hidden = true;
-      find("[data-original]").href = "https://www.binance.com/zh-CN";
+      if (!original) find("[data-original]").href = "https://www.binance.com/zh-CN";
       syncFavorite();
       if (next) {
         watchNote("正在读取 " + next + " 行情…");
         refresh();
       } else {
-        watchNote("选择交易对查看行情。");
+        watchNote("选择" + entity + "查看行情。");
       }
     }
     function chartTheme() {
@@ -475,8 +500,14 @@
       if (chart || !window.LightweightCharts) return;
       const lib = window.LightweightCharts;
       chart = lib.createChart(chartRoot, {...chartTheme(), autoSize: true,
-        timeScale: {timeVisible: true, secondsVisible: false, lockVisibleTimeRangeOnResize: true},
-        localization: {locale: "zh-CN", timeFormatter: time => new Date(time * 1000).toLocaleString("zh-CN", {hour12: false})}});
+        timeScale: {timeVisible: !original || nativePeriod() !== "1d", secondsVisible: false,
+          lockVisibleTimeRangeOnResize: true, tickMarkFormatter: (time, type) => {
+            if (!original || type < lib.TickMarkType.Time || !pair?.timezone || nativePeriod() === "1d") return null;
+            return new Date(time * 1000).toLocaleTimeString("zh-CN", {
+              timeZone: pair.timezone, hour: "2-digit", minute: "2-digit", hour12: false});
+          }},
+        localization: {locale: "zh-CN", timeFormatter: time => original
+          ? originalDate(time * 1000) : new Date(time * 1000).toLocaleString("zh-CN", {hour12: false})}});
       candleSeries = chart.addSeries(lib.CandlestickSeries, {upColor: "#16805b", downColor: "#c34751",
         borderVisible: false, wickUpColor: "#16805b", wickDownColor: "#c34751"});
       lineSeries = chart.addSeries(lib.LineSeries, {color: "#4788bc", lineWidth: 2, visible: false});
@@ -501,10 +532,12 @@
       for (const field of ["price", "high", "low", "value", "change"]) {
         const el = find('[data-stat="' + field + '"]');
         const value = store.ticker[field];
+        const price = original && pair.coverage?.source === "Yahoo Finance" && value != null
+          ? quotedPrice.format(value) : decimalDisplay(value);
         el.textContent = field === "change" ? changeText(value) : field === "value" && value != null
-          ? compactVolume.format(value) + " " + (pair?.quote || "")
-          : decimalDisplay(value);
-        el.title = field === "value" && value != null ? decimalDisplay(value) + " " + (pair?.quote || "") : value ?? "";
+          ? compactVolume.format(value) + (original ? "" : " " + (pair?.quote || ""))
+          : price + (original && field === "price" && value != null ? " " + (pair.coverage?.unit || pair.currency) : "");
+        el.title = field === "value" && value != null ? decimalDisplay(value) + (original ? "" : " " + (pair?.quote || "")) : value ?? "";
         el.className = field === "change" ? up(value) : "";
       }
     }
@@ -720,14 +753,15 @@
       if (!chart) return;
       const rows = [...store.candles.values()];
       const values = rows.map(asCandle);
-      const isLine = interval.value === "line";
+      const reference = original && pair?.coverage?.kind === "reference";
+      const isLine = interval.value === "line" || reference;
       latestTime = rows.at(-1)?.[0] || 0;
-      chartRoot.setAttribute("aria-label", interval.value + " K 线和成交量，" + values.length + " 根");
+      chartRoot.setAttribute("aria-label", interval.value + (reference ? " 参考价，" + values.length + " 条" : " K 线和成交量，" + values.length + " 根"));
       candleSeries.applyOptions({visible: !isLine});
       lineSeries.applyOptions({visible: isLine});
       candleSeries.setData(isLine ? [] : values.map(value => value[0]));
       lineSeries.setData(isLine ? values.map(([candle]) => ({time: candle.time, value: candle.close})) : []);
-      volumeSeries.setData(values.map(value => value[1]));
+      volumeSeries.setData(values.filter((_, index) => rows[index][5] != null).map(value => value[1]));
       if (selectedIndicators.size) drawIndicators(rows);
       if (fit && values.length) chart.timeScale().fitContent();
     }
@@ -767,7 +801,7 @@
       if (!chart) return;
       const labels = [];
       for (const [name, period, kind, color] of indicatorOptions) {
-        if (!selectedIndicators.has(name)) {
+        if (!selectedIndicators.has(name) || (kind === "donchian" && pair?.coverage?.kind === "reference")) {
           for (const series of indicatorSeries.get(name) || []) chart.removeSeries(series);
           indicatorSeries.delete(name);
           continue;
@@ -800,10 +834,10 @@
       const text = [];
       const start = store.candles.keys().next().value;
       const intraday = ["s", "m", "h"].some(unit => nativePeriod().endsWith(unit));
-      const date = value => new Date(value).toISOString().slice(0, intraday ? 19 : 10).replace("T", " ");
-      if (start != null && latestTime) text.push(date(start) + " 至 " + date(latestTime) + " UTC");
-      if (historyEnded && earliest != null) text.push("币安该品种起点 " + date(earliest));
-      if (interval.value === "1d" && historyEnded) {
+      const date = value => original ? originalDate(value) : new Date(value).toISOString().slice(0, intraday ? 19 : 10).replace("T", " ");
+      if (start != null && latestTime) text.push(date(start) + " 至 " + date(latestTime) + (original ? "" : " UTC"));
+      if (historyEnded && earliest != null) text.push((original ? "档案最早记录 " : "币安该品种起点 ") + date(earliest));
+      if (!original && interval.value === "1d" && historyEnded) {
         let previous, gaps = 0;
         for (const opened of store.candles.keys()) {
           if (previous !== undefined && opened - previous > 86400000) gaps++;
@@ -884,6 +918,46 @@
       status.textContent = part.state === "ok" ? "" :
         stateText[part.state] + (part.stale ? " · 上次数据 · " + formatTime(part.time) : "");
     }
+    function originalDate(value) {
+      if (nativePeriod() !== "1d" && pair?.timezone) {
+        return new Date(value).toLocaleString("zh-CN", {timeZone: pair.timezone, hour12: false});
+      }
+      return new Date(value).toISOString().slice(0, 10);
+    }
+    function updatePeriod() {
+      find("[data-period-label]").textContent = interval.selectedOptions[0].text;
+      find("[data-chart-heading]").textContent = interval.value === "line" ? "分时" :
+        original && pair?.coverage?.kind === "reference" ? "参考价" : "K 线";
+      if (original) chart?.applyOptions({timeScale: {timeVisible: nativePeriod() !== "1d"}});
+      for (const button of periodMenu.querySelectorAll("[data-period]")) {
+        button.setAttribute("aria-pressed", button.dataset.period === interval.value);
+      }
+    }
+    function showOriginalCoverage(candles) {
+      const hasData = candles.state === "ok";
+      const valid = new Set(pair.periods);
+      for (const option of interval.options) option.disabled = !valid.has(option.value);
+      for (const button of periodMenu.querySelectorAll("[data-period]")) {
+        button.disabled = !valid.has(button.dataset.period);
+        button.title = button.disabled ? "暂无该周期原市场数据" : "";
+      }
+      updatePeriod();
+      const details = [pair.venue, candles.unit || pair.currency];
+      if (pair.listed) details.push("上市 " + pair.listed);
+      if (hasData) {
+        details.push(candles.source, candles.basis, originalDate(candles.first) + " 至 " + originalDate(candles.last),
+          candles.rows + (candles.kind === "reference" ? " 条参考价" : " 根原始周期记录"));
+        if (candles.gaps) details.push("待核缺口 " + candles.gaps + " 个交易日");
+        if (candles.missingVolume) details.push("缺成交量 " + candles.missingVolume + " 条");
+        if (candles.url?.startsWith("https://")) {
+          sourceLink.href = candles.url;
+          fallback.hidden = false;
+        }
+      }
+      originalCoverage.textContent = details.filter(Boolean).join(" · ");
+      originalCoverage.hidden = false;
+      watchNote(hasData ? "" : "暂无可用的原市场行情");
+    }
     async function refreshChart(url, signal, requested, closed = false) {
       try {
         const data = await read(url + "&part=chart" + (closed ? "&closed=1" : ""), signal);
@@ -893,9 +967,8 @@
         const wasHidden = watchBody.hidden;
         watchBody.hidden = watchStats.hidden = favorite.hidden = false;
         fallback.hidden = true;
-        const official = market === "spot" ? "trade/" + encodeURIComponent(pair.base + "_" + pair.quote) :
-          "futures/" + encodeURIComponent(symbol);
-        find("[data-original]").href = "https://www.binance.com/zh-CN/" + official;
+        if (!original) find("[data-original]").href = "https://www.binance.com/zh-CN/trade/" +
+          encodeURIComponent(pair.base + "_" + pair.quote);
         if (!closed) {
           last = data.ticker;
           showWatchStatus();
@@ -903,9 +976,14 @@
           drawTicker();
         }
         showPanelState("candles", data.candles);
+        if (original) showOriginalCoverage(data.candles);
         historyState = data.candles.state;
         if (data.candles.cache === "local" && !fromCache) fromCache = "local";
         if (data.candles.data) {
+          if (original && !data.candles.more) {
+            earliest = data.candles.first;
+            historyEnded = true;
+          }
           const fit = !store.candles.size;
           const combined = new Map(store.candles);
           data.candles.data.forEach(row => combined.set(row[0], row));
@@ -923,7 +1001,7 @@
         }
         showHistory();
         if (wasHidden && !chart) prepareChart();
-        if (wasHidden) drawDepth();
+        if (wasHidden && !original) drawDepth();
         if (focusAfterLoad) focusWatch();
         if (market === "spot") setStreams("watch", streams());
       } catch (error) {
@@ -934,7 +1012,7 @@
             showHistory();
           }
           watchNote(error.message || "暂时无法取得行情");
-          fallback.hidden = false;
+          if (!original) fallback.hidden = false;
         }
       }
     }
@@ -962,9 +1040,12 @@
       request = new AbortController();
       const url = "market/" + market + "/" + encodeURIComponent(symbol) + "/?interval=" + interval.value;
       const signal = request.signal;
-      const local = nativePeriod() === "1d" && !store.candles.size ? refreshChart(url, signal, requested, true) : Promise.resolve();
       try {
-        await Promise.all([local.then(() => refreshChart(url, signal, requested)), refreshActivity(url, signal, requested)]);
+        if (original) await refreshChart(url, signal, requested);
+        else {
+          const local = nativePeriod() === "1d" && !store.candles.size ? refreshChart(url, signal, requested, true) : Promise.resolve();
+          await Promise.all([local.then(() => refreshChart(url, signal, requested)), refreshActivity(url, signal, requested)]);
+        }
       } finally {
         loading = false;
         if (requested !== revision) refresh();
@@ -980,11 +1061,7 @@
       historyState = undefined;
       store.candles.clear();
       resetHistory();
-      find("[data-period-label]").textContent = interval.selectedOptions[0].text;
-      find("[data-chart-heading]").textContent = interval.value === "line" ? "分时" : "K 线";
-      for (const button of periodMenu.querySelectorAll("[data-period]")) {
-        button.setAttribute("aria-pressed", button.dataset.period === interval.value);
-      }
+      updatePeriod();
       drawCandles(false);
       if (pair && market === "spot") setStreams("watch", streams());
       refresh();
@@ -1037,7 +1114,7 @@
         showHistory();
       }
     });
-    depthCanvas.parentElement.addEventListener("toggle", () => {
+    depthCanvas?.parentElement.addEventListener("toggle", () => {
       resetDepthBook();
       if (pair && market === "spot") setStreams("watch", streams());
     });
@@ -1072,7 +1149,7 @@
   const subscriptionGroups = new Map();
   const marketList = overview();
   const watch = detail();
-  const subscribe = live((stream, data) => {
+  const subscribe = original ? null : live((stream, data) => {
     marketList.onEvent(stream, data);
     watch.onEvent(stream, data);
   }, value => {
@@ -1082,6 +1159,7 @@
   () => marketList.missingSnapshot() || watch.missingSnapshot(), watch.periodicSnapshot);
 
   function setStreams(group, streams) {
+    if (!subscribe) return;
     subscriptionGroups.set(group, streams);
     subscribe([...subscriptionGroups.values()].flat());
   }

@@ -1,0 +1,2535 @@
+{
+  "000660": {
+    "name": "SK 海力士",
+    "group": "韩国股票",
+    "venue": "KRX",
+    "currency": "KRW",
+    "timezone": "Asia/Seoul",
+    "legacy": [
+      "SKHYNIXUSDT"
+    ]
+  },
+  "005380": {
+    "name": "现代汽车",
+    "group": "韩国股票",
+    "venue": "KRX",
+    "currency": "KRW",
+    "timezone": "Asia/Seoul",
+    "legacy": [
+      "HYUNDAIUSDT"
+    ]
+  },
+  "005930": {
+    "name": "三星电子",
+    "group": "韩国股票",
+    "venue": "KRX",
+    "currency": "KRW",
+    "timezone": "Asia/Seoul",
+    "legacy": [
+      "SAMSUNGUSDT"
+    ]
+  },
+  "009150": {
+    "name": "三星电机",
+    "group": "韩国股票",
+    "venue": "KRX",
+    "currency": "KRW",
+    "timezone": "Asia/Seoul",
+    "legacy": [
+      "SAMSUNGEMUSDT"
+    ]
+  },
+  "0100": {
+    "name": "MiniMax",
+    "group": "港股",
+    "venue": "HKEX",
+    "currency": "HKD",
+    "timezone": "Asia/Hong_Kong",
+    "legacy": [
+      "MINIMAXUSDT"
+    ]
+  },
+  "035420": {
+    "name": "NAVER",
+    "group": "韩国股票",
+    "venue": "KRX",
+    "currency": "KRW",
+    "timezone": "Asia/Seoul",
+    "legacy": [
+      "NAVERUSDT"
+    ]
+  },
+  "042700": {
+    "name": "韩美半导体",
+    "group": "韩国股票",
+    "venue": "KRX",
+    "currency": "KRW",
+    "timezone": "Asia/Seoul",
+    "legacy": [
+      "HANMIUSDT"
+    ]
+  },
+  "0625": {
+    "name": "希音",
+    "group": "港股",
+    "venue": "HKEX",
+    "currency": "HKD",
+    "timezone": "Asia/Hong_Kong",
+    "legacy": [
+      "HK0625USDT"
+    ],
+    "listed": "2026-09-01"
+  },
+  "066570": {
+    "name": "LG 电子",
+    "group": "韩国股票",
+    "venue": "KRX",
+    "currency": "KRW",
+    "timezone": "Asia/Seoul",
+    "legacy": [
+      "LGELECTRONICSUSDT"
+    ]
+  },
+  "069500": {
+    "name": "KODEX 韩国 200 ETF",
+    "group": "ETF",
+    "venue": "KRX",
+    "currency": "KRW",
+    "timezone": "Asia/Seoul",
+    "legacy": [
+      "KODEX200USDT"
+    ]
+  },
+  "0700": {
+    "name": "腾讯控股",
+    "group": "港股",
+    "venue": "HKEX",
+    "currency": "HKD",
+    "timezone": "Asia/Hong_Kong",
+    "legacy": [
+      "HK0700USDT",
+      "TENCENTUSDT"
+    ]
+  },
+  "0992": {
+    "name": "联想集团",
+    "group": "港股",
+    "venue": "HKEX",
+    "currency": "HKD",
+    "timezone": "Asia/Hong_Kong",
+    "legacy": [
+      "HK0992USDT"
+    ]
+  },
+  "1024": {
+    "name": "快手",
+    "group": "港股",
+    "venue": "HKEX",
+    "currency": "HKD",
+    "timezone": "Asia/Hong_Kong",
+    "legacy": [
+      "KUAISHOUUSDT"
+    ]
+  },
+  "1211": {
+    "name": "比亚迪",
+    "group": "港股",
+    "venue": "HKEX",
+    "currency": "HKD",
+    "timezone": "Asia/Hong_Kong",
+    "legacy": [
+      "BYDUSDT"
+    ]
+  },
+  "1810": {
+    "name": "小米集团",
+    "group": "港股",
+    "venue": "HKEX",
+    "currency": "HKD",
+    "timezone": "Asia/Hong_Kong",
+    "legacy": [
+      "HK1810USDT",
+      "XIAOMIUSDT"
+    ]
+  },
+  "1888": {
+    "name": "建滔积层板",
+    "group": "港股",
+    "venue": "HKEX",
+    "currency": "HKD",
+    "timezone": "Asia/Hong_Kong",
+    "legacy": [
+      "HK1888USDT"
+    ]
+  },
+  "2317": {
+    "name": "鸿海精密",
+    "group": "台湾股票",
+    "venue": "TWSE",
+    "currency": "TWD",
+    "timezone": "Asia/Taipei",
+    "legacy": [
+      "FOXCONNUSDT"
+    ],
+    "listed": "1991-06-18"
+  },
+  "2454": {
+    "name": "联发科技",
+    "group": "台湾股票",
+    "venue": "TWSE",
+    "currency": "TWD",
+    "timezone": "Asia/Taipei",
+    "legacy": [
+      "MEDIATEKUSDT"
+    ],
+    "listed": "2001-07-23"
+  },
+  "2513": {
+    "name": "智谱",
+    "group": "港股",
+    "venue": "HKEX",
+    "currency": "HKD",
+    "timezone": "Asia/Hong_Kong",
+    "legacy": [
+      "ZHIPUUSDT"
+    ]
+  },
+  "3308": {
+    "name": "中际旭创",
+    "group": "港股",
+    "venue": "HKEX",
+    "currency": "HKD",
+    "timezone": "Asia/Hong_Kong",
+    "legacy": [
+      "ZHONGJIUSDT"
+    ]
+  },
+  "3690": {
+    "name": "美团",
+    "group": "港股",
+    "venue": "HKEX",
+    "currency": "HKD",
+    "timezone": "Asia/Hong_Kong",
+    "legacy": [
+      "MEITUANUSDT"
+    ]
+  },
+  "3711": {
+    "name": "日月光投控",
+    "group": "台湾股票",
+    "venue": "TWSE",
+    "currency": "TWD",
+    "timezone": "Asia/Taipei",
+    "legacy": [
+      "ASEUSDT"
+    ],
+    "listed": "2018-04-30"
+  },
+  "3986": {
+    "name": "兆易创新",
+    "group": "港股",
+    "venue": "HKEX",
+    "currency": "HKD",
+    "timezone": "Asia/Hong_Kong",
+    "legacy": [
+      "GIGADEVUSDT"
+    ]
+  },
+  "688825": {
+    "name": "长鑫存储",
+    "group": "中国内地股票",
+    "venue": "上交所",
+    "currency": "CNY",
+    "timezone": "Asia/Shanghai",
+    "listed": "2026-07-27",
+    "legacy": [
+      "CXMTUSDT"
+    ]
+  },
+  "688836": {
+    "name": "宇树科技",
+    "group": "中国内地股票",
+    "venue": "上交所",
+    "currency": "CNY",
+    "timezone": "Asia/Shanghai",
+    "listed": "2026-08-19",
+    "legacy": [
+      "UNITREEUSDT"
+    ]
+  },
+  "7709": {
+    "name": "南方东英两倍做多 SK 海力士",
+    "group": "ETF",
+    "venue": "HKEX",
+    "currency": "HKD",
+    "timezone": "Asia/Hong_Kong",
+    "legacy": [
+      "CSOPSKHYNIX2LUSDT"
+    ]
+  },
+  "7747": {
+    "name": "南方东英两倍做多三星电子",
+    "group": "ETF",
+    "venue": "HKEX",
+    "currency": "HKD",
+    "timezone": "Asia/Hong_Kong",
+    "legacy": [
+      "CSOPSAMSUNG2LUSDT"
+    ]
+  },
+  "9992": {
+    "name": "泡泡玛特",
+    "group": "港股",
+    "venue": "HKEX",
+    "currency": "HKD",
+    "timezone": "Asia/Hong_Kong",
+    "legacy": [
+      "POPMARTUSDT"
+    ]
+  },
+  "AAOI": {
+    "name": "应用光电",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "AAOIUSDT"
+    ]
+  },
+  "AAPL": {
+    "name": "苹果",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "AAPLUSDT"
+    ]
+  },
+  "ABBV": {
+    "name": "艾伯维",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "ABBVUSDT"
+    ]
+  },
+  "ACN": {
+    "name": "埃森哲",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "ACNUSDT"
+    ]
+  },
+  "ADBE": {
+    "name": "奥多比",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "ADBEUSDT"
+    ]
+  },
+  "AGPU": {
+    "name": "Axe Compute Inc.",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "AGPUUSDT"
+    ]
+  },
+  "AKAM": {
+    "name": "Akamai 科技",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "AKAMUSDT"
+    ]
+  },
+  "ALAB": {
+    "name": "Astera Labs",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "ALABUSDT"
+    ]
+  },
+  "AMAT": {
+    "name": "应用材料",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "AMATUSDT"
+    ]
+  },
+  "AMC": {
+    "name": "AMC 娱乐",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "AMCUSDT"
+    ]
+  },
+  "AMD": {
+    "name": "超威半导体",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "AMDUSDT"
+    ]
+  },
+  "AMDL": {
+    "name": "两倍做多超威半导体 ETF",
+    "group": "ETF",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "AMDLUSDT"
+    ]
+  },
+  "AMGN": {
+    "name": "安进",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "AMGNUSDT"
+    ]
+  },
+  "AMZN": {
+    "name": "亚马逊",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "AMZNUSDT"
+    ]
+  },
+  "ANDD": {
+    "name": "两倍做空 Anthropic ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "ANDDUSDT"
+    ]
+  },
+  "ANET": {
+    "name": "Arista 网络",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "ANETUSDT"
+    ]
+  },
+  "ANT": {
+    "name": "Anthropic",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "ANTUSDT"
+    ]
+  },
+  "ANUU": {
+    "name": "两倍做多 Anthropic ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "ANUUUSDT"
+    ]
+  },
+  "APLD": {
+    "name": "Applied Digital Corporation",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "APLDUSDT"
+    ]
+  },
+  "APP": {
+    "name": "AppLovin",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "APPUSDT"
+    ]
+  },
+  "ARM": {
+    "name": "安谋",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "ARMUSDT"
+    ]
+  },
+  "ARTY": {
+    "name": "iShares 未来人工智能与科技 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "ARTYUSDT"
+    ]
+  },
+  "ASML": {
+    "name": "阿斯麦",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "ASMLUSDT"
+    ]
+  },
+  "ASTS": {
+    "name": "AST 太空移动通信",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "ASTSUSDT"
+    ]
+  },
+  "AVGO": {
+    "name": "博通",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "AVGOUSDT"
+    ]
+  },
+  "AXTI": {
+    "name": "AXT 半导体",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "AXTIUSDT"
+    ]
+  },
+  "BABA": {
+    "name": "阿里巴巴",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "BABAUSDT"
+    ]
+  },
+  "BAC": {
+    "name": "美国银行",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "BACUSDT"
+    ]
+  },
+  "BB": {
+    "name": "黑莓",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "BBXUSDT"
+    ]
+  },
+  "BE": {
+    "name": "Bloom Energy",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "BEUSDT"
+    ]
+  },
+  "BITO": {
+    "name": "ProShares 比特币期货 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "BITOUSDT"
+    ]
+  },
+  "BMNR": {
+    "name": "BitMine",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "BMNRUSDT"
+    ]
+  },
+  "BNC": {
+    "name": "BNB Standard Corporation",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "BNCUSDT"
+    ]
+  },
+  "BOT": {
+    "name": "RoboStrategy, Inc.",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "BOTUSDT"
+    ]
+  },
+  "BRK.B": {
+    "name": "伯克希尔·哈撒韦 B 股",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "BRKBUSDT"
+    ]
+  },
+  "BSP": {
+    "name": "Bending Spoons",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "BSPUSDT"
+    ]
+  },
+  "BWET": {
+    "name": "油轮运价 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "BWETUSDT"
+    ]
+  },
+  "BX": {
+    "name": "黑石",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "BXUSDT"
+    ]
+  },
+  "BZ": {
+    "name": "布伦特原油",
+    "group": "商品",
+    "venue": "现货参考市场",
+    "currency": "",
+    "timezone": "UTC",
+    "legacy": [
+      "BZUSDT"
+    ]
+  },
+  "CAT": {
+    "name": "卡特彼勒",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "CATUSDT"
+    ]
+  },
+  "CBRS": {
+    "name": "Cerebras 系统",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "CBRSUSDT"
+    ]
+  },
+  "CCJ": {
+    "name": "卡梅科",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "CCJUSDT"
+    ]
+  },
+  "CEG": {
+    "name": "星座能源",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "CEGUSDT"
+    ]
+  },
+  "CIEN": {
+    "name": "Ciena Corporation Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "CIENUSDT"
+    ]
+  },
+  "CL": {
+    "name": "WTI 原油",
+    "group": "商品",
+    "venue": "现货参考市场",
+    "currency": "",
+    "timezone": "UTC",
+    "legacy": [
+      "CLUSDT"
+    ]
+  },
+  "COHR": {
+    "name": "相干公司",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "COHRUSDT"
+    ]
+  },
+  "COIN": {
+    "name": "Coinbase",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "COINUSDT"
+    ]
+  },
+  "COPPER": {
+    "name": "铜",
+    "group": "商品",
+    "venue": "LME",
+    "currency": "USD",
+    "timezone": "UTC",
+    "legacy": [
+      "COPPERUSDT"
+    ]
+  },
+  "COST": {
+    "name": "好市多",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "COSTUSDT"
+    ]
+  },
+  "CRCL": {
+    "name": "Circle 互联网集团",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "CRCLUSDT"
+    ]
+  },
+  "CRDO": {
+    "name": "Credo Technology Group Holding Ltd",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "CRDOUSDT"
+    ]
+  },
+  "CRM": {
+    "name": "赛富时",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "CRMUSDT"
+    ]
+  },
+  "CRML": {
+    "name": "关键金属",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "CRMLUSDT"
+    ]
+  },
+  "CRWD": {
+    "name": "CrowdStrike",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "CRWDUSDT"
+    ]
+  },
+  "CRWV": {
+    "name": "CoreWeave, Inc.",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "CRWVUSDT"
+    ]
+  },
+  "CSCO": {
+    "name": "思科",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "CSCOUSDT"
+    ]
+  },
+  "CVNA": {
+    "name": "Carvana Co. Class A Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "CVNAUSDT"
+    ]
+  },
+  "CYPH": {
+    "name": "Cypherpunk Technologies Inc.",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "CYPHUSDT"
+    ]
+  },
+  "DAMD": {
+    "name": "两倍做空超威半导体 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "DAMDUSDT"
+    ]
+  },
+  "DDOG": {
+    "name": "Datadog, Inc.",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "DDOGUSDT"
+    ]
+  },
+  "DELL": {
+    "name": "戴尔科技",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "DELLUSDT"
+    ]
+  },
+  "DIS": {
+    "name": "迪士尼",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "DISUSDT"
+    ]
+  },
+  "DJT": {
+    "name": "特朗普媒体与科技",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "DJTUSDT"
+    ]
+  },
+  "DKNG": {
+    "name": "DraftKings Inc.",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "DKNGUSDT"
+    ]
+  },
+  "DRAM": {
+    "name": "Roundhill 存储芯片 ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "DRAMUSDT"
+    ]
+  },
+  "EBAY": {
+    "name": "eBay Inc.",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "EBAYUSDT"
+    ]
+  },
+  "EIDO": {
+    "name": "iShares MSCI 印度尼西亚 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "EIDOUSDT"
+    ]
+  },
+  "EQT": {
+    "name": "EQT 天然气",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "EQTUSDT"
+    ]
+  },
+  "ETN": {
+    "name": "伊顿",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "ETNUSDT"
+    ]
+  },
+  "EWJ": {
+    "name": "iShares MSCI 日本 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "EWJUSDT"
+    ]
+  },
+  "EWT": {
+    "name": "iShares MSCI 台湾 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "EWTUSDT"
+    ]
+  },
+  "EWY": {
+    "name": "iShares MSCI 韩国 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "EWYUSDT"
+    ]
+  },
+  "EWZ": {
+    "name": "iShares MSCI 巴西 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "EWZUSDT"
+    ]
+  },
+  "EWZS": {
+    "name": "iShares MSCI 巴西小盘股 ETF",
+    "group": "ETF",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "EWZSUSDT"
+    ]
+  },
+  "FLEX": {
+    "name": "伟创力",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "FLEXUSDT"
+    ]
+  },
+  "FLNC": {
+    "name": "Fluence Energy, Inc.",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "FLNCUSDT"
+    ]
+  },
+  "FRHC": {
+    "name": "自由控股",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "FRHCUSDT"
+    ]
+  },
+  "FWDI": {
+    "name": "Forward Industries, Inc.",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "FWDIUSDT"
+    ]
+  },
+  "GDX": {
+    "name": "VanEck 黄金矿业 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "GDXUSDT"
+    ]
+  },
+  "GEV": {
+    "name": "GE Vernova 能源",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "GEVUSDT"
+    ]
+  },
+  "GLW": {
+    "name": "康宁",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "GLWUSDT"
+    ]
+  },
+  "GME": {
+    "name": "游戏驿站",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "GMEUSDT"
+    ]
+  },
+  "GOOGL": {
+    "name": "Alphabet A 股",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "GOOGLUSDT"
+    ]
+  },
+  "GPRO": {
+    "name": "GoPro, Inc.",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "GPROUSDT"
+    ]
+  },
+  "GS": {
+    "name": "高盛",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "GSUSDT"
+    ]
+  },
+  "GTLB": {
+    "name": "GitLab Inc.",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "GTLBUSDT"
+    ]
+  },
+  "HD": {
+    "name": "家得宝",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "HDUSDT"
+    ]
+  },
+  "HIMS": {
+    "name": "Hims & Hers Health, Inc. Class A Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "HIMSUSDT"
+    ]
+  },
+  "HOOD": {
+    "name": "Robinhood",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "HOODUSDT"
+    ]
+  },
+  "HPE": {
+    "name": "慧与科技",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "HPEUSDT"
+    ]
+  },
+  "HUT": {
+    "name": "Hut 8 Corp.",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "HUTUSDT"
+    ]
+  },
+  "IBIT": {
+    "name": "iShares 比特币信托 ETF",
+    "group": "ETF",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "IBITUSDT"
+    ]
+  },
+  "IBKR": {
+    "name": "盈透证券",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "IBKRUSDT"
+    ]
+  },
+  "IBM": {
+    "name": "IBM 国际商业机器",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "IBMUSDT"
+    ]
+  },
+  "IGV": {
+    "name": "iShares 科技软件 ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "IGVUSDT"
+    ]
+  },
+  "INTC": {
+    "name": "英特尔",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "INTCUSDT"
+    ]
+  },
+  "INTW": {
+    "name": "两倍做多英特尔 ETF",
+    "group": "ETF",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "INTWUSDT"
+    ]
+  },
+  "IONQ": {
+    "name": "IonQ 量子计算",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "IONQUSDT"
+    ]
+  },
+  "IREN": {
+    "name": "IREN Limited",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "IRENUSDT"
+    ]
+  },
+  "IWM": {
+    "name": "iShares 罗素 2000 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "IWMUSDT"
+    ]
+  },
+  "JNJ": {
+    "name": "强生",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "JNJUSDT"
+    ]
+  },
+  "JPM": {
+    "name": "摩根大通",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "JPMUSDT"
+    ]
+  },
+  "KLAC": {
+    "name": "科磊",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "KLACUSDT"
+    ]
+  },
+  "KO": {
+    "name": "可口可乐",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "KOUSDT"
+    ]
+  },
+  "KORU": {
+    "name": "三倍做多韩国股票 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "KORUUSDT"
+    ]
+  },
+  "KSTR": {
+    "name": "KraneShares 科创板 50 科技 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "KSTRUSDT"
+    ]
+  },
+  "LITE": {
+    "name": "Lumentum 光通信",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "LITEUSDT"
+    ]
+  },
+  "LLY": {
+    "name": "礼来",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "LLYUSDT"
+    ]
+  },
+  "LRCX": {
+    "name": "泛林集团",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "LRCXUSDT"
+    ]
+  },
+  "LYTE": {
+    "name": "Roundhill 光子与光学 ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "LYTEUSDT"
+    ]
+  },
+  "MARA": {
+    "name": "MARA Holdings, Inc.",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "MARAUSDT"
+    ]
+  },
+  "MCD": {
+    "name": "麦当劳",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "MCDUSDT"
+    ]
+  },
+  "MDB": {
+    "name": "MongoDB, Inc.",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "MDBUSDT"
+    ]
+  },
+  "MDT": {
+    "name": "美敦力",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "MDTUSDT"
+    ]
+  },
+  "MELI": {
+    "name": "自由市场",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "MELIUSDT"
+    ]
+  },
+  "META": {
+    "name": "Meta 平台",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "METAUSDT"
+    ]
+  },
+  "MOONSHOT": {
+    "name": "月之暗面",
+    "group": "其他传统资产",
+    "venue": "待核验公开市场",
+    "currency": "",
+    "timezone": "UTC",
+    "legacy": [
+      "MOONSHOTUSDT"
+    ]
+  },
+  "MP": {
+    "name": "MP 材料",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "MPUSDT"
+    ]
+  },
+  "MRK": {
+    "name": "默沙东",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "MRKUSDT"
+    ]
+  },
+  "MRNA": {
+    "name": "Moderna, Inc.",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "MRNAUSDT"
+    ]
+  },
+  "MRVL": {
+    "name": "美满电子",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "MRVLUSDT"
+    ]
+  },
+  "MSFT": {
+    "name": "微软",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "MSFTUSDT"
+    ]
+  },
+  "MSTR": {
+    "name": "Strategy",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "MSTRUSDT"
+    ]
+  },
+  "MSTU": {
+    "name": "两倍做多 Strategy ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "MSTUUSDT"
+    ]
+  },
+  "MU": {
+    "name": "美光科技",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "MUUSDT"
+    ]
+  },
+  "MUU": {
+    "name": "两倍做多美光科技 ETF",
+    "group": "ETF",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "MUUUSDT"
+    ]
+  },
+  "MVLL": {
+    "name": "两倍做多美满电子 ETF",
+    "group": "ETF",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "MVLLUSDT"
+    ]
+  },
+  "NATGAS": {
+    "name": "天然气",
+    "group": "商品",
+    "venue": "现货参考市场",
+    "currency": "",
+    "timezone": "UTC",
+    "legacy": [
+      "NATGASUSDT"
+    ]
+  },
+  "NBIS": {
+    "name": "Nebius Group N.V. - Class A Ordinary Shares",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "NBISUSDT"
+    ]
+  },
+  "NET": {
+    "name": "Cloudflare",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "NETUSDT"
+    ]
+  },
+  "NFLX": {
+    "name": "奈飞",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "NFLXUSDT"
+    ]
+  },
+  "NIO": {
+    "name": "蔚来",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "NIOUSDT"
+    ]
+  },
+  "NKE": {
+    "name": "耐克",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "NKEUSDT"
+    ]
+  },
+  "NOK": {
+    "name": "诺基亚",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "NOKUSDT"
+    ]
+  },
+  "NOW": {
+    "name": "ServiceNow",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "NOWUSDT"
+    ]
+  },
+  "NU": {
+    "name": "Nu 控股",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "NUUSDT"
+    ]
+  },
+  "NVD": {
+    "name": "两倍做空英伟达 ETF",
+    "group": "ETF",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "NVDUSDT"
+    ]
+  },
+  "NVDA": {
+    "name": "英伟达",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "NVDAUSDT"
+    ]
+  },
+  "NVDL": {
+    "name": "两倍做多英伟达 ETF",
+    "group": "ETF",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "NVDLUSDT"
+    ]
+  },
+  "NVO": {
+    "name": "诺和诺德",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "NVOUSDT"
+    ]
+  },
+  "OKLO": {
+    "name": "Oklo 核能",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "OKLOUSDT"
+    ]
+  },
+  "ONDS": {
+    "name": "Ondas Inc",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "ONDSUSDT"
+    ]
+  },
+  "OPENAI": {
+    "name": "OpenAI",
+    "group": "其他传统资产",
+    "venue": "待核验公开市场",
+    "currency": "",
+    "timezone": "UTC",
+    "legacy": [
+      "OPENAIUSDT"
+    ]
+  },
+  "ORCL": {
+    "name": "甲骨文",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "ORCLUSDT"
+    ]
+  },
+  "OURA": {
+    "name": "Oura",
+    "group": "其他传统资产",
+    "venue": "待核验公开市场",
+    "currency": "",
+    "timezone": "UTC",
+    "legacy": [
+      "OURAUSDT"
+    ]
+  },
+  "OXY": {
+    "name": "西方石油",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "OXYUSDT"
+    ]
+  },
+  "PANW": {
+    "name": "派拓网络",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "PANWUSDT"
+    ]
+  },
+  "PATH": {
+    "name": "UiPath, Inc. Class A Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "PATHUSDT"
+    ]
+  },
+  "PAYP": {
+    "name": "PayPay",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "PAYPUSDT"
+    ]
+  },
+  "PDD": {
+    "name": "拼多多控股",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "PDDUSDT"
+    ]
+  },
+  "PENG": {
+    "name": "Penguin Solutions",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "PENGUSDT"
+    ]
+  },
+  "PFE": {
+    "name": "辉瑞",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "PFEUSDT"
+    ]
+  },
+  "PLTR": {
+    "name": "Palantir",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "PLTRUSDT"
+    ]
+  },
+  "PYPL": {
+    "name": "PayPal",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "PYPLUSDT"
+    ]
+  },
+  "QCOM": {
+    "name": "高通",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "QCOMUSDT"
+    ]
+  },
+  "QNT": {
+    "name": "Quantinuum 量子计算",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "QNTXUSDT"
+    ]
+  },
+  "QQQ": {
+    "name": "纳斯达克 100 ETF",
+    "group": "ETF",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "QQQUSDT"
+    ],
+    "listed": "1999-03-10"
+  },
+  "RAM": {
+    "name": "两倍做多 DRAM ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "RAMUSDT"
+    ]
+  },
+  "RDDT": {
+    "name": "Reddit",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "RDDTUSDT"
+    ]
+  },
+  "RDW": {
+    "name": "Redwire Corporation Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "RDWUSDT"
+    ]
+  },
+  "RIVN": {
+    "name": "Rivian 汽车",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "RIVNUSDT"
+    ]
+  },
+  "RKLB": {
+    "name": "火箭实验室",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "RKLBUSDT"
+    ]
+  },
+  "RUM": {
+    "name": "RUM Group Inc.",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "RUMUSDT"
+    ]
+  },
+  "SECZ": {
+    "name": "Securitize Corp. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "SECZUSDT"
+    ]
+  },
+  "SHAZ": {
+    "name": "SharonAI Holdings, Inc.",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "SHAZUSDT"
+    ]
+  },
+  "SHOP": {
+    "name": "Shopify",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "SHOPUSDT"
+    ]
+  },
+  "SKDD": {
+    "name": "两倍做空 SK 海力士 ETF",
+    "group": "ETF",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "SKDDUSDT"
+    ]
+  },
+  "SKHY": {
+    "name": "SK 海力士存托股",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "SKHYUSDT"
+    ]
+  },
+  "SKUU": {
+    "name": "两倍做多 SK 海力士 ETF",
+    "group": "ETF",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "SKUUUSDT"
+    ]
+  },
+  "SMCI": {
+    "name": "超微电脑",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "SMCIUSDT"
+    ]
+  },
+  "SMH": {
+    "name": "VanEck 半导体 ETF",
+    "group": "ETF",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "SMHUSDT"
+    ]
+  },
+  "SMR": {
+    "name": "NuScale 小堆核能",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "SMRUSDT"
+    ]
+  },
+  "SNDK": {
+    "name": "闪迪",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "SNDKUSDT"
+    ]
+  },
+  "SNOW": {
+    "name": "Snowflake Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "SNOWUSDT"
+    ]
+  },
+  "SNPS": {
+    "name": "新思科技",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "SNPSUSDT"
+    ]
+  },
+  "SNXX": {
+    "name": "两倍做多闪迪 ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "SNXXUSDT"
+    ]
+  },
+  "SOFI": {
+    "name": "SoFi Technologies, Inc.",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "SOFIUSDT"
+    ]
+  },
+  "SONY": {
+    "name": "索尼",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "SONYUSDT"
+    ]
+  },
+  "SOXL": {
+    "name": "三倍做多半导体 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "SOXLUSDT"
+    ]
+  },
+  "SOXS": {
+    "name": "三倍做空半导体 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "SOXSUSDT"
+    ]
+  },
+  "SOXX": {
+    "name": "iShares 半导体 ETF",
+    "group": "ETF",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "SOXXUSDT"
+    ]
+  },
+  "SPCX": {
+    "name": "SpaceX",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "SPCXUSD1",
+      "SPCXUSDT"
+    ],
+    "listed": "2026-06-12"
+  },
+  "SPY": {
+    "name": "标普 500 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "SPYUSDT"
+    ],
+    "listed": "1993-01-29"
+  },
+  "SQQQ": {
+    "name": "三倍做空纳斯达克 100 ETF",
+    "group": "ETF",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "SQQQUSDT"
+    ]
+  },
+  "STM": {
+    "name": "意法半导体",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "STMUSDT"
+    ]
+  },
+  "STRC": {
+    "name": "Strategy 浮息优先股",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "STRCUSDT"
+    ]
+  },
+  "STXX": {
+    "name": "两倍做多希捷 ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "STXXUSDT"
+    ]
+  },
+  "TBT": {
+    "name": "两倍做空 20 年以上美国国债 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "TBTUSDT"
+    ]
+  },
+  "TEAM": {
+    "name": "Atlassian Corporation",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "TEAMUSDT"
+    ]
+  },
+  "TEM": {
+    "name": "Tempus AI",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "TEMUSDT"
+    ]
+  },
+  "TER": {
+    "name": "泰瑞达",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "TERUSDT"
+    ]
+  },
+  "TMF": {
+    "name": "三倍做多 20 年以上美国国债 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "TMFUSDT"
+    ]
+  },
+  "TQQQ": {
+    "name": "三倍做多纳斯达克 100 ETF",
+    "group": "ETF",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "TQQQUSDT"
+    ]
+  },
+  "TSLA": {
+    "name": "特斯拉",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "TSLAUSDT"
+    ],
+    "listed": "2010-06-29"
+  },
+  "TSLL": {
+    "name": "两倍做多特斯拉 ETF",
+    "group": "ETF",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "TSLLUSDT"
+    ]
+  },
+  "TSM": {
+    "name": "台积电存托股",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "TSMUSDT"
+    ]
+  },
+  "TTWO": {
+    "name": "Take-Two 互动软件",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "TTWOUSDT"
+    ]
+  },
+  "TWST": {
+    "name": "Twist Bioscience Corporation",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "TWSTUSDT"
+    ]
+  },
+  "TXN": {
+    "name": "德州仪器",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "TXNUSDT"
+    ]
+  },
+  "TZA": {
+    "name": "三倍做空美国小盘股 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "TZAUSDT"
+    ]
+  },
+  "UBER": {
+    "name": "优步",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "UBERUSDT"
+    ]
+  },
+  "UNH": {
+    "name": "联合健康",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "UNHUSDT"
+    ]
+  },
+  "URNM": {
+    "name": "Sprott 铀矿 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "URNMUSDT"
+    ]
+  },
+  "USAR": {
+    "name": "美国稀土",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "USARUSDT"
+    ]
+  },
+  "USDBRL": {
+    "name": "美元兑巴西雷亚尔",
+    "group": "外汇",
+    "venue": "外汇参考市场",
+    "currency": "",
+    "timezone": "UTC",
+    "legacy": [
+      "USDBRLUSDT"
+    ]
+  },
+  "USDE": {
+    "name": "StablecoinX",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "USDEXUSDT"
+    ]
+  },
+  "UVXY": {
+    "name": "ProShares 1.5 倍 VIX 短期期货 ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "UVXYUSDT"
+    ]
+  },
+  "V": {
+    "name": "Visa",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "VUSDT"
+    ]
+  },
+  "VKTX": {
+    "name": "Viking Therapeutics, Inc.",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "VKTXUSDT"
+    ]
+  },
+  "VRT": {
+    "name": "维谛技术",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "VRTUSDT"
+    ]
+  },
+  "VST": {
+    "name": "Vistra 能源",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "VSTUSDT"
+    ]
+  },
+  "WDC": {
+    "name": "西部数据",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "WDCUSDT"
+    ]
+  },
+  "WEN": {
+    "name": "温迪汉堡",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "WENUSDT"
+    ]
+  },
+  "WMT": {
+    "name": "沃尔玛",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "WMTUSDT"
+    ]
+  },
+  "XAG": {
+    "name": "白银",
+    "group": "商品",
+    "venue": "现货参考市场",
+    "currency": "USD",
+    "timezone": "UTC",
+    "legacy": [
+      "XAGUSDT"
+    ]
+  },
+  "XAU": {
+    "name": "黄金",
+    "group": "商品",
+    "venue": "现货参考市场",
+    "currency": "USD",
+    "timezone": "UTC",
+    "legacy": [
+      "XAUUSDT"
+    ]
+  },
+  "XBI": {
+    "name": "SPDR 标普生物科技 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "XBIUSDT"
+    ]
+  },
+  "XLE": {
+    "name": "SPDR 能源板块 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "XLEUSDT"
+    ]
+  },
+  "XOM": {
+    "name": "埃克森美孚",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "XOMUSDT"
+    ]
+  },
+  "XPD": {
+    "name": "钯金",
+    "group": "商品",
+    "venue": "现货参考市场",
+    "currency": "USD",
+    "timezone": "UTC",
+    "legacy": [
+      "XPDUSDT"
+    ]
+  },
+  "XPT": {
+    "name": "铂金",
+    "group": "商品",
+    "venue": "现货参考市场",
+    "currency": "USD",
+    "timezone": "UTC",
+    "legacy": [
+      "XPTUSDT"
+    ]
+  },
+  "ZCSH": {
+    "name": "大零币 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "ZCSHUSDT"
+    ]
+  },
+  "ZM": {
+    "name": "Zoom 视频通信",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "ZMUSDT"
+    ]
+  },
+  "ZS": {
+    "name": "Zscaler, Inc.",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "legacy": [
+      "ZSUSDT"
+    ]
+  }
+}
