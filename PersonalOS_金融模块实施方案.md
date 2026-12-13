@@ -6,7 +6,7 @@
 
 沿用 Django、Waitress、`/finance/`、模块启停和 PersonalOS 界面。「投资策略」首篇以七个指数的历史月线说明定投机制，提供可交互的历史回放、滚动比较和参数演示。
 
-传统金融按原市场标识展示股票、ETF、商品和外汇。证券以原上市代码和原币种展示。商品与外汇按来源标明现货报价或参考价。网页打开时从本机归档读取历史和最后一笔已归档报价。
+传统金融按原市场标识展示股票、ETF、商品和外汇。股票图表使用该上市股票的成交价，ETF 图表使用该基金份额的交易所成交价，均按其上市市场和原币种展示。基金净值、跟踪指数和永续合约各自对应独立价格口径。商品与外汇按来源标明现货报价或参考价。网页打开时从本机归档读取历史和最后一笔已归档报价。
 
 ## 2. 功能覆盖与开发顺序
 
@@ -25,7 +25,7 @@
 - 现货图表提供分时和秒、分、时、日、周、月周期，默认 15 分。传统金融图表默认日线，周线从周一归组，月线、季线按自然月和季度聚合。日内周期只开放已归档的周期，日内时间按原市场时区显示。主图可叠加 MA5/10/20/60/120、EMA12/26、布林带与唐奇安通道，指标按数据字段可用性显示。本地打包 Apache 2.0 许可的 Lightweight Charts v5.3.0，保留许可证和署名。图表库只负责绘图，无需 TradingView 账户或订阅。功能图标沿用 Lucide。[图表库版本](https://github.com/tradingview/lightweight-charts/releases/tag/v5.3.0)
 - `/finance/api/v1/markets/` 并行请求目录和行情快照。`/finance/api/v1/market/<market>/<symbol>/` 返回详情，页面分别请求 `part=chart` 与 `part=activity`，独立渲染报价与 300 根 K 线、20 档盘口与 50 笔成交。冷启动验证现货交易对时按单个代码请求，全市场目录在后台独立加载。响应支持 gzip。只接受已知市场、交易对和周期，返回来源、数据时间和状态，价格与数量保留十进制字符串。
 - Django 使用固定的官方 REST 地址。现货使用 `exchangeInfo`、`ticker/24hr`、`klines`、`depth`、`trades`。浏览器直连 `data-stream.binance.vision`，市场列表和看盘区复用一条连接。列表订阅当前可见交易对，看盘区订阅所选交易对。切换时撤销旧订阅，忽略旧交易对或周期的迟到数据。
-- 传统金融目录由 `portal/finance_tradfi_instruments.json` 维护，包含原市场代码、名称、市场、币种、时区和可核验的上市日期。旧链接和浏览器自选自动迁移到原市场代码。传统金融行情接口只读本机 `tradfi-original.sqlite3`，显示最后归档价，原市场证券无可用记录时保留来源状态。 [Nasdaq 符号目录](https://www.nasdaqtrader.com/Trader.aspx?id=SymbolDirDefs)
+- 传统金融目录由 `portal/finance_tradfi_instruments.json` 维护，包含原市场代码、名称、市场、币种、时区和可核验的上市日期。旧页面链接和浏览器自选自动迁移到原市场代码，行情接口使用原证券代码。传统金融行情接口只读本机 `tradfi-original.sqlite3`，显示最后归档价，原市场证券无可用记录时保留来源状态。[Nasdaq 符号目录](https://www.nasdaqtrader.com/Trader.aspx?id=SymbolDirDefs)
 - 首版盘口使用 20 档完整推送。专业深度图使用 REST 快照和增量序号合并，序号断开后重新取快照。K 线按交易对、周期和开盘时间更新。成交按交易对及成交 ID 去重。[盘口同步规则](https://developers.binance.com/en/docs/products/spot/web-socket-streams#how-to-manage-a-local-order-book-correctly)
 - 重连间隔按 1、2、4、8、16、30 秒加抖动。恢复时补快照。断线可见页常规每 15 秒取快照，列表或 K 线临时缺失时优先补取。隐藏超过 30 秒时关闭连接并暂停请求。目录缓存 10 分钟，快照缓存 5 秒，同键请求合并。上游连接超时或网关故障时，公共 GET 可补试一次。429 遵守 `Retry-After`，451 显示不可达，超时保留最近数据并标为过期。逐笔数据不写入现有 SQLite。
 
@@ -49,7 +49,7 @@
 - 历史 REST 查询按市场、符号、原生周期和 UTC 时间窗保存到当前环境的 `binance-candles.sqlite3`。拉取时校验时间范围、递增且唯一的开盘时间、OHLC 数值关系和非负成交量。读盘时核对保存内容的 SHA-256 并再次检查数据结构，访问超过 30 天的历史窗口时尝试复核。当前 K 线、报价、盘口和成交走原有实时或快照链路。
 - 币安官方归档可用同目录的 `.CHECKSUM` 校验文件，再与相同品种、周期和报价口径的 REST 数据对比。此次抽检 BTC/USDT 2017-08、TSLA/USDT 2026-02、QQQ/USDT 2026-11，共 73 根日线，归档校验和及开高低收、成交量一致。[币安历史归档说明](https://github.com/binance/binance-public-data)
 - 原市场数据按证券、交易地、币种、交易日历和复权口径独立入库。Nasdaq SPCX 日线核对了从首个交易日开始的日历。其他证券保留历史档案所提供的调整口径。FRED、伦敦铜结算价和部分贵金属使用观察值曲线，原数据缺少开高低或成交量时保留缺值。不同市场或不同口径的价格不合并成一条序列。[FRED WTI](https://fred.stlouisfed.org/series/DCOILWTICO) · [LME 官方价格](https://www.lme.com/Market-data/Reports-and-data/LME-Official-Prices) · [Perth Mint 历史贵金属](https://www.perthmint.com/invest/information-for-investors/metal-prices/historical-metal-prices/)
-- `manage.py import_tradfi_history` 导入本机 `market-reference` 下的原市场数据。补录文件放入 `original-market-imports`，有原始文件校验值时在导入前核对 SHA-256。每次验收交易时间顺序、上市边界、OHLC 数值、成交量和 SQLite 完整性。各运行环境各自保存 `tradfi-original.sqlite3` 与 `tradfi-original-coverage.json`。每次导入发布当时可用的历史快照，新增交易日需要继续采集再导入。
+- `manage.py import_tradfi_history` 导入本机 `market-reference` 下的原市场数据。补录文件放入 `original-market-imports`，有原始文件校验值时在导入前核对 SHA-256。股票和 ETF 的导入与读取均核对证券成交类型、交易币种及已识别的数据来源，Yahoo Finance 和 Nasdaq 的证券页面链接还需与具体上市代码匹配。每次验收交易时间顺序、上市边界、OHLC 数值、成交量和 SQLite 完整性。各运行环境各自保存 `tradfi-original.sqlite3` 与 `tradfi-original-coverage.json`。每次导入发布当时可用的历史快照，新增交易日需要继续采集再导入。
 - `manage.py backfill_finance_daily` 仍用于回补币安现货已收盘日线，按现货交易对续跑时复用已校验窗口。旧币安 TradFi 归档留存于原数据库，可用于核对历史合约数据，传统金融页面从原市场归档读取。
 - 已批量归档的收盘日线优先显示。实时行情从最后一根有效日线之后补取，已确认收盘的新增记录写回本机。历史范围内的空缺保留在报告。币安复用代码时，按当前品种的官方上线日期划定历史起点。批量任务覆盖日线，分钟线、秒线及原交易所行情按各自来源管理。
 - 现货看盘和搜索从 `portal/finance_names.json` 读取本机名称，传统金融从原市场目录读取代码和名称。已有中文通用名时使用中文，其他项目保留正式名称。

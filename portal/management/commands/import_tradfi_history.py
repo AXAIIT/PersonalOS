@@ -30,7 +30,7 @@ class Importer:
         self.coverage = {}
 
     def add(self, symbol, rows, source, url, basis, *, kind="ohlcv", period="1d", gaps=(), unit=None,
-            hashes=()):
+            hashes=(), price_type=None):
         if symbol not in tradfi.INSTRUMENTS or not rows:
             return
         if urlsplit(url).scheme != "https" or period not in tradfi.PERIODS:
@@ -38,6 +38,11 @@ class Importer:
         if period in tradfi.DAILY_PERIODS and period != "1d":
             raise ValueError("Store daily inputs and derive higher periods on read")
         identity = tradfi.INSTRUMENTS[symbol]
+        price_type = price_type or ("exchange_trade" if tradfi.asset_type(identity) else kind)
+        provenance = {"source": source, "url": url, "unit": unit or identity["currency"],
+                      "kind": kind, "priceType": price_type}
+        if not tradfi.accepts_series(symbol, provenance):
+            raise ValueError(f"Invalid exchange trading series for {symbol}: {source}")
         listing = dated(identity["listed"]) if identity.get("listed") else 0
         checked = []
         previous = -1
@@ -62,7 +67,7 @@ class Importer:
         prior = Decimal(checked[-2][4]) if len(checked) > 1 else None
         change = (Decimal(last[4]) / prior - 1) * 100 if prior is not None and prior > 0 else None
         num_gaps = len(gaps) if gaps is not None else None
-        cover = {"source": source, "url": url, "basis": basis, "kind": kind, "unit": unit or identity["currency"],
+        cover = {**provenance, "basis": basis,
                  "first": first[0], "last": last[0], "rows": len(checked), "gaps": num_gaps,
                  "missingVolume": sum(row[5] is None for row in checked) if kind == "ohlcv" else None}
         if hashes:
@@ -174,7 +179,7 @@ class Importer:
                 hashes[name] = digest
             self.add(entry["symbol"], entry["rows"], entry["source"], entry["url"], entry["basis"],
                      period=entry.get("period", "1d"), kind=entry.get("kind", "ohlcv"),
-                     gaps=entry.get("gaps"), unit=entry.get("unit"), hashes=hashes)
+                     gaps=entry.get("gaps"), unit=entry.get("unit"), hashes=hashes, price_type=entry.get("priceType"))
 
 
 class Command(BaseCommand):

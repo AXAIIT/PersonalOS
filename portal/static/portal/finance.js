@@ -942,7 +942,8 @@
         button.title = button.disabled ? "暂无该周期原市场数据" : "";
       }
       updatePeriod();
-      const details = [pair.venue, candles.unit || pair.currency];
+      const priceType = {stock: "股票成交价", etf: "ETF 份额成交价"};
+      const details = [pair.venue, candles.unit || pair.currency, priceType[pair.assetType]];
       if (pair.listed) details.push("上市 " + pair.listed);
       if (hasData) {
         details.push(candles.source, candles.basis, originalDate(candles.first) + " 至 " + originalDate(candles.last),

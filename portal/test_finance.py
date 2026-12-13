@@ -94,21 +94,41 @@ class FinanceTest(SimpleTestCase):
                              "Nasdaq", "https://www.nasdaq.com/market-activity/stocks/spcx/historical", "原股成交")
                 importer.add("CL", [("2020-04-20", None, None, None, "-36.98", None)],
                              "FRED", "https://fred.stlouisfed.org/series/DCOILWTICO", "参考价", kind="reference")
+                bar = [("2026-06-12", "150", "176", "149", "161", 100)]
+                with self.assertRaisesRegex(ValueError, "Invalid exchange trading series"):
+                    importer.add("SPCX", bar, "Binance", "https://data.binance.vision/", "合约")
+                with self.assertRaisesRegex(ValueError, "Invalid exchange trading series"):
+                    importer.add("SPCX", bar, "Nasdaq", "https://www.nasdaq.com/", "成交", unit="USDT")
+                with self.assertRaisesRegex(ValueError, "Invalid exchange trading series"):
+                    importer.add("QQQ", bar, "Nasdaq", "https://www.nasdaq.com/", "净值", price_type="nav")
+                with self.assertRaisesRegex(ValueError, "Invalid exchange trading series"):
+                    importer.add("QQQ", bar, "Yahoo Finance", "https://finance.yahoo.com/quote/TQQQ/history/", "成交")
+                # An older archive with a source of the wrong product must also be excluded on read.
+                db.execute("INSERT INTO series VALUES (?,?,?)", ("QQQ", "1d",
+                           '{"coverage":{"kind":"ohlcv","unit":"USD","url":"https://data.binance.vision/"},'
+                           '"ticker":{"price":"150"}}'))
             response = self.client.get("/finance/api/v1/markets/?market=tradfi").json()
             items = response["catalog"]["data"]
             self.assertEqual(items["SPCX"]["currency"], "USD")
+            self.assertEqual(items["SPCX"]["assetType"], "stock")
             self.assertNotIn("quote", items["SPCX"])
             self.assertNotIn("SPCXUSD1", items)
             self.assertEqual(items["QQQ"]["group"], "ETF")
+            self.assertEqual(items["QQQ"]["assetType"], "etf")
+            self.assertNotIn("QQQ", response["ticker"]["data"])
             for legacy in ("SPCXUSD1", "SPCXUSDT"):
                 self.assertRedirects(self.client.get(f"/finance/market/tradfi/{legacy}/"),
                                      "/finance/market/tradfi/SPCX/", fetch_redirect_response=False)
+                self.assertEqual(self.client.get(f"/finance/api/v1/market/tradfi/{legacy}/").status_code, 404)
             detail = self.client.get("/finance/api/v1/market/tradfi/SPCX/", {"interval": "1M"}).json()
+            self.assertEqual(detail["candles"]["priceType"], "exchange_trade")
             self.assertEqual(detail["candles"]["data"], [[dated("2026-06-01"), "150", "176", "149", "159", None]])
             self.assertEqual(detail["candles"]["missingVolume"], 1)
             chart = self.client.get("/finance/api/v1/market/tradfi/CL/").json()
             self.assertEqual(chart["candles"]["data"], [[dated("2020-04-20"), None, None, None, "-36.98", None]])
             self.assertEqual(self.client.get("/finance/api/v1/market/tradfi/OPENAI/").json()["candles"]["state"], "unavailable")
+            self.assertEqual(self.client.get("/finance/api/v1/market/tradfi/QQQ/").json()["candles"]["state"],
+                             "unavailable")
             self.assertEqual(self.client.get("/finance/api/v1/market/tradfi/BTCUSDT/").status_code, 404)
             get.assert_not_called()
 

@@ -7,6 +7,7 @@ from contextlib import closing
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.http import Http404
@@ -16,6 +17,16 @@ from .finance_history import DAY, bucket_start
 
 INSTRUMENTS = json.loads(Path(__file__).with_name("finance_tradfi_instruments.json").read_text(encoding="utf-8"))
 ALIASES = {alias: code for code, row in INSTRUMENTS.items() for alias in row.get("legacy", [])}
+STOCK_GROUPS = {"美股", "中国内地股票", "港股", "韩国股票", "台湾股票"}
+SECURITY_SOURCES = {
+    "finance.yahoo.com", "www.nasdaq.com", "quote.eastmoney.com", "kind.krx.co.kr",
+    "finmind.github.io", "www.twse.com.tw", "trading-commodity.com", "eodhd.com",
+    "www.dolthub.com", "aikstockdata.com",
+}
+YAHOO_MARKET_SUFFIX = {
+    "America/New_York": "", "Asia/Hong_Kong": ".HK", "Asia/Seoul": ".KS",
+    "Asia/Shanghai": ".SS", "Asia/Taipei": ".TW",
+}
 ARCHIVE = "tradfi-original.sqlite3"
 DAILY_PERIODS = {"1d", "1w", "1M", "3M"}
 INTRADAY_PERIODS = {"1m", "5m", "15m", "30m", "1h"}
@@ -34,12 +45,41 @@ TABLES = (
 )
 
 
-def resolve(symbol):
+def resolve(symbol, *, redirect_legacy=False):
     code = symbol.upper()
-    code = ALIASES.get(code, code)
+    if redirect_legacy:
+        code = ALIASES.get(code, code)
     if code not in INSTRUMENTS:
         raise Http404
     return code
+
+
+def asset_type(instrument):
+    if instrument["group"] == "ETF":
+        return "etf"
+    if instrument["group"] in STOCK_GROUPS:
+        return "stock"
+    return None
+
+
+def accepts_series(symbol, coverage):
+    instrument = INSTRUMENTS[symbol]
+    category = asset_type(instrument)
+    if not category:
+        return True
+    url = urlsplit(coverage.get("url", ""))
+    if (coverage.get("kind") != "ohlcv" or coverage.get("unit") != instrument["currency"]
+            or coverage.get("priceType", "exchange_trade") != "exchange_trade"
+            or url.scheme != "https" or url.hostname not in SECURITY_SOURCES):
+        return False
+    if url.hostname == "finance.yahoo.com":
+        ticker = symbol.replace(".", "-") + YAHOO_MARKET_SUFFIX[instrument["timezone"]]
+        return url.path.upper().startswith(f"/QUOTE/{ticker}/")
+    if url.hostname == "www.nasdaq.com":
+        section = "etf" if category == "etf" else "stocks"
+        expected = f"/market-activity/{section}/{symbol.lower()}"
+        return url.path.lower().rstrip("/") == expected or url.path.lower().startswith(expected + "/")
+    return True
 
 
 def archive_path():
@@ -56,8 +96,12 @@ def series_rows(symbol=None):
         return {}
     clause, values = (" WHERE symbol=?", (symbol,)) if symbol else ("", ())
     with closing(read_connection(path)) as db:
-        return {(code, period): json.loads(metadata) for code, period, metadata in
-                db.execute("SELECT symbol, period, metadata FROM series" + clause, values)}
+        rows = {}
+        for code, period, metadata in db.execute("SELECT symbol, period, metadata FROM series" + clause, values):
+            data = json.loads(metadata)
+            if code in INSTRUMENTS and accepts_series(code, data.get("coverage", {})):
+                rows[code, period] = data
+        return rows
 
 
 def instrument(symbol, available):
@@ -68,6 +112,7 @@ def instrument(symbol, available):
         periods += ["1w", "1M", "3M"]
     return {key: value for key, value in entry.items() if key != "legacy"} | {
         "symbol": symbol, "base": symbol, "periods": periods, "coverage": daily.get("coverage"),
+        "assetType": asset_type(entry),
     }
 
 

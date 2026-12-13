@@ -354,7 +354,7 @@ def overview(request):
 def detail(request, market, symbol):
     check_enabled()
     if market == "tradfi":
-        original = tradfi.resolve(symbol)
+        original = tradfi.resolve(symbol, redirect_legacy=True)
         if original != symbol:
             return redirect("finance-market", market=market, symbol=original)
         return market_template(request, market, original)
