@@ -87,30 +87,35 @@
       const major = Math.round(fields.major.valueAsNumber * yuanPerWan);
       const reserve = children + health + major;
 
-      for (const [key, value] of Object.entries({ gap, children, health, major })) {
-        part(key).textContent = validBudget ? money(value) : '—';
+      part('gap').textContent = validBudget ? money(gap) : '—';
+      for (const [key, value] of Object.entries({ children, health, major })) {
+        const amount = part(key);
+        amount.textContent = validBudget ? money(value) : '—';
+        amount.parentElement.hidden = !validBudget || value === 0;
       }
       let total = '—';
       let living = '—';
-      let note = '请补全字段，并按输入范围修正金额或回报率。';
+      let note = fields.spending.validity.valid && fields.income.validity.valid
+        ? '请展开「加上大笔开支或调整回报」，检查金额和回报率。'
+        : '请检查每月生活费和固定收入里是否有没填完或超出范围的数字。';
       if (validBudget && validRate) {
         if (gap > 0 && rate <= 0) {
-          total = '无有限解';
-          living = '无有限解';
-          note = `实际回报率为 ${rateNumber.format(rate)}%，日常缺口无法靠正实际收益填补。专项预留合计 ${money(reserve)}。`;
+          total = '靠收益无法覆盖';
+          living = '—';
+          note = `实际回报率为 ${rateNumber.format(rate)}%，购买力没有增加。要补上生活费的差额，就得动用本金或找其他收入。另需留 ${money(reserve)} 给大笔开支。`;
         } else {
           const principal = gap === 0 ? 0 : gap * 1200 / rate;
           total = money(principal + reserve);
           living = money(principal);
           note = gap === 0
-            ? '长期收入已覆盖日常开支，目标金额只包含专项预留。'
-            : `按年实际回报 ${rateNumber.format(rate)}% 和年开支缺口 ${money(gap * 12)} 计算。`;
+            ? '固定收入已经够付生活费，这个金额只算另留的大笔开支。'
+            : `一年要补 ${money(gap * 12)}，按每年购买力增加 ${rateNumber.format(rate)}% 估算。`;
         }
       }
       part('total').textContent = total;
       part('living').textContent = living;
       part('total-note').textContent = note;
-      const status = `家庭目标资产 ${total}。${note}`;
+      const status = validBudget && validRate && (gap === 0 || rate > 0) ? `预计要攒 ${total}。${note}` : note;
       if (part('announce').textContent !== status) part('announce').textContent = status;
 
       const maximum = gap * 1200 / scenarios[0].rate + reserve;

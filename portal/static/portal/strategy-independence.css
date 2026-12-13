@@ -69,7 +69,9 @@
 .fi-body { display: grid; min-width: 0; gap: clamp(2rem, 4vw, 3.3rem); }
 .fi-section { min-width: 0; scroll-margin-block-start: 1rem; }
 .fi-section h3 { font-size: clamp(1.3rem, 2.8vw, 1.9rem); line-height: 1.35; }
-.fi-section > p { max-inline-size: 86ic; margin-block: .8rem; line-height: 1.8; }
+.fi-section > p, .fi-reading-detail { max-inline-size: 54ic; line-height: 1.8; }
+.fi-section > p { margin-block: .65rem; }
+.fi-reading-detail > p { margin-block: .55rem; }
 .fi-equation {
   display: grid;
   gap: .2rem;
@@ -91,9 +93,10 @@
 .fi-panel h4 { font-size: 1.05rem; }
 .fi-note { margin-block: .4rem; color: var(--muted); font-size: .87rem; line-height: 1.65; }
 .fi-calculator { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
-.fi-form { display: grid; gap: .9rem; min-width: 0; }
+.fi-form { display: grid; align-self: start; gap: .9rem; min-width: 0; }
 .fi-form fieldset { min-inline-size: 0; margin: 0; padding: .65rem 0 0; border: 0; border-top: 1px solid var(--line); }
 .fi-form legend { padding-inline-end: .5rem; font-weight: 700; }
+.fi-budget-options fieldset { margin-top: .8rem; }
 .fi-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem .85rem; }
 .fi-fields label, .fi-reverse label { display: grid; gap: .22rem; min-width: 0; color: var(--muted); font-size: .86rem; }
 .fi-article input[type="number"] {
@@ -129,7 +132,7 @@
 .fi-details .button { margin-top: .25rem; }
 .fi-reverse label { max-width: 16rem; }
 .fi-reverse output { display: block; margin-block: .5rem; font-weight: 650; color: var(--fi-accent); }
-.fi-sensitivity { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.fi-sensitivity { margin-top: 1rem; padding-top: .5rem; border-top: 1px solid var(--line); }
 .fi-rate-options { display: grid; gap: .3rem; }
 .fi-rate-row {
   display: grid;
@@ -194,6 +197,14 @@
   .fi-layout { grid-template-columns: minmax(9rem, .2fr) minmax(0, 1fr); }
   .fi-toc { position: sticky; top: 1rem; }
   .fi-toc ul { grid-template-columns: minmax(0, 1fr); }
+}
+@media screen and (max-width: 35rem) {
+  body:has(.fi-article) .back-to-top:not([hidden]) {
+    position: static;
+    display: flex;
+    width: max-content;
+    margin: 0 var(--page-gutter) max(1rem, env(safe-area-inset-bottom)) auto;
+  }
 }
 @media (forced-colors: active) {
   .fi-bar { border: 1px solid CanvasText; }
