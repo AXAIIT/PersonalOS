@@ -20,12 +20,18 @@
 {% block finance_strategy %}
 <section class="strategy-directory" aria-labelledby="strategy-directory-title">
   <h2 id="strategy-directory-title">投资策略</h2>
-  <ul class="strategy-entries">
+  <ul class="strategy-entries" role="list">
     {% for entry in strategy_entries %}
       <li{% if entry.legacy_anchor %} id="{{ entry.legacy_anchor }}"{% endif %}>
         <a class="strategy-entry" href="{% url 'finance-strategy-detail' entry.slug %}">
-          <span class="strategy-entry-icon">{% icon "file-text" %}</span>
-          <span><strong>{{ entry.title }}</strong><span class="strategy-entry-summary">{{ entry.summary }}</span></span>
+          {% if entry.cover %}
+            <span class="strategy-entry-cover"><img src="{% static entry.cover %}" width="1536" height="1024" decoding="async" alt=""></span>
+          {% endif %}
+          <span class="strategy-entry-body">
+            {% if not entry.cover %}<span class="strategy-entry-icon">{% icon "file-text" %}</span>{% endif %}
+            <span><strong>{{ entry.title }}</strong><span class="strategy-entry-summary">{{ entry.summary }}</span></span>
+            {% icon "chevron-down" "strategy-entry-arrow" %}
+          </span>
         </a>
       </li>
     {% empty %}
