@@ -1,0 +1,214 @@
+{% extends "portal/finance_strategy.html" %}
+{% load static ui_icons %}
+
+{% block page_assets %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'portal/strategy-independence.css' %}">
+<script defer src="{% static 'portal/strategy-independence.js' %}"></script>
+{% endblock %}
+
+{% block finance_strategy %}
+<article class="fi-article" aria-labelledby="fi-title">
+  <header class="fi-hero">
+    <div>
+      <h2 id="fi-title">{{ strategy_entry.title }}</h2>
+      <p>从想过的生活倒推。先算每年需要从资产取出多少钱，再给育儿、医疗和住房留一笔专款，最后看看低回报和退休初期下跌会把计划改成什么样。</p>
+      <a class="fi-jump" href="#fi-calculator">试算家庭目标 {% icon "chevron-down" %}</a>
+    </div>
+    <dl class="fi-hero-example">
+      <div><dt>每月由资产负担</dt><dd>10,000 元</dd></div>
+      <div><dt>假设年实际回报率</dt><dd>2.5%</dd></div>
+      <div><dt>只覆盖日常生活的本金</dt><dd><strong>480</strong> 万元</dd></div>
+    </dl>
+  </header>
+
+  <div class="fi-layout">
+    <nav class="fi-toc" aria-label="文章目录">
+      <strong>{% icon "library-big" %}文章目录</strong>
+      <ul>
+        <li><a href="#fi-formula">480 倍是怎么来的</a></li>
+        <li><a href="#fi-budget">家庭预算怎么拆</a></li>
+        <li><a href="#fi-calculator">试算家庭目标</a></li>
+        <li><a href="#fi-risk">为什么先跌更难熬</a></li>
+        <li><a href="#fi-plan">把数字变成计划</a></li>
+        <li><a href="#fi-sources">参考资料</a></li>
+      </ul>
+    </nav>
+
+    <div class="fi-body">
+      <section id="fi-formula" class="fi-section" aria-labelledby="fi-formula-title">
+        <h3 id="fi-formula-title">480 倍是怎么来的</h3>
+        <p>先约定本文要算的目标。停止依靠工资后，你希望维持预定的生活水平，并让投入组合的本金长期保持今天的购买力。这里的本金指能用来支付未来生活费的资产，比如存款和投资组合。自住房能提供居住服务，打算一直自住的部分就从可投资本金里扣除。</p>
+        <p>假设投资 100 万元，一年后扣掉费用和税还剩 104.55 万元，同样一篮子商品却涨价了 2%。把年末金额换回今天的购买力，要除以 1.02，得到 102.5 万元。账户数字涨了 4.55%，叫<strong>税费后名义回报</strong>。购买力多出的 2.5%，才是这笔钱的<strong>实际回报</strong>。精确算式为 <strong>（1＋税费后名义回报率）÷（1＋通胀率）− 1</strong>。回报和通胀都较低时，可以先用两者相减做心算。</p>
+        <div class="fi-equation">
+          <span>日常生活所需的投资本金</span>
+          <strong>每年开支缺口 ÷ 年实际回报率</strong>
+          <span>12 万元 ÷ 0.025 = 480 万元</span>
+        </div>
+        <p>月开支 1 万元、也没有养老金等收入时，全年就要从资产取出 12 万元。假如每年都实现 2.5% 的实际回报，480 万元一年正好多出 12 万元购买力，按年末取出这笔钱，本金仍值今天的 480 万元。<strong>480 倍来自 12 ÷ 0.025</strong>。如果实际回报只有 2%，倍数会提高到 600，所需本金就是 600 万元。长期实际回报为零或负数，且每年还有开支缺口时，这个保留本金的模型没有有限解。</p>
+        <p>小Lin说用约 4%～4.5% 的名义回报和 2% 的通胀，粗估出 2%～2.5% 的实际回报区间，再取上端推导 480 倍。讲解所用的机构参照包括全国社保基金成立至 2024 年的年均投资收益率 7.39%，以及 2007 年至 2024 年全国企业年金基金的年均收益率 6.17%。这些机构的投资范围、成本和持有条件都与个人账户不同。规划时可以按自己可能承担的费用和税填几档假设。比如税费后名义回报 4.5%、通胀 2%，精确折算约为 2.45%，月缺口 1 万元时需要约 489.6 万元。</p>
+        <p>如果全放定期，假设利率是 1%、同期物价涨 2%，保留利息后购买力仍减少约 0.98%。存款利率和物价都随时间变化。组合里有股票和债券时，也要把两类资产的价格波动记进计划。算式用的是整个组合税费后的实际回报率。</p>
+      </section>
+
+      <section id="fi-budget" class="fi-section" aria-labelledby="fi-budget-title">
+        <h3 id="fi-budget-title">家庭预算怎么拆</h3>
+        <p>先用最近一年的账单做底稿，统一用今天的人民币价格。旅行、保险续费、家电更换这些并非每月发生的账单，可以先估全年金额，再除以 12。国家统计局公布的 2025 年全国居民人均消费支出是 29,476 元，月均约 2,456 元。城镇居民人均月均约 2,989 元。官方统计已经包含居住、教育和医疗等支出，直接拿来当月预算时，再往上叠加同一笔费用会算两次。</p>
+        <dl class="fi-budget-grid">
+          <div><dt>每月生活费</dt><dd>吃穿、交通、水电、旅行和经常性支出。长期租住就把房租计入月预算。日常就诊、保费和长期护理若已估进月账，专款只覆盖其余部分。</dd></div>
+          <div><dt>育儿专款</dt><dd>按每个孩子的预算乘以人数。先决定预算截止到 18 岁还是还要覆盖大学，减去已支付的部分。育娲人口智库估算，按 2024 年全国平均水平，从备孕到孩子 18 岁需约 58 万元。用家里的托育、教育和生活开支调整这个参照。</dd></div>
+          <div><dt>医疗与照护专款</dt><dd>估算家庭需要自付的突发医疗及照护费用，结合医保、已有保障和家里能承担的金额。一般开销已经入账时，只预留可能一起发生的大笔支出。</dd></div>
+          <div><dt>住房与其他大项</dt><dd>计划买房就估尚需筹集的金额和相关费用。已有自住房可按维修、物管和未来换房差额分别记账。这里还可记一笔确定的重大支出，例如迁居或无障碍改造。</dd></div>
+        </dl>
+        <p>先按简化式相加。设 <strong>X</strong> 为由资产负担的月开支，<strong>K</strong> 为每孩所需专款，<strong>N</strong> 为孩子人数，<strong>M</strong> 为医疗照护专款，<strong>H</strong> 为住房及其他重大开支，则采用 2.5% 时，<strong>总目标 = 480 × X ＋ K × N ＋ M ＋ H</strong>。分多年才会用到的专款在这里按今天的预算全额预留。要更精细，可按各笔款项使用的年份另做一张现金流表。</p>
+        <p>如果有从第一年就能取得、长期大致保有购买力的税后收入，可以从月开支中扣掉它。例如月花 1 万元、已有 3,000 元这样的收入，月缺口就是 7,000 元，按 2.5% 需 336 万元日常本金。养老金还要等几年才开始领时，先把领取前的生活费列成过渡预算，再计算开始领取后的缺口。</p>
+      </section>
+
+      <section id="fi-calculator" class="fi-section" aria-labelledby="fi-calculator-title">
+        <h3 id="fi-calculator-title">试算家庭目标</h3>
+        <p>选一个示例，再替换你知道的金额。先填每月的缺口来源，再填按今天价格要预留的大额预算。金额只在当前页面参与运算。</p>
+        <p>以两个例子对照。城镇居民的月均消费取整到 2,990 元，按 480 倍得到约 143.52 万元，月账已包含各类支出。一个两孩家庭如果每月日常开支为 1.5 万元，每孩另外预留 150 万元，医疗照护留 150 万元、买房留 700 万元，同样按 2.5% 计算，日常本金是 720 万元，总目标是 <strong>1,870 万元</strong>。</p>
+        <div class="fi-panel" data-fi-calculator>
+          <noscript><p class="fi-note">启用 JavaScript 可输入自己的数字。下面保留月开支 1 万元、年实际回报 2.5%、无额外专款的算例。</p></noscript>
+          <div class="fi-calculator">
+            <form class="fi-form" data-fi-form hidden>
+              <div class="fi-presets" role="group" aria-label="预算示例">
+                <button class="button" type="button" data-fi-preset="basic" aria-pressed="true">月花 1 万</button>
+                <button class="button" type="button" data-fi-preset="average" aria-pressed="false">城镇人均算例</button>
+                <button class="button" type="button" data-fi-preset="family" aria-pressed="false">两孩家庭算例</button>
+              </div>
+              <fieldset>
+                <legend>每月收支</legend>
+                <div class="fi-fields">
+                  <label>日常开支（元）<input name="spending" type="number" value="10000" min="0" max="10000000" step="1" inputmode="numeric" required></label>
+                  <label>长期税后收入（元）<input name="income" type="number" value="0" min="0" max="10000000" step="1" inputmode="numeric" required></label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>专项预留</legend>
+                <div class="fi-fields">
+                  <label>孩子人数<input name="children" type="number" value="0" min="0" max="30" step="1" inputmode="numeric" required></label>
+                  <label>每孩预算（万元）<input name="childCost" type="number" value="0" min="0" max="100000" step="0.01" inputmode="decimal" required></label>
+                  <label>医疗照护（万元）<input name="health" type="number" value="0" min="0" max="100000" step="0.01" inputmode="decimal" required></label>
+                  <label>住房及其他（万元）<input name="major" type="number" value="0" min="0" max="100000" step="0.01" inputmode="decimal" required></label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>回报假设</legend>
+                <div class="fi-fields">
+                  <label>年实际回报率（%）<input name="realRate" type="number" value="2.5" min="-99" max="100" step="0.001" inputmode="decimal" required aria-describedby="fi-rate-tip"></label>
+                </div>
+                <p class="fi-note" id="fi-rate-tip">填已扣费用、税和通胀的回报率。也可以在下方换算。</p>
+                <details class="fi-details" data-fi-converter>
+                  <summary>换算实际回报率</summary>
+                  <div class="fi-fields">
+                    <label>税费后名义回报率（%）<input name="nominalRate" type="number" value="4.5" min="-99" max="100" step="any" inputmode="decimal" required></label>
+                    <label>年通胀率（%）<input name="inflation" type="number" value="2" min="-99" max="100" step="any" inputmode="decimal" required></label>
+                  </div>
+                  <p class="fi-note" data-fi-conversion aria-live="polite">换算结果约为 2.451%。</p>
+                  <button class="button" type="button" data-fi-use-rate>用此回报率试算</button>
+                </details>
+              </fieldset>
+            </form>
+            <div class="fi-result">
+              <div class="fi-result-amount">
+                <span>家庭目标资产</span>
+                <strong data-fi-total>480 万元</strong>
+                <p data-fi-total-note>按年实际回报 2.5% 计算。</p>
+              </div>
+              <dl class="fi-breakdown">
+                <div><dt>每月需由资产负担</dt><dd data-fi-gap>10,000 元</dd></div>
+                <div><dt>日常投资本金</dt><dd data-fi-living>480 万元</dd></div>
+                <div><dt>育儿预留</dt><dd data-fi-children>0 元</dd></div>
+                <div><dt>医疗照护预留</dt><dd data-fi-health>0 元</dd></div>
+                <div><dt>住房及其他预留</dt><dd data-fi-major>0 元</dd></div>
+              </dl>
+              <p class="sr-only" data-fi-announce role="status"></p>
+            </div>
+          </div>
+
+          <div class="fi-sensitivity">
+            <h4>回报不同，目标相差多少？</h4>
+            <p class="fi-note" data-fi-sensitivity-guide hidden>每一行沿用同一份预算及专款。选择某个实际回报率，可把该行用到上面的试算。</p>
+            <div data-fi-sensitivity hidden></div>
+            <p data-fi-sensitivity-fallback>以月缺口 1 万元、无额外专款为例，1% 对应 1,200 万元，2% 对应 600 万元，2.5% 对应 480 万元，3% 对应 400 万元，4% 对应 300 万元。</p>
+          </div>
+          <details class="fi-details fi-reverse" data-fi-reverse hidden>
+            <summary>已有一笔钱，反推每月可花多少</summary>
+            <p class="fi-note">沿用上面的回报、收入和专项预算。先从可用资产中留足专款，再把剩余本金的实际回报换成月预算。</p>
+            <label>已有可用资产（万元）<input data-fi-assets type="number" value="600" min="0" max="100000" step="0.01" inputmode="decimal" required></label>
+            <output data-fi-monthly>预计每月可支出 12,500 元。</output>
+          </details>
+        </div>
+        <p>反过来算，若已有 600 万元，为一位孩子预留 70 万元，医疗照护预留 50 万元，且无买房支出，剩下 480 万元。按 2.5% 的实际回报，无其他收入时可负担每月 1 万元。另一种情形是无育儿预算、留 50 万元医疗照护和 120 万元买房，留下 430 万元，同样条件下每月约 8,958 元。</p>
+      </section>
+
+      <section id="fi-risk" class="fi-section" aria-labelledby="fi-risk-title">
+        <h3 id="fi-risk-title">为什么先跌更难熬</h3>
+        <p>公式把每年的实际回报都当成同一个数。真实的组合会涨跌，而且开始提领后，回报出现的顺序也会改变结局。假设两个家庭各有 100 万元，都在每年年底取 5 万元。第一家第一年跌 20%，年底剩 75 万元。第二家第一年涨 25%，年底剩 120 万元。第一家随后能参与反弹的本金更少，这就是<strong>收益顺序风险</strong>。</p>
+
+        <div class="fi-panel fi-sequence" data-fi-sequence>
+          <h4>同样五个回报率，把顺序倒过来</h4>
+          <p class="fi-note">起始本金 100 万元，先按当年实际回报涨跌，再在年末取钱。金额均按开始时的购买力显示。把提领调到 0，两条路径第五年会重新合在一起。</p>
+          <div class="fi-sequence-controls" data-fi-sequence-controls hidden>
+            <label for="fi-draw">每年提领金额 <span data-fi-draw-value aria-hidden="true">5 万元</span></label>
+            <input id="fi-draw" type="range" min="0" max="30" step="1" value="5" aria-describedby="fi-draw-units">
+            <span id="fi-draw-units" class="sr-only">单位为万元，从 0 到 30</span>
+            <div class="fi-presets" role="group" aria-label="提领金额示例">
+              <button class="button" type="button" data-fi-draw="0" aria-pressed="false">不提领</button>
+              <button class="button" type="button" data-fi-draw="5" aria-pressed="true">每年 5 万</button>
+              <button class="button" type="button" data-fi-draw="20" aria-pressed="false">每年 20 万</button>
+            </div>
+          </div>
+          <dl class="fi-sequence-result" aria-label="第五年末余额">
+            <div><dt><i class="fi-swatch fi-swatch-early" aria-hidden="true"></i>先跌后涨 · 第五年末</dt><dd data-fi-early>78.59 万元</dd></div>
+            <div><dt><i class="fi-swatch fi-swatch-late" aria-hidden="true"></i>先涨后跌 · 第五年末</dt><dd data-fi-late>90.82 万元</dd></div>
+          </dl>
+          <p class="fi-note" data-fi-sequence-note role="status">先涨的路径在第五年末多留下约 12.23 万元。</p>
+          <div class="fi-sequence-bars" data-fi-sequence-bars aria-hidden="true" hidden></div>
+          <details class="fi-details">
+            <summary>查看逐年回报和余额</summary>
+            <table class="fi-table">
+              <caption>年末提领后余额（万元）</caption>
+              <colgroup span="1"></colgroup><colgroup span="2"></colgroup><colgroup span="2"></colgroup>
+              <thead><tr><th scope="col" rowspan="2">年份</th><th scope="colgroup" colspan="2">先跌后涨</th><th scope="colgroup" colspan="2">先涨后跌</th></tr><tr><th scope="col">回报</th><th scope="col">余额</th><th scope="col">回报</th><th scope="col">余额</th></tr></thead>
+              <tbody data-fi-sequence-table>
+                <tr><th scope="row">第 1 年</th><td>−20%</td><td>75.00</td><td>＋25%</td><td>120.00</td></tr>
+                <tr><th scope="row">第 2 年</th><td>−10%</td><td>62.50</td><td>＋15%</td><td>133.00</td></tr>
+                <tr><th scope="row">第 3 年</th><td>＋8%</td><td>62.50</td><td>＋8%</td><td>138.64</td></tr>
+                <tr><th scope="row">第 4 年</th><td>＋15%</td><td>66.88</td><td>−10%</td><td>119.78</td></tr>
+                <tr><th scope="row">第 5 年</th><td>＋25%</td><td>78.59</td><td>−20%</td><td>90.82</td></tr>
+              </tbody>
+            </table>
+          </details>
+        </div>
+
+        <p>有些退休研究会用固定年限来回答「钱能用多久」。比如常见的 4% 规则，用起始资产的 4% 确定首年提领额，以后主要按通胀调整提领金额。Morningstar 的退休收入研究也采用类似设问，在指定的资产组合、年限和成功概率下求首年提领率，期末还有余额就算成功。本文的 480 倍模型要求长期维持本金购买力。举个边界例子，如果只需要覆盖 30 年、允许用掉全部本金，并假设实际回报为零，每年 12 万元共需 360 万元。这个较低的目标来自愿意在 30 年内逐步动用本金。</p>
+      </section>
+
+      <section id="fi-plan" class="fi-section" aria-labelledby="fi-plan-title">
+        <h3 id="fi-plan-title">把数字变成计划</h3>
+        <ol class="fi-steps">
+          <li><strong>确定两档生活费。</strong>先写必须支付的账单，再加上愿意维持的旅行、兴趣等预算。各算一次，知道遇到压力时可以调整多少。</li>
+          <li><strong>列出未来哪年要用钱。</strong>把买房、育儿、医疗和过渡期生活费标在时间线上，写清预计动用日期与当前已备金额。</li>
+          <li><strong>给回报留出上下浮动。</strong>用不同实际回报率复算，再问自己第一年下跌时要从哪里取钱。可比较现金储备、延后大额支出、降低弹性消费或暂时保留部分收入对计划的影响。</li>
+          <li><strong>只拿可动用的钱对比目标。</strong>梳理现金、投资账户和已有负债。独立留出的专款若已计入可用资产，就同时在目标侧留着该专款，保证两侧口径一致。</li>
+          <li><strong>按账单更新。</strong>每年用新开支、新的收入安排和实际税费重算，搬家、生育、照护责任或收入来源重大变化时也更新。</li>
+        </ol>
+        <p>这个练习最终要得到一份可复核的生活账。例如在 2.5% 的恒定实际回报假设下，每多 48,000 元可投资本金，换算成每月约 100 元购买力。离目标还有距离时，这份账也能帮助你估算换工作、减少工时或腾出时间照护家人的空间。</p>
+      </section>
+
+      <section id="fi-sources" class="fi-section" aria-labelledby="fi-sources-title">
+        <h3 id="fi-sources-title">参考资料</h3>
+        <ul class="fi-sources">
+          <li><a href="https://www.bilibili.com/video/BV1yUHP6rEYD/" target="_blank" rel="noopener noreferrer">小Lin说《你需要多少钱，才能财富自由？》{% icon "external-link" %}</a><span>480 倍推导、四类预算和家庭算例。</span></li>
+          <li><a href="https://www.stats.gov.cn/sj/zxfb/202601/t20260119_1962321.html" target="_blank" rel="noopener noreferrer">国家统计局 · 2025 年居民收入和消费支出情况{% icon "external-link" %}</a><span>全国和城镇居民人均消费支出及分类。</span></li>
+          <li><a href="https://www.ssf.gov.cn/portal/xxgk/fdzdgknr/cwbg/sbjjndbg/webinfo/2025/09/1760860383866623.htm" target="_blank" rel="noopener noreferrer">全国社会保障基金 2024 年度报告{% icon "external-link" %}</a><span>机构历史回报口径。</span></li>
+          <li><a href="https://paper.people.com.cn/rmrbhwb/pc/content/202601/27/content_30136001.html" target="_blank" rel="noopener noreferrer">人民日报海外版 · 算算企业年金这本账{% icon "external-link" %}</a><span>引用 2024 年度人社事业发展统计公报的企业年金年均收益率。</span></li>
+          <li><a href="https://m.caixin.com/m/2026-06-05/102450965.html" target="_blank" rel="noopener noreferrer">财新 · 《中国生育成本报告 2026》数据解读{% icon "external-link" %}</a><span>育娲人口智库按 2024 年水平估算的养育支出。</span></li>
+          <li><a href="https://www.morningstar.com/content/cs-assets/v3/assets/blt9415ea4cc4157833/bltb73b87c5d0c70ead/The_State_of_Retirement_Income_2025.pdf" target="_blank" rel="noopener noreferrer">Morningstar · 2025 年退休收入研究{% icon "external-link" %}</a><span>起始提领率、固定期限与通胀调整。</span></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</article>
+{% endblock %}

@@ -7,4 +7,9 @@ STRATEGIES = {
         "template": "portal/finance_strategies/dollar_cost_averaging.html",
         "legacy_anchor": "dca",
     },
+    "financial-independence": {
+        "title": "你需要多少钱，才能财富自由？",
+        "summary": "从家庭开支倒推需要攒多少，试算收益率、育儿、医疗和住房预算，再看看退休初期遇到下跌会怎样。",
+        "template": "portal/finance_strategies/financial_independence.html",
+    },
 }
