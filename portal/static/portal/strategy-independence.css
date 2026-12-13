@@ -69,9 +69,8 @@
 .fi-body { display: grid; min-width: 0; gap: clamp(2rem, 4vw, 3.3rem); }
 .fi-section { min-width: 0; scroll-margin-block-start: 1rem; }
 .fi-section h3 { font-size: clamp(1.3rem, 2.8vw, 1.9rem); line-height: 1.35; }
-.fi-section > p, .fi-reading-detail { max-inline-size: 54ic; line-height: 1.8; }
-.fi-section > p { margin-block: .65rem; }
-.fi-reading-detail > p { margin-block: .55rem; }
+.fi-section > h4 { margin: 1.2rem 0 .35rem; font-size: 1.05rem; line-height: 1.45; }
+.fi-section > p { max-inline-size: 54ic; line-height: 1.8; margin-block: .65rem; }
 .fi-equation {
   display: grid;
   gap: .2rem;
@@ -180,7 +179,7 @@
 .fi-table thead th { background: var(--fi-tint); }
 .fi-table thead th[colspan] { text-align: center; }
 .fi-table thead tr:nth-child(2) > :first-child { text-align: end; }
-.fi-steps { display: grid; gap: .65rem; max-inline-size: 86ic; padding-inline-start: 1.35rem; margin-block: .8rem; line-height: 1.7; }
+.fi-steps { display: grid; gap: .65rem; max-inline-size: 54ic; padding-inline-start: 1.35rem; margin-block: .8rem; line-height: 1.7; }
 .fi-steps li::marker { color: var(--fi-accent); font-weight: 750; }
 .fi-sources { display: grid; gap: .65rem; padding: 0; margin-top: .8rem; list-style: none; }
 .fi-sources li { display: grid; gap: .15rem; }
