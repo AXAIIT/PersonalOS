@@ -66,6 +66,26 @@ conda run -n PersonalOS python scripts/refresh_test_data.py
 
 ## 编辑与同步
 
+后台的文档、Skill、网站收藏笔记、菜谱小贴士和投资策略正文使用富文本编辑器。支持复制粘贴常用格式、编辑链接、撤销和重做。正文仍保存为服务端校验的 HTML，文件库附件仍通过文件编号引用。论文继续使用独立的结构化表单。
+
+### 富文本编辑器选型与构建
+
+| GitHub 项目 | 架构与依赖 | PersonalOS 的取舍 |
+|---|---|---|
+| [ProseMirror](https://github.com/ProseMirror/prosemirror) | JavaScript 模块分开处理文档结构、编辑状态、事务和 DOM，由 schema 定义 HTML 导入和导出。 | 直接使用文档模型、事务、历史和剪贴板接口。补齐自带主题的工具栏、链接编辑、文件库适配和原生表单回退。 |
+| [Tiptap](https://github.com/ueberdosis/tiptap) | 在 ProseMirror 上封装无预设界面的扩展和命令层，提供常用扩展及不同前端的接入。 | 复用声明式配置和统一命令的思路。当前支持的格式与 Django 流程由一套 schema 直接覆盖。 |
+| [Lexical](https://github.com/meta/lexical) | JavaScript 核心以 EditorState 和节点为基础，提供 React 绑定及 HTML/JSON 转换能力。 | 借鉴状态和界面分工。采用它需要另写旧 HTML 与文件编号节点的转换。 |
+| [Quill](https://github.com/slab/quill) | Parchment 对应文档与 DOM，Delta 表示文档及其变化，工具栏和粘贴可通过模块定制。 | 借鉴分组工具栏和粘贴时保留常用样式的交互。采用 Delta 会为现有 HTML 存储增加一层转换。 |
+
+编辑器源码和依赖锁在 `frontend/rich-editor`。改动后重新构建并提交 `portal/static/desk/rich-editor*`，其中包含依赖许可。部署直接使用仓库里的静态文件，编辑器支持离线加载。
+
+```powershell
+npm ci --prefix frontend/rich-editor
+npm run build --prefix frontend/rich-editor
+```
+
+### 草稿、发布与数据同步
+
 保存草稿后打开“预览与发布”。公开页面使用同一详情模板。再次修改草稿后需重新预览确认。恢复旧版会创建草稿，访客继续看到原公开内容。同一附件仍有公开引用时，访客可继续下载；撤回最后一条引用后，匿名请求旧链接会被拒绝。
 
 打开开发副本和测试同步站，可在 8781 和 8783 分别登录。同步每隔数秒运行，在“数据同步”页也可手动触发。关闭同步站后继续在开发副本编辑，再启动同步站即可观察补传；两端同时改一条时，可以查看本地稿和目标版本，保留任一版。选择本地稿会保留目标站当前公开内容，合并后的新稿可在后台再次编辑和发布。

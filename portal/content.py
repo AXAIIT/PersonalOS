@@ -50,6 +50,8 @@ def rich_html(value, render=False):
             except (ValueError, TypeError):
                 raise ValidationError("正文中包含无效文件编号。")
             tag["data-asset"] = key
+            if tag.name == "img" and isinstance(attrs.get("alt"), str):
+                tag["alt"] = attrs["alt"]
             if render:
                 tag["src" if tag.name == "img" else "href"] = f"/files/{key}/"
         elif tag.name == "img":
@@ -57,6 +59,10 @@ def rich_html(value, render=False):
         elif tag.name == "a" and safe_url(attrs.get("href", "")):
             tag["href"] = attrs["href"]
             tag["rel"] = "noopener noreferrer"
+        elif tag.name == "ol":
+            start = attrs.get("start", "")
+            if start.isascii() and start.isdecimal() and len(start) <= 7 and 1 <= int(start) <= 1000000:
+                tag["start"] = str(int(start))
     return str(soup)
 
 

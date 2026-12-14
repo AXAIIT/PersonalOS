@@ -23,9 +23,7 @@
   function linkImage(slot, image) {
     const target = slot.dataset.imageUpload;
     if (target === "body") {
-      const ui = slot.closest(".rich-ui");
-      ui.querySelector(".asset-select").value = image.id;
-      ui.querySelector(".insert-button").click();
+      slot.dispatchEvent(new CustomEvent("personalos-editor-insert-asset", {detail: image}));
       return;
     }
     if (target === "choice" && slot.closest("[data-row][hidden]")) return;
@@ -40,6 +38,7 @@
     if (!images.length || slot.hasAttribute("aria-busy")) return;
     const status = slot.querySelector("[data-image-status]");
     slot.setAttribute("aria-busy", "true");
+    slot.dispatchEvent(new Event("personalos-editor-upload-start"));
     slot.querySelector("button").disabled = true;
     pending++;
     save.disabled = true;
@@ -66,6 +65,7 @@
       }
       status.textContent = [count && `已上传 ${count} 张图片。`, ...failures].filter(Boolean).join(" ");
     } finally {
+      slot.dispatchEvent(new Event("personalos-editor-upload-end"));
       slot.removeAttribute("aria-busy");
       slot.querySelector("button").disabled = false;
       pending--;

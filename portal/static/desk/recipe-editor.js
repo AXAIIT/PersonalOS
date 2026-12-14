@@ -149,17 +149,9 @@
     for (const [key, value] of Object.entries(fields)) {
       const field = form.elements[key];
       if (!field || field.value.trim() || value === null || value === "") continue;
-      if (key === "body") {
-        const surface = field.closest("[data-rich-field]").querySelector(".rich-surface");
-        if (surface && field.hidden) {
-          surface.replaceChildren(...value.split("\n").map(line => {
-            const paragraph = document.createElement("p");
-            paragraph.textContent = line;
-            return paragraph;
-          }));
-          surface.dispatchEvent(new Event("input", {bubbles: true}));
-          continue;
-        }
+      if (key === "body" && field.hidden) {
+        field.dispatchEvent(new CustomEvent("personalos-editor-set-text", {detail: value}));
+        continue;
       }
       field.value = value;
       field.dispatchEvent(new Event("change", {bubbles: true}));

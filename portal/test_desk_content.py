@@ -4,13 +4,27 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import Client, TestCase, override_settings
 
-from .content import write
+from .content import rich_html, write
 
 
 @override_settings(STORAGES={**settings.STORAGES, "staticfiles": {
     "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
 }})
 class DeskContentTest(TestCase):
+    def test_rich_text_preserves_list_number_and_photo_alt(self):
+        asset = uuid4()
+        raw = (f'<ol start="03" onclick="ignore()"><li>编号</li></ol>'
+               f'<img alt="成品配图" data-asset="{asset}" src="https://example.com/photo.png">')
+        for render in (False, True):
+            result = rich_html(raw, render=render)
+            self.assertIn('<ol start="3">', result)
+            self.assertIn('alt="成品配图"', result)
+            self.assertIn(f'data-asset="{asset}"', result)
+            self.assertEqual(f'src="/files/{asset}/"' in result, render)
+            self.assertNotIn('onclick', result)
+            self.assertNotIn('example.com', result)
+        self.assertEqual(rich_html('<ol start="-1"><li>编号</li></ol>'), '<ol><li>编号</li></ol>')
+
     def test_admin_content_modules_keep_search_and_actions_in_their_module(self):
         self.client.force_login(get_user_model().objects.create_superuser("module-owner"))
         document = write(uuid4(), "documents", {"title": "模块测试文档"}, None, False, 0, "draft")

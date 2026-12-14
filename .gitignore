@@ -5,3 +5,4 @@ __pycache__/
 *.sqlite3
 *.sqlite3-*
 media/
+frontend/rich-editor/node_modules/

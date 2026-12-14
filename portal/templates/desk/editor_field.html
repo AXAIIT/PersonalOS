@@ -1,17 +1,41 @@
-    <div class="field"{% if field.name == 'body' or rich %} data-rich-field{% endif %}>
-      <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required" aria-hidden="true"> *</span>{% endif %}</label>
+    <div class="field"{% if field.name == 'body' or rich %} data-rich-field="{% if kind == 'strategies' %}no-assets{% else %}assets{% endif %}"{% endif %}>
+      <label for="{{ field.id_for_label }}" id="{{ field.id_for_label }}-label">{{ field.label }}{% if field.field.required %}<span class="required" aria-hidden="true"> *</span>{% endif %}</label>
       {{ field }}
       {% if field.name == 'body' or rich %}<div class="rich-ui" hidden>
-        <div class="rich-toolbar" role="toolbar" aria-label="正文格式">
-          <button type="button" data-command="bold" aria-label="粗体"><b>粗体</b></button>
-          <button type="button" data-command="italic" aria-label="斜体"><i>斜体</i></button>
-          <button type="button" data-command="heading">标题</button>
-          <button type="button" data-command="paragraph">正文</button>
-          <button type="button" data-command="link">链接</button>
-          <button type="button" data-command="insertUnorderedList">项目列表</button>
-          <button type="button" data-command="insertOrderedList">编号列表</button>
+        <div class="rich-toolbar" role="group" aria-label="正文格式">
+          <select data-block-format aria-label="段落格式">
+            <option value="paragraph">正文</option><option value="heading2">二级标题</option><option value="heading3">三级标题</option>
+            <option value="quote">引用</option><option value="code">代码块</option>
+          </select>
+          <div class="rich-tool-group" role="group" aria-label="文字样式">
+            <button type="button" data-command="bold" aria-pressed="false" title="Ctrl / ⌘ + B"><b>粗体</b></button>
+            <button type="button" data-command="italic" aria-pressed="false" title="Ctrl / ⌘ + I"><i>斜体</i></button>
+            <button type="button" data-command="underline" aria-pressed="false" title="Ctrl / ⌘ + U"><u>下划线</u></button>
+            <button type="button" data-command="inlineCode" aria-pressed="false">行内代码</button>
+          </div>
+          <div class="rich-tool-group" role="group" aria-label="列表与链接">
+            <button type="button" data-command="insertUnorderedList" aria-pressed="false">项目列表</button>
+            <button type="button" data-command="insertOrderedList" aria-pressed="false">编号列表</button>
+            <button type="button" data-command="link" aria-pressed="false" aria-haspopup="dialog" title="Ctrl / ⌘ + K">链接</button>
+          </div>
+          <div class="rich-tool-group" role="group" aria-label="编辑历史">
+            <button type="button" data-command="undo" title="Ctrl / ⌘ + Z">撤销</button>
+            <button type="button" data-command="redo" title="Ctrl / ⌘ + Shift + Z">重做</button>
+          </div>
         </div>
-        <div class="rich-surface" contenteditable="true" role="textbox" aria-label="{{ field.label }}" aria-multiline="true"></div>
+        <div data-rich-mount></div>
+        <div class="rich-footer"><span id="{{ field.id_for_label }}-feedback" data-rich-feedback role="status"></span><small data-rich-count></small></div>
+        <dialog class="rich-dialog" aria-labelledby="{{ field.id_for_label }}-link-title">
+          <h2 id="{{ field.id_for_label }}-link-title">编辑链接</h2>
+          <label>网址<input type="text" inputmode="url" autocomplete="off" placeholder="https://" data-link-url aria-describedby="{{ field.id_for_label }}-link-error"></label>
+          <label>显示文字<input type="text" data-link-label></label>
+          <p id="{{ field.id_for_label }}-link-error" data-link-error role="alert"></p>
+          <div class="rich-dialog-actions">
+            <button type="button" class="danger" data-link-remove hidden>移除链接</button>
+            <button type="button" data-link-cancel>取消</button>
+            <button type="button" class="primary" data-link-apply>应用</button>
+          </div>
+        </dialog>
         {% if asset_choices or kind == 'recipes' %}<div class="asset-insert">
           {% if kind == 'recipes' %}<div class="recipe-inline-field"><label for="recipe-inline-asset">插入文件</label>
           {% else %}<label>插入文件{% endif %}

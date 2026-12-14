@@ -2,7 +2,8 @@
 {% load static %}
 {% block title %}{{ editor_title }}{% endblock %}
 {% block page_assets %}
-{% if kind == 'papers' %}<link rel="stylesheet" href="{% static 'desk/paper-editor.css' %}"><script defer src="{% static 'desk/paper-editor.js' %}"></script>{% endif %}
+{% if kind == 'papers' %}<link rel="stylesheet" href="{% static 'desk/paper-editor.css' %}"><script defer src="{% static 'desk/paper-editor.js' %}"></script>
+{% else %}<link rel="stylesheet" href="{% static 'desk/rich-editor.css' %}"><script defer src="{% static 'desk/rich-editor.js' %}"></script>{% endif %}
 {% if kind == 'recipes' %}{% include "desk/recipe_assets.html" %}<script defer src="{% static 'desk/recipe-editor.js' %}"></script><script defer src="{% static 'desk/recipe-images.js' %}"></script>{% endif %}
 {% endblock %}
 {% block content_nav %}aria-current="page"{% endblock %}

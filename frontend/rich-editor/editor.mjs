@@ -1,0 +1,162 @@
+import "prosemirror-view/style/prosemirror.css";
+import { EditorState } from "prosemirror-state";
+import { EditorView } from "prosemirror-view";
+import { editorCommands } from "./commands.mjs";
+import { setupLink } from "./link.mjs";
+import { cleanHtml, makeSchema, newAsset, readDocument, textDocument, writeDocument } from "./schema.mjs";
+
+function enableEditor(field) {
+  const input = field.querySelector("textarea");
+  if (!input) return;
+  const ui = field.querySelector(".rich-ui");
+  const format = ui.querySelector("[data-block-format]");
+  const buttons = [...ui.querySelectorAll("[data-command]")];
+  const feedback = ui.querySelector("[data-rich-feedback]");
+  const count = ui.querySelector("[data-rich-count]");
+  const uploader = ui.querySelector("[data-image-upload='body']");
+  const schema = makeSchema(field.dataset.richField !== "no-assets");
+  const initialValue = input.value;
+  const initialDoc = readDocument(schema, initialValue);
+  const required = input.required;
+  const openLink = setupLink(ui.querySelector("dialog"), () => view);
+  const commands = editorCommands(schema, openLink);
+  let uploadSelection;
+  let view;
+
+  function updateToolbar() {
+    const state = view.state;
+    format.value = commands.mode(state);
+    for (const button of buttons) {
+      const [run, active] = commands.buttons[button.dataset.command];
+      button.disabled = !run(state);
+      if (active) button.setAttribute("aria-pressed", String(active(state)));
+    }
+    count.textContent = `${[...state.doc.textContent].length} 字符`;
+  }
+
+  function saveValue() {
+    input.value = view.state.doc.eq(initialDoc) ? initialValue : writeDocument(schema, view.state.doc);
+  }
+
+  view = new EditorView(ui.querySelector("[data-rich-mount]"), {
+    state: EditorState.create({ schema, doc: initialDoc, plugins: commands.plugins }),
+    attributes: {
+      class: "rich-surface", role: "textbox", "aria-labelledby": `${input.id}-label`,
+      "aria-describedby": feedback.id, "aria-multiline": "true", "aria-required": String(required),
+    },
+    dispatchTransaction(tr) {
+      if (uploadSelection) uploadSelection = uploadSelection.map(tr.mapping);
+      view.updateState(view.state.apply(tr));
+      if (tr.docChanged) {
+        saveValue();
+        feedback.textContent = "";
+        view.dom.removeAttribute("aria-invalid");
+      }
+      updateToolbar();
+    },
+    transformPastedHTML: html => cleanHtml(html).innerHTML,
+    handlePaste(_view, event) {
+      const images = [...(event.clipboardData?.files || [])].filter(file => file.type.startsWith("image/"));
+      if (!images.length) return false;
+      if (uploader) uploader.dispatchEvent(new CustomEvent("recipe-image-paste", { bubbles: true, detail: images }));
+      else {
+        if (event.clipboardData.getData("text/plain")) return false;
+        feedback.textContent = schema.nodes.image ? "请先把图片上传到文件库，再插入正文。" : "此正文栏支持粘贴文字和链接。";
+      }
+      return true;
+    },
+    handleDOMEvents: {
+      click(_view, event) {
+        // Links remain selectable in the editor without navigating away from the draft.
+        if (event.target.closest("a")) event.preventDefault();
+        return false;
+      },
+    },
+  });
+
+  for (const button of buttons) {
+    button.addEventListener("mousedown", event => event.preventDefault());
+    button.addEventListener("click", () => {
+      if (button.dataset.command !== "link") view.focus();
+      commands.buttons[button.dataset.command][0](view.state, view.dispatch);
+    });
+  }
+  format.addEventListener("change", () => {
+    const mode = format.value;
+    view.focus();
+    commands.modes[mode](view.state, view.dispatch);
+    updateToolbar();
+  });
+
+  function insertAsset(asset, duringUpload = false) {
+    const node = newAsset(schema, asset);
+    if (!node) return;
+    const { state } = view;
+    const tr = state.tr;
+    const selection = duringUpload && uploadSelection ? uploadSelection.resolve(state.doc) : state.selection;
+    tr.setSelection(selection).replaceSelectionWith(node, false);
+    const after = tr.selection.getBookmark();
+    if (duringUpload && !selection.eq(state.selection)) {
+      tr.setSelection(state.selection.map(tr.doc, tr.mapping));
+    }
+    view.dispatch(duringUpload ? tr : tr.scrollIntoView());
+    if (duringUpload) uploadSelection = after;
+    const files = input.form?.querySelector("select[name='files']");
+    const attached = [...(files?.options || [])].find(option => option.value === asset.id);
+    if (attached && !attached.selected) {
+      attached.selected = true;
+      files.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  }
+
+  const picker = ui.querySelector(".asset-select");
+  ui.querySelector(".insert-button")?.addEventListener("click", () => {
+    const option = picker.selectedOptions[0];
+    if (!option?.value) {
+      feedback.textContent = "请先选择文件。";
+      (picker.closest(".recipe-select")?.querySelector(".facet-trigger") || picker).focus();
+      return;
+    }
+    view.focus();
+    insertAsset({ id: option.value, isImage: option.dataset.image === "yes", name: option.textContent });
+  });
+  uploader?.addEventListener("personalos-editor-upload-start", () => {
+    uploadSelection = view.state.selection.getBookmark();
+  });
+  uploader?.addEventListener("personalos-editor-upload-end", () => { uploadSelection = null; });
+  uploader?.addEventListener("personalos-editor-insert-asset", event => {
+    insertAsset({ ...event.detail, isImage: true }, true);
+  });
+
+  input.addEventListener("personalos-editor-set-text", event => {
+    const doc = textDocument(schema, event.detail);
+    view.dispatch(view.state.tr.replaceWith(0, view.state.doc.content.size, doc.content));
+  });
+  input.form?.addEventListener("submit", event => {
+    saveValue();
+    if (required && !writeDocument(schema, view.state.doc)) {
+      event.preventDefault();
+      for (let container = field.closest("details"); container; container = container.parentElement.closest("details")) {
+        container.open = true;
+      }
+      feedback.textContent = "此项为必填，请输入正文。";
+      view.dom.setAttribute("aria-invalid", "true");
+      view.focus();
+    }
+  });
+
+  const label = field.querySelector("label");
+  label.addEventListener("click", event => { event.preventDefault(); view.focus(); });
+  input.required = false;
+  input.hidden = true;
+  ui.hidden = false;
+  updateToolbar();
+}
+
+for (const field of document.querySelectorAll("[data-rich-field]")) {
+  try {
+    enableEditor(field);
+  } catch (error) {
+    console.error("PersonalOS editor failed to initialize", error);
+  }
+}
