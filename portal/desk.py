@@ -6,12 +6,13 @@ from django.contrib import messages
 from django.core import signing
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Count
 from django.http import Http404, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.clickjacking import xframe_options_sameorigin
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_POST, require_safe
 
 from . import paper_forms, paper_views, public, recipe_forms
 from .access import owner_required as admin
@@ -35,18 +36,44 @@ CREATION_DESCRIPTIONS = {
 
 
 @admin
-def index(request):
-    rows = Record.objects.filter(kind__in=CONTENT, deleted=False).order_by("-updated", "id")
-    q, kind = request.GET.get("q", "").strip(), request.GET.get("kind", "")
-    if q:
-        rows = rows.filter(title__icontains=q)
+@require_safe
+@never_cache
+def index(request, kind=None):
+    if kind is None and request.GET.get("kind"):
+        params = request.GET.copy()
+        legacy_kind = params["kind"]
+        params.pop("kind")
+        if legacy_kind not in CONTENT:
+            raise Http404
+        url = reverse("desk-content", args=[legacy_kind])
+        return redirect(f"{url}?{params.urlencode()}" if params else url)
+    if kind is not None and kind not in CONTENT:
+        raise Http404
+
+    q = request.GET.get("q", "").strip()
+    rows = Record.objects.filter(kind__in=CONTENT, deleted=False)
+    overview = kind is None and not (q or request.GET.get("view") == "all" or "page" in request.GET or "batch" in request.GET)
+    kinds = [{"key": key, "title": title, "description": CREATION_DESCRIPTIONS[key]} for key, title in CONTENT.items()]
+    if overview:
+        counts = dict(rows.values("kind").annotate(total=Count("id")).values_list("kind", "total"))
+        for item in kinds:
+            item["count"] = counts.get(item["key"], 0)
+        return render(request, "desk/index.html", {"overview": True, "kinds": kinds, "page_title": "内容管理"})
+
     if kind:
         rows = rows.filter(kind=kind)
-    kinds = [{"key": key, "title": title, "description": CREATION_DESCRIPTIONS.get(key)}
-             for key, title in CONTENT.items()]
-    batch = collection_batch(request, rows, 40)
+    if q:
+        rows = rows.filter(title__icontains=q)
+    batch = collection_batch(request, rows.order_by("-updated", "id"), 40)
     template = "desk/content_batch.html" if request.GET.get("batch") == "1" else "desk/index.html"
-    return render(request, template, {**batch, "rows": batch["page"].object_list, "kinds": kinds, "q": q, "kind": kind})
+    return render(request, template, {**batch, "rows": batch["page"].object_list, "kinds": kinds,
+                  "kind": kind, "kind_title": CONTENT.get(kind), "q": q, "page_title": f"{CONTENT[kind]}管理" if kind else "全部内容",
+                  "new_label": content_label("新建", kind) if kind else ""})
+
+
+def content_label(verb, kind):
+    separator = " " if kind == "skills" else ""
+    return f"{verb}{separator}{CONTENT[kind]}"
 
 
 @admin
@@ -108,6 +135,7 @@ def edit(request, key=None, kind=None):
                  "recipe_taxonomy": recipe_forms.taxonomy_options(), "recipe_text_example": RECIPE_TEXT_EXAMPLE}
     return render(request, "desk/edit.html", {"form": form, "record": rec, "kind": kind,
                   "kind_title": CONTENT[kind], "history": history,
+                  "editor_title": content_label("编辑" if rec else "新建", kind),
                   "preview_url": reverse("desk-preview", args=[key]) if rec else None,
                   "asset_choices": Asset.objects.filter(archived=False).order_by("name"), **extra})
 
@@ -217,7 +245,7 @@ def action(request, key, action):
         return redirect("desk-preview" if action == "publish" else "desk-edit", key=key)
     messages.success(request, {"publish": "已发布到当前站点。", "unpublish": "已撤回。", "delete": "已删除。",
                                "restore": "历史内容已恢复成新草稿。"}[action])
-    return redirect("desk-index") if deleted else redirect("desk-edit", key=key)
+    return redirect("desk-content", kind=rec.kind) if deleted else redirect("desk-edit", key=key)
 
 
 @admin

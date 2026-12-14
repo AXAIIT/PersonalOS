@@ -1,55 +1,46 @@
 {% extends "desk/base.html" %}
 {% load ui_icons %}
-{% block title %}内容管理{% endblock %}
-{% block page_assets %}{% if kind == 'recipes' %}{% include "desk/recipe_assets.html" %}{% endif %}{% endblock %}
-{% block content_nav %}aria-current="page"{% endblock %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content_nav %}aria-current="{% if overview %}page{% else %}location{% endif %}"{% endblock %}
 {% block content %}
-<div class="page-heading"><h1>{% if kind == 'recipes' %}菜谱管理{% else %}内容管理{% endif %}</h1>
-  {% if kind != 'recipes' %}{% if rows or q or kind %}
-  <div class="actions">
-    <a class="button primary" href="{% url 'desk-new' 'recipes' %}">{% icon 'plus' 'create-plus' %}新建菜谱</a>
-    <details class="new-menu"><summary class="button">{% icon "plus" "create-plus" %}新建内容</summary>
-      <ul class="menu-options">
-        {% for item in kinds %}
-          <li><a class="theme-{{ item.key }}" href="{% url 'desk-new' item.key %}">
-            <span class="create-icon" aria-hidden="true">{% module_icon item.key %}</span>
-            {{ item.title }}
-          </a></li>
-        {% endfor %}
-      </ul>
-    </details>
-  </div>
-  {% endif %}{% endif %}
+<div class="page-heading">
+  <h1>{{ page_title }}</h1>
+  {% if kind %}
+  <a class="button primary" href="{% url 'desk-new' kind %}">{% icon 'plus' 'create-plus' %}{{ new_label }}</a>
+  {% elif overview %}
+  <a class="button primary" href="{% url 'desk-new' 'recipes' %}">{% icon 'plus' 'create-plus' %}新建菜谱</a>
+  {% endif %}
 </div>
-{% if kind == 'recipes' %}{% include "desk/recipe_nav.html" %}{% endif %}
-{% if rows or q or kind %}
-<form class="filters" method="get">
-  <label class="grow">搜索内容<input name="q" type="search" value="{{ q }}" placeholder="标题或关键词"></label>
-  {% if kind == 'recipes' %}<div class="recipe-inline-field"><label for="desk-content-kind">内容类型</label>
-  {% else %}<label for="desk-content-kind">内容类型{% endif %}
-  <select id="desk-content-kind" name="kind"{% if kind == 'recipes' %} data-recipe-select{% endif %}><option value="">全部类型</option>{% for item in kinds %}<option value="{{ item.key }}"{% if item.key == kind %} selected{% endif %}>{{ item.title }}</option>{% endfor %}</select>
-  {% if kind == 'recipes' %}</div>{% else %}</label>{% endif %}
-  <button type="submit">筛选</button>{% if q or kind %}<a class="subtle" href="{% url 'desk-index' %}">清除</a>{% endif %}
-</form>
-{% endif %}
-{% if rows %}
-{% include "desk/content_batch.html" %}
-{% elif q or kind %}
-<div class="empty"><p>没有找到符合条件的内容。</p><a href="{% url 'desk-index' %}">查看全部内容</a></div>
-{% else %}
-<section class="panel creation-panel" aria-labelledby="creation-title">
-  <h2 id="creation-title">添加第一条内容</h2>
+{% if overview %}
+<section class="panel creation-panel" aria-label="内容模块">
   <ul class="creation-grid">
     {% for item in kinds %}
-      <li><a class="creation-card theme-{{ item.key }}" href="{% url 'desk-new' item.key %}">
-        <span class="create-icon" aria-hidden="true">{% module_icon item.key %}</span>
-        <span>
-          <strong>新建{% if item.key == 'skills' %} {% endif %}{{ item.title }}</strong>
-          {% if item.description %}<span class="creation-description">{{ item.description }}</span>{% endif %}
-        </span>
-      </a></li>
+    <li><a class="creation-card theme-{{ item.key }}" href="{% url 'desk-content' item.key %}">
+      <span class="create-icon" aria-hidden="true">{% module_icon item.key %}</span>
+      <span><strong>{{ item.title }}管理</strong><span class="creation-description">{{ item.description }}</span></span>
+      <span class="content-module-count">{{ item.count }} 条内容</span>
+    </a></li>
     {% endfor %}
   </ul>
 </section>
+<p class="content-all-link"><a href="{% url 'desk-index' %}?view=all">查看全部内容</a></p>
+{% else %}
+<nav class="content-module-nav" aria-label="内容模块">
+  <a href="{% url 'desk-index' %}?view=all"{% if not kind %} aria-current="page"{% endif %}>{% icon 'layout-grid' %}全部内容</a>
+  {% for item in kinds %}
+  <a href="{% url 'desk-content' item.key %}"{% if kind == item.key %} aria-current="page"{% endif %}>{% module_icon item.key %}{{ item.title }}</a>
+  {% endfor %}
+</nav>
+<form class="filters" method="get">
+  {% if not kind %}<input type="hidden" name="view" value="all">{% endif %}
+  <label class="grow">搜索{{ kind_title|default:"内容" }}<input name="q" type="search" value="{{ q }}" placeholder="按标题搜索"></label>
+  <button type="submit">搜索</button>
+  {% if q %}<a class="subtle" href="{% if kind %}{% url 'desk-content' kind %}{% else %}{% url 'desk-index' %}?view=all{% endif %}">清除</a>{% endif %}
+</form>
+{% if rows %}
+{% include "desk/content_batch.html" %}
+{% else %}
+<div class="empty"><p>{% if q %}没有找到符合条件的内容。{% else %}这个列表暂无内容。{% endif %}</p></div>
+{% endif %}
 {% endif %}
 {% endblock %}

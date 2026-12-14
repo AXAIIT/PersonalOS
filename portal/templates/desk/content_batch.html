@@ -1,11 +1,18 @@
-<div data-feed>
+<div class="content-list" data-feed>
 {% if previous_url %}<a class="continuous-previous" href="{{ previous_url }}" rel="prev">浏览上一批</a>{% endif %}
-<div class="panel table-scroll"><table class="data-table"><thead><tr><th>标题</th><th>类型</th><th>公开状态</th><th>最后编辑</th></tr></thead><tbody data-feed-items>
+<div class="panel table-scroll"><table class="data-table"><thead><tr><th scope="col">标题</th>{% if not kind %}<th scope="col" class="content-list-kind">类型</th>{% endif %}<th scope="col" class="content-list-status">公开状态</th><th scope="col" class="content-list-updated">最后编辑</th><th scope="col" class="content-list-actions">操作</th></tr></thead><tbody data-feed-items>
 {% for row in rows %}<tr id="content-{{ row.id }}">
-  <td class="title-cell"><a href="/admin/edit/{{ row.id }}/">{% firstof row.title row.draft.title %}</a></td>
-  <td>{% for item in kinds %}{% if item.key == row.kind %}{{ item.title }}{% endif %}{% endfor %}</td>
-  <td>{% if row.deleted %}<span class="pill muted">已删除</span>{% elif row.live %}<span class="pill">已有公开版本</span>{% else %}<span class="pill muted">仅草稿</span>{% endif %}</td>
-  <td class="nowrap"><time>{{ row.updated|date:"Y-m-d H:i" }}</time></td>
+  <td class="title-cell"><a href="{% url 'desk-edit' row.id %}">{% firstof row.title row.draft.title %}</a></td>
+  {% if not kind %}<td class="content-list-kind">{% for item in kinds %}{% if item.key == row.kind %}{{ item.title }}{% endif %}{% endfor %}</td>{% endif %}
+  <td>{% if row.live %}<span class="pill">已有公开版本</span>{% else %}<span class="pill muted">仅草稿</span>{% endif %}</td>
+  <td class="nowrap content-list-updated"><time datetime="{{ row.updated|date:'c' }}">{{ row.updated|date:"Y-m-d H:i" }}</time></td>
+  <td><div class="content-row-actions">
+    <a href="{% url 'desk-edit' row.id %}" aria-label="编辑 {{ row.title }}">编辑</a>
+    <form method="post" action="{% url 'desk-action' row.id 'delete' %}" data-confirm="确定删除「{{ row.title }}」？">
+      {% csrf_token %}<input type="hidden" name="base_version" value="{{ row.version }}">
+      <button type="submit" class="danger small" aria-label="删除 {{ row.title }}">删除</button>
+    </form>
+  </div></td>
 </tr>{% endfor %}
 </tbody></table></div>
 {% include "ui/feed_footer.html" %}

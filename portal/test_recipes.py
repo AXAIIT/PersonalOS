@@ -586,7 +586,7 @@ class RecipeWorkflowTest(TestCase):
         self.assertContains(self.client.get("/recipes/shopping/"), "2026-12-08 至 2026-12-08")
 
     def test_desk_recipe_navigation_retains_creation_without_meal_tools(self):
-        listing = self.client.get("/admin/", {"kind": "recipes"})
+        listing = self.client.get("/admin/content/recipes/")
         self.assertContains(listing, 'href="/admin/new/recipes/"')
         self.assertContains(listing, "新建菜谱")
         for path in ("/admin/recipes/plan/", "/admin/recipes/shopping/"):

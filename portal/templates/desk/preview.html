@@ -4,7 +4,7 @@
 {% block content %}
 <h1>发布预览</h1><p>{{ record.title }} · 版本 {{ record.version }} · {{ profile_label }}</p>
 {% if record.kind == 'recipes' %}{% include "desk/recipe_nav.html" %}{% endif %}
-<p><a href="{% url 'desk-edit' record.pk %}">返回编辑</a> · <a href="?page=1" target="_blank">在单独窗口查看</a></p>
+<p>{% if record.kind != 'recipes' %}<a href="{% url 'desk-content' record.kind %}">返回列表</a> · {% endif %}<a href="{% url 'desk-edit' record.pk %}">返回编辑</a> · <a href="?page=1" target="_blank">在单独窗口查看</a></p>
 <iframe class="preview-frame" title="公开页面预览" src="?page=1"></iframe>
 {% if publish_blocker %}<p class="notice warning" role="status">{{ publish_blocker }}</p>{% endif %}
 {% if target_first_publication %}

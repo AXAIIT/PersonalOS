@@ -378,14 +378,16 @@ async function main() {
     await set('[name="password"]', password);
     await click(".login-submit");
     await waitSelector("#workspace");
-    await navigate("/admin/?kind=papers");
+    await click('main a[href="/admin/content/papers/"]');
+    await waitFor(() => run('document.readyState==="complete" && location.pathname==="/admin/content/papers/"'), "论文管理入口");
+    assert.equal(await run(select("main h1") + ".textContent"), "论文管理");
     if (await run('!!document.querySelector("[data-feed-next]")')) {
       assert.equal(await run('document.querySelectorAll("[data-feed-items] > tr").length'), 40);
       assert.ok(await run('!document.querySelector("#workspace").textContent.includes("下一页")'));
       await scrollToBottom();
       await waitFor(() => run('document.querySelectorAll("[data-feed-items] > tr").length === 80'), "后台内容管理自动续载");
       assert.ok(await run('new Set([...document.querySelectorAll("[data-feed-items] > tr")].map(row=>row.id)).size===80'));
-      assert.match(await run(select("[data-feed-next]") + ".search"), /kind=papers/);
+      assert.equal(await run(select("[data-feed-next]") + ".pathname"), "/admin/content/papers/");
       await shot("后台内容管理-自动续载");
     }
     await navigate("/admin/new/papers/");

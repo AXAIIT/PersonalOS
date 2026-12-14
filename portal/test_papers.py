@@ -443,11 +443,11 @@ class PaperTest(TestCase):
                   "reference_url": f"https://papernotes.org/ICLR2026/topic/paper-{number}/"}
                  for number in range(45)]
         import_catalogue(items, apply=True)
-        first = self.client.get("/admin/?kind=papers&q=Bulk")
-        second = self.client.get("/admin/?kind=papers&q=Bulk&page=2&batch=1")
+        first = self.client.get("/admin/content/papers/?q=Bulk")
+        second = self.client.get("/admin/content/papers/?q=Bulk&page=2&batch=1")
         self.assertEqual(len(first.context["rows"]), 40)
         self.assertEqual(len(second.context["rows"]), 5)
-        self.assertContains(first, 'href="/admin/?kind=papers&amp;q=Bulk&amp;page=2" rel="next"')
+        self.assertContains(first, 'href="/admin/content/papers/?q=Bulk&amp;page=2" rel="next"')
         self.assertNotContains(first, "下一页")
         self.assertNotContains(second, "后台功能")
         self.assertEqual(self.public.get("/admin/?batch=1").status_code, 302)
