@@ -13,7 +13,7 @@ FIELDS = {
     "recipes": ("servings", "duration", "ingredients", "steps", "recipe", "source_url", "menu_only"),
     "skills": ("source_url", "skill_version", "example"),
     "bookmarks": ("source_url",), "papers": PAPER_FIELDS, "documents": (),
-    "strategies": ("intro", "strategy_blocks", "strategy_body"),
+    "strategies": ("intro", "strategy_blocks", "strategy_body", "strategy_document"),
 }
 
 

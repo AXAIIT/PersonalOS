@@ -1,0 +1,4 @@
+.strategy-body { overflow-wrap: anywhere; }
+.strategy-body .strategy-section > :is(ul, ol) { margin-block: .65rem; padding-inline-start: 1.65rem; }
+.strategy-body .strategy-section > blockquote { margin-inline: 0; padding-inline-start: 1rem; border-inline-start: .22rem solid var(--control); color: var(--muted); }
+.strategy-body .strategy-section > pre { overflow: auto; padding: 1rem; background: var(--code); border-radius: .65rem; }

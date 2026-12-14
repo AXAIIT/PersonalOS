@@ -1,8 +1,10 @@
 import { DOMParser, DOMSerializer, Schema } from "prosemirror-model";
 
 const assetId = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const strategyAnchor = /^(?:fi|dca|article-section)-[a-z0-9-]{1,60}$/;
 
-export function safeLink(value) {
+export function safeLink(value, allowStrategyAnchor = false) {
+  if (allowStrategyAnchor && value?.startsWith("#") && strategyAnchor.test(value.slice(1))) return value;
   if (!/^https?:\/\//i.test(value || "")) return null;
   try {
     const url = new URL(value);
@@ -17,7 +19,7 @@ function assetAttrs(element) {
   return assetId.test(id) ? { id: id.toLowerCase() } : false;
 }
 
-export function makeSchema(assets) {
+export function makeSchema(assets, components) {
   const nodes = {
     doc: { content: "block+" },
     paragraph: {
@@ -32,9 +34,12 @@ export function makeSchema(assets) {
       parseDOM: [{ tag: "blockquote" }], toDOM: () => ["blockquote", 0],
     },
     heading: {
-      attrs: { level: { default: 2 } }, group: "block", content: "inline*", defining: true,
-      parseDOM: [2, 3].map(level => ({ tag: `h${level}`, attrs: { level } })),
-      toDOM: node => [`h${node.attrs.level}`, 0],
+      attrs: { level: { default: 2 }, anchor: { default: null } }, group: "block", content: "inline*", defining: true,
+      parseDOM: [2, 3].map(level => ({ tag: `h${level}`, getAttrs: element => {
+        const anchor = element.dataset.strategyAnchor;
+        return { level, anchor: level === 2 && components && strategyAnchor.test(anchor) ? anchor : null };
+      } })),
+      toDOM: node => [`h${node.attrs.level}`, node.attrs.anchor ? { "data-strategy-anchor": node.attrs.anchor } : {}, 0],
     },
     code_block: {
       group: "block", content: "text*", marks: "", code: true, defining: true,
@@ -60,7 +65,7 @@ export function makeSchema(assets) {
     link: {
       attrs: { href: {} }, inclusive: false,
       parseDOM: [{ tag: "a[href]:not([data-asset])", getAttrs: element => {
-        const href = safeLink(element.getAttribute("href"));
+        const href = safeLink(element.getAttribute("href"), Boolean(components));
         return href ? { href } : false;
       } }],
       toDOM: mark => ["a", { href: mark.attrs.href, rel: "noopener noreferrer" }, 0],
@@ -95,22 +100,38 @@ export function makeSchema(assets) {
     };
     marks.link.excludes = "link asset_link";
   }
+  if (components) {
+    nodes.strategy_component = {
+      group: "block", atom: true, draggable: true, attrs: { id: {} },
+      parseDOM: [{ tag: "div[data-strategy-component]", priority: 60, getAttrs: element => {
+        const id = element.dataset.strategyComponent;
+        return Object.prototype.hasOwnProperty.call(components, id) ? { id } : false;
+      } }],
+      toDOM: node => ["div", {
+        "data-strategy-component": node.attrs.id, class: "strategy-component-card", contenteditable: "false",
+      }, components[node.attrs.id]],
+    };
+  }
   return new Schema({ nodes, marks });
 }
 
-export function cleanHtml(html) {
+export function cleanHtml(html, allowStrategy = false) {
   const template = document.createElement("template");
   template.innerHTML = html;
   for (const element of template.content.querySelectorAll("script,style,iframe,object,embed,video,audio,svg,math,template,form,link,meta")) {
     element.remove();
   }
   const allowed = new Set(["href", "style", "data-asset", "alt", "start"]);
+  if (allowStrategy) {
+    allowed.add("data-strategy-component");
+    allowed.add("data-strategy-anchor");
+  }
   const styles = ["font-weight", "font-style", "text-decoration", "text-decoration-line"];
   for (const element of template.content.querySelectorAll("*")) {
     for (const attribute of element.getAttributeNames()) {
       if (!allowed.has(attribute)) element.removeAttribute(attribute);
     }
-    if (element.hasAttribute("href") && (element.localName !== "a" || !safeLink(element.getAttribute("href")))) {
+    if (element.hasAttribute("href") && (element.localName !== "a" || !safeLink(element.getAttribute("href"), allowStrategy))) {
       element.removeAttribute("href");
     }
     if (element.hasAttribute("style")) {
@@ -130,7 +151,7 @@ export function textDocument(schema, text) {
 
 export function readDocument(schema, raw) {
   return /<[a-z][^>]*>/i.test(raw)
-    ? DOMParser.fromSchema(schema).parse(cleanHtml(raw).content)
+    ? DOMParser.fromSchema(schema).parse(cleanHtml(raw, Boolean(schema.nodes.strategy_component)).content)
     : textDocument(schema, raw);
 }
 
@@ -149,6 +170,10 @@ export function hasContent(doc) {
 export function previewDocument(schema, doc) {
   const fragment = DOMSerializer.fromSchema(schema).serializeFragment(doc.content);
   for (const anchor of fragment.querySelectorAll("a[href]")) {
+    if (anchor.getAttribute("href").startsWith("#")) {
+      anchor.removeAttribute("href");
+      continue;
+    }
     anchor.target = "_blank";
     anchor.rel = "noopener noreferrer";
   }
@@ -165,6 +190,11 @@ export function writeDocument(schema, doc) {
   }) : DOMSerializer.fromSchema(schema);
   const host = document.createElement("div");
   host.append(serializer.serializeFragment(doc.content));
+  for (const component of host.querySelectorAll("[data-strategy-component]")) {
+    component.replaceChildren();
+    component.removeAttribute("class");
+    component.removeAttribute("contenteditable");
+  }
   return host.innerHTML;
 }
 

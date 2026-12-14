@@ -1,16 +1,7 @@
 {% include "desk/editor_field.html" with field=form.title %}
-{% include "desk/editor_field.html" with field=form.summary %}
-{% include "desk/editor_field.html" with field=form.intro %}
-{% if form.body %}
+<details class="strategy-metadata"{% if form.summary.errors or form.intro.errors %} open{% endif %}>
+  <summary>目录摘要与导语（可选）</summary>
+  {% include "desk/editor_field.html" with field=form.summary %}
+  {% include "desk/editor_field.html" with field=form.intro %}
+</details>
 {% include "desk/editor_field.html" with field=form.body %}
-{% else %}
-<div class="strategy-editor-copy">
-  <h2>文章正文</h2>
-  {% for section, fields in form.sections %}
-  <details class="strategy-editor-section"{% if forloop.first or form.errors %} open{% endif %}>
-    <summary>{{ section }}</summary>
-    {% for field in fields %}{% include "desk/editor_field.html" with rich=True %}{% endfor %}
-  </details>
-  {% endfor %}
-</div>
-{% endif %}

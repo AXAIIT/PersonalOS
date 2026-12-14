@@ -1,5 +1,6 @@
 import "prosemirror-view/style/prosemirror.css";
-import { EditorState } from "prosemirror-state";
+import { closeHistory } from "prosemirror-history";
+import { EditorState, Selection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { editorCommands } from "./commands.mjs";
 import { setupLink } from "./link.mjs";
@@ -20,7 +21,9 @@ function enableEditor(field, revealEditor) {
   const feedback = ui.querySelector("[data-rich-feedback]");
   const count = ui.querySelector("[data-rich-count]");
   const uploader = ui.querySelector("[data-image-upload='body']");
-  const schema = makeSchema(field.dataset.richField !== "no-assets");
+  const componentLabels = ui.querySelector("#strategy-component-labels");
+  const components = componentLabels ? JSON.parse(componentLabels.textContent) : null;
+  const schema = makeSchema(field.dataset.richField !== "no-assets", components);
   const initialValue = input.value;
   const initialDoc = readDocument(schema, initialValue);
   const required = input.required;
@@ -73,7 +76,7 @@ function enableEditor(field, revealEditor) {
       }
       updateToolbar();
     },
-    transformPastedHTML: html => cleanHtml(html).innerHTML,
+    transformPastedHTML: html => cleanHtml(html, Boolean(components)).innerHTML,
     handlePaste(_view, event) {
       const images = [...(event.clipboardData?.files || [])].filter(file => file.type.startsWith("image/"));
       if (!images.length) return false;
@@ -105,6 +108,37 @@ function enableEditor(field, revealEditor) {
     view.focus();
     commands.modes[mode](view.state, view.dispatch);
     updateToolbar();
+  });
+
+  ui.querySelector("[data-load-writing-template]")?.addEventListener("click", () => {
+    const doc = readDocument(schema, ui.querySelector("[data-writing-template]").innerHTML);
+    const hasDraft = hasContent(view.state.doc);
+    const end = view.state.doc.content.size;
+    const from = hasDraft ? end : 0;
+    const tr = closeHistory(view.state.tr.replaceWith(from, end, doc.content));
+    tr.setSelection(Selection.near(tr.doc.resolve(from + 1)));
+    view.focus();
+    view.dispatch(tr.scrollIntoView());
+    view.dispatch(closeHistory(view.state.tr));
+    feedback.textContent = hasDraft ? "模板已添加到正文末尾。" : "模板已加载，可自由修改或删除小节。";
+  });
+
+  const componentPicker = ui.querySelector("[data-strategy-component-select]");
+  ui.querySelector("[data-insert-strategy-component]")?.addEventListener("click", () => {
+    const id = componentPicker.value;
+    if (!id) {
+      componentPicker.focus();
+      return;
+    }
+    const type = schema.nodes.strategy_component;
+    let present = false;
+    view.state.doc.descendants(node => { if (node.type === type && node.attrs.id === id) present = true; });
+    if (present) {
+      feedback.textContent = "该组件已在正文中，可以拖动或剪切后移动。";
+      return;
+    }
+    view.focus();
+    view.dispatch(view.state.tr.replaceSelectionWith(type.create({ id })).scrollIntoView());
   });
 
   function insertAsset(asset, duringUpload = false) {

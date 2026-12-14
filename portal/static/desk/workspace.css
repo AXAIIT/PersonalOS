@@ -153,12 +153,11 @@ input::placeholder, textarea::placeholder { color: var(--muted); }
 .nowrap { white-space: nowrap; color: var(--muted); }
 .pill { display: inline-block; border-radius: 1rem; background: var(--success-bg); color: var(--success); padding: .15rem .6rem; font-size: .813rem; white-space: nowrap; }
 .pill.muted { background: var(--hover); color: var(--muted); }
-.strategy-editor-copy { margin-block: 1.4rem; }
-.strategy-editor-copy > h2 { margin-bottom: .65rem; }
-.strategy-editor-section { border-block-end: 1px solid var(--line); padding-block: .62rem; }
-.strategy-editor-section summary { cursor: pointer; font-weight: 640; }
-.strategy-editor-section[open] summary { margin-bottom: .82rem; }
-.strategy-editor-section .rich-surface { min-height: 6rem; }
+.strategy-metadata { border-block-end: 1px solid var(--line); margin-block: .85rem 1.15rem; padding-block: .45rem .75rem; }
+.strategy-metadata summary { cursor: pointer; color: var(--muted); font-weight: 620; }
+.strategy-metadata[open] summary { margin-bottom: .75rem; }
+.strategy-component-card { background: var(--canvas); border: 1px dashed var(--control); border-radius: .48rem; padding: .55rem .85rem; color: var(--muted); font-size: .88rem; }
+.rich-surface .strategy-component-card { cursor: grab; }
 .edit-grid, .assets-grid { display: grid; gap: 1.25rem; align-items: start; }
 .edit-grid { grid-template-columns: minmax(0, 2.2fr) minmax(14rem, 1fr); }
 .edit-grid:has(> [data-editor-mode="split"]) { grid-template-columns: minmax(0, 1fr); }
@@ -229,6 +228,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); }
 .rich-toolbar button:hover { background: var(--hover); }
 .rich-toolbar button[aria-pressed="true"] { border-color: var(--control); background: var(--hover); color: var(--ink); }
 .rich-toolbar button:disabled:hover { background: transparent; }
+.rich-toolbar [data-load-writing-template] { border-color: var(--line); }
 .rich-ui .rich-text { margin-block: 0; padding: .85rem 1rem; }
 .rich-ui .rich-text :where(h2, h3, p, ul) { margin-block: 0; }
 .rich-ui .rich-text > * + * { margin-block-start: .8em; }
@@ -254,7 +254,8 @@ input::placeholder, textarea::placeholder { color: var(--muted); }
   .rich-toolbar { display: grid; grid-template-columns: auto 1fr; justify-items: start; gap: .24rem .5rem; }
   .rich-toolbar [data-block-format] { grid-area: 1 / 1; }
   .rich-tool-group:nth-child(2), .rich-tool-group:nth-child(3) { grid-column: 1 / -1; }
-  .rich-tool-group:last-child { grid-area: 1 / 2; justify-self: end; }
+  .rich-tool-group:nth-child(4) { grid-area: 1 / 2; justify-self: end; }
+  .rich-toolbar [data-load-writing-template] { grid-column: 1 / -1; }
   .rich-toolbar button { padding-inline: .4rem; }
 }
 .asset-insert { align-items: end; gap: .6rem; border-top: 1px solid var(--line); }

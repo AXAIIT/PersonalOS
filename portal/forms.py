@@ -3,8 +3,7 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.core.exceptions import ValidationError
 from .catalog import FIELDS
 from .content import ensure_files, rich_html, safe_url
-from .finance_strategies import (ARTICLE_LIMIT, BLOCK_LIMIT, COPY_DEFAULTS, STRATEGY_TEXT_LIMITS,
-                                 clean_strategy_article, clean_strategy_html, strategy_text)
+from .finance_strategies import ARTICLE_LIMIT, STRATEGY_TEXT_LIMITS, builtin_editor_body, clean_strategy_article, strategy_text
 from .models import Asset
 
 
@@ -62,59 +61,36 @@ class EditorForm(forms.Form):
 class StrategyMetadataForm(forms.Form):
     base_version = forms.IntegerField(min_value=0, widget=forms.HiddenInput)
     title = forms.CharField(label="标题", max_length=STRATEGY_TEXT_LIMITS["title"])
-    summary = forms.CharField(label="目录摘要", max_length=STRATEGY_TEXT_LIMITS["summary"], widget=forms.Textarea(attrs={"rows": 2}))
-    intro = forms.CharField(label="文章导语", max_length=STRATEGY_TEXT_LIMITS["intro"], widget=forms.Textarea(attrs={"rows": 3}))
+    summary = forms.CharField(label="目录摘要", required=False, max_length=STRATEGY_TEXT_LIMITS["summary"], widget=forms.Textarea(attrs={"rows": 2}))
+    intro = forms.CharField(label="文章导语", required=False, max_length=STRATEGY_TEXT_LIMITS["intro"], widget=forms.Textarea(attrs={"rows": 3}))
 
     def payload(self):
         return {name: self.cleaned_data[name] for name in STRATEGY_TEXT_LIMITS}
 
 
-class StrategyForm(StrategyMetadataForm):
-    def __init__(self, slug, snapshot, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.original = (snapshot or {}).get("strategy_blocks", {})
-        self.defaults = COPY_DEFAULTS[slug]["blocks"]
-        self.initial.update(strategy_text(slug, snapshot))
-        groups = {}
-        for key, meta in self.defaults.items():
-            name = "copy_" + key
-            self.fields[name] = forms.CharField(label=meta["label"], required=False, max_length=BLOCK_LIMIT,
-                                               widget=forms.Textarea(attrs={"rows": 5}))
-            self.initial[name] = self.original.get(key, meta["html"])
-            groups.setdefault(meta["section"], []).append(self[name])
-        self.sections = groups.items()
-
-    def clean(self):
-        data = super().clean()
-        overrides = dict(self.original)
-        for key, default in self.defaults.items():
-            name = "copy_" + key
-            if name not in self.data or name not in data:
-                continue
-            try:
-                value = clean_strategy_html(data[name])
-            except ValidationError as exc:
-                self.add_error(name, exc)
-                continue
-            if value == rich_html(default["html"]).strip():
-                overrides.pop(key, None)
-            else:
-                overrides[key] = value
-        data["strategy_blocks"] = overrides
-        return data
-
-    def payload(self):
-        return {**super().payload(), "strategy_blocks": self.cleaned_data["strategy_blocks"]}
-
-
 class StrategyArticleForm(StrategyMetadataForm):
     body = forms.CharField(label="正文", max_length=ARTICLE_LIMIT, widget=forms.Textarea(attrs={"rows": 14}))
 
+    def __init__(self, *args, slug=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.slug = slug
+        self.legacy = None
+        if slug:
+            self.legacy = self.initial.get("strategy_blocks", {}) if "strategy_document" not in self.initial else None
+            self.initial.update(strategy_text(slug, self.initial))
+            self.initial["body"] = builtin_editor_body(slug, self.initial)
+        else:
+            self.initial["body"] = self.initial.get("strategy_body", "")
+
     def clean_body(self):
-        return clean_strategy_article(self.cleaned_data["body"])
+        return clean_strategy_article(self.cleaned_data["body"], self.slug)
 
     def payload(self):
-        return {**super().payload(), "strategy_body": self.cleaned_data["body"]}
+        body = self.cleaned_data["body"]
+        if self.legacy is not None and self.data["body"].replace("\r\n", "\n").strip() == self.initial["body"]:
+            return {**super().payload(), "strategy_blocks": self.legacy}
+        field = "strategy_document" if self.slug else "strategy_body"
+        return {**super().payload(), field: body}
 
 
 class AssetForm(forms.Form):

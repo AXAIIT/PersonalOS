@@ -143,12 +143,12 @@
       }
       const real = (net - prices) * 100 / (100 + prices);
       const rate = Math.round(real * 1000) / 1000;
-      const inRange = rate >= Number(familyRate.min) && rate <= Number(familyRate.max);
+      const inRange = familyRate && rate >= Number(familyRate.min) && rate <= Number(familyRate.max);
       const purchasingPower = 1000000 * (1 + real / 100);
       result.textContent = `约 ${rateNumber.format(rate)}%`;
       note.textContent = `扣除物价变化后，年末相当于今天的 ${money(purchasingPower)}。`;
       applyRate.disabled = !inRange;
-      if (!inRange) applied.textContent = '该回报率超出家庭试算可输入的范围。';
+      if (familyRate && !inRange) applied.textContent = '该回报率超出家庭试算可输入的范围。';
       return inRange ? rate : null;
     }
 
@@ -159,6 +159,7 @@
         update();
       });
     }
+    applyRate.hidden = !familyRate;
     applyRate.addEventListener('click', () => {
       const rate = update();
       if (rate === null) return;
@@ -358,9 +359,12 @@
 
   const article = document.querySelector('.fi-article');
   if (!article) return;
-  const familyRate = bindCalculator(article.querySelector('[data-fi-calculator]'));
-  bindConverter(article.querySelector('[data-fi-converter]'), familyRate);
-  bindMultiplier(article.querySelector('[data-fi-multiplier]'));
-  bindReverse(article.querySelector('[data-fi-reverse]'));
-  bindSequence(article.querySelector('[data-fi-sequence]'));
+  const calculator = article.querySelector('[data-fi-calculator]');
+  const converter = article.querySelector('[data-fi-converter]');
+  const familyRate = calculator ? bindCalculator(calculator) : null;
+  if (converter) bindConverter(converter, familyRate);
+  for (const [name, bind] of [['multiplier', bindMultiplier], ['reverse', bindReverse], ['sequence', bindSequence]]) {
+    const panel = article.querySelector(`[data-fi-${name}]`);
+    if (panel) bind(panel);
+  }
 })();

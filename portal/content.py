@@ -1,5 +1,6 @@
 import hashlib
 import os
+import re
 import tempfile
 import uuid
 from pathlib import Path
@@ -28,7 +29,10 @@ def safe_url(value):
         return False
 
 
-def rich_html(value, render=False):
+STRATEGY_ANCHOR = re.compile(r"(?:dca|fi|article-section)-[a-z0-9-]{1,60}")
+
+
+def rich_html(value, render=False, *, strategy_components=None):
     soup = BeautifulSoup(value or "", "html.parser")
     allowed = {"p", "br", "ul", "ol", "li", "b", "strong", "em", "i", "u", "blockquote",
                "pre", "code", "h2", "h3", "a", "img", "div"}
@@ -43,6 +47,16 @@ def rich_html(value, render=False):
             continue
         attrs = dict(tag.attrs)
         tag.attrs.clear()
+        component = attrs.get("data-strategy-component") if strategy_components is not None else None
+        anchor = attrs.get("data-strategy-anchor") if strategy_components is not None else None
+        if tag.name == "div" and component is not None:
+            if component not in strategy_components or tag.parent is not soup:
+                raise ValidationError("策略正文中的组件无效，请使用编辑器插入组件。")
+            tag.clear()
+            tag["data-strategy-component"] = component
+            continue
+        if tag.name == "h2" and anchor and STRATEGY_ANCHOR.fullmatch(anchor):
+            tag["data-strategy-anchor"] = anchor
         ref = attrs.get("data-asset")
         if tag.name in {"a", "img"} and ref:
             try:
@@ -59,6 +73,10 @@ def rich_html(value, render=False):
         elif tag.name == "a" and safe_url(attrs.get("href", "")):
             tag["href"] = attrs["href"]
             tag["rel"] = "noopener noreferrer"
+        elif tag.name == "a" and strategy_components is not None and attrs.get("href", "").startswith("#"):
+            href = attrs["href"]
+            if STRATEGY_ANCHOR.fullmatch(href[1:]):
+                tag["href"] = href
         elif tag.name == "ol":
             start = attrs.get("start", "")
             if start.isascii() and start.isdecimal() and len(start) <= 7 and 1 <= int(start) <= 1000000:

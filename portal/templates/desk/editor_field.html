@@ -1,7 +1,7 @@
-    <div class="field"{% if field.name == 'body' or rich %} data-rich-field="{% if kind == 'strategies' %}no-assets{% else %}assets{% endif %}"{% endif %}>
+    <div class="field"{% if field.name == 'body' %} data-rich-field="{% if kind == 'strategies' %}no-assets{% else %}assets{% endif %}"{% endif %}>
       <label for="{{ field.id_for_label }}" id="{{ field.id_for_label }}-label">{{ field.label }}{% if field.field.required %}<span class="required" aria-hidden="true"> *</span>{% endif %}</label>
       {{ field }}
-      {% if field.name == 'body' or rich %}<div class="rich-ui" hidden>
+      {% if field.name == 'body' %}<div class="rich-ui" hidden>
         <div class="rich-edit-pane" data-rich-edit>
           <div class="rich-toolbar" role="group" aria-label="正文格式">
             <select data-block-format aria-label="段落格式">
@@ -23,10 +23,21 @@
               <button type="button" data-command="undo" title="Ctrl / ⌘ + Z">撤销</button>
               <button type="button" data-command="redo" title="Ctrl / ⌘ + Shift + Z">重做</button>
             </div>
+            {% if writing_template %}<button type="button" data-load-writing-template title="正文已有内容时，模板会添加到文末">加载{% if writing_template == 'strategies' %}策略{% else %}文章{% endif %}模板</button>{% endif %}
           </div>
+          {% if writing_template %}<template data-writing-template>{% include "desk/writing_template.html" %}</template>{% endif %}
           <div data-rich-mount></div>
           <div class="rich-edit-extras">
             <div class="rich-footer"><span id="{{ field.id_for_label }}-feedback" data-rich-feedback role="status"></span><small data-rich-count></small></div>
+            {% if strategy_components %}
+            {{ strategy_components|json_script:"strategy-component-labels" }}
+            <div class="asset-insert">
+              <label>图表与资料组件
+                <select data-strategy-component-select><option value="">选择组件</option>{% for key, label in strategy_components.items %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select>
+              </label>
+              <button type="button" data-insert-strategy-component>插入正文</button>
+            </div>
+            {% endif %}
             {% if asset_choices or kind == 'recipes' %}<div class="asset-insert">
               {% if kind == 'recipes' %}<div class="recipe-inline-field"><label for="recipe-inline-asset">插入文件</label>
               {% else %}<label>插入文件{% endif %}

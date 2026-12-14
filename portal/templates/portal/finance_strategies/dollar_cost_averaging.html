@@ -6,15 +6,16 @@
 <link rel="stylesheet" href="{% static 'portal/strategy-article.css' %}">
 <script defer src="{% static 'portal/strategy-article.js' %}"></script>
 <link rel="stylesheet" href="{% static 'portal/strategy-dca.css' %}">
+{% if strategy_document_html %}<link rel="stylesheet" href="{% static 'portal/strategy-document.css' %}">{% endif %}
 <script defer src="{% static 'vendor/lightweight-charts/lightweight-charts.standalone.production.js' %}"></script>
 <script defer src="{% static 'portal/strategy-dca.js' %}"></script>
 {% endblock %}
 {% block finance_strategy %}
-<article class="strategy-article dca-article" id="dca" aria-labelledby="dca-title">
+<article class="strategy-article dca-article" id="dca" aria-labelledby="dca-title" data-dca-source="{% static 'portal/strategy-dca-data.json' %}">
   <header class="strategy-hero">
     <div>
       <h2 id="dca-title">{{ strategy_entry.title }}</h2>
-      <p>{{ strategy_entry.intro|linebreaksbr }}</p>
+      {% if strategy_entry.intro %}<p>{{ strategy_entry.intro|linebreaksbr }}</p>{% endif %}
       {% if strategy_edit_url %}<a class="button" href="{{ strategy_edit_url }}">编辑投资策略</a>{% endif %}
       <p class="dca-source">行情截至 2026 年 11 月 13 日</p>
     </div>
@@ -26,6 +27,7 @@
   </header>
 
   <div class="strategy-layout">
+    {% if strategy_document_html %}{% include "portal/finance_strategies/document_toc.html" %}{% else %}
     <nav class="strategy-toc" aria-label="文章目录">
       <strong>{% icon "library-big" %}文章目录</strong>
       <ul>
@@ -39,197 +41,13 @@
         <li><a href="#dca-sources">参考资料</a></li>
       </ul>
     </nav>
+    {% endif %}
     <div class="strategy-body">
-      <section id="dca-start" class="strategy-section" aria-labelledby="dca-start-title">
-        <h3 id="dca-start-title">定投是什么</h3>
-        {{ strategy_blocks.dca_start_1|safe }}
-        <dl class="dca-glossary">
-          <div><dt>份额、本金和市值</dt><dd>份额是手里一共有多少份基金，本金是这些份额一共花了多少钱，市值是这些份额按今天的价格一共值多少钱。</dd></div>
-          <div><dt>指数和指数基金</dt><dd>指数的点数反映一篮子股票的表现。实际能买的是跟踪它的基金。回测可以约定 1,000 点对应模拟价格 10 元，那么涨到 1,100 点就对应 11 元，涨幅同样是 10%。</dd></div>
-          <div><dt>牛市、熊市和山顶</dt><dd>这里用牛市和熊市分别描述一段较广泛的上涨和下跌。历史山顶是事后选出的高位，用它来检验坏起点，交易当时很难知道是不是顶。</dd></div>
-          <div><dt>回本</dt><dd>账户市值回到至今累计投进去的钱。账户回本和指数涨回你第一次买入的位置，是两件可以相隔很久的事。</dd></div>
-        </dl>
-      </section>
-
-      <section id="dca-cost" class="strategy-section" aria-labelledby="dca-cost-title">
-        <h3 id="dca-cost-title">六笔定投的成本怎么算</h3>
-        {{ strategy_blocks.dca_cost_1|safe }}
-        <figure class="strategy-panel dca-figure" data-dca-cost>
-          <figcaption>创业板指六个月定投账本</figcaption>
-          <p class="strategy-note">每笔都投入 1,000 元。切换买入日期，查看当月买到多少份、累计成本和账面盈亏。</p>
-          <div class="dca-controls" data-cost-controls hidden>
-            <label class="dca-range"><span class="dca-range-label"><span>买入日期</span><output data-cost-date></output></span><input data-cost-month type="range" min="0" max="5" step="1" value="5"></label>
-          </div>
-          <div class="dca-key" data-cost-key></div>
-          <div class="dca-plot dca-plot-short" data-cost-plot role="img" aria-label="创业板指六笔定投的模拟价格和平均成本曲线" hidden></div>
-          <p class="dca-readout" data-cost-readout aria-live="polite">11 月 13 日买到约 41.22 份，累计约 196.56 份。平均成本 30.53 元，累计投入 6,000 元，市值约 4,769 元，账面收益 −20.5%。</p>
-          <details class="strategy-details" open>
-            <summary>查看六笔买入明细</summary>
-            <table class="strategy-table">
-              <caption>2026 年创业板指模拟定投。价格和成本单位为元/份，计算使用四舍五入前的数值。</caption>
-              <thead><tr><th scope="col">买入日期</th><th scope="col">模拟价格</th><th scope="col">买到份额</th><th scope="col">平均成本</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">06-30</th><td>43.4271</td><td>23.03</td><td>43.43</td></tr>
-                <tr><th scope="row">07-31</th><td>33.4396</td><td>29.90</td><td>37.78</td></tr>
-                <tr><th scope="row">08-31</th><td>34.3868</td><td>29.08</td><td>36.58</td></tr>
-                <tr><th scope="row">09-30</th><td>31.3528</td><td>31.90</td><td>35.12</td></tr>
-                <tr><th scope="row">10-30</th><td>24.1363</td><td>41.43</td><td>32.19</td></tr>
-                <tr><th scope="row">11-13</th><td>24.2608</td><td>41.22</td><td>30.53</td></tr>
-              </tbody>
-            </table>
-          </details>
-        </figure>
-        {{ strategy_blocks.dca_cost_2|safe }}
-      </section>
-
-      <section id="dca-peaks" class="strategy-section" aria-labelledby="dca-peaks-title">
-        <h3 id="dca-peaks-title">买在高点要等多久回本</h3>
-        {{ strategy_blocks.dca_peaks_1|safe }}
-        <div class="dca-cases">
-          <div>
-            <h4>沪深300｜大跌后指数仍低，账户已经盈利</h4>
-            {{ strategy_blocks.dca_peaks_2|safe }}
-          </div>
-          <div>
-            <h4>日经225｜回本过一次，后来仍能亏一半</h4>
-            {{ strategy_blocks.dca_peaks_3|safe }}
-          </div>
-          <div>
-            <h4>纳斯达克100｜同样遭遇深跌，后面的市场不同</h4>
-            {{ strategy_blocks.dca_peaks_4|safe }}
-          </div>
-        </div>
-        <figure class="strategy-panel dca-figure" data-dca-history data-source="{% static 'portal/strategy-dca-data.json' %}">
-          <figcaption>历史路径回放</figcaption>
-          <p class="strategy-note">先选「沪深300高位」和「2009 年反弹」，再把图表切到「指数与成本」。实线是指数，虚线是平均成本，两线相等就回本。「账面收益」用百分比比较定投和第一天买入后一直持有。「已投与市值」用金额比较投入了多少钱、手里的份额现在值多少钱。图下的「亏损月份」从开始累计到你选的月份，例如 18/21 表示其中 18 个月的市值低于当时的本金。</p>
-          <div class="dca-controls" data-history-controls hidden>
-            <div class="dca-actions" role="group" aria-label="历史案例">
-              <button type="button" class="button" data-peak="csi,2007-10" aria-pressed="true">沪深300高位</button>
-              <button type="button" class="button" data-peak="nikkei,1989-12" aria-pressed="false">日经225高位</button>
-              <button type="button" class="button" data-peak="ndx,2000-03" aria-pressed="false">纳指100高位</button>
-              <button type="button" class="button" data-peak="chinext,2026-06" aria-pressed="false">创业板指下跌</button>
-              <button type="button" class="button" data-peak="csi,2005-01" aria-pressed="false">沪深300自 2005 年起投</button>
-            </div>
-            <div class="dca-actions dca-history-milestones" data-history-milestones role="group" aria-label="案例关键月份" hidden></div>
-            <div class="dca-inputs">
-              <label>指数 <span class="finance-select"><select data-history-index></select>{% icon "chevron-down" %}</span></label>
-              <label>起始月份 <span class="finance-select"><select data-history-start></select>{% icon "chevron-down" %}</span></label>
-              <label>图表 <span class="finance-select"><select data-history-view><option value="return">账面收益</option><option value="cost">指数与成本</option><option value="value">已投与市值</option></select>{% icon "chevron-down" %}</span></label>
-            </div>
-            <label class="dca-range"><span class="dca-range-label"><span>回放时点</span><output data-history-date></output></span><input data-history-time type="range" min="0" value="0" step="1"></label>
-          </div>
-          <div class="dca-key" data-history-key></div>
-          <div class="dca-plot" data-history-plot role="img" aria-label="所选指数和起点的历史定投路径" hidden></div>
-          <dl class="dca-numbers" data-history-metrics hidden>
-            <div><dt>累计投入</dt><dd data-history-principal></dd></div><div><dt>账户市值</dt><dd data-history-value></dd></div>
-            <div><dt>定投累计收益</dt><dd data-history-dca></dd></div><div><dt>一次性买入收益</dt><dd data-history-lump></dd></div>
-            <div><dt>指数收盘点位</dt><dd data-history-close></dd></div><div><dt>定投平均成本</dt><dd data-history-cost></dd></div>
-            <div><dt>亏损月份</dt><dd data-history-loss></dd></div><div><dt>最低账面收益</dt><dd data-history-worst></dd></div>
-          </dl>
-          <p class="dca-readout" data-history-status role="status">每月投入 1,000 元。互动图表启用后，可跳到关键月份，也可拖动时间滑块或指向曲线查看历史点位。</p>
-        </figure>
-        {{ strategy_blocks.dca_peaks_5|safe }}
-      </section>
-
-      <section id="dca-rolling" class="strategy-section" aria-labelledby="dca-rolling-title">
-        <h3 id="dca-rolling-title">定投和一次性买入的胜率</h3>
-        {{ strategy_blocks.dca_rolling_1|safe }}
-        <dl class="dca-glossary">
-          <div><dt>定投跑赢一次性买入</dt><dd>比的是两人的期末收益。定投亏 10%、一次买入亏 20%，定投领先 10 个百分点，但两人都赔了钱。</dd></div>
-          <div><dt>定投期末亏损</dt><dd>看定投自己的期末市值是否低于投入。这个指标回答的是该时间段有没有回本，不随另一个人的结果改变。</dd></div>
-        </dl>
-        <figure class="strategy-panel dca-figure" data-dca-rolling>
-          <figcaption>七个指数的滚动结果</figcaption>
-          <p class="strategy-note">上方表格列出定投胜出、一次性买入胜出和持平。切换到亏损占比可单看定投亏损比例。选一个指数，再用「查看起点」逐月看结果。选择「定投期末亏损占比」时，下图的零线分隔盈利和亏损。选择「两种买法的胜负比例」时，零线分隔谁的收益更高。</p>
-          <div class="dca-inputs" data-rolling-controls hidden>
-            <label>持有年数 <span class="finance-select"><select data-rolling-years><option value="5">5 年</option><option value="10">10 年</option><option value="15">15 年</option></select>{% icon "chevron-down" %}</span></label>
-            <label>比较指标 <span class="finance-select"><select data-rolling-metric><option value="wins">两种买法的胜负比例</option><option value="loss">定投期末亏损占比</option></select>{% icon "chevron-down" %}</span></label>
-          </div>
-          <div class="dca-bars" data-rolling-bars></div>
-          <div class="dca-inputs" data-rolling-window hidden>
-            <label>查看起点 <span class="finance-select"><select data-rolling-start></select>{% icon "chevron-down" %}</span></label>
-          </div>
-          <div class="dca-key" data-rolling-key></div>
-          <div class="dca-plot" data-rolling-plot role="img" aria-label="逐个起点的定投回测结果" hidden></div>
-          <p class="dca-readout" data-rolling-readout aria-live="polite">选五年、十年或十五年，再点选一个指数查看逐起点的收益差。</p>
-        </figure>
-        {{ strategy_blocks.dca_rolling_2|safe }}
-      </section>
-
-      <section id="dca-dilution" class="strategy-section" aria-labelledby="dca-dilution-title">
-        <h3 id="dca-dilution-title">为什么越投越难摊低成本</h3>
-        {{ strategy_blocks.dca_dilution_1|safe }}
-        <figure class="strategy-panel dca-figure" data-dca-dilution>
-          <figcaption>单笔新增投入占累计本金的比例</figcaption>
-          <p class="strategy-note">依次点「1 年」「10 年」「20 年」，观察同样一笔 1,000 元在全部本金中的分量。</p>
-          <div class="dca-controls" data-dilution-controls hidden>
-            <label class="dca-range"><span class="dca-range-label"><span>第几次投入</span><output data-dilution-month></output></span><input type="range" min="1" max="240" value="120" step="1" data-dilution-time></label>
-            <div class="dca-actions" role="group" aria-label="投入年数预设"><button class="button" type="button" data-dilution-preset="12" aria-pressed="false">1 年</button><button class="button" type="button" data-dilution-preset="120" aria-pressed="true">10 年</button><button class="button" type="button" data-dilution-preset="240" aria-pressed="false">20 年</button></div>
-          </div>
-          <div class="dca-plot dca-plot-short" data-dilution-plot role="img" aria-label="1 至 240 次投入时最新一笔占累计本金的比例" hidden></div>
-          <p class="dca-readout" data-dilution-readout aria-live="polite">第 120 次定投，最新一笔占累计本金的 0.83%。</p>
-        </figure>
-        {{ strategy_blocks.dca_dilution_2|safe }}
-        <p>在<a href="#dca-peaks">历史路径回放</a>里选「沪深300自 2005 年起投」，把图表切到「已投与市值」，再比较「2007 年牛市」与样本截止。随着本金积累，账户也需要决定何时使用这笔钱，以及多大的下跌会影响这个目标。</p>
-      </section>
-
-      <section id="dca-exits" class="strategy-section" aria-labelledby="dca-exits-title">
-        <h3 id="dca-exits-title">持有、止盈和止损的结果</h3>
-        {{ strategy_blocks.dca_exits_1|safe }}
-        <ul class="dca-rules">
-          <li><strong>老张一直投。</strong> 不因账面亏损或盈利清仓，账户累积起来的仓位一直留在市场里。</li>
-          <li><strong>老李亏到 30% 清仓。</strong> 卖出后持有现金，等指数从卖出时的点位上涨 60% 再入场。假如离场时指数是 1,000 点，按规则要到 1,600 点才回来。这段回升期间他没有仓位参与。</li>
-          <li><strong>老王赚到 30% 清仓。</strong> 达到目标就把本轮持仓换成现金，之后从零开始新一轮定投。这样可以保住一轮已经拿到的收益，也减少了后续留在市场中参与上涨的钱。</li>
-        </ul>
-        <figure class="strategy-panel dca-figure" data-dca-exits>
-          <figcaption>三种退出规则的回测结果</figcaption>
-          <p class="strategy-note">先看沪深300，再切换到标普500。图表刻度随所选案例和收益口径变化，跨案例比较请读条形末端的数值，或展开完整结果。</p>
-          <div class="dca-inputs" data-exit-controls hidden>
-            <label>起点 <span class="finance-select"><select data-exit-index><option value="csi">沪深300 · 2007-10</option><option value="chinext">创业板指 · 2015-06</option><option value="sp">标普500 · 2000-08</option></select>{% icon "chevron-down" %}</span></label>
-            <label>收益口径 <span class="finance-select"><select data-exit-metric><option value="0">累计收益</option><option value="1">资金加权年化</option></select>{% icon "chevron-down" %}</span></label>
-          </div>
-          <div class="dca-bars" data-exit-bars></div>
-          <details class="strategy-details"><summary>查看完整结果</summary>
-            <table class="strategy-table">
-              <caption>累计收益 / 资金加权年化</caption>
-              <thead><tr><th scope="col">指数</th><th scope="col">一直投</th><th scope="col">割肉后回来</th><th scope="col">到目标止盈</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">沪深300</th><td>+21% / +1.9%</td><td>−25% / −3.1%</td><td>+41% / +3.4%</td></tr>
-                <tr><th scope="row">创业板指</th><td>+13% / +2.2%</td><td>−40% / −9.6%</td><td>+43% / +6.1%</td></tr>
-                <tr><th scope="row">标普500</th><td>+340% / +9.9%</td><td>+258% / +8.6%</td><td>+62% / +3.5%</td></tr>
-              </tbody>
-            </table>
-          </details>
-        </figure>
-        {{ strategy_blocks.dca_exits_2|safe }}
-      </section>
-
-      <section id="dca-method" class="strategy-section" aria-labelledby="dca-method-title">
-        <h3 id="dca-method-title">结论与数据来源</h3>
-        {{ strategy_blocks.dca_method_1|safe }}
-        <dl class="dca-glossary">
-          <div><dt>买的是什么</dt><dd>指数里有哪些公司，是否足够分散，长期回报依赖什么。买入方式相同，买到的资产不同，结局仍可能差很多。</dd></div>
-          <div><dt>钱能等多久</dt><dd>下个月房租和很多年之后才用到的钱，能承受的等待不同。日经的样本也说明十年后仍可能亏损。</dd></div>
-          <div><dt>下跌时能否执行</dt><dd>账户亏损时是否还能承担继续投入，以及计划有没有为长期看不到起色留出余地。日经225过半观测月在亏损，这种经历比最终收益表更难熬。</dd></div>
-          <div><dt>什么时候用钱或退出</dt><dd>到时间、到目标金额，还是按已有持仓规则处理。提前定义怎样退出，比在情绪最强的时候临时决定更容易执行。</dd></div>
-        </dl>
-        <p class="dca-conclusion"><strong>定投能帮账户在一次下跌后更早回本，前提是价格后来涨到了你的平均买入成本。</strong> 回本后也可能再次跌回亏损。要是价格长期低于持仓成本，继续定投只会让买入次数增加，账户仍有可能亏钱。</p>
-        <details class="strategy-details" open><summary>回测数据与公式</summary>
-          {{ strategy_blocks.dca_method_2|safe }}
-        </details>
-      </section>
-
-      <section id="dca-sources" class="strategy-section" aria-labelledby="dca-sources-title">
-        <h3 id="dca-sources-title">参考资料</h3>
-        <ul class="strategy-sources">
-          <li><a href="https://www.bilibili.com/video/BV1ocsG64EdC/" target="_blank" rel="noopener noreferrer">参考视频（Ocean-8848）{% icon "external-link" %}</a><span>定投案例的原始讲解，以及三种退出规则的回测结果。</span></li>
-          <li><a href="https://quote.eastmoney.com/center/" target="_blank" rel="noopener noreferrer">东方财富行情{% icon "external-link" %}</a><span>本文七个指数的历史行情来源。</span></li>
-          <li><a href="https://www.sec.gov/Archives/edgar/data/1114446/000095012304002304/y94555bxe424b2.txt" target="_blank" rel="noopener noreferrer">SEC 存档中的标普500历史月末收盘点位{% icon "external-link" %}</a><span>用于补齐并核对早期标普500月末收盘数据。</span></li>
-          <li><a href="{% static 'portal/strategy-dca-data.json' %}" download>下载本文月度数据{% icon "download" %}</a><span>文章图表和滚动回测使用的七指数数据。</span></li>
-          <li><a href="https://syndication.finra.org/content/benefits-and-limitations-dollar-cost-averaging" target="_blank" rel="noopener noreferrer">FINRA 的定投说明{% icon "external-link" %}</a><span>定期等额买入的原理、优点与局限。</span></li>
-          <li><a href="https://www.spglobal.com/spdji/en/research-insights/index-literacy/methodology-matters/" target="_blank" rel="noopener noreferrer">标普道琼斯的指数口径说明{% icon "external-link" %}</a><span>价格指数和含分红再投资的总回报指数如何区分。</span></li>
-        </ul>
-      </section>
+{% if strategy_document_html %}
+      {{ strategy_document_html|safe }}
+    {% else %}
+      {% include "portal/finance_strategies/dollar_cost_averaging_body.html" %}
+    {% endif %}
     </div>
   </div>
 </article>

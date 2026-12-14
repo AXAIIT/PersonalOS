@@ -1,0 +1,9 @@
+{% load ui_icons %}
+{% if strategy_headings %}
+<nav class="strategy-toc" aria-label="文章目录">
+  <strong>{% icon "library-big" %}文章目录</strong>
+  <ul>
+    {% for anchor, title in strategy_headings %}<li><a href="#{{ anchor }}">{{ title }}</a></li>{% endfor %}
+  </ul>
+</nav>
+{% endif %}

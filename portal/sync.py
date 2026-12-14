@@ -81,6 +81,7 @@ def info(request):
                          "private_recipe_kinds": sorted(PRIVATE_KINDS) if settings.RECIPE_SYNC_WRITES else [],
                          "manual_recipe_lists": settings.RECIPE_SYNC_WRITES,
                          "strategy_deletions": True,
+                         "strategy_optional_metadata": True,
                          "recipe_meal_archives": settings.RECIPE_SYNC_WRITES})
 
 
@@ -287,6 +288,11 @@ def transfer_out(peer, caps):
                     op.action == "publish" and caps["release"] != settings.RELEASE)
             if op.record.kind == "strategies" and op.data["deleted"] and not caps.get("strategy_deletions"):
                 incompatible = True
+            if op.record.kind == "strategies" and not caps.get("strategy_optional_metadata"):
+                incompatible = incompatible or any(
+                    item and (not item.get("summary") or not item.get("intro"))
+                    for item in (op.data["draft"], op.data["live"])
+                )
             if incompatible:
                 op.state, op.message = "waiting", "等待目标站升级或启用对应功能"
                 op.save(update_fields=["state", "message"])

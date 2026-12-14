@@ -50,10 +50,13 @@ export function setupLink(dialog, getView) {
   }
 
   function apply() {
-    const href = safeLink(url.value.trim());
+    const allowStrategyAnchor = Boolean(getView().state.schema.nodes.strategy_component);
+    const href = safeLink(url.value.trim(), allowStrategyAnchor);
     if (!href) {
       url.setAttribute("aria-invalid", "true");
-      error.textContent = "请输入以 https:// 或 http:// 开头的完整网址。";
+      error.textContent = allowStrategyAnchor
+        ? "请输入 HTTP/HTTPS 网址或有效的文章章节锚点。"
+        : "请输入以 https:// 或 http:// 开头的完整网址。";
       url.focus();
       return;
     }

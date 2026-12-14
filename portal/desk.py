@@ -19,9 +19,9 @@ from .access import owner_required as admin
 from .catalog import CONTENT, DEFAULTS, module_id, modules
 from .content import Conflict, ensure_files, references, register_asset, safe_url, store_blob, write
 from .feeds import collection_batch
-from .finance_strategies import (STRATEGY_KEYS, STRATEGY_SLUGS, builtin_strategy_draft, builtin_strategy_records,
+from .finance_strategies import (COMPONENTS, STRATEGY_KEYS, STRATEGY_SLUGS, builtin_strategy_draft, builtin_strategy_records,
                                  strategy_articles, strategy_page, validate_strategy)
-from .forms import AssetForm, EditorForm, StrategyArticleForm, StrategyForm
+from .forms import AssetForm, EditorForm, StrategyArticleForm
 from .models import Asset, Record, Revision
 from .paper_data import folded, matching_papers, validate_paper
 from .paper_metadata import MetadataError, lookup
@@ -125,12 +125,8 @@ def edit(request, key=None, kind=None):
     elif kind == "recipes":
         form, ingredients, steps = recipe_forms.editor(request, initial)
         row_sets = (ingredients, steps)
-    elif slug:
-        form = StrategyForm(slug, rec.draft if rec else None, request.POST if request.method == "POST" else None,
-                            initial=initial)
     elif kind == "strategies":
-        initial["body"] = initial.get("strategy_body", "")
-        form = StrategyArticleForm(request.POST if request.method == "POST" else None, initial=initial)
+        form = StrategyArticleForm(request.POST if request.method == "POST" else None, initial=initial, slug=slug)
     else:
         form = EditorForm(kind, request.POST if request.method == "POST" else None, initial=initial)
     if request.method == "POST" and all([form.is_valid(), *(rows.is_valid() for rows in row_sets)]):
@@ -178,6 +174,8 @@ def edit(request, key=None, kind=None):
                   "editor_title": content_label("编辑" if rec or slug else "新建", kind),
                   "preview_url": reverse("desk-preview", args=[key]) if rec else None,
                   "builtin_strategy": bool(slug),
+                  "strategy_components": {key: label for key, (label, _) in COMPONENTS.get(slug, {}).items()},
+                  "writing_template": kind if not rec and not slug and kind in {"documents", "strategies"} else "",
                   "asset_choices": () if kind == "strategies" else Asset.objects.filter(archived=False).order_by("name"),
                   **extra})
 

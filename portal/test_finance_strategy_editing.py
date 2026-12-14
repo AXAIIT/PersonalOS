@@ -7,7 +7,8 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.test import Client, TestCase, override_settings
 
-from .finance_strategies import COPY_DEFAULTS, STRATEGIES, STRATEGY_KEYS
+from .content import write
+from .finance_strategies import COMPONENTS, STRATEGIES, STRATEGY_KEYS, builtin_strategy_draft, clean_strategy_article
 from .models import Operation, Record
 from .sync import transfer_out, verify_snapshot
 
@@ -29,8 +30,6 @@ class StrategyEditingTest(TestCase):
         for slug, entry in STRATEGIES.items():
             with self.subTest(slug=slug):
                 key = STRATEGY_KEYS[slug]
-                block = next(iter(COPY_DEFAULTS[slug]["blocks"]))
-                field = "copy_" + block
                 article = f"/finance/strategy/{slug}/"
                 editor = f"/admin/edit/{key}/"
                 preview = f"/admin/preview/{key}/"
@@ -45,17 +44,21 @@ class StrategyEditingTest(TestCase):
                 self.assertFalse(Record.objects.filter(pk=key).exists())
                 form = self.client.get(editor).context["form"]
                 self.assertEqual(form["title"].value(), entry["title"])
-                self.assertEqual(form[field].value(), COPY_DEFAULTS[slug]["blocks"][block]["html"])
+                body = form["body"].value()
+                self.assertIn("<h2 data-strategy-anchor=", body)
+                self.assertEqual(body.count("data-strategy-component="), len(COMPONENTS[slug]))
+                self.assertFalse(any(name.startswith("copy_") for name in form.fields))
 
                 title = "策略修订验收 " + slug
                 values = {"base_version": 0, "title": title, "summary": "新的目录摘要", "intro": "新的导语",
-                          field: "<p>修订正文 <strong>保留格式</strong></p><script>unsafe()</script>"}
+                          "body": "<h2>自由新增标题</h2><p>修订正文 <strong>保留格式</strong></p>"
+                                  "<script>unsafe()</script>" + body}
                 self.assertRedirects(self.client.post(editor, values), editor)
                 record = Record.objects.get(pk=key)
-                self.assertEqual(set(record.draft["strategy_blocks"]), {block})
+                self.assertIn("<h2>自由新增标题</h2>", record.draft["strategy_document"])
                 self.assertNotContains(visitor.get(article), title)
                 page = self.client.get(preview + "?page=1")
-                for expected in (title, "新的导语", "保留格式", tools[slug]):
+                for expected in (title, "新的导语", "保留格式", tools[slug], 'href="#article-section-1"'):
                     self.assertContains(page, expected)
                 self.assertNotContains(page, "unsafe()")
                 ticket = self.client.get(preview).context["ticket"]
@@ -75,7 +78,42 @@ class StrategyEditingTest(TestCase):
                 self.assertContains(visitor.get(article), entry["title"])
                 self.assertNotContains(visitor.get(article), title)
 
+    def test_legacy_body_opens_as_one_document_and_can_be_restored(self):
+        owner = get_user_model().objects.create_superuser("legacy-strategy-owner")
+        self.client.force_login(owner)
+        slug = "dollar-cost-averaging"
+        key = STRATEGY_KEYS[slug]
+        editor = f"/admin/edit/{key}/"
+        record = write(key, "strategies", {**builtin_strategy_draft(slug),
+                       "strategy_blocks": {"dca_start_1": "旧的纯文本正文", "dca_peaks_3": "<p>以前修订的段落</p>"}},
+                       None, False, 0, "draft")
+        body = self.client.get(editor).context["form"]["body"].value()
+        self.assertIn("以前修订的段落", body)
+        self.assertIn("<p>旧的纯文本正文</p>", body)
+        self.assertRedirects(self.client.post(editor, {"title": record.title, "body": body, "base_version": 1,
+                                                        "summary": "", "intro": ""}), editor)
+        record.refresh_from_db()
+        self.assertIn("strategy_blocks", record.draft)
+        self.assertEqual(record.draft["summary"], "")
+        self.assertRedirects(self.client.post(editor, {"title": record.title, "body": "<p>整篇重写</p>",
+                                                        "base_version": 2}), editor)
+        record.refresh_from_db()
+        self.assertIn("strategy_document", record.draft)
+        verify_snapshot(record.snapshot())
+        self.assertNotContains(self.client.get(f"/admin/preview/{key}/?page=1"), "data-dca-cost")
+        revision_id = record.revision_set.get(number=1).pk
+        self.assertRedirects(self.client.post(f"/admin/action/{key}/restore/", {"base_version": 3,
+                                                                              "revision": revision_id}), editor)
+        self.assertIn("以前修订的段落", self.client.get(editor).context["form"]["body"].value())
 
+    def test_component_markers_are_restricted_to_the_builtin_article(self):
+        slug = "financial-independence"
+        text = "<p>正文</p>"
+        card = '<div data-strategy-component="fi-calculator"></div>'
+        self.assertEqual(clean_strategy_article(text + card, slug), text + card)
+        for invalid in (card * 2, card.replace("fi-calculator", "dca-cost"), f"<blockquote>{card}</blockquote>"):
+            with self.assertRaises(ValidationError):
+                clean_strategy_article(text + invalid, slug)
     def test_new_strategy_has_stable_public_url_and_can_be_removed(self):
         owner = get_user_model().objects.create_superuser("strategy-author")
         self.client.force_login(owner)
