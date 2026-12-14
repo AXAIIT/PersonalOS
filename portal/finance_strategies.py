@@ -13,5 +13,15 @@ STRATEGIES = {
         "summary": "填入每月开支和固定收入，算算要攒多少钱，才能不靠工资过日子。",
         "template": "portal/finance_strategies/financial_independence.html",
         "cover": "portal/strategy-covers/financial-independence.webp",
+        "worked_examples": (
+            {"spending": 7000, "child_cost": 300, "children": 0, "health": 32, "major": 130, "total": 498},
+            {"spending": 80000, "child_cost": 350, "children": 4, "health": 320, "major": 2500, "total": 8060},
+            {"spending": 3000, "child_cost": 0, "children": 0, "health": 20, "major": 0, "total": 164},
+            {"spending": 35000, "child_cost": 80, "children": 1, "health": 55, "major": 450, "total": 2265},
+            {"spending": 5000, "child_cost": 30, "children": 2, "health": 15, "major": 10, "total": 325},
+            {"spending": 7000, "child_cost": 40, "children": 3, "health": 25, "major": 80, "total": 561},
+            {"spending": 15000, "child_cost": 80, "children": 2, "health": 35, "major": 0, "total": 915},
+            {"spending": 10000, "child_cost": 50, "children": 1, "health": 40, "major": 300, "total": 870},
+        ),
     },
 }

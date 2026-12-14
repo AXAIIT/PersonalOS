@@ -6,12 +6,17 @@
   const presets = {
     basic: { spending: 10000, income: 0, children: 0, childCost: 0, health: 0, major: 0, realRate: 2.5 },
     average: { spending: 2990, income: 0, children: 0, childCost: 0, health: 0, major: 0, realRate: 2.5 },
+    childcare: { spending: 10000, income: 0, children: 2, childCost: 80, health: 0, major: 0, realRate: 2.5 },
     family: { spending: 15000, income: 0, children: 2, childCost: 150, health: 150, major: 700, realRate: 2.5 },
   };
 
   function money(yuan) {
     if (yuan >= yuanPerWan) return `${number.format(yuan / yuanPerWan)} 万元`;
     return `${number.format(yuan)} 元`;
+  }
+
+  function capitalFor(monthlyGap, rate) {
+    return monthlyGap * 1200 / rate;
   }
 
   function bar(className = '') {
@@ -31,53 +36,12 @@
     const form = part('form');
     const fields = form.elements;
     const inputs = Object.keys(presets.basic).map((name) => fields[name]);
-    const reverseInputs = inputs.filter((input) => input !== fields.spending && input !== fields.realRate);
-    const assetInput = part('assets');
+    const budgetInputs = inputs.filter((input) => input !== fields.realRate);
     const presetButtons = [...form.querySelectorAll('[data-fi-preset]')];
-    const applyRate = part('use-rate');
-    const sensitivity = part('sensitivity');
-    sensitivity.classList.add('fi-rate-options');
-    sensitivity.setAttribute('role', 'group');
-    sensitivity.setAttribute('aria-label', '按年实际回报率试算');
-
-    const scenarios = [1, 2, 2.5, 3, 4].map((rate) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'fi-rate-row';
-      const label = document.createElement('span');
-      label.textContent = `${rate}%`;
-      const track = bar();
-      const amount = document.createElement('span');
-      amount.className = 'fi-rate-value';
-      button.append(label, track, amount);
-      sensitivity.append(button);
-      button.addEventListener('click', () => {
-        fields.realRate.value = rate;
-        update();
-      });
-      return { rate, track, amount, button };
-    });
-
-    function showReverse(valid, rate, reserve, income) {
-      const output = part('monthly');
-      if (!valid || !assetInput.validity.valid) {
-        output.textContent = '请填写有效的收入、专项预算、回报率和可用资产。';
-        return;
-      }
-      const remaining = Math.round(assetInput.valueAsNumber * yuanPerWan) - reserve;
-      if (remaining < 0) {
-        output.textContent = `专项预算还差 ${money(-remaining)}。留足专款后才能反推月预算。`;
-        return;
-      }
-      const monthly = remaining * Math.max(0, rate) / 1200 + income;
-      output.textContent = rate > 0 || remaining === 0
-        ? `预计每月可支出 ${number.format(monthly)} 元。`
-        : `按长期税后收入每月可支出 ${number.format(income)} 元。当前回报假设下，投资本金无法提供可提领的正实际收益。`;
-    }
+    const practiceButtons = [...panel.querySelectorAll('[data-fi-practice]')];
 
     function update() {
-      const validReverse = reverseInputs.every((input) => input.validity.valid);
-      const validBudget = validReverse && fields.spending.validity.valid;
+      const validBudget = budgetInputs.every((input) => input.validity.valid);
       const validRate = fields.realRate.validity.valid;
       const rate = Math.round(fields.realRate.valueAsNumber * 1000) / 1000;
       const income = fields.income.valueAsNumber;
@@ -104,7 +68,7 @@
           living = '—';
           note = `实际回报率为 ${rateNumber.format(rate)}%，购买力没有增加。要补上生活费的差额，就得动用本金或找其他收入。另需留 ${money(reserve)} 给大笔开支。`;
         } else {
-          const principal = gap === 0 ? 0 : gap * 1200 / rate;
+          const principal = gap === 0 ? 0 : capitalFor(gap, rate);
           total = money(principal + reserve);
           living = money(principal);
           note = gap === 0
@@ -118,62 +82,197 @@
       const status = validBudget && validRate && (gap === 0 || rate > 0) ? `预计要攒 ${total}。${note}` : note;
       if (part('announce').textContent !== status) part('announce').textContent = status;
 
-      const maximum = gap * 1200 / scenarios[0].rate + reserve;
-      for (const scenario of scenarios) {
-        const amount = validBudget ? gap * 1200 / scenario.rate + reserve : 0;
-        scenario.amount.textContent = validBudget ? money(amount) : '—';
-        scenario.button.disabled = !validBudget;
-        scenario.button.setAttribute('aria-pressed', String(validRate && rate === scenario.rate));
-        setBar(scenario.track, amount, validBudget ? maximum : 0);
-      }
       for (const button of presetButtons) {
         const values = presets[button.dataset.fiPreset];
         const matches = inputs.every((input) => input.validity.valid && input.valueAsNumber === values[input.name]);
         button.setAttribute('aria-pressed', String(matches));
       }
-      showReverse(validReverse && validRate, rate, reserve, income);
     }
 
-    function conversion() {
-      if (!fields.nominalRate.validity.valid || !fields.inflation.validity.valid) {
-        part('conversion').textContent = '请填写有效的名义回报率和通胀率。';
-        applyRate.disabled = true;
-        return null;
-      }
-      const nominal = fields.nominalRate.valueAsNumber;
-      const inflation = fields.inflation.valueAsNumber;
-      const real = (nominal - inflation) * 100 / (100 + inflation);
-      const rate = Number(real.toFixed(3));
-      const inRange = rate >= Number(fields.realRate.min) && rate <= Number(fields.realRate.max);
-      const suffix = inRange ? '。' : '，超出试算可输入的区间。';
-      part('conversion').textContent = `换算结果约为 ${rateNumber.format(rate)}%${suffix}`;
-      applyRate.disabled = !inRange;
-      return inRange ? rate : null;
+    function fillBudget(values) {
+      for (const input of inputs) input.value = values[input.name];
+      update();
     }
 
     for (const button of presetButtons) {
       button.addEventListener('click', () => {
-        const values = presets[button.dataset.fiPreset];
-        for (const input of inputs) input.value = values[input.name];
+        fillBudget(presets[button.dataset.fiPreset]);
+      });
+    }
+    for (const button of practiceButtons) {
+      button.hidden = false;
+      button.previousElementSibling.hidden = true;
+      button.addEventListener('click', () => {
+        const [spending, childCost, children, health, major] = button.dataset.fiPractice.split(',').map(Number);
+        fillBudget({ spending, income: 0, children, childCost, health, major, realRate: 2.5 });
+        panel.querySelector('[data-fi-family-result]').focus();
+      });
+    }
+    part('practice-guide').hidden = false;
+    for (const input of inputs) input.addEventListener('input', update);
+    form.addEventListener('submit', (event) => event.preventDefault());
+    form.hidden = false;
+    update();
+    return fields.realRate;
+  }
+
+  function bindConverter(panel, familyRate) {
+    const nominal = panel.querySelector('[data-fi-nominal]');
+    const inflation = panel.querySelector('[data-fi-inflation]');
+    const result = panel.querySelector('[data-fi-conversion]');
+    const note = panel.querySelector('[data-fi-conversion-note]');
+    const applied = panel.querySelector('[data-fi-rate-applied]');
+    const applyRate = panel.querySelector('[data-fi-use-rate]');
+    const options = [...panel.querySelectorAll('[data-fi-conversion-preset]')].map((button) => ({
+      button, values: button.dataset.fiConversionPreset.split(',').map(Number),
+    }));
+
+    function update() {
+      applied.textContent = '';
+      const valid = nominal.validity.valid && inflation.validity.valid;
+      const net = nominal.valueAsNumber;
+      const prices = inflation.valueAsNumber;
+      for (const { button, values } of options) {
+        button.setAttribute('aria-pressed', String(valid && net === values[0] && prices === values[1]));
+      }
+      if (!valid) {
+        result.textContent = '—';
+        note.textContent = '请填写有效的收益率和物价涨幅。';
+        applyRate.disabled = true;
+        return null;
+      }
+      const real = (net - prices) * 100 / (100 + prices);
+      const rate = Math.round(real * 1000) / 1000;
+      const inRange = rate >= Number(familyRate.min) && rate <= Number(familyRate.max);
+      const purchasingPower = 1000000 * (1 + real / 100);
+      result.textContent = `约 ${rateNumber.format(rate)}%`;
+      note.textContent = `扣除物价变化后，年末相当于今天的 ${money(purchasingPower)}。`;
+      applyRate.disabled = !inRange;
+      if (!inRange) applied.textContent = '该回报率超出家庭试算可输入的范围。';
+      return inRange ? rate : null;
+    }
+
+    for (const input of [nominal, inflation]) input.addEventListener('input', update);
+    for (const { button, values } of options) {
+      button.addEventListener('click', () => {
+        [nominal.value, inflation.value] = values;
+        update();
+      });
+    }
+    applyRate.addEventListener('click', () => {
+      const rate = update();
+      if (rate === null) return;
+      familyRate.value = rate;
+      familyRate.dispatchEvent(new Event('input'));
+      applied.textContent = '已带入家庭预算。';
+    });
+    panel.querySelector('[data-fi-conversion-controls]').hidden = false;
+    update();
+  }
+
+  function bindMultiplier(panel) {
+    const monthly = panel.querySelector('[data-fi-monthly-gap]');
+    const result = panel.querySelector('[data-fi-multiplier-total]');
+    const note = panel.querySelector('[data-fi-multiplier-note]');
+    const rates = panel.querySelector('[data-fi-sensitivity]');
+    const gapButtons = [...panel.querySelectorAll('[data-fi-gap-preset]')];
+    let selectedRate = 2.5;
+
+    const scenarios = [1, 2, 2.5, 3, 4].map((rate) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'fi-rate-row';
+      const label = document.createElement('span');
+      label.textContent = `${rate}%`;
+      const track = bar();
+      const amount = document.createElement('span');
+      amount.className = 'fi-rate-value';
+      button.append(label, track, amount);
+      rates.append(button);
+      button.addEventListener('click', () => {
+        selectedRate = rate;
+        update();
+      });
+      return { rate, track, amount, button };
+    });
+
+    function update() {
+      const valid = monthly.validity.valid;
+      const gap = valid ? monthly.valueAsNumber : 0;
+      const total = money(capitalFor(gap, selectedRate));
+      const max = capitalFor(gap, scenarios[0].rate);
+      for (const { rate, track, amount, button } of scenarios) {
+        const capital = capitalFor(gap, rate);
+        amount.textContent = valid ? money(capital) : '—';
+        button.disabled = !valid;
+        button.setAttribute('aria-pressed', String(rate === selectedRate));
+        setBar(track, capital, max);
+      }
+      for (const button of gapButtons) {
+        button.setAttribute('aria-pressed', String(valid && Number(button.dataset.fiGapPreset) === gap));
+      }
+      result.textContent = valid ? total : '—';
+      note.textContent = valid
+        ? `一年差 ${money(gap * 12)}，除以 ${selectedRate}%，相当于月差额的 ${number.format(1200 / selectedRate)} 倍。`
+        : '请填写有效的每月开支差额。';
+    }
+
+    for (const button of gapButtons) {
+      button.addEventListener('click', () => {
+        monthly.value = button.dataset.fiGapPreset;
+        update();
+      });
+    }
+    monthly.addEventListener('input', update);
+    panel.querySelector('[data-fi-multiplier-controls]').hidden = false;
+    rates.hidden = false;
+    update();
+  }
+
+  function bindReverse(panel) {
+    const part = (name) => panel.querySelector(`[data-fi-${name}]`);
+    const inputs = ['assets', 'reverse-rate', 'reverse-child', 'reverse-health', 'reverse-major', 'reverse-income'].map(part);
+    const result = part('monthly');
+    const note = part('reverse-note');
+    const examples = { child: [600, 2.5, 70, 50, 0, 0], home: [600, 2.5, 0, 50, 120, 0] };
+    const options = [...panel.querySelectorAll('[data-fi-reverse-preset]')];
+
+    function update() {
+      const valid = inputs.every((input) => input.validity.valid);
+      const values = inputs.map((input) => input.valueAsNumber);
+      for (const button of options) {
+        const example = examples[button.dataset.fiReversePreset];
+        button.setAttribute('aria-pressed', String(valid && example.every((value, index) => value === values[index])));
+      }
+      if (!valid) {
+        result.textContent = '—';
+        note.textContent = '请检查已有资产、回报率和预算金额。';
+        return;
+      }
+      const [assets, rate, child, health, major, income] = values;
+      const reserve = Math.round(child * yuanPerWan) + Math.round(health * yuanPerWan) + Math.round(major * yuanPerWan);
+      const remaining = Math.round(assets * yuanPerWan) - reserve;
+      if (remaining < 0) {
+        result.textContent = '—';
+        note.textContent = `大笔开支还差 ${money(-remaining)}。请先留足专款，再算每月可花的金额。`;
+        return;
+      }
+      const monthly = remaining * Math.max(0, rate) / 1200;
+      result.textContent = `${number.format(monthly + income)} 元`;
+      note.textContent = rate > 0
+        ? `先留 ${money(reserve)}，剩余 ${money(remaining)}。每月约可用 ${number.format(monthly)} 元收益，再加 ${number.format(income)} 元固定收入。`
+        : `按 ${rateNumber.format(rate)}% 的实际回报估算，生活费只按固定收入计算。`;
+    }
+
+    for (const button of options) {
+      button.addEventListener('click', () => {
+        const values = examples[button.dataset.fiReversePreset];
+        inputs.forEach((input, index) => { input.value = values[index]; });
         update();
       });
     }
     for (const input of inputs) input.addEventListener('input', update);
-    for (const input of [fields.nominalRate, fields.inflation]) input.addEventListener('input', conversion);
-    assetInput.addEventListener('input', update);
-    form.addEventListener('submit', (event) => event.preventDefault());
-    applyRate.addEventListener('click', () => {
-      const rate = conversion();
-      if (rate === null) return;
-      fields.realRate.value = rate;
-      update();
-    });
-    part('sensitivity-fallback').hidden = true;
-    part('sensitivity-guide').hidden = false;
-    part('reverse').hidden = false;
-    sensitivity.hidden = false;
-    form.hidden = false;
-    conversion();
+    part('reverse-controls').hidden = false;
     update();
   }
 
@@ -259,7 +358,10 @@
 
   const article = document.querySelector('.fi-article');
   if (!article) return;
-  bindCalculator(article.querySelector('[data-fi-calculator]'));
+  const familyRate = bindCalculator(article.querySelector('[data-fi-calculator]'));
+  bindConverter(article.querySelector('[data-fi-converter]'), familyRate);
+  bindMultiplier(article.querySelector('[data-fi-multiplier]'));
+  bindReverse(article.querySelector('[data-fi-reverse]'));
   bindSequence(article.querySelector('[data-fi-sequence]'));
   const links = article.querySelectorAll('.fi-toc a');
   const updateToc = () => {
