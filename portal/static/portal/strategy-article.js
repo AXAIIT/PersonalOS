@@ -13,7 +13,7 @@
   function updateToc() {
     frame = undefined;
     const readingLine = Math.min(window.innerHeight / 4, 160);
-    const atBottom = document.documentElement.scrollHeight - window.innerHeight - window.scrollY <= 2;
+    const atBottom = article.getBoundingClientRect().bottom <= window.innerHeight + 2;
     const chapter = atBottom ? chapters.at(-1) : chapters.findLast(({ section }) => section.getBoundingClientRect().top <= readingLine);
     const next = (chapter ?? chapters[0]).link;
     if (next === active) return;

@@ -36,6 +36,7 @@
         <li><a href="#dca-dilution">为什么越投越难摊低成本</a></li>
         <li><a href="#dca-exits">持有、止盈和止损的结果</a></li>
         <li><a href="#dca-method">结论与数据来源</a></li>
+        <li><a href="#dca-sources">参考资料</a></li>
       </ul>
     </nav>
     <div class="strategy-body">
@@ -216,8 +217,18 @@
         <details class="strategy-details" open><summary>回测数据与公式</summary>
           {{ strategy_blocks.dca_method_2|safe }}
         </details>
-        <p class="dca-source"><a href="https://www.sec.gov/Archives/edgar/data/1114446/000095012304002304/y94555bxe424b2.txt" target="_blank" rel="noopener noreferrer">SEC 存档中的标普500历史月末收盘点位</a></p>
-        <p class="dca-source"><a href="https://www.bilibili.com/video/BV1ocsG64EdC/" target="_blank" rel="noopener noreferrer">参考视频（Ocean-8848）</a> <span aria-hidden="true">·</span> <a href="https://quote.eastmoney.com/center/" target="_blank" rel="noopener noreferrer">东方财富行情</a> <span aria-hidden="true">·</span> <a href="{% static 'portal/strategy-dca-data.json' %}" download>下载本文月度数据</a> <span aria-hidden="true">·</span> <a href="https://syndication.finra.org/content/benefits-and-limitations-dollar-cost-averaging" target="_blank" rel="noopener noreferrer">FINRA 的定投说明</a> <span aria-hidden="true">·</span> <a href="https://www.spglobal.com/spdji/en/research-insights/index-literacy/methodology-matters/" target="_blank" rel="noopener noreferrer">标普道琼斯的指数口径说明</a></p>
+      </section>
+
+      <section id="dca-sources" class="strategy-section" aria-labelledby="dca-sources-title">
+        <h3 id="dca-sources-title">参考资料</h3>
+        <ul class="strategy-sources">
+          <li><a href="https://www.bilibili.com/video/BV1ocsG64EdC/" target="_blank" rel="noopener noreferrer">参考视频（Ocean-8848）{% icon "external-link" %}</a><span>定投案例的原始讲解，以及三种退出规则的回测结果。</span></li>
+          <li><a href="https://quote.eastmoney.com/center/" target="_blank" rel="noopener noreferrer">东方财富行情{% icon "external-link" %}</a><span>本文七个指数的历史行情来源。</span></li>
+          <li><a href="https://www.sec.gov/Archives/edgar/data/1114446/000095012304002304/y94555bxe424b2.txt" target="_blank" rel="noopener noreferrer">SEC 存档中的标普500历史月末收盘点位{% icon "external-link" %}</a><span>用于补齐并核对早期标普500月末收盘数据。</span></li>
+          <li><a href="{% static 'portal/strategy-dca-data.json' %}" download>下载本文月度数据{% icon "download" %}</a><span>文章图表和滚动回测使用的七指数数据。</span></li>
+          <li><a href="https://syndication.finra.org/content/benefits-and-limitations-dollar-cost-averaging" target="_blank" rel="noopener noreferrer">FINRA 的定投说明{% icon "external-link" %}</a><span>定期等额买入的原理、优点与局限。</span></li>
+          <li><a href="https://www.spglobal.com/spdji/en/research-insights/index-literacy/methodology-matters/" target="_blank" rel="noopener noreferrer">标普道琼斯的指数口径说明{% icon "external-link" %}</a><span>价格指数和含分红再投资的总回报指数如何区分。</span></li>
+        </ul>
       </section>
     </div>
   </div>

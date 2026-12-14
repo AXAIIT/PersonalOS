@@ -73,6 +73,12 @@
 .strategy-table thead th[colspan] { text-align: center; }
 .strategy-table thead tr:nth-child(2) > :first-child { text-align: end; }
 
+.strategy-sources { display: grid; gap: .65rem; padding: 0; margin-top: .8rem; list-style: none; }
+.strategy-sources li { display: grid; gap: .15rem; }
+.strategy-sources a { width: fit-content; color: var(--link); text-decoration: underline; text-underline-offset: .16em; }
+.strategy-sources .ui-icon { width: .95em; height: .95em; }
+.strategy-sources span { color: var(--muted); font-size: .85rem; }
+
 @container strategy-article (min-width: 63rem) {
   .strategy-layout { grid-template-columns: minmax(9rem, .2fr) minmax(0, 1fr); }
   .strategy-toc { position: sticky; top: 1rem; }
@@ -90,3 +96,4 @@
 @container strategy-article (min-width: 43rem) {
   .strategy-hero { grid-template-columns: minmax(0, 1.4fr) minmax(13rem, 1fr); }
 }
+.strategy-layout:not(:has(.strategy-toc)) { grid-template-columns: minmax(0, 1fr); }

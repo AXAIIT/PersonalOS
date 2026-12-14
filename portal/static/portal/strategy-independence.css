@@ -24,7 +24,7 @@
   font-weight: 700;
 }
 .fi-jump:hover { background: #fff; }
-.fi-jump .ui-icon, .fi-sources .ui-icon { width: .95em; height: .95em; }
+.fi-jump .ui-icon { width: .95em; height: .95em; }
 .fi-equation {
   display: grid;
   gap: .2rem;
@@ -132,10 +132,6 @@
 .strategy-panel .fi-practice-button { min-height: 2.35rem; padding: .25rem .45rem; font-size: .85rem; }
 .fi-steps { display: grid; gap: .65rem; max-inline-size: 54ic; padding-inline-start: 1.35rem; margin-block: .8rem; line-height: 1.7; }
 .fi-steps li::marker { color: var(--fi-accent); font-weight: 750; }
-.fi-sources { display: grid; gap: .65rem; padding: 0; margin-top: .8rem; list-style: none; }
-.fi-sources li { display: grid; gap: .15rem; }
-.fi-sources a { width: fit-content; color: var(--link); text-decoration: underline; text-underline-offset: .16em; }
-.fi-sources span { color: var(--muted); font-size: .85rem; }
 
 @container strategy-article (min-width: 43rem) {
   .fi-calculator { grid-template-columns: minmax(0, 1.2fr) minmax(13rem, 1fr); }
