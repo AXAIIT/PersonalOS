@@ -134,7 +134,29 @@ export function readDocument(schema, raw) {
     : textDocument(schema, raw);
 }
 
+export function hasContent(doc) {
+  if (doc.textContent.trim()) return true;
+  const image = doc.type.schema.nodes.image;
+  if (!image) return false;
+  let hasImage = false;
+  doc.descendants(node => {
+    if (node.type === image) hasImage = true;
+    return !hasImage;
+  });
+  return hasImage;
+}
+
+export function previewDocument(schema, doc) {
+  const fragment = DOMSerializer.fromSchema(schema).serializeFragment(doc.content);
+  for (const anchor of fragment.querySelectorAll("a[href]")) {
+    anchor.target = "_blank";
+    anchor.rel = "noopener noreferrer";
+  }
+  return fragment;
+}
+
 export function writeDocument(schema, doc) {
+  if (!hasContent(doc)) return "";
   const { nodes, marks } = DOMSerializer.fromSchema(schema);
   const serializer = schema.nodes.image ? new DOMSerializer({
     ...nodes, image: node => ["img", { "data-asset": node.attrs.id, alt: node.attrs.alt }],
@@ -143,7 +165,7 @@ export function writeDocument(schema, doc) {
   }) : DOMSerializer.fromSchema(schema);
   const host = document.createElement("div");
   host.append(serializer.serializeFragment(doc.content));
-  return doc.textContent.trim() || host.querySelector("img[data-asset]") ? host.innerHTML : "";
+  return host.innerHTML;
 }
 
 export function newAsset(schema, asset) {

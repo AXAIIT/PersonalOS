@@ -34,7 +34,7 @@ h1, h2, h3 { line-height: 1.32; }
 }
 .crumbs a { flex: none; }
 .crumbs a:not(:first-child) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.crumbs a:hover, .rich-text a, .empty-box a, .clear-link { color: var(--accent); text-decoration: underline; text-underline-offset: .22em; }
+.crumbs a:hover, .empty-box a, .clear-link { color: var(--accent); text-decoration: underline; text-underline-offset: .22em; }
 .crumbs [aria-hidden] { color: var(--muted); }
 .crumb-current { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .main-content { padding-block: clamp(1.45rem, 2.9vw, 3rem) 4rem; }
@@ -126,23 +126,13 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .reading-meta { display: flex; gap: .5rem 1.15rem; flex-wrap: wrap; margin-top: .85rem; }
 .preview-info { color: var(--warning); background: var(--warning-bg); border-radius: .5rem; padding: .45rem .8rem; margin-bottom: 1rem; font-size: .88rem; }
 .reading-section { margin: 1.75rem 0; }
-.reading-section:last-child, .rich-text:last-child { margin-bottom: 0; }
+.reading-section:last-child { margin-bottom: 0; }
 .reading-section h2 { margin-bottom: .7rem; }
 .lines { white-space: pre-line; line-height: 1.85; }
 .ingredient-lines { padding: .9rem 1rem; border-radius: .65rem; background: var(--tint); }
 .recipe-facts { display: flex; flex-wrap: wrap; gap: 1.6rem; }
 .recipe-facts dt { color: var(--muted); font-size: .83rem; }
 .recipe-facts dd { font-weight: 650; }
-.rich-text { line-height: 1.85; margin-block: 1.45rem; }
-.rich-text > * + * { margin-top: .8em; }
-.rich-text ul, .rich-text ol { padding-left: 1.7em; }
-.rich-text img { height: auto; max-width: 100%; border-radius: .5rem; }
-.rich-text a { overflow-wrap: anywhere; }
-.rich-text pre, .code-example { padding: 1rem 1.2rem; overflow: auto; background: var(--code); color: var(--ink); border-radius: .65rem; font: .92rem/1.7 Consolas, "SFMono-Regular", monospace; }
-.rich-text figure { margin-inline: 0; }
-.rich-text blockquote { border-left: .22rem solid var(--control); color: var(--muted); padding-left: 1rem; margin-inline: 0; }
-.rich-text table { max-width: 100%; display: block; overflow-x: auto; border-collapse: collapse; }
-.rich-text th, .rich-text td { border: 1px solid var(--line); padding: .4rem .6rem; }
 .sample-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .7rem; }
 .sample-head h2 { margin: 0; }
 .copy-button { min-height: 2.23rem; color: var(--accent); background: var(--tint); padding-block: .25rem; }

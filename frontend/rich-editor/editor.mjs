@@ -3,12 +3,18 @@ import { EditorState } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { editorCommands } from "./commands.mjs";
 import { setupLink } from "./link.mjs";
-import { cleanHtml, makeSchema, newAsset, readDocument, textDocument, writeDocument } from "./schema.mjs";
+import {
+  cleanHtml, hasContent, makeSchema, newAsset, previewDocument, readDocument, textDocument, writeDocument,
+} from "./schema.mjs";
 
-function enableEditor(field) {
+function enableEditor(field, revealEditor) {
   const input = field.querySelector("textarea");
   if (!input) return;
   const ui = field.querySelector(".rich-ui");
+  const editPane = ui.querySelector("[data-rich-edit]");
+  const previewPane = ui.querySelector("[data-rich-preview]");
+  const previewCopy = previewPane.querySelector("[data-rich-preview-copy]");
+  const previewEmpty = previewPane.querySelector("[data-rich-preview-empty]");
   const format = ui.querySelector("[data-block-format]");
   const buttons = [...ui.querySelectorAll("[data-command]")];
   const feedback = ui.querySelector("[data-rich-feedback]");
@@ -21,7 +27,19 @@ function enableEditor(field) {
   const openLink = setupLink(ui.querySelector("dialog"), () => view);
   const commands = editorCommands(schema, openLink);
   let uploadSelection;
+  let previewedDoc;
   let view;
+
+  function refreshPreview() {
+    const doc = view.state.doc;
+    if (previewPane.hidden || doc === previewedDoc) return;
+    const empty = !hasContent(doc);
+    previewCopy.replaceChildren();
+    if (!empty) previewCopy.append(previewDocument(schema, doc));
+    previewCopy.hidden = empty;
+    previewEmpty.hidden = !empty;
+    previewedDoc = doc;
+  }
 
   function updateToolbar() {
     const state = view.state;
@@ -41,7 +59,7 @@ function enableEditor(field) {
   view = new EditorView(ui.querySelector("[data-rich-mount]"), {
     state: EditorState.create({ schema, doc: initialDoc, plugins: commands.plugins }),
     attributes: {
-      class: "rich-surface", role: "textbox", "aria-labelledby": `${input.id}-label`,
+      class: "rich-text rich-surface", role: "textbox", "aria-labelledby": `${input.id}-label`,
       "aria-describedby": feedback.id, "aria-multiline": "true", "aria-required": String(required),
     },
     dispatchTransaction(tr) {
@@ -49,6 +67,7 @@ function enableEditor(field) {
       view.updateState(view.state.apply(tr));
       if (tr.docChanged) {
         saveValue();
+        refreshPreview();
         feedback.textContent = "";
         view.dom.removeAttribute("aria-invalid");
       }
@@ -134,8 +153,9 @@ function enableEditor(field) {
   });
   input.form?.addEventListener("submit", event => {
     saveValue();
-    if (required && !writeDocument(schema, view.state.doc)) {
+    if (required && !hasContent(view.state.doc)) {
       event.preventDefault();
+      if (editPane.hidden) revealEditor();
       for (let container = field.closest("details"); container; container = container.parentElement.closest("details")) {
         container.open = true;
       }
@@ -146,17 +166,68 @@ function enableEditor(field) {
   });
 
   const label = field.querySelector("label");
-  label.addEventListener("click", event => { event.preventDefault(); view.focus(); });
+  label.addEventListener("click", event => {
+    event.preventDefault();
+    if (!editPane.hidden) view.focus();
+  });
   input.required = false;
   input.hidden = true;
   ui.hidden = false;
   updateToolbar();
+  return mode => {
+    editPane.hidden = mode === "preview";
+    previewPane.hidden = mode === "visual";
+    refreshPreview();
+  };
 }
 
-for (const field of document.querySelectorAll("[data-rich-field]")) {
-  try {
-    enableEditor(field);
-  } catch (error) {
-    console.error("PersonalOS editor failed to initialize", error);
+function setupEditorViews(form) {
+  const controls = form.querySelector("[data-editor-views]");
+  const buttons = [...controls.querySelectorAll("[data-editor-view]")];
+  const modes = new Set(buttons.map(button => button.dataset.editorView));
+  const preference = "personalos.editor.view";
+  const editors = [];
+  const sections = new Set();
+  let expandedForPreview;
+  function setMode(mode) {
+    if (mode === "preview" && !expandedForPreview) {
+      expandedForPreview = [...sections].filter(section => !section.open);
+      expandedForPreview.forEach(section => { section.open = true; });
+    } else if (mode !== "preview" && expandedForPreview) {
+      expandedForPreview.forEach(section => { section.open = false; });
+      expandedForPreview = undefined;
+    }
+    form.dataset.editorMode = mode;
+    for (const editor of editors) editor(mode);
+    for (const button of buttons) {
+      button.setAttribute("aria-pressed", String(mode === button.dataset.editorView));
+    }
   }
+  for (const field of form.querySelectorAll("[data-rich-field]")) {
+    try {
+      const editor = enableEditor(field, () => setMode("visual"));
+      if (editor) {
+        editors.push(editor);
+        const section = field.closest("details");
+        if (section) sections.add(section);
+      }
+    } catch (error) {
+      console.error("PersonalOS editor failed to initialize", error);
+    }
+  }
+  if (!editors.length) return;
+  let savedMode;
+  try { savedMode = localStorage.getItem(preference); } catch { /* Storage may be disabled. */ }
+  setMode(modes.has(savedMode) ? savedMode : "visual");
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      const mode = button.dataset.editorView;
+      setMode(mode);
+      try { localStorage.setItem(preference, mode); } catch { /* The current editor remains usable. */ }
+    });
+  }
+  controls.hidden = false;
 }
+
+const editorForm = document.getElementById("entry-form");
+if (editorForm?.querySelector("[data-editor-views]")) setupEditorViews(editorForm);

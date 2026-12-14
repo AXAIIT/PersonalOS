@@ -3,7 +3,7 @@
 {% block title %}{{ editor_title }}{% endblock %}
 {% block page_assets %}
 {% if kind == 'papers' %}<link rel="stylesheet" href="{% static 'desk/paper-editor.css' %}"><script defer src="{% static 'desk/paper-editor.js' %}"></script>
-{% else %}<link rel="stylesheet" href="{% static 'desk/rich-editor.css' %}"><script defer src="{% static 'desk/rich-editor.js' %}"></script>{% endif %}
+{% else %}<link rel="stylesheet" href="{% static 'ui/rich-text.css' %}"><link rel="stylesheet" href="{% static 'desk/rich-editor.css' %}"><script defer src="{% static 'desk/rich-editor.js' %}"></script>{% endif %}
 {% if kind == 'recipes' %}{% include "desk/recipe_assets.html" %}<script defer src="{% static 'desk/recipe-editor.js' %}"></script><script defer src="{% static 'desk/recipe-images.js' %}"></script>{% endif %}
 {% endblock %}
 {% block content_nav %}aria-current="page"{% endblock %}
@@ -18,6 +18,15 @@
   {% csrf_token %}
   {% for hidden in form.hidden_fields %}{{ hidden }}{{ hidden.errors }}{% endfor %}
   {{ form.non_field_errors }}
+  {% if kind != 'papers' %}
+  <div class="editor-view-bar" data-editor-views hidden>
+    <div class="editor-view-options" role="group" aria-label="正文显示模式">
+      <button type="button" data-editor-view="visual" aria-pressed="true">所见即所得</button>
+      <button type="button" data-editor-view="split" aria-pressed="false">左右对照</button>
+      <button type="button" data-editor-view="preview" aria-pressed="false">纯预览</button>
+    </div>
+  </div>
+  {% endif %}
   {% if kind == 'papers' %}
     {% include "desk/paper_editor.html" %}
   {% elif kind == 'recipes' %}

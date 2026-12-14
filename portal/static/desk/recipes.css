@@ -41,7 +41,7 @@
 .recipe-image-paste:focus { border-color: var(--recipe-ink); outline: 1px solid var(--recipe-ink); }
 .recipe-step-image { display: grid; gap: .45rem; }
 .recipe-step-image img { width: 8rem; max-width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: .45rem; }
-.rich-ui > .recipe-image-controls { padding: .5rem; }
+.rich-edit-extras > .recipe-image-controls { padding: .5rem; }
 .recipe-rows { display: grid; gap: .55rem; margin-bottom: .65rem; }
 .recipe-row { margin: 0; min-width: 0; padding: .7rem; border: 1px solid var(--line); border-radius: .6rem; }
 .recipe-row[hidden] { display: none; }

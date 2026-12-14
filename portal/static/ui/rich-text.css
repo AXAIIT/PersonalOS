@@ -1,0 +1,11 @@
+.rich-text { line-height: 1.85; margin-block: 1.45rem; overflow-wrap: anywhere; }
+.rich-text:last-child { margin-bottom: 0; }
+.rich-text > * + * { margin-top: .8em; }
+.rich-text ul, .rich-text ol { padding-left: 1.7em; }
+.rich-text img { height: auto; max-width: 100%; border-radius: .5rem; }
+.rich-text a { color: var(--accent); text-decoration: underline; text-underline-offset: .22em; }
+.rich-text pre, .code-example { padding: 1rem 1.2rem; overflow: auto; background: var(--code); color: var(--ink); border-radius: .65rem; font: .92rem/1.7 Consolas, "SFMono-Regular", monospace; }
+.rich-text figure { margin-inline: 0; }
+.rich-text blockquote { border-left: .22rem solid var(--control); color: var(--muted); padding-left: 1rem; margin-inline: 0; }
+.rich-text table { max-width: 100%; display: block; overflow-x: auto; border-collapse: collapse; }
+.rich-text th, .rich-text td { border: 1px solid var(--line); padding: .4rem .6rem; }
