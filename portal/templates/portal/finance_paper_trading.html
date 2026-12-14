@@ -1,0 +1,14 @@
+{% extends "portal/finance.html" %}
+
+{% block title %}模拟交易 · 金融{% endblock %}
+{% block crumbs %}
+  <a href="{% url 'finance' %}">金融</a><span aria-hidden="true">/</span>
+  <span aria-current="page">模拟交易</span>
+{% endblock %}
+
+{% block finance_paper_trading %}
+  <section class="finance-panel" aria-labelledby="paper-trading-title">
+    <header class="finance-card-head"><h2 id="paper-trading-title">模拟交易</h2></header>
+    <p class="finance-panel-state">模拟下单功能尚未开放。</p>
+  </section>
+{% endblock %}

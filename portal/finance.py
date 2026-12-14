@@ -369,6 +369,14 @@ def detail(request, market, symbol):
 
 
 @require_safe
+def paper_trading(request):
+    check_enabled()
+    return render(request, "portal/finance_paper_trading.html", {
+        "active": "finance", "finance_page": "paper-trading",
+    })
+
+
+@require_safe
 def strategy(request):
     check_enabled()
     records = builtin_strategy_records()

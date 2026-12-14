@@ -13,7 +13,7 @@
 <section class="finance theme-finance" data-finance="{{ finance_page }}" data-market="{{ market }}" data-symbol="{{ symbol }}" aria-labelledby="finance-title">
   <header class="finance-heading">
     <div><span class="heading-icon">{% module_icon "finance" %}</span><h1 id="finance-title">金融</h1></div>
-    {% if market != 'tradfi' %}<div class="finance-heading-links" role="group" aria-label="交易所官网">
+    {% if market != 'tradfi' and finance_page != 'paper-trading' %}<div class="finance-heading-links" role="group" aria-label="交易所官网">
       <a class="button primary finance-external" data-original href="https://www.binance.com/zh-CN" target="_blank" rel="noopener noreferrer">打开币安官网 {% icon "external-link" %}<span class="sr-only">（新标签页打开）</span></a>
       <a class="button primary finance-external" href="https://www.okx.com/zh-hans" target="_blank" rel="noopener noreferrer">打开欧易官网 {% icon "external-link" %}<span class="sr-only">（新标签页打开）</span></a>
     </div>{% endif %}
@@ -21,6 +21,7 @@
   <nav class="finance-nav" aria-label="金融导航">
     <a href="{% url 'finance' %}"{% if finance_page == 'market' %} aria-current="page"{% endif %}>市场</a>
     <a href="{% url 'finance-strategy' %}"{% if finance_page == 'strategy' %} aria-current="{% if strategy_entry %}true{% else %}page{% endif %}"{% endif %}>投资策略</a>
+    <a href="{% url 'finance-paper-trading' %}"{% if finance_page == 'paper-trading' %} aria-current="page"{% endif %}>模拟交易</a>
   </nav>
   {% if finance_page == 'market' %}
     {% if market == 'tradfi' %}{{ original_aliases|json_script:"finance-original-aliases" }}{% endif %}
@@ -139,6 +140,8 @@
     </div>
     </section>
     </div>
+  {% elif finance_page == 'paper-trading' %}
+    {% block finance_paper_trading %}{% endblock %}
   {% else %}
     {% block finance_strategy %}{% endblock %}
   {% endif %}
