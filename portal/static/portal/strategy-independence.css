@@ -64,10 +64,11 @@
 .fi-toc strong { display: flex; align-items: center; gap: .45rem; margin: 0 .3rem .36rem; color: var(--ink); font-size: .88rem; }
 .fi-toc .ui-icon { width: 1rem; height: 1rem; color: var(--fi-accent); }
 .fi-toc ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .2rem; padding: 0; list-style: none; }
-.fi-toc a { display: flex; align-items: center; min-height: 2.25rem; padding: .3rem .45rem; color: var(--muted); border-radius: var(--finance-control-radius); font-size: .84rem; }
+.fi-toc a { display: flex; align-items: center; min-height: 2.25rem; padding: .3rem .45rem; color: var(--muted); border-inline-start: 2px solid transparent; border-radius: var(--finance-control-radius); font-size: .84rem; }
 .fi-toc a:hover, .fi-toc a[aria-current] { color: var(--fi-accent); background: var(--fi-tint); }
+.fi-toc a[aria-current] { border-inline-start-color: var(--fi-accent); font-weight: 700; }
 .fi-body { display: grid; min-width: 0; gap: clamp(2rem, 4vw, 3.3rem); }
-.fi-section { min-width: 0; scroll-margin-block-start: 1rem; }
+.fi-section { min-width: 0; scroll-margin-block-start: var(--strategy-contents-offset, 1rem); }
 .fi-section h3 { font-size: clamp(1.3rem, 2.8vw, 1.9rem); line-height: 1.35; }
 .fi-section > h4 { margin: 1.2rem 0 .35rem; font-size: 1.05rem; line-height: 1.45; }
 .fi-section > p { max-inline-size: 54ic; line-height: 1.8; margin-block: .65rem; }
@@ -205,7 +206,7 @@
 }
 @container financial-independence (min-width: 63rem) {
   .fi-layout { grid-template-columns: minmax(9rem, .2fr) minmax(0, 1fr); }
-  .fi-toc { position: sticky; top: 1rem; }
+  .fi-toc { --strategy-contents-sidebar: 1; position: sticky; top: 1rem; }
   .fi-toc ul { grid-template-columns: minmax(0, 1fr); }
 }
 @media screen and (max-width: 35rem) {

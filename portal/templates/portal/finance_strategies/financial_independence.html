@@ -23,21 +23,22 @@
     </dl>
   </header>
 
-  <div class="fi-layout">
-    <nav class="fi-toc" aria-label="文章目录">
-      <strong>{% icon "library-big" %}文章目录</strong>
-      <ul>
+  <div class="fi-layout" data-strategy-reading>
+    <nav class="fi-toc strategy-contents" data-strategy-contents aria-label="文章目录">
+      <strong data-contents-title>{% icon "library-big" %}文章目录</strong>
+      {% include "portal/finance_strategies/contents_controls.html" with links_id="fi-contents-links" only %}
+      <ul id="fi-contents-links">
         <li><a href="#fi-formula">为什么算出 480 万</a></li>
         <li><a href="#fi-budget">家庭预算怎么拆</a></li>
         <li><a href="#fi-calculator">算算我家要攒多少</a></li>
-        <li><a href="#fi-reverse">已有存款，每月能花多少</a></li>
+        <li><a href="#fi-reverse">已有存款能花多少</a></li>
         <li><a href="#fi-risk">退休后遇到下跌</a></li>
         <li><a href="#fi-plan">把数字变成计划</a></li>
         <li><a href="#fi-sources">参考资料</a></li>
       </ul>
     </nav>
 
-    <div class="fi-body">
+    <div class="fi-body" data-contents-body>
       <section id="fi-formula" class="fi-section" aria-labelledby="fi-formula-title">
         <h3 id="fi-formula-title">为什么算出 480 万</h3>
         {{ strategy_blocks.fi_formula_1|safe }}

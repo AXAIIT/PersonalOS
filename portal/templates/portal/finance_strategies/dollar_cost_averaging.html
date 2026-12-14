@@ -21,10 +21,11 @@
     </dl>
   </header>
 
-  <div class="dca-layout">
-    <nav class="dca-toc" aria-label="文章目录">
-      <div class="dca-toc-title">{% icon "library-big" %}<span>文章目录</span></div>
-      <ul>
+  <div class="dca-layout" data-strategy-reading>
+    <nav class="dca-toc strategy-contents" data-strategy-contents aria-label="文章目录">
+      <div class="dca-toc-title" data-contents-title>{% icon "library-big" %}<span>文章目录</span></div>
+      {% include "portal/finance_strategies/contents_controls.html" with links_id="dca-contents-links" only %}
+      <ul id="dca-contents-links">
         <li><a href="#dca-start">定投是什么</a></li>
         <li><a href="#dca-cost">六笔定投的成本怎么算</a></li>
         <li><a href="#dca-peaks">买在高点要等多久回本</a></li>
@@ -34,7 +35,7 @@
         <li><a href="#dca-method">结论与数据来源</a></li>
       </ul>
     </nav>
-    <div class="dca-body">
+    <div class="dca-body" data-contents-body>
       <section id="dca-start" class="dca-section" aria-labelledby="dca-start-title">
         <header><h3 id="dca-start-title">定投是什么</h3></header>
         {{ strategy_blocks.dca_start_1|safe }}
