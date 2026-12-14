@@ -3,6 +3,7 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.core.exceptions import ValidationError
 from .catalog import FIELDS
 from .content import ensure_files, rich_html, safe_url
+from .finance_strategies import BLOCK_LIMIT, COPY_DEFAULTS, STRATEGY_TEXT_LIMITS, clean_strategy_html, strategy_text
 from .models import Asset
 
 
@@ -55,6 +56,49 @@ class EditorForm(forms.Form):
 
     def payload(self):
         return {k: v for k, v in self.cleaned_data.items() if k != "base_version"}
+
+
+class StrategyForm(forms.Form):
+    base_version = forms.IntegerField(min_value=0, widget=forms.HiddenInput)
+    title = forms.CharField(label="标题", max_length=STRATEGY_TEXT_LIMITS["title"])
+    summary = forms.CharField(label="目录摘要", max_length=STRATEGY_TEXT_LIMITS["summary"], widget=forms.Textarea(attrs={"rows": 2}))
+    intro = forms.CharField(label="文章导语", max_length=STRATEGY_TEXT_LIMITS["intro"], widget=forms.Textarea(attrs={"rows": 3}))
+
+    def __init__(self, slug, snapshot, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.original = (snapshot or {}).get("strategy_blocks", {})
+        self.defaults = COPY_DEFAULTS[slug]["blocks"]
+        self.initial.update(strategy_text(slug, snapshot))
+        groups = {}
+        for key, meta in self.defaults.items():
+            name = "copy_" + key
+            self.fields[name] = forms.CharField(label=meta["label"], required=False, max_length=BLOCK_LIMIT,
+                                               widget=forms.Textarea(attrs={"rows": 5}))
+            self.initial[name] = self.original.get(key, meta["html"])
+            groups.setdefault(meta["section"], []).append(self[name])
+        self.sections = groups.items()
+
+    def clean(self):
+        data = super().clean()
+        overrides = dict(self.original)
+        for key, default in self.defaults.items():
+            name = "copy_" + key
+            if name not in self.data or name not in data:
+                continue
+            try:
+                value = clean_strategy_html(data[name])
+            except ValidationError as exc:
+                self.add_error(name, exc)
+                continue
+            if value == rich_html(default["html"]).strip():
+                overrides.pop(key, None)
+            else:
+                overrides[key] = value
+        data["strategy_blocks"] = overrides
+        return data
+
+    def payload(self):
+        return {name: self.cleaned_data[name] for name in (*STRATEGY_TEXT_LIMITS, "strategy_blocks")}
 
 
 class AssetForm(forms.Form):

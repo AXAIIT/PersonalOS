@@ -21,6 +21,8 @@
     {% include "desk/paper_editor.html" %}
   {% elif kind == 'recipes' %}
     {% include "desk/recipe_editor.html" %}
+  {% elif kind == 'strategies' %}
+    {% include "desk/strategy_editor.html" %}
   {% else %}
   {% for field in form.visible_fields %}{% include "desk/editor_field.html" %}{% endfor %}
   {% endif %}
@@ -31,8 +33,8 @@
   <section class="panel side-panel"><h2>发布</h2>
     <p>保存当前修改后可预览，确认后再公开。</p>
     {% if preview_url %}<a class="button primary" href="{{ preview_url }}">预览与发布</a>{% else %}<a class="button primary" href="/admin/preview/{{ record.id }}/">预览与发布</a>{% endif %}
-    {% if record.live %}<form action="/admin/action/{{ record.id }}/unpublish/" method="post" data-confirm="撤回后，访客将无法打开该内容。确认撤回？">
-      {% csrf_token %}<input type="hidden" name="base_version" value="{{ record.version }}"><button type="submit">撤回公开版本</button>
+    {% if record.live %}<form action="/admin/action/{{ record.id }}/unpublish/" method="post" data-confirm="{% if kind == 'strategies' %}恢复后，访客会看到内置原稿。确定恢复？{% else %}撤回后，访客将无法打开该内容。确认撤回？{% endif %}">
+      {% csrf_token %}<input type="hidden" name="base_version" value="{{ record.version }}"><button type="submit">{% if kind == 'strategies' %}恢复公开原稿{% else %}撤回公开版本{% endif %}</button>
     </form>{% endif %}
   </section>
   {% if history %}<section class="panel side-panel"><h2>历史版本</h2><ol class="history-list">
@@ -41,7 +43,7 @@
       <input type="hidden" name="base_version" value="{{ record.version }}"><input type="hidden" name="revision" value="{{ revision.id }}"><button type="submit" class="small">恢复草稿</button>
     </form></li>{% endfor %}
   </ol></section>{% endif %}
-  {% if not record.deleted %}<form class="panel side-panel" action="/admin/action/{{ record.id }}/delete/" method="post" data-confirm="确定删除这条内容？">
+  {% if not record.deleted and kind != 'strategies' %}<form class="panel side-panel" action="/admin/action/{{ record.id }}/delete/" method="post" data-confirm="确定删除这条内容？">
     {% csrf_token %}<input type="hidden" name="base_version" value="{{ record.version }}"><button type="submit" class="danger">删除内容</button>
   </form>{% endif %}
   {% else %}<section class="panel side-panel"><h2>草稿</h2><p>首次保存后，可预览页面并选择是否发布。</p></section>{% endif %}

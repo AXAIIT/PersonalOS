@@ -11,7 +11,8 @@
 <article class="dca-article" id="dca" aria-labelledby="dca-title">
   <header class="dca-hero">
     <h2 id="dca-title">{{ strategy_entry.title }}</h2>
-    <p class="dca-intro">同样遇到一轮大跌，分月买入的人可能比第一天就买满的人更早回本。先用创业板指六个月的实际行情逐笔算账，再用七个指数的历史看回本要等多久。</p>
+    <p class="dca-intro">{{ strategy_entry.intro|linebreaksbr }}</p>
+    {% if strategy_edit_url %}<a class="button" href="{{ strategy_edit_url }}">编辑投资策略</a>{% endif %}
     <p class="dca-source">行情截至 2026 年 11 月 13 日</p>
     <dl class="dca-highlights">
       <div><dt>创业板指从 2026 年 6 月末到 11 月 13 日</dt><dd>−44.1% <small>指数收盘点位的跌幅</small></dd></div>
@@ -36,9 +37,7 @@
     <div class="dca-body">
       <section id="dca-start" class="dca-section" aria-labelledby="dca-start-title">
         <header><h3 id="dca-start-title">从创业板大跌说起</h3></header>
-        <p>2026 年 6 月末，创业板指收在 4,342.71 点。四个多月后，11 月 13 日收在 2,426.08 点，跌了约 44.1%。假设有人每月拿 1,000 元买入，6 月末买第一笔，7 月到 10 月各买一笔，11 月用 13 日的价格买最后一笔。把手里的份额都按 11 月 13 日的价格算一遍，六笔一共花了 6,000 元，手里的份额值约 4,769 元。6,000 减去 4,769 是 1,231 元，约占本金的 20.5%。</p>
-        <p>如果 6,000 元一开始就在手里，而且 6 月末就全部买入，这笔钱会经历整个 44.1% 的跌幅，到 11 月只剩约 3,352 元。分月买的人在下跌初期只投入了一部分钱，后面几笔用更低的价格买，所以最后亏了 20.5%。此时如果还没有卖，少掉的 1,231 元叫<strong>账面亏损</strong>，以后价格变动，账面盈亏也会跟着变。</p>
-        <p>这种买法叫定投。每月按约定的时间，用相同的金额买同一种基金，涨跌都照这个规则买。</p>
+        {{ strategy_blocks.dca_start_1|safe }}
         <dl class="dca-glossary">
           <div><dt>份额、本金和市值</dt><dd>份额是手里一共有多少份基金，本金是这些份额一共花了多少钱，市值是这些份额按今天的价格一共值多少钱。</dd></div>
           <div><dt>指数和指数基金</dt><dd>指数的点数反映一篮子股票的表现。实际能买的是跟踪它的基金。回测可以约定 1,000 点对应模拟价格 10 元，那么涨到 1,100 点就对应 11 元，涨幅同样是 10%。</dd></div>
@@ -49,8 +48,7 @@
 
       <section id="dca-cost" class="dca-section" aria-labelledby="dca-cost-title">
         <header><h3 id="dca-cost-title">创业板指六笔定投，怎么算出平均成本</h3></header>
-        <p>用创业板指的实际收盘点位模拟基金价格。每 100 点对应每份 1 元，因此 6 月 30 日的 4,342.71 点对应每份 43.4271 元。拿 1,000 元除以这个价格，第一笔约买到 <strong>23.03 份</strong>。到了 10 月 30 日，价格降到每份 24.1363 元。同样拿 1,000 元，能买到约 <strong>41.43 份</strong>。</p>
-        <p>到 11 月 13 日，六笔共花了 6,000 元，累计约买到 196.56 份。<strong>6,000 元除以累计份额，平均每份约花了 30.53 元。</strong> 这笔账按实际买到的总份额算，所以越便宜时买到的份额越多，对平均成本的影响也越大。</p>
+        {{ strategy_blocks.dca_cost_1|safe }}
         <figure class="dca-figure" data-dca-cost>
           <figcaption>创业板指六个月定投账本</figcaption>
           <p class="dca-chart-guide">每笔都投入 1,000 元。切换买入日期，查看当月买到多少份、累计成本和账面盈亏。</p>
@@ -76,27 +74,24 @@
             </table>
           </details>
         </figure>
-        <p>11 月 13 日每份只值约 24.26 元，低于 30.53 元的平均成本。近 196.56 份按当天价格算，只值约 4,769 元。<strong>如果此后暂不买入，价格回到约 30.53 元就能回本。</strong> 以后每次买入还会改变平均成本。价格先跌后涨、最后越过成本线，就是常说的「微笑曲线」。这六个月只展示了下跌和小幅反弹，账户在样本结束时仍然亏损。</p>
+        {{ strategy_blocks.dca_cost_2|safe }}
       </section>
 
       <section id="dca-peaks" class="dca-section" aria-labelledby="dca-peaks-title">
         <header><h3 id="dca-peaks-title">从三个山顶出发，回本要等多久</h3></header>
-        <p>把同一条规则放到三个历史高位。每月最后一个交易日，用 1,000 元按收盘价格模拟买入，再用同一价格计算账户值多少钱。2026 年 11 月的样本只到 13 日，这一笔就用 13 日收盘价。下文的平均成本也用点数显示，方便直接和指数比较。</p>
+        {{ strategy_blocks.dca_peaks_1|safe }}
         <div class="dca-cases">
           <div>
             <h4>沪深300｜大跌后指数仍低，账户已经盈利</h4>
-            <p>2007 年 10 月从约 5,689 点买入。到 2008 年 10 月，指数跌到约 1,664 点，较起点跌了约 71%。这一年投入 13,000 元，市值只剩约 6,617 元，账面亏损 49.1%。随后继续买入，2009 年 6 月指数只回到约 3,166 点，仍比起点低 44%，已经高于约 2,803 点的持仓成本。当时累计投入 21,000 元，账户约有 23,721 元，已经盈利 13%。</p>
-            <p>2015 年牛市中，5 月的账面收益一度约 77%。继续走完样本，到 2026 年 11 月一共投了 230 笔，23 万元变成约 27.76 万元，累计赚 20.7%。同期指数仍比 2007 年起点低 29.4%。定投的资金加权年化约 1.9%，反映了逐笔投入后的长期回报。</p>
+            {{ strategy_blocks.dca_peaks_2|safe }}
           </div>
           <div>
             <h4>日经225｜回本过一次，后来仍能亏一半</h4>
-            <p>1989 年 12 月，日本泡沫高位约 38,916 点。泡沫破裂后，定投约六年，在 1996 年初曾短暂回本，可复苏没有一直持续。到 2003 年 4 月，一直投了 13 年多，账户仍比累计本金少约 53%。要等到 2024 年 2 月，指数才在月线收盘上重回 1989 年起点，前后隔了约 34 年。</p>
-            <p>到 2026 年 11 月，定投累计收益约 277%，同期一次性买入约涨 57%，定投资金加权年化约 6.3%。把途中月份逐个数一遍，有 246 个观测月账户低于累计本金。早期回本和不错的最终收益，中间仍隔着许多年的账面亏损。</p>
+            {{ strategy_blocks.dca_peaks_3|safe }}
           </div>
           <div>
             <h4>纳斯达克100｜同样遭遇深跌，后面的市场不同</h4>
-            <p>2000 年 3 月从互联网泡沫高位开始。2002 年 9 月，指数较起点跌约 74%，定投账户也亏了约 44%。美国科技企业之后多年的增长，是理解这轮恢复的背景。到样本末，累计定投收益约 635%，资金加权年化约 12.7%。</p>
-            <p>三个案例的终点摆在一起，年化约为 1.9%、6.3% 和 12.7%。每月投入规则相同，各市场之后的走势和样本长度不同。低价买入让账户更容易受益于恢复，真正把账户价值往上推的仍是所买资产后来走出的价格路径。</p>
+            {{ strategy_blocks.dca_peaks_4|safe }}
           </div>
         </div>
         <figure class="dca-figure" data-dca-history data-source="{% static 'portal/strategy-dca-data.json' %}">
@@ -128,15 +123,12 @@
           </dl>
           <p class="dca-readout" data-history-status role="status">每月投入 1,000 元。互动图表启用后，可跳到关键月份，也可拖动时间滑块或指向曲线查看历史点位。</p>
         </figure>
-        <p>沪深300的累计收益 20.7%，约等于账面赚到的 4.76 万元除以投入的 23 万元。<strong>资金加权年化</strong>把钱放进去的时间也算上。举个小例子，先放 100 元，一年后再放 100 元，再过一年一起取出 231 元。累计多了 31 元，收益是 15.5%。第一笔有两年、第二笔只有一年，按每年 10% 来算，两笔刚好变成 121 元和 110 元，所以这个例子的资金加权年化是 10%。</p>
-        <p>三年期定存 2%–4% 只用于说明回报的量级。计入分红后沪深300案例年化接近 4% 也是粗估。上面的 1.9% 使用价格指数，复算含分红结果需要总回报指数或逐期分红记录。和存款严格比较还要使用同样的投入时间、金额和相应利率。</p>
+        {{ strategy_blocks.dca_peaks_5|safe }}
       </section>
 
       <section id="dca-rolling" class="dca-section" aria-labelledby="dca-rolling-title">
         <header><h3 id="dca-rolling-title">定投和一次性买入，谁更容易赢</h3></header>
-        <p>前面特意挑了高位，只能告诉我们买在坏时点会遇到什么。要比较两种买法，就把起点每次向后挪一个月。先从一月开始算五年，再从二月开始算五年，直到剩余的数据凑不满完整的一段。这叫<strong>滚动回测</strong>。</p>
-        <p>以五年为例，假设两个人一开始都有 6 万元。甲在第一个月全部买入，乙每个月投入 1,000 元，共投 60 次，还没投入的钱不计利息。从第一笔买入起满五年时，两人一起结账，也就是第 61 个观测月。每换一个起点，两种买法仍用同样的总预算、同一个结账日。这样比较的是<strong>一笔已经在手的钱，分批进场还是立即进场</strong>。</p>
-        <p>如果市场从一开始就持续上行，先买入的钱参与上涨的时间更长，分批买反而要用较高的价格买后面几笔。若一进场就暴跌，分批买的人一开始只有一小部分钱承受下跌，后面的现金还能买到便宜份额。如果每月领到工资才有新的 1,000 元，第一天根本没有 6 万元可以全投。两种资金来源要分开理解。</p>
+        {{ strategy_blocks.dca_rolling_1|safe }}
         <dl class="dca-glossary">
           <div><dt>定投跑赢一次性买入</dt><dd>比的是两人的期末收益。定投亏 10%、一次买入亏 20%，定投领先 10 个百分点，但两人都赔了钱。</dd></div>
           <div><dt>定投期末亏损</dt><dd>看定投自己的期末市值是否低于投入。这个指标回答的是该时间段有没有回本，不随另一个人的结果改变。</dd></div>
@@ -156,14 +148,12 @@
           <div class="dca-plot" data-rolling-plot role="img" aria-label="逐个起点的定投回测结果" hidden></div>
           <p class="dca-readout" data-rolling-readout aria-live="polite">选五年、十年或十五年，再点选一个指数查看逐起点的收益差。</p>
         </figure>
-        <p>沪深300有 203 个完整的五年起点。定投赢了 68 次，占 33.5%，但有 80 次到期还亏，占 39.4%。拉长到十年，定投亏损的窗口变成 13/143，约 9.1%。在日本的长期低迷样本里，日经225的五年和十年定投亏损占比仍达 43.3% 和 42.4%。标普500的五年定投跑赢比例是 81/416，约 19.5%。</p>
-        <p>试着选「沪深300」「5 年」和「2007-10」。到 2012 年 10 月结账，定投亏 20.6%，一次性买入亏 60.4%。同一个起点，在「亏损」里算一次，在「跑赢」里也算一次。相邻两个五年窗口有 59 个相同的买入月，一轮大熊市可以让很多相邻起点一起亏损。这些数字描述的是过去这组窗口，换一段历史或变更计算规则，比例也可能变化。</p>
+        {{ strategy_blocks.dca_rolling_2|safe }}
       </section>
 
       <section id="dca-dilution" class="dca-section" aria-labelledby="dca-dilution-title">
         <header><h3 id="dca-dilution-title">定投越久，老仓位为什么越来越重</h3></header>
-        <p>每月都投 1,000 元，第一年最后一笔占累计本金 12,000 元的 8.33%。第十年最后一笔面对的是 120,000 元本金，占比降到 0.83%。到第二十年只剩 0.42%。固定投入到第 <var>n</var> 次，新的一笔占累计本金的比例就是 <strong>1/<var>n</var></strong>。</p>
-        <p>新买份额的占比还取决于当时的价格，跟新钱占本金的比例有区别。但通常越到后期，账户的大部分仓位早已建立。老仓位会完整经历后面的涨跌，新增的 1,000 元很难马上把整仓的平均成本拉下来。前几个月靠便宜的买入显著改变平均成本，与持有多年后面对一次大跌，是两种不同的处境。</p>
+        {{ strategy_blocks.dca_dilution_1|safe }}
         <figure class="dca-figure" data-dca-dilution>
           <figcaption>单笔新增投入占累计本金的比例</figcaption>
           <p class="dca-chart-guide">依次点「1 年」「10 年」「20 年」，观察同样一笔 1,000 元在全部本金中的分量。</p>
@@ -174,13 +164,13 @@
           <div class="dca-plot dca-plot-short" data-dilution-plot role="img" aria-label="1 至 240 次投入时最新一笔占累计本金的比例" hidden></div>
           <p class="dca-readout" data-dilution-readout aria-live="polite">第 120 次定投，最新一笔占累计本金的 0.83%。</p>
         </figure>
-        <p>从 2005 年 1 月开始每月定投沪深300的人，有一个反直觉的结果。到 2007 年 9 月，投入 3.3 万元，市值约 13.9 万元，账面收益率约 320%。到样本末，累计投入已到 26.3 万元，账面收益率只剩约 43%，市值约 37.7 万元。两次账面赚的钱分别约 10.6 万元和 11.4 万元，用未四舍五入的数值计算，两次相差约 8,700 元。只读收益率容易高估这两次结账结果的差距。</p>
+        {{ strategy_blocks.dca_dilution_2|safe }}
         <p>在<a href="#dca-peaks">历史路径回放</a>里选「沪深300自 2005 年起投」，把图表切到「已投与市值」，再比较「2007 年牛市」与样本截止。随着本金积累，账户也需要决定何时使用这笔钱，以及多大的下跌会影响这个目标。</p>
       </section>
 
       <section id="dca-exits" class="dca-section" aria-labelledby="dca-exits-title">
         <header><h3 id="dca-exits-title">三个人同月开始，退出规则如何改变结果</h3></header>
-        <p>假设三个人选了同一个指数、同一个高位月份，定投金额也都是每月 1,000 元。有人始终持有，有人等行情好转才回来，有人达到收益目标就先落袋。</p>
+        {{ strategy_blocks.dca_exits_1|safe }}
         <ul class="dca-rules">
           <li><strong>老张一直投。</strong> 不因账面亏损或盈利清仓，账户累积起来的仓位一直留在市场里。</li>
           <li><strong>老李亏到 30% 清仓。</strong> 卖出后持有现金，等指数从卖出时的点位上涨 60% 再入场。假如离场时指数是 1,000 点，按规则要到 1,600 点才回来。这段回升期间他没有仓位参与。</li>
@@ -206,14 +196,12 @@
             </table>
           </details>
         </figure>
-        <p>从 2007 年 10 月的沪深300高位出发，老张赚约 21%，老李亏约 25%，老王赚约 41%。从 2015 年 6 月的创业板高位出发，三人分别是 +13%、−40%、+43%。从 2000 年 8 月的标普500高位出发，累计收益为 +340%、+258%、+62%。</p>
-        <p>市场反复涨跌时，止盈能把一段涨幅转为现金，后来再跌也不会一起回吐。市场在卖出后长期上涨时，已离场的本金无法继续积累涨幅，标普500案例里差距尤其大。老李在这三个样本都落后于老张，他先在下跌时卖出，再要求看到一段明显的上涨才回来。这三个案例说明结果依赖路径和规则，无法回答遇到其他市场或其他止盈止损比例会怎样。</p>
+        {{ strategy_blocks.dca_exits_2|safe }}
       </section>
 
       <section id="dca-method" class="dca-section" aria-labelledby="dca-method-title">
         <header><h3 id="dca-method-title">定投能穿越什么，回测能告诉我们什么</h3></header>
-        <p>开头那个创业板账户到 11 月 13 日仍亏 20.5%。它的平均买入成本已从第一次的 4,343 点附近降到约 3,053 点，而当时指数只有约 2,426 点。定投已经降低了入场成本。若暂时不再买入，持仓要等到指数回到约 3,053 点才会回本。若继续买入，成本线还会动。这个案例只走到了下跌阶段，后面有没有足够的回升，在这段历史里还看不到。</p>
-        <p>能否坚持定投、最后能否完成目标，可以从四件事来判断。</p>
+        {{ strategy_blocks.dca_method_1|safe }}
         <dl class="dca-glossary">
           <div><dt>买的是什么</dt><dd>指数里有哪些公司，是否足够分散，长期回报依赖什么。买入方式相同，买到的资产不同，结局仍可能差很多。</dd></div>
           <div><dt>钱能等多久</dt><dd>下个月房租和很多年之后才用到的钱，能承受的等待不同。日经的样本也说明十年后仍可能亏损。</dd></div>
@@ -222,13 +210,7 @@
         </dl>
         <p class="dca-conclusion"><strong>定投能帮账户在一次下跌后更早回本，前提是价格后来涨到了你的平均买入成本。</strong> 回本后也可能再次跌回亏损。要是价格长期低于持仓成本，继续定投只会让买入次数增加，账户仍有可能亏钱。</p>
         <details class="dca-details" open><summary>回测数据与公式</summary>
-          <ul>
-            <li>样本包括沪深300、上证指数、创业板指、恒生指数、日经225、标普500和纳斯达克100。行情用东方财富价格指数的本币收盘点位。历史用月线收盘，2026 年 11 月用 11 月 13 日收盘作为未完结月份的观测值。</li>
-            <li>标普500月线在 1986 年 10 月至 1987 年 3 月缺数，站内取 1987 年 4 月后的连续区间。因此五年窗口为 416 个，原视频展示为 423 个。</li>
-            <li>每月买入份额等于投入金额除以指数点位。账户市值等于累计份额乘以当期点位。每次投入相同金额时，总本金除以累计份额所得的平均成本，等于各次买入价格的调和平均数。</li>
-            <li>定投收益率是市值除以累计投入再减一。一次性买入收益率是期末点位除以起点点位再减一。图中的最低账面收益以累计本金为基准，峰谷回撤则以过去的高点为基准。</li>
-            <li>历史曲线和滚动窗口由站内重算。三种退出规则的结果来自视频，站内按其报告展示。计算允许小数份额，未计分红、基金跟踪偏差、交易费、现金利息、税或跨币种汇率。实际投资结果会受这些因素影响。</li>
-          </ul>
+          {{ strategy_blocks.dca_method_2|safe }}
         </details>
         <p class="dca-source"><a href="https://www.bilibili.com/video/BV1ocsG64EdC/" target="_blank" rel="noopener noreferrer">参考视频（Ocean-8848）</a> <span aria-hidden="true">·</span> <a href="https://quote.eastmoney.com/center/" target="_blank" rel="noopener noreferrer">东方财富行情</a> <span aria-hidden="true">·</span> <a href="{% static 'portal/strategy-dca-data.json' %}" download>下载本文月度数据</a> <span aria-hidden="true">·</span> <a href="https://syndication.finra.org/content/benefits-and-limitations-dollar-cost-averaging" target="_blank" rel="noopener noreferrer">FINRA 的定投说明</a> <span aria-hidden="true">·</span> <a href="https://www.spglobal.com/spdji/en/research-insights/index-literacy/methodology-matters/" target="_blank" rel="noopener noreferrer">标普道琼斯的指数口径说明</a></p>
       </section>

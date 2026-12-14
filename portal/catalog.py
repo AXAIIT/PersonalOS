@@ -5,13 +5,15 @@ from .models import Record
 from .paper_data import FIELDS as PAPER_FIELDS
 
 
-CONTENT = {"recipes": "菜谱", "skills": "Skill", "bookmarks": "网站收藏", "papers": "论文", "documents": "文档"}
+CONTENT = {"recipes": "菜谱", "skills": "Skill", "bookmarks": "网站收藏", "papers": "论文", "documents": "文档",
+           "strategies": "投资策略"}
 DEFAULTS = {"recipes": ("菜谱", 10), "skills": ("Skill", 20), "bookmarks": ("网站收藏", 30),
             "papers": ("论文", 35), "finance": ("金融", 40)}
 FIELDS = {
     "recipes": ("servings", "duration", "ingredients", "steps", "recipe", "source_url", "menu_only"),
     "skills": ("source_url", "skill_version", "example"),
     "bookmarks": ("source_url",), "papers": PAPER_FIELDS, "documents": (),
+    "strategies": ("intro", "strategy_blocks"),
 }
 
 

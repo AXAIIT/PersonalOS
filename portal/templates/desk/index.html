@@ -5,7 +5,7 @@
 {% block content %}
 <div class="page-heading">
   <h1>{{ page_title }}</h1>
-  {% if kind %}
+  {% if new_label %}
   <a class="button primary" href="{% url 'desk-new' kind %}">{% icon 'plus' 'create-plus' %}{{ new_label }}</a>
   {% elif overview %}
   <a class="button primary" href="{% url 'desk-new' 'recipes' %}">{% icon 'plus' 'create-plus' %}新建菜谱</a>

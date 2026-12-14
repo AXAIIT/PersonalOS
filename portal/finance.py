@@ -15,17 +15,19 @@ from urllib.parse import urlencode
 import requests
 from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.views.decorators.gzip import gzip_page
 from django.views.decorators.http import require_safe
 from requests.adapters import HTTPAdapter
 from urllib3.util import Retry
 
+from .access import is_owner
 from .catalog import enabled
 from . import finance_tradfi as tradfi
 from .finance_history import (DAY, DERIVED, PERIODS, WINDOW_BARS, archived_daily, bucket_start, candle_rows,
                               daily_boundary, display_rows, history_window, load_daily_catalog, save_daily_archive,
                               supported, window_start)
-from .finance_strategies import STRATEGIES
+from .finance_strategies import STRATEGIES, STRATEGY_KEYS, strategy_context, strategy_records, strategy_text
 
 
 SPOT = "https://www.binance.com"
@@ -367,9 +369,13 @@ def detail(request, market, symbol):
 @require_safe
 def strategy(request):
     check_enabled()
+    records = strategy_records()
+    entries = []
+    for slug, entry in STRATEGIES.items():
+        record = records.get(STRATEGY_KEYS[slug])
+        entries.append({"slug": slug, **entry, **strategy_text(slug, record.live if record else None)})
     return render(request, "portal/finance_strategy.html", {
-        "active": "finance", "finance_page": "strategy",
-        "strategy_entries": [{"slug": slug, **entry} for slug, entry in STRATEGIES.items()],
+        "active": "finance", "finance_page": "strategy", "strategy_entries": entries,
     })
 
 
@@ -379,9 +385,12 @@ def strategy_detail(request, slug):
     entry = STRATEGIES.get(slug)
     if entry is None:
         raise Http404
-    return render(request, entry["template"], {
-        "active": "finance", "finance_page": "strategy", "strategy_entry": entry,
-    })
+    key = STRATEGY_KEYS[slug]
+    record = strategy_records().get(key)
+    context = strategy_context(slug, record.live if record else None)
+    if is_owner(request.user):
+        context["strategy_edit_url"] = reverse("desk-edit", args=[key])
+    return render(request, entry["template"], context)
 
 
 @require_safe

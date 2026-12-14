@@ -19,6 +19,7 @@ from django.views.decorators.http import require_POST
 
 from .catalog import CONTENT, DEFAULTS, FIELDS, module_id
 from .content import Conflict, blob_path, ensure_files, image_type, rich_html, safe_url, store_blob, write
+from .finance_strategies import validate_strategy
 from .access import owner_required as admin
 from .models import Asset, Change, Operation, Receipt, Record, SyncState
 from .paper_data import matching_papers, validate_paper
@@ -116,8 +117,14 @@ def blob(request, digest):
 
 def verify_snapshot(data):
     kind = data["kind"]
-    uuid.UUID(data["id"])
-    if kind in CONTENT:
+    key = uuid.UUID(data["id"])
+    if kind == "strategies":
+        if data["deleted"]:
+            raise ValidationError("内置投资策略可以恢复原稿。")
+        validate_strategy(key, data["draft"])
+        if data["live"] is not None:
+            validate_strategy(key, data["live"])
+    elif kind in CONTENT:
         for published, item in ((False, data["draft"]), (True, data["live"])):
             if item is None:
                 continue

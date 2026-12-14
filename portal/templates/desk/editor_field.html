@@ -1,7 +1,7 @@
-    <div class="field"{% if field.name == 'body' %} data-rich-field{% endif %}>
+    <div class="field"{% if field.name == 'body' or rich %} data-rich-field{% endif %}>
       <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required" aria-hidden="true"> *</span>{% endif %}</label>
       {{ field }}
-      {% if field.name == 'body' %}<div class="rich-ui" hidden>
+      {% if field.name == 'body' or rich %}<div class="rich-ui" hidden>
         <div class="rich-toolbar" role="toolbar" aria-label="正文格式">
           <button type="button" data-command="bold" aria-label="粗体"><b>粗体</b></button>
           <button type="button" data-command="italic" aria-label="斜体"><i>斜体</i></button>

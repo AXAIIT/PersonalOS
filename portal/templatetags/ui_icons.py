@@ -13,6 +13,7 @@ MODULE_ICONS = {
     "bookmarks": "bookmark",
     "finance": "chart-candlestick",
     "documents": "file-text",
+    "strategies": "chart-candlestick",
 }
 
 

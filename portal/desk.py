@@ -19,7 +19,9 @@ from .access import owner_required as admin
 from .catalog import CONTENT, DEFAULTS, module_id, modules
 from .content import Conflict, ensure_files, references, register_asset, safe_url, store_blob, write
 from .feeds import collection_batch
-from .forms import AssetForm, EditorForm
+from .finance_strategies import (STRATEGIES, STRATEGY_KEYS, STRATEGY_SLUGS, strategy_context, strategy_records,
+                                 strategy_text, validate_strategy)
+from .forms import AssetForm, EditorForm, StrategyForm
 from .models import Asset, Record, Revision
 from .paper_data import folded, matching_papers, validate_paper
 from .paper_metadata import MetadataError, lookup
@@ -32,6 +34,7 @@ CREATION_DESCRIPTIONS = {
     "bookmarks": "保存网址和收藏理由",
     "papers": "收录书目，撰写公开解读",
     "documents": "撰写图文笔记和资料",
+    "strategies": "编辑文章和发布已有策略的更新",
 }
 
 
@@ -56,19 +59,36 @@ def index(request, kind=None):
     kinds = [{"key": key, "title": title, "description": CREATION_DESCRIPTIONS[key]} for key, title in CONTENT.items()]
     if overview:
         counts = dict(rows.values("kind").annotate(total=Count("id")).values_list("kind", "total"))
+        counts["strategies"] = len(STRATEGIES)
         for item in kinds:
             item["count"] = counts.get(item["key"], 0)
         return render(request, "desk/index.html", {"overview": True, "kinds": kinds, "page_title": "内容管理"})
 
-    if kind:
-        rows = rows.filter(kind=kind)
-    if q:
-        rows = rows.filter(title__icontains=q)
-    batch = collection_batch(request, rows.order_by("-updated", "id"), 40)
+    if kind == "strategies":
+        rows = strategy_rows(q)
+    else:
+        if kind:
+            rows = rows.filter(kind=kind)
+        if q:
+            rows = rows.filter(title__icontains=q)
+        rows = rows.order_by("-updated", "id")
+    batch = collection_batch(request, rows, 40)
     template = "desk/content_batch.html" if request.GET.get("batch") == "1" else "desk/index.html"
     return render(request, template, {**batch, "rows": batch["page"].object_list, "kinds": kinds,
                   "kind": kind, "kind_title": CONTENT.get(kind), "q": q, "page_title": f"{CONTENT[kind]}管理" if kind else "全部内容",
-                  "new_label": content_label("新建", kind) if kind else ""})
+                  "new_label": content_label("新建", kind) if kind and kind != "strategies" else ""})
+
+
+def strategy_rows(q):
+    records = strategy_records()
+    rows = []
+    for slug, key in STRATEGY_KEYS.items():
+        record = records.get(key)
+        title = strategy_text(slug, record.draft if record else None)["title"]
+        if q.casefold() in title.casefold():
+            rows.append({"id": key, "title": title, "kind": "strategies", "live": record.live if record else None,
+                         "updated": record.updated if record else None})
+    return rows
 
 
 def content_label(verb, kind):
@@ -79,10 +99,15 @@ def content_label(verb, kind):
 @admin
 @never_cache
 def edit(request, key=None, kind=None):
-    rec = get_object_or_404(Record, pk=key, kind__in=CONTENT, deleted=False) if key else None
-    kind = rec.kind if rec else kind
-    if kind not in CONTENT:
-        raise Http404
+    slug = STRATEGY_SLUGS.get(key)
+    if slug:
+        rec = Record.objects.filter(pk=key, kind="strategies", deleted=False).first()
+        kind = "strategies"
+    else:
+        rec = get_object_or_404(Record, pk=key, kind__in=CONTENT, deleted=False) if key else None
+        kind = rec.kind if rec else kind
+        if kind not in CONTENT or kind == "strategies":
+            raise Http404
     initial = dict(rec.draft if rec else {}, base_version=rec.version if rec else 0)
     duplicate, row_sets = None, ()
     if kind == "papers":
@@ -91,6 +116,9 @@ def edit(request, key=None, kind=None):
     elif kind == "recipes":
         form, ingredients, steps = recipe_forms.editor(request, initial)
         row_sets = (ingredients, steps)
+    elif slug:
+        form = StrategyForm(slug, rec.draft if rec else None, request.POST if request.method == "POST" else None,
+                            initial=initial)
     else:
         form = EditorForm(kind, request.POST if request.method == "POST" else None, initial=initial)
     if request.method == "POST" and all([form.is_valid(), *(rows.is_valid() for rows in row_sets)]):
@@ -135,9 +163,9 @@ def edit(request, key=None, kind=None):
                  "recipe_taxonomy": recipe_forms.taxonomy_options(), "recipe_text_example": RECIPE_TEXT_EXAMPLE}
     return render(request, "desk/edit.html", {"form": form, "record": rec, "kind": kind,
                   "kind_title": CONTENT[kind], "history": history,
-                  "editor_title": content_label("编辑" if rec else "新建", kind),
+                  "editor_title": content_label("编辑" if rec or slug else "新建", kind),
                   "preview_url": reverse("desk-preview", args=[key]) if rec else None,
-                  "asset_choices": Asset.objects.filter(archived=False).order_by("name"), **extra})
+                  "asset_choices": () if slug else Asset.objects.filter(archived=False).order_by("name"), **extra})
 
 
 @admin
@@ -191,6 +219,12 @@ def preview(request, key):
             validate_paper_publication(rec)
         except ValidationError as exc:
             context["publish_blocker"] = " ".join(exc.messages)
+    elif rec.kind == "strategies":
+        slug = STRATEGY_SLUGS.get(rec.pk)
+        if slug is None:
+            raise Http404
+        context = strategy_context(slug, rec.draft)
+        template = STRATEGIES[slug]["template"]
     else:
         context = public.detail_context(rec, rec.draft, preview=True)
         if rec.kind == "recipes":
@@ -225,6 +259,8 @@ def action(request, key, action):
                 raise ValidationError("请先同步草稿，再在目标站预览并首次发布。")
             if rec.kind == "papers":
                 validate_paper_publication(rec)
+            elif rec.kind == "strategies":
+                validate_strategy(rec.pk, draft)
             else:
                 if rec.kind == "recipes":
                     validate_recipe(draft, published=True)
@@ -233,6 +269,8 @@ def action(request, key, action):
         elif action == "unpublish":
             live = None
         elif action == "delete":
+            if rec.kind == "strategies":
+                raise Http404
             deleted, live = True, None
         elif action == "restore":
             rev = get_object_or_404(Revision, pk=request.POST.get("revision"), record=rec)
@@ -243,8 +281,11 @@ def action(request, key, action):
     except (Conflict, ValueError, ValidationError, signing.BadSignature) as exc:
         messages.error(request, str(exc))
         return redirect("desk-preview" if action == "publish" else "desk-edit", key=key)
-    messages.success(request, {"publish": "已发布到当前站点。", "unpublish": "已撤回。", "delete": "已删除。",
-                               "restore": "历史内容已恢复成新草稿。"}[action])
+    status = {"publish": "已发布到当前站点。", "unpublish": "已撤回。", "delete": "已删除。",
+              "restore": "历史内容已恢复成新草稿。"}[action]
+    if rec.kind == "strategies" and action == "unpublish":
+        status = "已恢复公开原稿，编辑内容保留为草稿。"
+    messages.success(request, status)
     return redirect("desk-content", kind=rec.kind) if deleted else redirect("desk-edit", key=key)
 
 

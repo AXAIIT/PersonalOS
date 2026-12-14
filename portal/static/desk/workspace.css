@@ -153,6 +153,12 @@ input::placeholder, textarea::placeholder { color: var(--muted); }
 .nowrap { white-space: nowrap; color: var(--muted); }
 .pill { display: inline-block; border-radius: 1rem; background: var(--success-bg); color: var(--success); padding: .15rem .6rem; font-size: .813rem; white-space: nowrap; }
 .pill.muted { background: var(--hover); color: var(--muted); }
+.strategy-editor-copy { margin-block: 1.4rem; }
+.strategy-editor-copy h2 { margin-bottom: .65rem; }
+.strategy-editor-section { border-block-end: 1px solid var(--line); padding-block: .62rem; }
+.strategy-editor-section summary { cursor: pointer; font-weight: 640; }
+.strategy-editor-section[open] summary { margin-bottom: .82rem; }
+.strategy-editor-section .rich-surface { min-height: 6rem; }
 .edit-grid, .assets-grid { display: grid; gap: 1.25rem; align-items: start; }
 .edit-grid { grid-template-columns: minmax(0, 2.2fr) minmax(14rem, 1fr); }
 .edit-aside, .module-list { display: grid; gap: 1rem; }

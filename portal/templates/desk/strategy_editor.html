@@ -1,0 +1,12 @@
+{% include "desk/editor_field.html" with field=form.title %}
+{% include "desk/editor_field.html" with field=form.summary %}
+{% include "desk/editor_field.html" with field=form.intro %}
+<div class="strategy-editor-copy">
+  <h2>文章正文</h2>
+  {% for section, fields in form.sections %}
+  <details class="strategy-editor-section"{% if forloop.first or form.errors %} open{% endif %}>
+    <summary>{{ section }}</summary>
+    {% for field in fields %}{% include "desk/editor_field.html" with rich=True %}{% endfor %}
+  </details>
+  {% endfor %}
+</div>
