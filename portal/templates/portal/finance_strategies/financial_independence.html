@@ -3,28 +3,30 @@
 
 {% block page_assets %}
 {{ block.super }}
+<link rel="stylesheet" href="{% static 'portal/strategy-article.css' %}">
+<script defer src="{% static 'portal/strategy-article.js' %}"></script>
 <link rel="stylesheet" href="{% static 'portal/strategy-independence.css' %}">
 <script defer src="{% static 'portal/strategy-independence.js' %}"></script>
 {% endblock %}
 
 {% block finance_strategy %}
-<article class="fi-article" aria-labelledby="fi-title">
-  <header class="fi-hero">
+<article class="strategy-article fi-article" aria-labelledby="fi-title">
+  <header class="strategy-hero">
     <div>
       <h2 id="fi-title">{{ strategy_entry.title }}</h2>
       <p>{{ strategy_entry.intro|linebreaksbr }}</p>
       {% if strategy_edit_url %}<a class="button" href="{{ strategy_edit_url }}">编辑投资策略</a>{% endif %}
       <a class="fi-jump" href="#fi-calculator">用我的开支算一遍 {% icon "chevron-down" %}</a>
     </div>
-    <dl class="fi-hero-example">
+    <dl class="strategy-hero-example">
       <div><dt>每月还差</dt><dd>10,000 元</dd></div>
       <div><dt>假设每年购买力增加</dt><dd>2.5%</dd></div>
       <div><dt>日常生活费需要的本金</dt><dd><strong>480</strong> 万元</dd></div>
     </dl>
   </header>
 
-  <div class="fi-layout">
-    <nav class="fi-toc" aria-label="文章目录">
+  <div class="strategy-layout">
+    <nav class="strategy-toc" aria-label="文章目录">
       <strong>{% icon "library-big" %}文章目录</strong>
       <ul>
         <li><a href="#fi-formula">为什么算出 480 万</a></li>
@@ -37,8 +39,8 @@
       </ul>
     </nav>
 
-    <div class="fi-body">
-      <section id="fi-formula" class="fi-section" aria-labelledby="fi-formula-title">
+    <div class="strategy-body">
+      <section id="fi-formula" class="strategy-section" aria-labelledby="fi-formula-title">
         <h3 id="fi-formula-title">为什么算出 480 万</h3>
         {{ strategy_blocks.fi_formula_1|safe }}
         <h4>把账户收益换成购买力</h4>
@@ -46,9 +48,9 @@
 
         <h4>2.5% 的假设从哪来</h4>
         {{ strategy_blocks.fi_formula_3|safe }}
-        <div class="fi-panel fi-inline-tool" data-fi-converter>
+        <div class="strategy-panel fi-inline-tool" data-fi-converter>
           <h5>账户收益能多买多少东西</h5>
-          <p class="fi-note">用 100 万元做起始金额。换一个收益率或物价涨幅，看看一年后能买到相当于今天多少钱的东西。</p>
+          <p class="strategy-note">用 100 万元做起始金额。换一个收益率或物价涨幅，看看一年后能买到相当于今天多少钱的东西。</p>
           <div class="fi-calculator">
             <div class="fi-tool-controls" data-fi-conversion-controls hidden>
               <div class="fi-presets" role="group" aria-label="收益和物价示例">
@@ -62,7 +64,7 @@
               </div>
               <div class="fi-tool-action">
                 <button class="button" type="button" data-fi-use-rate>带入家庭预算</button>
-                <span class="fi-note" data-fi-rate-applied role="status"></span>
+                <span class="strategy-note" data-fi-rate-applied role="status"></span>
               </div>
             </div>
             <div class="fi-result">
@@ -83,9 +85,9 @@
           <span>12 万元 ÷ 2.5% = 480 万元</span>
         </div>
         {{ strategy_blocks.fi_formula_5|safe }}
-        <div class="fi-panel fi-inline-tool" data-fi-multiplier>
+        <div class="strategy-panel fi-inline-tool" data-fi-multiplier>
           <h5>同一份生活费，用不同回报率算一遍</h5>
-          <p class="fi-note">填每月要从资产里补的钱，再点一档年实际回报率。每一档都用同一笔开支，先只算日常本金。</p>
+          <p class="strategy-note">填每月要从资产里补的钱，再点一档年实际回报率。每一档都用同一笔开支，先只算日常本金。</p>
           <div class="fi-calculator">
             <div class="fi-tool-controls" data-fi-multiplier-controls hidden>
               <div class="fi-fields">
@@ -105,11 +107,11 @@
             </div>
           </div>
           <div class="fi-rate-options" data-fi-sensitivity role="group" aria-label="按年实际回报率试算" hidden></div>
-          <noscript><p class="fi-note">每月还差 1 万元时，按 1%、2%、2.5%、3%、4% 估算，分别需要 1,200 万、600 万、480 万、400 万和 300 万元。</p></noscript>
+          <noscript><p class="strategy-note">每月还差 1 万元时，按 1%、2%、2.5%、3%、4% 估算，分别需要 1,200 万、600 万、480 万、400 万和 300 万元。</p></noscript>
         </div>
       </section>
 
-      <section id="fi-budget" class="fi-section" aria-labelledby="fi-budget-title">
+      <section id="fi-budget" class="strategy-section" aria-labelledby="fi-budget-title">
         <h3 id="fi-budget-title">家庭预算怎么拆</h3>
         {{ strategy_blocks.fi_budget_1|safe }}
         <dl class="fi-budget-grid">
@@ -136,11 +138,11 @@
 
       </section>
 
-      <section id="fi-calculator" class="fi-section" aria-labelledby="fi-calculator-title">
+      <section id="fi-calculator" class="strategy-section" aria-labelledby="fi-calculator-title">
         <h3 id="fi-calculator-title">算算我家要攒多少</h3>
         {{ strategy_blocks.fi_calculator_1|safe }}
-        <div class="fi-panel" data-fi-calculator>
-          <noscript><p class="fi-note">启用 JavaScript 可输入自己的数字。下面的算例按每月花 1 万元、没有固定收入、每年购买力增加 2.5% 来算。</p></noscript>
+        <div class="strategy-panel" data-fi-calculator>
+          <noscript><p class="strategy-note">启用 JavaScript 可输入自己的数字。下面的算例按每月花 1 万元、没有固定收入、每年购买力增加 2.5% 来算。</p></noscript>
           <div class="fi-calculator">
             <form class="fi-form" data-fi-form hidden>
               <fieldset>
@@ -150,7 +152,7 @@
                   <label>每月固定收入（元）<input name="income" type="number" value="0" min="0" max="10000000" step="1" inputmode="numeric" required></label>
                 </div>
               </fieldset>
-              <details class="fi-details fi-budget-options">
+              <details class="strategy-details fi-budget-options">
                 <summary>加上大笔开支或调整回报</summary>
                 <div class="fi-presets" role="group" aria-label="预算示例">
                   <button class="button" type="button" data-fi-preset="basic" aria-pressed="true">月花 1 万</button>
@@ -172,7 +174,7 @@
                   <div class="fi-fields">
                     <label>年实际回报率（%）<input name="realRate" type="number" value="2.5" min="-99" max="100" step="0.001" inputmode="decimal" required aria-describedby="fi-rate-tip"></label>
                   </div>
-                  <p class="fi-note" id="fi-rate-tip">填扣掉费用、税和物价上涨后，钱一年能多买多少东西。2.5% 是这里用来试算的假设。</p>
+                  <p class="strategy-note" id="fi-rate-tip">填扣掉费用、税和物价上涨后，钱一年能多买多少东西。2.5% 是这里用来试算的假设。</p>
                 </fieldset>
               </details>
             </form>
@@ -195,8 +197,8 @@
 
           <div class="fi-worked-examples">
             <h4>原讲解快速展示的八组预算</h4>
-            <p class="fi-note">各组都按 2.5% 的年实际回报、固定收入为 0 来算。<span data-fi-practice-guide hidden>点击目标金额，可载入上方试算。</span></p>
-            <table class="fi-table fi-practice-table">
+            <p class="strategy-note">各组都按 2.5% 的年实际回报、固定收入为 0 来算。<span data-fi-practice-guide hidden>点击目标金额，可载入上方试算。</span></p>
+            <table class="strategy-table fi-practice-table">
               <caption class="sr-only">八组月开支、专项预留及目标资产</caption>
               <colgroup><col><col><col></colgroup>
               <thead><tr><th scope="col">月开支（元）</th><th scope="col">另留（万元）</th><th scope="col">总目标（万元）</th></tr></thead>
@@ -218,16 +220,16 @@
         </div>
       </section>
 
-      <section id="fi-reverse" class="fi-section" aria-labelledby="fi-reverse-title">
+      <section id="fi-reverse" class="strategy-section" aria-labelledby="fi-reverse-title">
         <h3 id="fi-reverse-title">已有 600 万元，每月能花多少</h3>
         {{ strategy_blocks.fi_reverse_1|safe }}
         <ul class="fi-steps">
           <li><strong>为一孩和照护留钱，继续租住。</strong>从 600 万元里留出育儿 70 万元和医疗照护 50 万元，剩下 480 万元。按 2.5% 算，一年可花 12 万元，平均每月 1 万元，房租放在这笔月开支里。</li>
           <li><strong>为买房和照护留钱。</strong>留出医疗照护 50 万元和买房 120 万元，剩下 430 万元。同样按 2.5% 算，每月约可花 8,958 元。原讲解把它取整为 9,000 元，购房款已经另留。</li>
         </ul>
-        <div class="fi-panel fi-inline-tool" data-fi-reverse>
+        <div class="strategy-panel fi-inline-tool" data-fi-reverse>
           <h4>试试这两份 600 万元预算</h4>
-          <p class="fi-note">先切换用途，再把金额改成你自己的。先留出要用的大笔钱，剩余本金才用来补每月生活费。</p>
+          <p class="strategy-note">先切换用途，再把金额改成你自己的。先留出要用的大笔钱，剩余本金才用来补每月生活费。</p>
           <div class="fi-calculator">
             <div class="fi-tool-controls" data-fi-reverse-controls hidden>
               <div class="fi-presets" role="group" aria-label="已有资产示例">
@@ -254,13 +256,13 @@
         </div>
       </section>
 
-      <section id="fi-risk" class="fi-section" aria-labelledby="fi-risk-title">
+      <section id="fi-risk" class="strategy-section" aria-labelledby="fi-risk-title">
         <h3 id="fi-risk-title">退休后先遇到下跌，会怎样？</h3>
         {{ strategy_blocks.fi_risk_1|safe }}
 
-        <div class="fi-panel fi-sequence" data-fi-sequence>
+        <div class="strategy-panel fi-sequence" data-fi-sequence>
           <h4>同样五个回报率，把顺序倒过来</h4>
-          <p class="fi-note">从 100 万元开始。每年先算涨跌，年底再取钱，金额都按今天的购买力显示。把每年取钱金额调到 0，两组最后剩下的钱会一样多。</p>
+          <p class="strategy-note">从 100 万元开始。每年先算涨跌，年底再取钱，金额都按今天的购买力显示。把每年取钱金额调到 0，两组最后剩下的钱会一样多。</p>
           <div class="fi-sequence-controls" data-fi-sequence-controls hidden>
             <label for="fi-draw">每年取多少钱 <span data-fi-draw-value aria-hidden="true">5 万元</span></label>
             <input id="fi-draw" type="range" min="0" max="30" step="1" value="5" aria-describedby="fi-draw-units">
@@ -275,11 +277,11 @@
             <div><dt><i class="fi-swatch fi-swatch-early" aria-hidden="true"></i>先跌后涨 · 第五年末</dt><dd data-fi-early>78.59 万元</dd></div>
             <div><dt><i class="fi-swatch fi-swatch-late" aria-hidden="true"></i>先涨后跌 · 第五年末</dt><dd data-fi-late>90.82 万元</dd></div>
           </dl>
-          <p class="fi-note" data-fi-sequence-note role="status">先涨的路径在第五年末多留下约 12.23 万元。</p>
+          <p class="strategy-note" data-fi-sequence-note role="status">先涨的路径在第五年末多留下约 12.23 万元。</p>
           <div class="fi-sequence-bars" data-fi-sequence-bars aria-hidden="true" hidden></div>
-          <details class="fi-details">
+          <details class="strategy-details">
             <summary>查看逐年回报和余额</summary>
-            <table class="fi-table">
+            <table class="strategy-table">
               <caption>年底取钱后余额（万元）</caption>
               <colgroup span="1"></colgroup><colgroup span="2"></colgroup><colgroup span="2"></colgroup>
               <thead><tr><th scope="col" rowspan="2">年份</th><th scope="colgroup" colspan="2">先跌后涨</th><th scope="colgroup" colspan="2">先涨后跌</th></tr><tr><th scope="col">回报</th><th scope="col">余额</th><th scope="col">回报</th><th scope="col">余额</th></tr></thead>
@@ -298,7 +300,7 @@
         {{ strategy_blocks.fi_risk_2|safe }}
       </section>
 
-      <section id="fi-plan" class="fi-section" aria-labelledby="fi-plan-title">
+      <section id="fi-plan" class="strategy-section" aria-labelledby="fi-plan-title">
         <h3 id="fi-plan-title">把数字变成计划</h3>
         <ol class="fi-steps">
           <li><strong>确定两档生活费。</strong>先写必须支付的账单，再加上愿意维持的旅行、兴趣等预算。各算一次，知道遇到压力时可以调整多少。</li>
@@ -310,7 +312,7 @@
         {{ strategy_blocks.fi_plan_1|safe }}
       </section>
 
-      <section id="fi-sources" class="fi-section" aria-labelledby="fi-sources-title">
+      <section id="fi-sources" class="strategy-section" aria-labelledby="fi-sources-title">
         <h3 id="fi-sources-title">参考资料</h3>
         <ul class="fi-sources">
           <li><a href="https://www.bilibili.com/video/BV1yUHP6rEYD/" target="_blank" rel="noopener noreferrer">小Lin说《你需要多少钱，才能财富自由？》{% icon "external-link" %}</a><span>480 倍推导、四类预算和家庭算例。</span></li>

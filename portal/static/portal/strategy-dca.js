@@ -24,33 +24,6 @@
   const observeTheme = update => new MutationObserver(update)
     .observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
 
-  function initContents() {
-    const chapters = Array.from(article.querySelectorAll(".dca-toc a"), link => ({
-      link, section: document.getElementById(link.hash.slice(1)),
-    }));
-    let active;
-    let frame;
-    function update() {
-      frame = undefined;
-      const readingLine = Math.min(window.innerHeight / 4, 160);
-      const bottom = document.documentElement.scrollHeight - window.innerHeight - window.scrollY <= 2;
-      const chapter = bottom ? chapters.at(-1) : chapters.findLast(({section}) => section.getBoundingClientRect().top <= readingLine);
-      const next = (chapter ?? chapters[0]).link;
-      if (next === active) return;
-      active?.removeAttribute("aria-current");
-      next.setAttribute("aria-current", "location");
-      active = next;
-    }
-    function scheduleUpdate() {
-      frame ??= window.requestAnimationFrame(update);
-    }
-    window.addEventListener("scroll", scheduleUpdate, {passive: true});
-    window.addEventListener("resize", scheduleUpdate);
-    window.addEventListener("hashchange", scheduleUpdate);
-    new ResizeObserver(scheduleUpdate).observe(article);
-    update();
-  }
-
   function setRangeValue(input, value, label) {
     input.value = value;
     input.setAttribute("aria-valuetext", label);
@@ -373,7 +346,7 @@
         renderDetail();
       };
       if (metric.value === "wins") {
-        const table = element("table", "dca-exit-table dca-outcome-table");
+        const table = element("table", "strategy-table dca-outcome-table");
         table.createCaption().textContent = "各指数的胜负比例与次数";
         const headings = table.createTHead().insertRow();
         for (const name of ["指数", "定投胜出", "一次性买入胜出", "持平"]) {
@@ -486,7 +459,6 @@
     find(root, "exit-controls").hidden = false;
   }
 
-  initContents();
   initExits(find(article, "dca-exits"));
   const history = find(article, "dca-history");
   const rolling = find(article, "dca-rolling");
