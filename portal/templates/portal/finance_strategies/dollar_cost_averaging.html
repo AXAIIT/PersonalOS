@@ -25,18 +25,18 @@
     <nav class="dca-toc" aria-label="文章目录">
       <div class="dca-toc-title">{% icon "library-big" %}<span>文章目录</span></div>
       <ul>
-        <li><a href="#dca-start">从创业板大跌说起</a></li>
-        <li><a href="#dca-cost">六笔钱怎么摊低成本</a></li>
-        <li><a href="#dca-peaks">从三个山顶出发</a></li>
-        <li><a href="#dca-rolling">定投和一次买入谁赢</a></li>
-        <li><a href="#dca-dilution">老仓位为什么越来越重</a></li>
-        <li><a href="#dca-exits">三种退出规则</a></li>
-        <li><a href="#dca-method">结论与回测边界</a></li>
+        <li><a href="#dca-start">定投是什么</a></li>
+        <li><a href="#dca-cost">六笔定投的成本怎么算</a></li>
+        <li><a href="#dca-peaks">买在高点要等多久回本</a></li>
+        <li><a href="#dca-rolling">定投和一次性买入的胜率</a></li>
+        <li><a href="#dca-dilution">为什么越投越难摊低成本</a></li>
+        <li><a href="#dca-exits">持有、止盈和止损的结果</a></li>
+        <li><a href="#dca-method">结论与数据来源</a></li>
       </ul>
     </nav>
     <div class="dca-body">
       <section id="dca-start" class="dca-section" aria-labelledby="dca-start-title">
-        <header><h3 id="dca-start-title">从创业板大跌说起</h3></header>
+        <header><h3 id="dca-start-title">定投是什么</h3></header>
         {{ strategy_blocks.dca_start_1|safe }}
         <dl class="dca-glossary">
           <div><dt>份额、本金和市值</dt><dd>份额是手里一共有多少份基金，本金是这些份额一共花了多少钱，市值是这些份额按今天的价格一共值多少钱。</dd></div>
@@ -47,7 +47,7 @@
       </section>
 
       <section id="dca-cost" class="dca-section" aria-labelledby="dca-cost-title">
-        <header><h3 id="dca-cost-title">创业板指六笔定投，怎么算出平均成本</h3></header>
+        <header><h3 id="dca-cost-title">六笔定投的成本怎么算</h3></header>
         {{ strategy_blocks.dca_cost_1|safe }}
         <figure class="dca-figure" data-dca-cost>
           <figcaption>创业板指六个月定投账本</figcaption>
@@ -78,7 +78,7 @@
       </section>
 
       <section id="dca-peaks" class="dca-section" aria-labelledby="dca-peaks-title">
-        <header><h3 id="dca-peaks-title">从三个山顶出发，回本要等多久</h3></header>
+        <header><h3 id="dca-peaks-title">买在高点要等多久回本</h3></header>
         {{ strategy_blocks.dca_peaks_1|safe }}
         <div class="dca-cases">
           <div>
@@ -127,7 +127,7 @@
       </section>
 
       <section id="dca-rolling" class="dca-section" aria-labelledby="dca-rolling-title">
-        <header><h3 id="dca-rolling-title">定投和一次性买入，谁更容易赢</h3></header>
+        <header><h3 id="dca-rolling-title">定投和一次性买入的胜率</h3></header>
         {{ strategy_blocks.dca_rolling_1|safe }}
         <dl class="dca-glossary">
           <div><dt>定投跑赢一次性买入</dt><dd>比的是两人的期末收益。定投亏 10%、一次买入亏 20%，定投领先 10 个百分点，但两人都赔了钱。</dd></div>
@@ -135,10 +135,10 @@
         </dl>
         <figure class="dca-figure" data-dca-rolling>
           <figcaption>七个指数的滚动结果</figcaption>
-          <p class="dca-chart-guide">上面的条形显示七个指数各有多少次亏损或胜出。选一个指数，再用「查看起点」逐月看结果。选择「定投期末亏损占比」时，下图的零线分隔盈利和亏损。选择「定投跑赢一次性买入占比」时，零线分隔谁的收益更高。</p>
+          <p class="dca-chart-guide">上方表格列出定投胜出、一次性买入胜出和持平。切换到亏损占比可单看定投亏损比例。选一个指数，再用「查看起点」逐月看结果。选择「定投期末亏损占比」时，下图的零线分隔盈利和亏损。选择「两种买法的胜负比例」时，零线分隔谁的收益更高。</p>
           <div class="dca-inputs" data-rolling-controls hidden>
             <label>持有年数 <span class="finance-select"><select data-rolling-years><option value="5">5 年</option><option value="10">10 年</option><option value="15">15 年</option></select>{% icon "chevron-down" %}</span></label>
-            <label>比较指标 <span class="finance-select"><select data-rolling-metric><option value="loss">定投期末亏损占比</option><option value="wins">定投跑赢一次性买入占比</option></select>{% icon "chevron-down" %}</span></label>
+            <label>比较指标 <span class="finance-select"><select data-rolling-metric><option value="wins">两种买法的胜负比例</option><option value="loss">定投期末亏损占比</option></select>{% icon "chevron-down" %}</span></label>
           </div>
           <div class="dca-bars" data-rolling-bars></div>
           <div class="dca-inputs" data-rolling-window hidden>
@@ -152,7 +152,7 @@
       </section>
 
       <section id="dca-dilution" class="dca-section" aria-labelledby="dca-dilution-title">
-        <header><h3 id="dca-dilution-title">定投越久，老仓位为什么越来越重</h3></header>
+        <header><h3 id="dca-dilution-title">为什么越投越难摊低成本</h3></header>
         {{ strategy_blocks.dca_dilution_1|safe }}
         <figure class="dca-figure" data-dca-dilution>
           <figcaption>单笔新增投入占累计本金的比例</figcaption>
@@ -169,7 +169,7 @@
       </section>
 
       <section id="dca-exits" class="dca-section" aria-labelledby="dca-exits-title">
-        <header><h3 id="dca-exits-title">三个人同月开始，退出规则如何改变结果</h3></header>
+        <header><h3 id="dca-exits-title">持有、止盈和止损的结果</h3></header>
         {{ strategy_blocks.dca_exits_1|safe }}
         <ul class="dca-rules">
           <li><strong>老张一直投。</strong> 不因账面亏损或盈利清仓，账户累积起来的仓位一直留在市场里。</li>
@@ -200,7 +200,7 @@
       </section>
 
       <section id="dca-method" class="dca-section" aria-labelledby="dca-method-title">
-        <header><h3 id="dca-method-title">定投能穿越什么，回测能告诉我们什么</h3></header>
+        <header><h3 id="dca-method-title">结论与数据来源</h3></header>
         {{ strategy_blocks.dca_method_1|safe }}
         <dl class="dca-glossary">
           <div><dt>买的是什么</dt><dd>指数里有哪些公司，是否足够分散，长期回报依赖什么。买入方式相同，买到的资产不同，结局仍可能差很多。</dd></div>
@@ -212,6 +212,7 @@
         <details class="dca-details" open><summary>回测数据与公式</summary>
           {{ strategy_blocks.dca_method_2|safe }}
         </details>
+        <p class="dca-source"><a href="https://www.sec.gov/Archives/edgar/data/1114446/000095012304002304/y94555bxe424b2.txt" target="_blank" rel="noopener noreferrer">SEC 存档中的标普500历史月末收盘点位</a></p>
         <p class="dca-source"><a href="https://www.bilibili.com/video/BV1ocsG64EdC/" target="_blank" rel="noopener noreferrer">参考视频（Ocean-8848）</a> <span aria-hidden="true">·</span> <a href="https://quote.eastmoney.com/center/" target="_blank" rel="noopener noreferrer">东方财富行情</a> <span aria-hidden="true">·</span> <a href="{% static 'portal/strategy-dca-data.json' %}" download>下载本文月度数据</a> <span aria-hidden="true">·</span> <a href="https://syndication.finra.org/content/benefits-and-limitations-dollar-cost-averaging" target="_blank" rel="noopener noreferrer">FINRA 的定投说明</a> <span aria-hidden="true">·</span> <a href="https://www.spglobal.com/spdji/en/research-insights/index-literacy/methodology-matters/" target="_blank" rel="noopener noreferrer">标普道琼斯的指数口径说明</a></p>
       </section>
     </div>

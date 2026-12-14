@@ -148,6 +148,9 @@ button.dca-bar-row:hover { border-color: var(--control); }
 .dca-exit-table caption { margin: .45rem 0; text-align: start; color: var(--muted); }
 .dca-exit-table :is(th, td) { border-top: 1px solid var(--line); padding: .4rem .2rem; overflow-wrap: anywhere; }
 .dca-exit-table th { text-align: start; }
+.dca-outcome-table small { display: block; color: var(--muted); }
+.dca-outcome-table .button { padding: .25rem; font-size: inherit; }
+.dca-outcome-table .button[aria-pressed="true"] { background: var(--primary); color: var(--ink); }
 .dca-article [hidden] { display: none !important; }
 @container dca-article (min-width: 48rem) {
   .dca-layout { grid-template-columns: clamp(11rem, 15cqw, 15rem) minmax(0, 1fr); }

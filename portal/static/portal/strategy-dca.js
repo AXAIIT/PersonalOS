@@ -321,9 +321,9 @@
     const plot = find(root, "rolling-plot");
     const metrics = {
       loss: {key: "dca", format: value => percent(value, 0), title: "逐个起点的定投期末收益",
-        labels: ["定投盈利或持平", "定投亏损"], matches: row => row.dca < -epsilon},
+        labels: ["定投盈利或持平", "定投亏损"]},
       wins: {key: "value", format: value => (value * 100).toFixed(0) + " 个百分点", title: "逐个起点的定投与一次性买入收益差",
-        labels: ["定投领先或持平", "一次性买入领先"], matches: row => row.value > epsilon},
+        labels: ["定投领先或持平", "一次性买入领先"]},
     };
     const chart = makePlot(plot, value => metrics[metric.value].format(value), formatMonth);
     const series = chart.addSeries(window.LightweightCharts.HistogramSeries, {
@@ -337,7 +337,7 @@
       const comparison = (row.value >= 0 ? "定投领先 " : "定投落后 ") + (Math.abs(row.value) * 100).toFixed(1) + " 个百分点";
       readout.textContent = indexNames[selected] + " · " + formatMonth(row.time) + " 至 " + formatMonth(row.end)
         + " · 定投 " + signed(row.dca) + " · 一次性买入 " + signed(row.lump)
-        + " · " + (Math.abs(row.value) < epsilon ? "两种买法持平" : comparison) + "。";
+        + " · " + (Math.abs(row.value) <= epsilon ? "两种买法持平" : comparison) + "。";
     }
 
     function readSelectedWindow() {
@@ -365,19 +365,53 @@
     function renderSummary() {
       const months = Number(years.value) * 12;
       indexRows = Object.fromEntries(Object.keys(indexNames).map(id => [id, rollingRows(dataset[id], months)]));
-      const summary = Object.entries(indexNames).map(([id, name]) => {
-        const rows = indexRows[id];
-        const count = rows.filter(metrics[metric.value].matches).length;
-        const value = rows.length ? count / rows.length : 0;
-        return {id, name, value, label: percent(value) + " · " + count + "/" + rows.length};
-      });
-      renderBars(bars, summary, {selected, onSelect: id => {
+      const selectIndex = id => {
         selected = id;
         for (const button of bars.querySelectorAll("button")) {
           button.setAttribute("aria-pressed", String(button.value === selected));
         }
         renderDetail();
-      }});
+      };
+      if (metric.value === "wins") {
+        const table = element("table", "dca-exit-table dca-outcome-table");
+        table.createCaption().textContent = "各指数的胜负比例与次数";
+        const headings = table.createTHead().insertRow();
+        for (const name of ["指数", "定投胜出", "一次性买入胜出", "持平"]) {
+          const cell = element("th", "", name);
+          cell.scope = "col";
+          headings.append(cell);
+        }
+        const body = table.createTBody();
+        for (const [id, name] of Object.entries(indexNames)) {
+          const rows = indexRows[id];
+          const win = rows.filter(row => row.value > epsilon).length;
+          const lose = rows.filter(row => row.value < -epsilon).length;
+          const row = body.insertRow();
+          const heading = element("th", "");
+          heading.scope = "row";
+          const button = element("button", "button", name);
+          button.type = "button";
+          button.value = id;
+          button.setAttribute("aria-pressed", String(id === selected));
+          button.addEventListener("click", () => selectIndex(id));
+          heading.append(button);
+          row.append(heading);
+          for (const count of [win, lose, rows.length - win - lose]) {
+            const cell = row.insertCell();
+            cell.append(percent(count / rows.length), element("small", "", count + "/" + rows.length));
+          }
+        }
+        bars.replaceChildren(table);
+        renderDetail();
+        return;
+      }
+      const summary = Object.entries(indexNames).map(([id, name]) => {
+        const rows = indexRows[id];
+        const count = rows.filter(row => row.dca < -epsilon).length;
+        const value = rows.length ? count / rows.length : 0;
+        return {id, name, value, label: percent(value) + " · " + count + "/" + rows.length};
+      });
+      renderBars(bars, summary, {selected, onSelect: selectIndex});
       renderDetail();
     }
     chart.subscribeCrosshairMove(({time, sourceEvent}) => {
