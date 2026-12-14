@@ -197,6 +197,10 @@ class LocalWebsiteTest(TestCase):
         self.assertContains(page, f'<a class="strategy-crumb-parent" href="{directory}">投资策略</a>', html=True)
         self.assertContains(page, f'<a href="{directory}" aria-current="true">投资策略</a>', html=True)
         self.assertContains(page, static("portal/strategy-dca-data.json"))
+        self.assertContains(page, "https://www.bilibili.com/video/BV1ocsG64EdC/", count=1)
+        self.assertNotContains(page, "BV1ocsG64EdC/?t=")
+        for date in ("06-30", "07-31", "08-31", "09-30", "10-30", "11-13"):
+            self.assertContains(page, f'<th scope="row">{date}</th>', html=True)
         self.assertEqual(self.visitor.get(directory + "missing/").status_code, 404)
 
     def test_creation_page_uses_content_hashed_layout_css(self):

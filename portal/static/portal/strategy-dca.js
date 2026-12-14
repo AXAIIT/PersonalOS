@@ -140,50 +140,42 @@
     return [first, second];
   }
 
-  function initCost(root) {
-    const input = find(root, "end-price-input");
-    const buttons = root.querySelectorAll("[data-scenario]");
-    const monthLabel = time => "第 " + time.month + " 月";
+  function initCost(root, dataset) {
+    const prices = dataset.chinext.filter(([date]) => date >= "2026-06-30" && date <= "2026-11-13");
+    if (!prices.length) return;
+    const rows = historyRows(prices, prices[0][0]);
+    const pointsPerYuan = 100;
+    const input = find(root, "cost-month");
+    const date = find(root, "cost-date");
+    const readout = find(root, "cost-readout");
+    const tickLabel = time => formatMonth(time).slice(5) + " 月";
     const chart = window.LightweightCharts && makePlot(find(root, "cost-plot"), value => decimal.format(value) + " 元",
-      monthLabel, monthLabel);
-    const [priceLine, costLine] = chart ? comparisonLines(chart) : [];
-    if (chart) renderKey(find(root, "cost-key"), [["每份成交价", "--dca-first"], ["每份平均成本", "--dca-second", true]]);
-
-    function update() {
-      const prices = [10, 5, Number(input.value)];
-      const bought = prices.map(price => monthly / price);
-      const principal = monthly * prices.length;
-      let shares = 0;
-      const costs = bought.map((amount, i) => {
-        shares += amount;
-        return monthly * (i + 1) / shares;
-      });
-      const last = prices.at(-1);
-      const label = decimal.format(last) + " 元";
-      find(root, "end-price").textContent = label;
-      setRangeValue(input, last, label);
-      buttons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.scenario === input.value)));
-      renderBars(find(root, "cost-bars"), bought.map((amount, i) => ({
-        name: "第 " + (i + 1) + " 月",
-        value: amount, label: decimal.format(amount) + " 份",
-      })), {max: Math.max(...bought)});
-      if (chart) {
-        const asMonthlyPoints = data => data.map((value, i) => snapshot({year: 2000, month: i + 1, day: 1}, value));
-        priceLine.setData(asMonthlyPoints(prices));
-        costLine.setData(asMonthlyPoints(costs));
-        chart.timeScale().fitContent();
-      }
-      const value = last * shares;
-      find(root, "cost-readout").textContent = "平均成本 " + decimal.format(costs.at(-1)) + " 元。"
-        + yuan(principal) + "本金变成 " + yuan(value) + "，期末收益 " + signed(value / principal - 1) + "。";
+      timeKey, tickLabel);
+    let priceLine;
+    if (chart) {
+      const [price, cost] = comparisonLines(chart);
+      priceLine = price;
+      price.setData(rows.map(row => snapshot(row.time, row.close / pointsPerYuan)));
+      cost.setData(rows.map(row => snapshot(row.time, row.cost / pointsPerYuan)));
+      renderKey(find(root, "cost-key"), [["模拟价格", "--dca-first"], ["平均买入成本", "--dca-second", true]]);
     }
-    input.addEventListener("input", update);
-    buttons.forEach(button => button.addEventListener("click", () => {
-      input.value = button.dataset.scenario;
-      update();
-    }));
-    update();
+
+    function update(moveCursor) {
+      const row = rows[Number(input.value)];
+      date.textContent = row.time;
+      setRangeValue(input, Number(input.value), row.time);
+      readout.textContent = row.time + " 买到约 " + decimal.format(monthly / row.close * pointsPerYuan)
+        + " 份，累计约 " + decimal.format(row.units * pointsPerYuan) + " 份。平均成本 "
+        + decimal.format(row.cost / pointsPerYuan) + " 元，累计投入 " + yuan(row.principal)
+        + "，市值约 " + yuan(row.value) + "，账面收益 " + signed(row.gain) + "。";
+      if (chart && moveCursor) chart.setCrosshairPosition(row.close / pointsPerYuan, row.time, priceLine);
+    }
     find(root, "cost-controls").hidden = false;
+    input.max = rows.length - 1;
+    input.value = input.max;
+    input.addEventListener("input", () => update(true));
+    chart?.timeScale().fitContent();
+    update(false);
   }
 
   function historyRows(prices, date) {
@@ -199,7 +191,7 @@
       const gain = value / principal - 1;
       if (gain < -epsilon) losses++;
       worst = Math.min(worst, gain);
-      return {time, close, cost: principal / units, principal, value, gain, lump: close / base - 1, losses, worst};
+      return {time, close, units, cost: principal / units, principal, value, gain, lump: close / base - 1, losses, worst};
     });
   }
 
@@ -461,7 +453,6 @@
   }
 
   initContents();
-  initCost(find(article, "dca-cost"));
   initExits(find(article, "dca-exits"));
   const history = find(article, "dca-history");
   const rolling = find(article, "dca-rolling");
@@ -470,6 +461,7 @@
     if (!response.ok) throw new Error("无法读取月度数据");
     return response.json();
   }).then(dataset => {
+    initCost(find(article, "dca-cost"), dataset);
     initHistory(history, dataset);
     initRolling(rolling, dataset);
   }).catch(() => {
