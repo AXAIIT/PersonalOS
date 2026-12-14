@@ -10,7 +10,7 @@
 {% block content %}
 {% if kind != 'recipes' %}<a class="back" href="{% url 'desk-content' kind %}">返回{{ kind_title }}管理</a>{% endif %}
 <div class="page-heading"><h1>{{ editor_title }}</h1>
-  {% if record %}<span class="pill{% if not record.live %} muted{% endif %}">{% if record.deleted %}已删除{% elif record.live %}已有公开版本{% else %}仅草稿{% endif %}</span>{% endif %}
+  {% if record.live or record.deleted %}<span class="pill{% if record.deleted %} muted{% endif %}">{% if record.deleted %}已删除{% else %}已有公开版本{% endif %}</span>{% endif %}
 </div>
 {% if kind == 'recipes' %}{% include "desk/recipe_nav.html" %}{% endif %}
 <div class="edit-grid">
@@ -38,8 +38,7 @@
   {% endif %}
   <div class="actions"><button class="primary" type="submit">保存草稿</button><a href="{% url 'desk-content' kind %}">返回列表</a></div>
 </form>
-<aside class="edit-aside">
-  {% if record %}
+{% if record %}<aside class="edit-aside">
   <section class="panel side-panel"><h2>发布</h2>
     <p>保存当前修改后可预览，确认后再公开。</p>
     {% if preview_url %}<a class="button primary" href="{{ preview_url }}">预览与发布</a>{% else %}<a class="button primary" href="/admin/preview/{{ record.id }}/">预览与发布</a>{% endif %}
@@ -56,7 +55,6 @@
   {% if not record.deleted %}<form class="panel side-panel" action="/admin/action/{{ record.id }}/delete/" method="post" data-confirm="确定删除这条内容？">
     {% csrf_token %}<input type="hidden" name="base_version" value="{{ record.version }}"><button type="submit" class="danger">删除内容</button>
   </form>{% endif %}
-  {% else %}<section class="panel side-panel"><h2>草稿</h2><p>首次保存后，可预览页面并选择是否发布。</p></section>{% endif %}
-</aside>
+</aside>{% endif %}
 </div>
 {% endblock %}

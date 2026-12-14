@@ -19,7 +19,7 @@ from .access import owner_required as admin
 from .catalog import CONTENT, DEFAULTS, module_id, modules
 from .content import Conflict, ensure_files, references, register_asset, safe_url, store_blob, write
 from .feeds import collection_batch
-from .finance_strategies import (COMPONENTS, STRATEGY_KEYS, STRATEGY_SLUGS, builtin_strategy_draft, builtin_strategy_records,
+from .finance_strategies import (COMPONENTS, STRATEGY_KEYS, STRATEGY_SLUGS, builtin_markup, builtin_strategy_draft, builtin_strategy_records,
                                  strategy_articles, strategy_page, validate_strategy)
 from .forms import AssetForm, EditorForm, StrategyArticleForm
 from .models import Asset, Record, Revision
@@ -174,10 +174,25 @@ def edit(request, key=None, kind=None):
                   "editor_title": content_label("编辑" if rec or slug else "新建", kind),
                   "preview_url": reverse("desk-preview", args=[key]) if rec else None,
                   "builtin_strategy": bool(slug),
+                  "strategy_preview_url": reverse("desk-strategy-components", args=[slug]) if slug else "",
                   "strategy_components": {key: label for key, (label, _) in COMPONENTS.get(slug, {}).items()},
                   "writing_template": kind if not rec and not slug and kind in {"documents", "strategies"} else "",
                   "asset_choices": () if kind == "strategies" else Asset.objects.filter(archived=False).order_by("name"),
                   **extra})
+
+
+@admin
+@require_safe
+@never_cache
+@xframe_options_sameorigin
+def strategy_components_preview(request, slug):
+    if slug not in COMPONENTS:
+        raise Http404
+    _, components = builtin_markup(slug)
+    return render(request, "desk/strategy_components_preview.html", {
+        "dca": slug == "dollar-cost-averaging",
+        "components": {key: str(node) for key, node in components.items() if node is not None},
+    })
 
 
 @admin

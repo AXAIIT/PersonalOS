@@ -1,0 +1,26 @@
+{% load static %}<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>策略正文实时预览 · PersonalOS</title>
+  <link rel="stylesheet" href="{% static 'ui/theme.css' %}">
+  <link rel="stylesheet" href="{% static 'ui/rich-text.css' %}">
+  <link rel="stylesheet" href="{% static 'portal/site.css' %}">
+  <link rel="stylesheet" href="{% static 'portal/finance.css' %}">
+  <link rel="stylesheet" href="{% static 'portal/strategy-article.css' %}">
+  {% if dca %}
+  <link rel="stylesheet" href="{% static 'portal/strategy-dca.css' %}">
+  <script defer src="{% static 'vendor/lightweight-charts/lightweight-charts.standalone.production.js' %}"></script>
+  <script defer src="{% static 'portal/strategy-dca.js' %}"></script>
+  {% else %}
+  <link rel="stylesheet" href="{% static 'portal/strategy-independence.css' %}">
+  <script defer src="{% static 'portal/strategy-independence.js' %}"></script>
+  {% endif %}
+  <link rel="stylesheet" href="{% static 'desk/strategy-components-preview.css' %}">
+</head>
+<body>
+  <article class="strategy-article {% if dca %}dca-article{% else %}fi-article{% endif %}" data-strategy-edit-preview{% if dca %} data-dca-source="{% static 'portal/strategy-dca-data.json' %}"{% endif %}></article>
+  {% for key, markup in components.items %}<template data-preview-component="{{ key }}">{{ markup|safe }}</template>{% endfor %}
+</body>
+</html>

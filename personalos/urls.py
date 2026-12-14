@@ -37,6 +37,7 @@ urlpatterns = [
     path("admin/edit/<uuid:key>/", desk.edit, name="desk-edit"),
     path("admin/action/<uuid:key>/<slug:action>/", desk.action, name="desk-action"),
     path("admin/preview/<uuid:key>/", desk.preview, name="desk-preview"),
+    path("admin/strategy-components/<slug:slug>/", desk.strategy_components_preview, name="desk-strategy-components"),
     path("admin/papers/metadata/", desk.paper_metadata, name="desk-paper-metadata"),
     path("admin/recipes/import/", recipe_views.import_recipe, name="recipe-import"),
     path("admin/recipes/import-text/", recipe_views.import_recipe_text, name="recipe-import-text"),

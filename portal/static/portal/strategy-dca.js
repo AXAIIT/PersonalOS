@@ -459,23 +459,28 @@
     find(root, "exit-controls").hidden = false;
   }
 
-  const exits = find(article, "dca-exits");
-  const cost = find(article, "dca-cost");
-  const history = find(article, "dca-history");
-  const rolling = find(article, "dca-rolling");
-  const dilution = find(article, "dca-dilution");
-  if (exits) initExits(exits);
-  if (dilution && window.LightweightCharts) initDilution(dilution);
-  if (!cost && !history && !rolling) return;
-  fetch(article.dataset.dcaSource).then(response => {
-    if (!response.ok) throw new Error("无法读取月度数据");
-    return response.json();
-  }).then(dataset => {
-    if (cost) initCost(cost, dataset);
-    if (history) initHistory(history, dataset);
-    if (rolling) initRolling(rolling, dataset);
-  }).catch(() => {
-    if (history) find(history, "history-status").textContent = "暂时无法加载历史回放，可从文末下载月度数据。";
-    if (rolling) find(rolling, "rolling-readout").textContent = "暂时无法加载滚动图表，正文保留了主要结果。";
-  });
+  function mount() {
+    const exits = find(article, "dca-exits");
+    const cost = find(article, "dca-cost");
+    const history = find(article, "dca-history");
+    const rolling = find(article, "dca-rolling");
+    const dilution = find(article, "dca-dilution");
+    if (exits) initExits(exits);
+    if (dilution && window.LightweightCharts) initDilution(dilution);
+    if (!cost && !history && !rolling) return;
+    fetch(article.dataset.dcaSource).then(response => {
+      if (!response.ok) throw new Error("无法读取月度数据");
+      return response.json();
+    }).then(dataset => {
+      if (cost) initCost(cost, dataset);
+      if (history) initHistory(history, dataset);
+      if (rolling) initRolling(rolling, dataset);
+    }).catch(() => {
+      if (history) find(history, "history-status").textContent = "暂时无法加载历史回放，可从文末下载月度数据。";
+      if (rolling) find(rolling, "rolling-readout").textContent = "暂时无法加载滚动图表，正文保留了主要结果。";
+    });
+  }
+  if (article.hasAttribute("data-strategy-edit-preview")) {
+    article.addEventListener("personalos-strategy-ready", mount, {once: true});
+  } else mount();
 })();

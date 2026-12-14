@@ -63,6 +63,11 @@
           <p class="rich-preview-heading" aria-hidden="true">正文预览</p>
           <div class="rich-preview-body">
             <div class="rich-text rich-preview-copy" data-rich-preview-copy></div>
+            {% if strategy_preview_url %}
+            <div class="rich-interactive-preview" data-strategy-preview-url="{{ strategy_preview_url }}" hidden>
+              <p class="rich-preview-empty" data-strategy-preview-status role="status"></p>
+            </div>
+            {% endif %}
             <p class="rich-preview-empty" data-rich-preview-empty hidden>暂无正文</p>
           </div>
         </section>

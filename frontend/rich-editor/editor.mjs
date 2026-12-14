@@ -3,7 +3,9 @@ import { closeHistory } from "prosemirror-history";
 import { EditorState, Selection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { editorCommands } from "./commands.mjs";
+import { setupContextMenu } from "./context-menu.mjs";
 import { setupLink } from "./link.mjs";
+import { setupStrategyPreview } from "./strategy-preview.mjs";
 import {
   cleanHtml, hasContent, makeSchema, newAsset, previewDocument, readDocument, textDocument, writeDocument,
 } from "./schema.mjs";
@@ -16,6 +18,8 @@ function enableEditor(field, revealEditor) {
   const previewPane = ui.querySelector("[data-rich-preview]");
   const previewCopy = previewPane.querySelector("[data-rich-preview-copy]");
   const previewEmpty = previewPane.querySelector("[data-rich-preview-empty]");
+  const interactivePreview = previewPane.querySelector("[data-strategy-preview-url]");
+  const renderStrategyPreview = interactivePreview ? setupStrategyPreview(interactivePreview) : null;
   const format = ui.querySelector("[data-block-format]");
   const buttons = [...ui.querySelectorAll("[data-command]")];
   const feedback = ui.querySelector("[data-rich-feedback]");
@@ -37,9 +41,15 @@ function enableEditor(field, revealEditor) {
     const doc = view.state.doc;
     if (previewPane.hidden || doc === previewedDoc) return;
     const empty = !hasContent(doc);
-    previewCopy.replaceChildren();
-    if (!empty) previewCopy.append(previewDocument(schema, doc));
-    previewCopy.hidden = empty;
+    if (renderStrategyPreview) {
+      previewCopy.hidden = true;
+      interactivePreview.hidden = empty;
+      if (!empty) renderStrategyPreview(previewDocument(schema, doc));
+    } else {
+      previewCopy.replaceChildren();
+      if (!empty) previewCopy.append(previewDocument(schema, doc));
+      previewCopy.hidden = empty;
+    }
     previewEmpty.hidden = !empty;
     previewedDoc = doc;
   }
@@ -95,6 +105,8 @@ function enableEditor(field, revealEditor) {
       },
     },
   });
+
+  setupContextMenu(view, commands);
 
   for (const button of buttons) {
     button.addEventListener("mousedown", event => event.preventDefault());
@@ -261,6 +273,9 @@ function setupEditorViews(form) {
     });
   }
   controls.hidden = false;
+  const resizeModeBar = () => form.style.setProperty("--editor-mode-bar-height", `${controls.offsetHeight}px`);
+  resizeModeBar();
+  new ResizeObserver(resizeModeBar).observe(controls);
 }
 
 const editorForm = document.getElementById("entry-form");

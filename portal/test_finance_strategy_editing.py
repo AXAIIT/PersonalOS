@@ -17,6 +17,21 @@ from .sync import transfer_out, verify_snapshot
     "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
 }})
 class StrategyEditingTest(TestCase):
+    def test_live_component_frame_is_private_and_serves_trusted_fragments(self):
+        dca = "/admin/strategy-components/dollar-cost-averaging/"
+        self.assertRedirects(self.client.get(dca), "/admin/login/?next=" + dca, fetch_redirect_response=False)
+        self.client.force_login(get_user_model().objects.create_superuser("strategy-live-preview"))
+        page = self.client.get(dca)
+        self.assertEqual(page.headers["X-Frame-Options"], "SAMEORIGIN")
+        self.assertContains(page, '<template data-preview-component="dca-cost">')
+        self.assertContains(page, "data-dca-cost")
+        self.assertContains(page, "strategy-dca.js")
+        self.assertContains(self.client.get("/admin/strategy-components/financial-independence/"), "data-fi-calculator")
+        self.assertEqual(self.client.get("/admin/strategy-components/unknown/").status_code, 404)
+        new_strategy = self.client.get("/admin/new/strategies/")
+        self.assertNotContains(new_strategy, 'class="edit-aside"')
+        self.assertContains(new_strategy, "保存草稿")
+
     def test_builtin_strategies_can_be_edited_without_replacing_tools(self):
         owner = get_user_model().objects.create_superuser("strategy-owner")
         self.client.force_login(owner)

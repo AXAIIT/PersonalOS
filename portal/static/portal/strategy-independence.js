@@ -359,12 +359,17 @@
 
   const article = document.querySelector('.fi-article');
   if (!article) return;
-  const calculator = article.querySelector('[data-fi-calculator]');
-  const converter = article.querySelector('[data-fi-converter]');
-  const familyRate = calculator ? bindCalculator(calculator) : null;
-  if (converter) bindConverter(converter, familyRate);
-  for (const [name, bind] of [['multiplier', bindMultiplier], ['reverse', bindReverse], ['sequence', bindSequence]]) {
-    const panel = article.querySelector(`[data-fi-${name}]`);
-    if (panel) bind(panel);
+  function mount() {
+    const calculator = article.querySelector('[data-fi-calculator]');
+    const converter = article.querySelector('[data-fi-converter]');
+    const familyRate = calculator ? bindCalculator(calculator) : null;
+    if (converter) bindConverter(converter, familyRate);
+    for (const [name, bind] of [['multiplier', bindMultiplier], ['reverse', bindReverse], ['sequence', bindSequence]]) {
+      const panel = article.querySelector(`[data-fi-${name}]`);
+      if (panel) bind(panel);
+    }
   }
+  if (article.hasAttribute('data-strategy-edit-preview')) {
+    article.addEventListener('personalos-strategy-ready', mount, {once: true});
+  } else mount();
 })();
