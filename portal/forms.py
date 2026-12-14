@@ -3,7 +3,8 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.core.exceptions import ValidationError
 from .catalog import FIELDS
 from .content import ensure_files, rich_html, safe_url
-from .finance_strategies import BLOCK_LIMIT, COPY_DEFAULTS, STRATEGY_TEXT_LIMITS, clean_strategy_html, strategy_text
+from .finance_strategies import (ARTICLE_LIMIT, BLOCK_LIMIT, COPY_DEFAULTS, STRATEGY_TEXT_LIMITS,
+                                 clean_strategy_article, clean_strategy_html, strategy_text)
 from .models import Asset
 
 
@@ -58,12 +59,17 @@ class EditorForm(forms.Form):
         return {k: v for k, v in self.cleaned_data.items() if k != "base_version"}
 
 
-class StrategyForm(forms.Form):
+class StrategyMetadataForm(forms.Form):
     base_version = forms.IntegerField(min_value=0, widget=forms.HiddenInput)
     title = forms.CharField(label="标题", max_length=STRATEGY_TEXT_LIMITS["title"])
     summary = forms.CharField(label="目录摘要", max_length=STRATEGY_TEXT_LIMITS["summary"], widget=forms.Textarea(attrs={"rows": 2}))
     intro = forms.CharField(label="文章导语", max_length=STRATEGY_TEXT_LIMITS["intro"], widget=forms.Textarea(attrs={"rows": 3}))
 
+    def payload(self):
+        return {name: self.cleaned_data[name] for name in STRATEGY_TEXT_LIMITS}
+
+
+class StrategyForm(StrategyMetadataForm):
     def __init__(self, slug, snapshot, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.original = (snapshot or {}).get("strategy_blocks", {})
@@ -98,7 +104,17 @@ class StrategyForm(forms.Form):
         return data
 
     def payload(self):
-        return {name: self.cleaned_data[name] for name in (*STRATEGY_TEXT_LIMITS, "strategy_blocks")}
+        return {**super().payload(), "strategy_blocks": self.cleaned_data["strategy_blocks"]}
+
+
+class StrategyArticleForm(StrategyMetadataForm):
+    body = forms.CharField(label="正文", max_length=ARTICLE_LIMIT, widget=forms.Textarea(attrs={"rows": 14}))
+
+    def clean_body(self):
+        return clean_strategy_article(self.cleaned_data["body"])
+
+    def payload(self):
+        return {**super().payload(), "strategy_body": self.cleaned_data["body"]}
 
 
 class AssetForm(forms.Form):

@@ -80,6 +80,7 @@ def info(request):
                          "release": settings.RELEASE, "fields": fields,
                          "private_recipe_kinds": sorted(PRIVATE_KINDS) if settings.RECIPE_SYNC_WRITES else [],
                          "manual_recipe_lists": settings.RECIPE_SYNC_WRITES,
+                         "strategy_deletions": True,
                          "recipe_meal_archives": settings.RECIPE_SYNC_WRITES})
 
 
@@ -119,8 +120,8 @@ def verify_snapshot(data):
     kind = data["kind"]
     key = uuid.UUID(data["id"])
     if kind == "strategies":
-        if data["deleted"]:
-            raise ValidationError("内置投资策略可以恢复原稿。")
+        if data["deleted"] and data["live"] is not None:
+            raise ValidationError("已删除的投资策略不能保留公开稿。")
         validate_strategy(key, data["draft"])
         if data["live"] is not None:
             validate_strategy(key, data["live"])
@@ -284,6 +285,8 @@ def transfer_out(peer, caps):
                 fields = set(caps["fields"].get(op.record.kind, ()))
                 incompatible = any(set(v or {}) - fields for v in (op.data["draft"], op.data["live"])) or (
                     op.action == "publish" and caps["release"] != settings.RELEASE)
+            if op.record.kind == "strategies" and op.data["deleted"] and not caps.get("strategy_deletions"):
+                incompatible = True
             if incompatible:
                 op.state, op.message = "waiting", "等待目标站升级或启用对应功能"
                 op.save(update_fields=["state", "message"])

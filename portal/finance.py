@@ -11,10 +11,11 @@ from pathlib import Path
 from threading import Lock, local
 from time import monotonic, time
 from urllib.parse import urlencode
+from uuid import UUID
 
 import requests
 from django.http import Http404, JsonResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.gzip import gzip_page
 from django.views.decorators.http import require_safe
@@ -27,7 +28,8 @@ from . import finance_tradfi as tradfi
 from .finance_history import (DAY, DERIVED, PERIODS, WINDOW_BARS, archived_daily, bucket_start, candle_rows,
                               daily_boundary, display_rows, history_window, load_daily_catalog, save_daily_archive,
                               supported, window_start)
-from .finance_strategies import STRATEGIES, STRATEGY_KEYS, strategy_context, strategy_records, strategy_text
+from .finance_strategies import (STRATEGIES, STRATEGY_KEYS, builtin_strategy_records, strategy_articles,
+                                 strategy_page, strategy_text)
 
 
 SPOT = "https://www.binance.com"
@@ -369,11 +371,15 @@ def detail(request, market, symbol):
 @require_safe
 def strategy(request):
     check_enabled()
-    records = strategy_records()
+    records = builtin_strategy_records()
     entries = []
     for slug, entry in STRATEGIES.items():
         record = records.get(STRATEGY_KEYS[slug])
+        if record and record.deleted:
+            continue
         entries.append({"slug": slug, **entry, **strategy_text(slug, record.live if record else None)})
+    entries.extend({"slug": str(record.pk), "title": record.live["title"], "summary": record.live["summary"]}
+                   for record in strategy_articles().filter(live__isnull=False).order_by("-live_updated", "id"))
     return render(request, "portal/finance_strategy.html", {
         "active": "finance", "finance_page": "strategy", "strategy_entries": entries,
     })
@@ -382,15 +388,21 @@ def strategy(request):
 @require_safe
 def strategy_detail(request, slug):
     check_enabled()
-    entry = STRATEGIES.get(slug)
-    if entry is None:
-        raise Http404
-    key = STRATEGY_KEYS[slug]
-    record = strategy_records().get(key)
-    context = strategy_context(slug, record.live if record else None)
+    key = STRATEGY_KEYS.get(slug)
+    if key:
+        record = builtin_strategy_records().get(key)
+        if record and record.deleted:
+            raise Http404
+    else:
+        try:
+            key = UUID(slug)
+        except ValueError as exc:
+            raise Http404 from exc
+        record = get_object_or_404(strategy_articles(), pk=key, live__isnull=False)
+    template, context = strategy_page(key, record.live if record else None)
     if is_owner(request.user):
         context["strategy_edit_url"] = reverse("desk-edit", args=[key])
-    return render(request, entry["template"], context)
+    return render(request, template, context)
 
 
 @require_safe

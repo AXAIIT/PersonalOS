@@ -1,0 +1,12 @@
+{% extends "portal/finance_strategy.html" %}
+
+{% block finance_strategy %}
+<article class="reading-page" aria-labelledby="strategy-article-title">
+  <header>
+    <h2 id="strategy-article-title">{{ strategy_entry.title }}</h2>
+    <p class="reading-summary">{{ strategy_entry.intro|linebreaksbr }}</p>
+    {% if strategy_edit_url %}<a class="button" href="{{ strategy_edit_url }}">编辑投资策略</a>{% endif %}
+  </header>
+  <div class="rich-text">{{ strategy_body|safe }}</div>
+</article>
+{% endblock %}

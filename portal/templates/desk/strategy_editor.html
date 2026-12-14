@@ -1,6 +1,9 @@
 {% include "desk/editor_field.html" with field=form.title %}
 {% include "desk/editor_field.html" with field=form.summary %}
 {% include "desk/editor_field.html" with field=form.intro %}
+{% if form.body %}
+{% include "desk/editor_field.html" with field=form.body %}
+{% else %}
 <div class="strategy-editor-copy">
   <h2>文章正文</h2>
   {% for section, fields in form.sections %}
@@ -10,3 +13,4 @@
   </details>
   {% endfor %}
 </div>
+{% endif %}

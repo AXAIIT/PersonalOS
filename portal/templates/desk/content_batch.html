@@ -4,14 +4,14 @@
 {% for row in rows %}<tr id="content-{{ row.id }}">
   <td class="title-cell"><a href="{% url 'desk-edit' row.id %}">{% firstof row.title row.draft.title %}</a></td>
   {% if not kind %}<td class="content-list-kind">{% for item in kinds %}{% if item.key == row.kind %}{{ item.title }}{% endif %}{% endfor %}</td>{% endif %}
-  <td>{% if row.live %}<span class="pill">已有公开版本</span>{% elif row.kind == 'strategies' %}<span class="pill muted">内置原稿</span>{% else %}<span class="pill muted">仅草稿</span>{% endif %}</td>
+  <td>{% if row.live %}<span class="pill">已有公开版本</span>{% elif 'strategy_blocks' in row.draft %}<span class="pill muted">内置原稿</span>{% else %}<span class="pill muted">仅草稿</span>{% endif %}</td>
   <td class="nowrap content-list-updated">{% if row.updated %}<time datetime="{{ row.updated|date:'c' }}">{{ row.updated|date:"Y-m-d H:i" }}</time>{% else %}—{% endif %}</td>
   <td><div class="content-row-actions">
     <a href="{% url 'desk-edit' row.id %}" aria-label="编辑 {{ row.title }}">编辑</a>
-    {% if row.kind != 'strategies' %}<form method="post" action="{% url 'desk-action' row.id 'delete' %}" data-confirm="确定删除「{{ row.title }}」？">
+    <form method="post" action="{% url 'desk-action' row.id 'delete' %}" data-confirm="确定删除「{{ row.title }}」？">
       {% csrf_token %}<input type="hidden" name="base_version" value="{{ row.version }}">
       <button type="submit" class="danger small" aria-label="删除 {{ row.title }}">删除</button>
-    </form>{% endif %}
+    </form>
   </div></td>
 </tr>{% endfor %}
 </tbody></table></div>

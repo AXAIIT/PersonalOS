@@ -143,7 +143,7 @@ def write(key, kind, draft, live, deleted, expected, action, *, queue=True, remo
         if live is None:
             rec.live_updated = None
         else:
-            rec.live_updated = timezone.now() if kind in {"papers", "recipes"} else rec.updated or timezone.now()
+            rec.live_updated = timezone.now() if kind in {"papers", "recipes", "strategies"} else rec.updated or timezone.now()
     rec.draft, rec.live, rec.deleted = draft, live, deleted
     rec.title = draft.get("title") or draft.get("name") or kind
     rec.version += 1

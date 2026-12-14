@@ -1,10 +1,12 @@
 """Built-in strategy articles and their editable copy."""
 
 import json
+from html import unescape
 from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
 
 from django.core.exceptions import ValidationError
+from django.utils.html import strip_tags
 
 from .content import references, rich_html
 from .models import Record
@@ -41,10 +43,19 @@ STRATEGY_KEYS = {slug: uuid5(NAMESPACE_URL, f"personalos:strategy:{slug}") for s
 STRATEGY_SLUGS = {key: slug for slug, key in STRATEGY_KEYS.items()}
 STRATEGY_TEXT_LIMITS = {"title": 240, "summary": 1000, "intro": 3000}
 BLOCK_LIMIT = 16000
+ARTICLE_LIMIT = 128000
 
 
-def strategy_records():
-    return Record.objects.filter(kind="strategies", deleted=False).in_bulk(STRATEGY_KEYS.values())
+def builtin_strategy_records():
+    return Record.objects.filter(kind="strategies").in_bulk(STRATEGY_KEYS.values())
+
+
+def strategy_articles():
+    return Record.objects.filter(kind="strategies", deleted=False).exclude(pk__in=STRATEGY_KEYS.values())
+
+
+def builtin_strategy_draft(slug):
+    return {**strategy_text(slug), "strategy_blocks": {}}
 
 
 def strategy_text(slug, data=None):
@@ -52,35 +63,50 @@ def strategy_text(slug, data=None):
     return {key: (data or {}).get(key, defaults[key]) for key in STRATEGY_TEXT_LIMITS}
 
 
-def clean_strategy_html(value):
-    if not isinstance(value, str) or len(value) > BLOCK_LIMIT:
-        raise ValidationError("正文段落格式无效或过长。")
+def clean_strategy_html(value, limit=BLOCK_LIMIT):
+    if not isinstance(value, str) or len(value) > limit:
+        raise ValidationError("正文格式无效或过长。")
     cleaned = rich_html(value).strip()
     if references({"body": cleaned}):
         raise ValidationError("投资策略正文支持文字和网址链接。")
     return cleaned
 
 
+def clean_strategy_article(value):
+    cleaned = clean_strategy_html(value, ARTICLE_LIMIT)
+    if not unescape(strip_tags(cleaned)).strip():
+        raise ValidationError("请输入策略正文。")
+    return cleaned
+
+
 def validate_strategy(key, item):
     slug = STRATEGY_SLUGS.get(key)
-    if slug is None or not isinstance(item, dict) or set(item) != {*STRATEGY_TEXT_LIMITS, "strategy_blocks"}:
+    body_field = "strategy_blocks" if slug else "strategy_body"
+    if not isinstance(item, dict) or set(item) != {*STRATEGY_TEXT_LIMITS, body_field}:
         raise ValidationError("投资策略稿件格式无效。")
     for name, limit in STRATEGY_TEXT_LIMITS.items():
         value = item[name]
         if not isinstance(value, str) or not value.strip() or len(value) > limit:
             raise ValidationError("投资策略的标题、摘要或导语无效。")
+    if not slug:
+        item["strategy_body"] = clean_strategy_article(item["strategy_body"])
+        return
     blocks = item["strategy_blocks"]
     if not isinstance(blocks, dict) or set(blocks) - COPY_DEFAULTS[slug]["blocks"].keys():
         raise ValidationError("投资策略章节不匹配，请升级到兼容版本。")
     item["strategy_blocks"] = {name: clean_strategy_html(html) for name, html in blocks.items()}
 
 
-def strategy_context(slug, data=None):
+def strategy_page(key, data=None):
+    context = {"active": "finance", "finance_page": "strategy"}
+    slug = STRATEGY_SLUGS.get(key)
+    if not slug:
+        context["strategy_entry"] = data
+        context["strategy_body"] = rich_html(data["strategy_body"], render=True)
+        return "portal/finance_strategies/article.html", context
+
     blocks = {name: meta["html"] for name, meta in COPY_DEFAULTS[slug]["blocks"].items()}
     blocks.update({name: rich_html(html, render=True) for name, html in (data or {}).get("strategy_blocks", {}).items()
                    if name in blocks})
-    return {
-        "active": "finance", "finance_page": "strategy",
-        "strategy_entry": {**STRATEGIES[slug], **strategy_text(slug, data)},
-        "strategy_blocks": blocks,
-    }
+    context.update(strategy_entry={**STRATEGIES[slug], **strategy_text(slug, data)}, strategy_blocks=blocks)
+    return STRATEGIES[slug]["template"], context
