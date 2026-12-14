@@ -48,7 +48,7 @@
   background: var(--primary); border-inline-start-color: var(--link); color: var(--ink); font-weight: 650;
 }
 .dca-body { display: grid; min-width: 0; gap: 2.55rem; }
-.dca-section { scroll-margin-block-start: var(--strategy-contents-offset, 1.2rem); min-width: 0; }
+.dca-section { scroll-margin-top: 1.2rem; min-width: 0; }
 .dca-section > header { display: flex; flex-wrap: wrap; gap: .35rem .85rem; justify-content: space-between; align-items: baseline; }
 .dca-section h3 { font-size: clamp(1.25rem, 2.5vw, 1.65rem); line-height: 1.38; }
 .dca-section header a { font-size: .8rem; font-variant-numeric: tabular-nums; }
@@ -154,7 +154,7 @@ button.dca-bar-row:hover { border-color: var(--control); }
 .dca-article [hidden] { display: none !important; }
 @container dca-article (min-width: 48rem) {
   .dca-layout { grid-template-columns: clamp(11rem, 15cqw, 15rem) minmax(0, 1fr); }
-  .dca-toc { --strategy-contents-sidebar: 1; position: sticky; top: 1rem; }
+  .dca-toc { position: sticky; top: 1rem; }
   .dca-toc ul { grid-template-columns: minmax(0, 1fr); }
 }
 @container dca-article (min-width: 60rem) {

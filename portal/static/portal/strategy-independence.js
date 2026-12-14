@@ -363,4 +363,13 @@
   bindMultiplier(article.querySelector('[data-fi-multiplier]'));
   bindReverse(article.querySelector('[data-fi-reverse]'));
   bindSequence(article.querySelector('[data-fi-sequence]'));
+  const links = article.querySelectorAll('.fi-toc a');
+  const updateToc = () => {
+    for (const link of links) {
+      if (link.hash === location.hash) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  };
+  window.addEventListener('hashchange', updateToc);
+  updateToc();
 })();

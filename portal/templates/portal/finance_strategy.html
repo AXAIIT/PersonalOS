@@ -15,9 +15,6 @@
 {{ block.super }}
 {% if not strategy_entry %}
 <link rel="stylesheet" href="{% static 'portal/finance-strategy.css' %}">
-{% elif strategy_blocks %}
-<link rel="stylesheet" href="{% static 'portal/strategy-contents.css' %}">
-<script defer src="{% static 'portal/strategy-contents.js' %}"></script>
 {% endif %}
 {% endblock %}
 {% block finance_strategy %}
