@@ -12,10 +12,12 @@ from urllib.parse import urlsplit
 from django.conf import settings
 from django.http import Http404
 
+from .finance_admission import admitted_instruments, load_evidence
 from .finance_history import DAY, bucket_start
 
 
 INSTRUMENTS = json.loads(Path(__file__).with_name("finance_tradfi_instruments.json").read_text(encoding="utf-8"))
+DIRECT_EVIDENCE = load_evidence()
 ALIASES = {alias: code for code, row in INSTRUMENTS.items() for alias in row.get("legacy", [])}
 STOCK_GROUPS = {"美股", "中国内地股票", "港股", "韩国股票", "台湾股票"}
 SECURITY_SOURCES = {
@@ -116,10 +118,16 @@ def instrument(symbol, available):
     }
 
 
+def visible_catalog():
+    # Filter only discovery; the historical registry and all original aliases
+    # remain available for direct bookmarks and read-only archive access.
+    return admitted_instruments(INSTRUMENTS, DIRECT_EVIDENCE)
+
+
 def market_data(catalog_only=False):
     available = series_rows()
-    pairs = {symbol: instrument(symbol, available) for symbol in INSTRUMENTS}
-    prices = {code: row["ticker"] for (code, period), row in available.items() if period == "1d"}
+    pairs = {symbol: instrument(symbol, available) for symbol in visible_catalog()}
+    prices = {code: row["ticker"] for (code, period), row in available.items() if period == "1d" and code in pairs}
     return {"catalog": {"state": "ok", "data": pairs}, "ticker": (
         None if catalog_only else {"state": "ok", "data": prices}), "favorites": []}
 

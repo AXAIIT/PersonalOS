@@ -8,7 +8,7 @@ import requests
 from django.test import SimpleTestCase
 
 from . import finance_alpaca as alpaca
-from . import finance_tradfi as tradfi
+from . import finance_latest, finance_tradfi as tradfi
 
 
 class AlpacaBasicTest(SimpleTestCase):
@@ -40,6 +40,34 @@ class AlpacaBasicTest(SimpleTestCase):
         for name in self.env:
             with patch.dict(os.environ, {name: ""}):
                 self.assertEqual(self.read()["state"], "unconfigured")
+        self.get.assert_not_called()
+
+    def test_amex_uses_original_us_data_and_never_the_admission_service(self):
+        instrument = tradfi.INSTRUMENTS["LGL"]
+        self.assertEqual(instrument["venue"], "NYSE American")
+        self.assertEqual(finance_latest.MICS[instrument["venue"]], "XASE")
+        self.get.side_effect = [self.response({**self.trade, "symbol": "LGL"}),
+                                self.response({**self.bars, "symbol": "LGL"})]
+        with patch.dict(os.environ, TWELVE_DATA_API_KEY="", BINANCE_STOCKS_CATALOG_KEY=""):
+            result = finance_latest.provider_snapshot("LGL", instrument, local_preview=True)
+        self.assertEqual((result["source"], result["feed"], result["historyFeed"]), ("Alpaca", "iex", "sip"))
+        self.assertEqual([c.args[0] for c in self.get.call_args_list],
+                         [alpaca.BASE + "LGL/trades/latest", alpaca.BASE + "LGL/bars"])
+        self.assertEqual(self.get.call_args_list[1].kwargs["params"]["timeframe"], "1Day")
+
+    def test_exchange_metadata_or_catalog_key_does_not_enable_market_data(self):
+        with patch.dict(os.environ, TWELVE_DATA_API_KEY="", BINANCE_STOCKS_CATALOG_KEY="catalog-only"):
+            for symbol in ("0939", "2800"):
+                entry = tradfi.INSTRUMENTS[symbol]
+                self.assertEqual(entry["venue"], "HKEX")
+                self.assertFalse(alpaca.supports(symbol, entry))
+                result = finance_latest.provider_snapshot(symbol, entry, local_preview=True)
+                self.assertEqual(result["state"], "unconfigured")
+                self.assertNotIn("ticker", result)
+            us = tradfi.INSTRUMENTS["LGL"]
+            self.assertFalse(alpaca.supports("LGL", {**us, "venue": "HKEX"}))
+            self.assertEqual(finance_latest.provider_snapshot("LGL", us, local_preview=False)["state"],
+                             "unconfigured")
         self.get.assert_not_called()
 
     def test_iex_exact_trade_and_completed_sip_bars_have_distinct_provenance(self):

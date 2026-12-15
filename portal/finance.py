@@ -345,6 +345,17 @@ def market_template(request, market, symbol="", *, instrument_page=False):
         logos = {**logos, **{code: {"url": reverse("finance-tradfi-logo", kwargs={"symbol": code}),
                                        "svg": entry["file"].endswith(".svg")}
                              for code, entry in finance_logo_store.local_manifest().items()}}
+    aliases, groups = {}, ()
+    if original:
+        visible = tradfi.visible_catalog()
+        if not instrument_page and symbol not in visible:
+            symbol = next(iter(visible), "")
+        # Filter embedded data too: an unlisted saved favorite must not leak
+        # through the page's alias map, group selector or approved-logo index.
+        aliases = {alias: code for alias, code in tradfi.ALIASES.items() if code in visible}
+        logos = {code: logo for code, logo in logos.items() if code in visible or (instrument_page and code == symbol)}
+        present = {entry["group"] for entry in visible.values()}
+        groups = [group for group in TRADFI_GROUP_LABELS if group in present]
     return render(request, "portal/finance.html", {
         "active": "finance", "finance_page": "market", "market": market, "symbol": symbol,
         "instrument_page": instrument_page,
@@ -354,8 +365,8 @@ def market_template(request, market, symbol="", *, instrument_page=False):
         "official_market": BINANCE + "/markets/overview" if not original else "",
         "market_title": MARKETS[market][0],
         "market_source": "原市场行情" if original else "币安现货",
-        "original_aliases": tradfi.ALIASES if original else {},
-        "asset_groups": TRADFI_GROUP_LABELS,
+        "original_aliases": aliases,
+        "asset_groups": groups,
         "markets": [(code, config[0]) for code, config in MARKETS.items()],
     })
 

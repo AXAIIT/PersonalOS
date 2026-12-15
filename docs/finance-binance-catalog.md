@@ -1,10 +1,36 @@
 # 币安传统金融对账口径
 
+## 目录展示与行情是两件事
+
+v0.2.0 起，股票与 ETF 只有在币安直接股票产品的公告或其他明确的官方证据中出现，并能与原市场证券身份对应，才进入传统金融目录。港交所和 Nasdaq Trader 的证券目录只能证明哪一种证券在原市场上市，不能证明币安提供这只证券。币安 bStocks 和 USDⓈ-M 永续作为另一类产品保留，不用它们的上架证据替代直股准入，也不用其报价补直股 K 线。
+
+- 原市场身份至少核对市场、代码（含股类）和币种，ETF 另核对品类。不确定的只记为待核。普通看盘目录不需要币安 API Key，不会用个人账户权益自动增删标的。
+- 已核验的上架公告只能证明公布范围，不能证明此刻仍可交易，更不能证明名单穷尽。公开快照不会冒充实时可交易名单。
+- 完成准入不代表本地历史完整。行情仍由原市场来源提供：现有 Alpaca Basic 配置用于美国 IEX 上笔成交和符合权限的 SIP 已完成日线，港股目录证据本身不提供行情。未接入或无数据就不显示为实时；不扩展在线小时线、分钟线。
+
+## v0.2.0 已核对的范围
+
+- [可机读直股证据](../portal/finance_binance_direct_evidence.json)保存每个标的的币安原代码、市场身份、引用的证据时间和来源链接。股票与 ETF 共 564 个：美股 466 只、美国 ETF 94 只、港股 2 只、香港 ETF 2 只。另保留 9 个商品与外汇参考项。
+- 在原始注册表补入 228 个逐一验证的股票与 ETF；113 个旧股票/ETF 没有达到本版证据门槛，从普通列表、自选筛选和目录接口隐藏，不删除历史档案或旧详情链接。美股包括经 [9 月 10 日](https://www.binance.com/en/support/announcement/detail/58fc95e4414949e98e2755457d740261)、[9 月 17 日](https://www.binance.com/en/support/announcement/detail/fc27940513794d51ae30024abdc4daae)与 [12 月 10 日 ADR 通知](https://www.binance.com/en/square/post/397279753164539)核实的记录。港股/ETF 四个具体代码来自[币安研究明确列举](https://www.binance.com/zh-TC/research/projects/hk-stocks-and-multi-asset-diversification)，另核对原市场身份。
+- STX 有单独的 Binance Stocks 证据，所以它不是靠 bStock STXB 准入的。CL 在 PersonalOS 已代表 WTI 原油，跟币安公告里的 Colgate-Palmolive 不是同一个标的；暂不收录股票 CL，避免覆盖原油历史。
+
+## v0.1.98 历史对账记录
+
 2026-12-15 核对：应用中的原股/ETF 240 → 449（新增美股 151、美国 ETF 55、港股 1、香港 ETF 2；其中 STX 是另经 Nasdaq 验证的 bStock 原标的，不计入 205 只美股直股公告缺口）；含商品、外汇和未上市参考项的目录总数 252 → 461。
 
 - 美股：按 [9 月 21 日公告](https://www.binance.com/en/square/post/368979201431387)、[12 月 3 日公告](https://www.binance.com/en/support/announcement/detail/986b1f7331e34da19c4e84eac2fe569f) 和 [Nasdaq Trader 交易所名录字段](https://www.nasdaqtrader.com/Trader.aspx?id=SymbolDirDefs)，核对公告所列 229 个代码，24 个已在原目录。比对的是公布范围，不是当前可交易状态。
 - 香港：参考 [币安港股发布说明](https://www.binance.com/en/support/announcement/detail/bacc7186b9bf46889f081561d8d7ff22)、[币安研究列举的明确代码](https://www.binance.com/zh-TC/research/projects/hk-stocks-and-multi-asset-diversification) 及港交所/发行人资料，新增 0939、2800、3033。不是香港全部证券，也不是币安全部港股。
 - bStocks 与 USDⓈ-M 永续分开。例：ZHONGJIB 是指向 3308.HK 的代币，并不是深市 300308.A 股。不要由代币或合约报价补原股日线。28 份币安公开准入公告中的 125 个代币底层 ISIN 另列在[代币准入交叉引用](../portal/finance_binance_bstocks_admission.json)，这不是现货当前可交易清单。每条已新增标的的依据及原名录文件哈希见 [可机读对账清单](../portal/finance_catalog_provenance.json)。
+
+## 不用币安 Key 核对美国证券身份
+
+用 Nasdaq Trader 的公开目录做只读核对；这不会改变条目准入，也不需要币安认证：
+
+```powershell
+conda run -n PersonalOS --no-capture-output python -s manage.py audit_binance_tradfi --fetch nasdaq other | Out-File -Encoding utf8 .\us-listing-reference.json
+```
+
+离线可以改用 `--nasdaq-file` 和 `--other-file`。持有旧币安名单时也可用带时区的 `--as-of` 指定核对时点，避免将尚未生效或已下架的记录误当成当时可买。香港身份参考[港交所证券列表](https://www.hkex.com.hk/services/trading/securities/securities-lists?sc_lang=en)，仅匹配对应的证券/币种，不把双柜台合并成一个可交易代码。
 
 ## 读当前直股名单
 

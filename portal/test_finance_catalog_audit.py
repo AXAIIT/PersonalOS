@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 import io
 import json
 import os
@@ -62,6 +63,78 @@ class BinanceCatalogAuditTests(SimpleTestCase):
                 call_command("audit_binance_tradfi", "--fetch", "stocks")
             fetch.assert_not_called()
 
+    def test_exchange_reference_alone_does_not_establish_binance_availability(self):
+        index = audit.build_report(instruments=self.catalog, inputs={"nasdaq": self.nasdaq, "other": self.other})
+        self.assertNotIn("directUSStocks", index)
+        self.assertEqual(index["listingDirectories"]["other"]["sourceFileCreated"], "1215202609:00")
+        self.assertEqual(index["usExchangeReference"]["identityMatched"], ["AAPL", "BRK.B"])
+        self.assertEqual(index["usExchangeReference"]["identityMismatch"], ["QQQ"])
+        self.assertNotIn("GLDM", str(index))
+
+    def test_reference_cli_no_key_no_binance_requests_or_writes(self):
+        with patch.dict(os.environ, {"BINANCE_STOCKS_CATALOG_KEY": "not-for-nasdaq"}), \
+                patch.object(command.finance_tradfi, "INSTRUMENTS", self.catalog), \
+                patch.object(command, "fetch", side_effect=[self.nasdaq, self.other]) as fetch:
+            output = io.StringIO()
+            call_command("audit_binance_tradfi", "--fetch", "nasdaq", "other", stdout=output)
+            self.assertEqual([c.args for c in fetch.call_args_list], [("nasdaq", ""), ("other", "")])
+            self.assertNotIn("directUSStocks", json.loads(output.getvalue()))
+            self.assertNotIn("not-for-nasdaq", output.getvalue())
+            with self.assertRaises(CommandError):
+                call_command("audit_binance_tradfi", "--as-of", "2026-12-15T02:00:00Z", "--fetch", "nasdaq")
+            with self.assertRaises(CommandError):
+                call_command("audit_binance_tradfi", "--as-of", "2026-12-15")
+            self.assertEqual(fetch.call_count, 2)
+
+    def test_directory_conflict_bad_timestamp_and_truncation_rejected(self):
+        footer = b"File Creation Time:"
+        conflict = self.nasdaq.replace(footer, b"AAPL|Apple Inc. - Common Stock|Q|N|N|100|Y|N\n" + footer)
+        for raw in (conflict, self.nasdaq.replace(b"12152026", b"13152026"),
+                    self.nasdaq + b"X|X\n", self.nasdaq.replace(b"Q|N|N|100", b"Q|N"),
+                    self.nasdaq.replace(b"|NextShares", b"|ETF")):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                audit.listing_directory(raw, None)
+        # The real otherlisted.txt footer is one column shorter than its data rows.
+        self.assertTrue(audit.listing_directory(None, self.other.replace(b"|||||||\n", b"||||||\n")))
+        for name in ("Example - New York Registry Shares", "Example - Common Shares", "Example ADS",
+                     "Example - American Depository Shares", "Example Class A Subordinate Voting Shares"):
+            self.assertEqual(audit.company_class(name, "N"), "美股")
+        for name in ("Example Inc.", "Example Preferred Stock", "Example ADR Warrant", "Example Common Stock Rights"):
+            self.assertIsNone(audit.company_class(name, "N"))
+
+    def test_as_of_excludes_future_listings_delistings_and_future_statuses(self):
+        as_of = datetime(2026, 12, 15, tzinfo=UTC)
+        ms = int(as_of.timestamp() * 1000)
+        rows = [{"symbol": "AAPL", "tradability": "BUY_SELL", "listingTime": ms + 1},
+                {"symbol": "QQQ", "tradability": "BUY", "listingTime": ms - 1, "delistingTime": ms},
+                {"symbol": "BRK-B", "tradability": "SELL"},
+                {"symbol": "GLDM", "tradability": "BUY", "listingTime": ms, "delistingTime": None},
+                {"symbol": "BAD", "tradability": "BUY", "tradabilityUpdateTime": ms + 1}]
+        stocks = data({"timezone": "UTC", "symbols": rows})
+        with TemporaryDirectory() as root, patch.object(command.finance_tradfi, "INSTRUMENTS", self.catalog):
+            for name, raw in (("stocks", stocks), ("nasdaq", self.nasdaq), ("other", self.other)):
+                (Path(root) / name).write_bytes(raw)
+            output = io.StringIO()
+            call_command("audit_binance_tradfi", "--stocks-file", Path(root) / "stocks",
+                         "--nasdaq-file", Path(root) / "nasdaq", "--other-file", Path(root) / "other",
+                         "--as-of", "2026-12-15T08:00:00+08:00", stdout=output)
+            report = json.loads(output.getvalue())["directUSStocks"]
+        self.assertEqual(report["timeExclusions"], {"AAPL": "notYetListed", "QQQ": "delisted", "BAD": "futureStatus"})
+        self.assertEqual(report["listingTimeUnspecified"], ["BAD", "BRK-B"])
+        self.assertEqual(report["buyable"], 1)
+        self.assertEqual(report["missingVerified"][0]["symbol"], "GLDM")
+        self.assertNotIn("BRK.B", report["localNotInSnapshot"])
+
+    def test_bad_epochs_and_duplicate_canonical_codes_are_not_a_snapshot(self):
+        directory = audit.listing_directory(None, self.other)
+        first = {"symbol": "BRK-B", "tradability": "BUY"}
+        cases = [[first, {**first, "symbol": "BRK.B", "tradability": "SELL"}],
+                 [{**first, "listingTime": True}], [{**first, "listingTime": 4, "delistingTime": 1}],
+                 [{**first, "tradabilityUpdateTime": "123"}]]
+        for rows in cases:
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                audit.stocks_report(data({"timezone": "UTC", "symbols": rows}), self.catalog, directory)
+
     def test_contracts_tokens_and_direct_equity_count_kept_separate(self):
         tokens = audit.tokenized_report(data([{"assetCode":"AAPLB", "underlyingEquitySymbol":"AAPL",
                                               "multiplierValid":True}]), self.catalog)
@@ -112,14 +185,15 @@ class BinanceCatalogAuditTests(SimpleTestCase):
 
 
 class PublishedBinanceCatalogTests(SimpleTestCase):
-    def test_pinned_announcement_delta_is_conservative_and_matches_live_catalog(self):
+    def test_historical_announcement_delta_remains_in_the_archive_master(self):
         from . import finance_tradfi as tradfi
         path = Path(__file__).with_name("finance_catalog_provenance.json")
         report = json.loads(path.read_text(encoding="utf-8"))
         self.assertIs(report["complete"], False)
         self.assertEqual(report["binancePerps"]["httpStatus"], 451)
         self.assertEqual(report["totals"]["verifiedAdditions"], 209)
-        self.assertEqual(report["totals"]["catalogEntries"], len(tradfi.INSTRUMENTS))
+        self.assertEqual(report["totals"]["catalogEntries"], 461)
+        self.assertLessEqual(report["totals"]["catalogEntries"], len(tradfi.INSTRUMENTS))
         for symbol, provenance in report["additions"].items():
             self.assertIn(symbol, tradfi.INSTRUMENTS)
             self.assertNotIn("legacy", tradfi.INSTRUMENTS[symbol])

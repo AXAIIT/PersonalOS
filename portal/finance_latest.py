@@ -12,8 +12,8 @@ import requests
 from . import finance_alpaca, finance_daily, finance_krx, finance_tradfi as tradfi
 
 
-MICS = {"NASDAQ": "XNAS", "NYSE": "XNYS", "NYSE Arca": "ARCX", "Cboe BZX": "BATS",
-        "HKEX": "XHKG", "TWSE": "XTAI", "上交所": "XSHG", "KRX": "XKRX"}
+MICS = {"NASDAQ": "XNAS", "NYSE": "XNYS", "NYSE American": "XASE", "NYSE Arca": "ARCX",
+        "Cboe BZX": "BATS", "HKEX": "XHKG", "TWSE": "XTAI", "上交所": "XSHG", "KRX": "XKRX"}
 STOCK_TYPES = {"Common Stock", "Preferred Stock", "American Depositary Receipt",
                "Depositary Receipt", "Global Depositary Receipt", "REIT"}
 _cache = {}

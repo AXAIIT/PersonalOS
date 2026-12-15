@@ -259,6 +259,7 @@
     const count = find("[data-list-count]");
     const bookmarkIcon = find("[data-bookmark-icon]");
     let pairs = [], matches = [], prices = {}, priceState, connected = false, loading = false;
+    let emptyDirectory = "暂未取得" + entity + "目录";
     const size = 30;
     let selectionTimer;
     const summary = find(".finance-summary");
@@ -320,7 +321,11 @@
       rows.clear();
       body.replaceChildren();
       appendRows(limit);
-      if (!matches.length) cell(body.insertRow(), pairs.length ? "没有符合条件的" + entity : "暂未取得" + entity + "目录").colSpan = 5;
+      if (!matches.length) {
+        const noFavorites = original && only.checked && !asset.value && !term;
+        const message = noFavorites ? "当前目录中暂无自选标的" : "没有符合条件的" + entity;
+        cell(body.insertRow(), pairs.length ? message : emptyDirectory).colSpan = 5;
+      }
       scroller.scrollTop = position;
       count.textContent = matches.length ? matches.length + " 个" + entity : "";
       syncVisibleTickers();
@@ -420,13 +425,21 @@
             chooseSymbol(pairs[0].symbol);
           }
         }
-        if (!selectedSymbol) watch.showMarketStatus(result.catalog.state);
         if (original) {
-          const verifiedLogos = pairs.filter(item => Object.hasOwn(assetLogos, item.base)).length;
-          note(pairs.length + " 个标的 · " + Object.keys(result.ticker?.data || {}).length +
-            " 个有本地历史 · " + verifiedLogos + " 个有已核验原图");
-        }
-        else report(priceState, connected);
+          // Count the displayed catalogue, not the backing archive or stored favourites.
+          if (pairs.length) {
+            const stocks = pairs.filter(item => item.assetType === "stock").length;
+            const funds = pairs.filter(item => item.assetType === "etf").length;
+            const histories = pairs.filter(item => Object.hasOwn(result.ticker?.data || {}, item.symbol)).length;
+            const verifiedLogos = pairs.filter(item => Object.hasOwn(assetLogos, item.base)).length;
+            note("收录 " + pairs.length + " 个标的（股票 " + stocks + "、ETF " + funds +
+              "、其他 " + (pairs.length - stocks - funds) + "） · 本地历史 " + histories + " · 已核验原图 " + verifiedLogos);
+          } else {
+            emptyDirectory = result.catalog.state === "ok" ? "暂无可展示的标的" : "暂未取得标的目录";
+            note(emptyDirectory);
+          }
+        } else report(priceState, connected);
+        if (!selectedSymbol) watch.showMarketStatus(result.catalog.state);
         draw();
       } catch {
         note("暂时无法取得行情");
@@ -515,8 +528,9 @@
     }
     function syncFavorite() { favorite.setAttribute("aria-pressed", favorites.has(symbol)); }
     function showMarketStatus(state) {
-      watchNote(stateText[state] || "选择" + entity + "查看行情。");
-      fallback.hidden = state === "ok";
+      watchNote(stateText[state] || (original ? "暂无可展示的标的" : "选择" + entity + "查看行情。"));
+      // TradFi links refer to a specific archive and cannot be shown without a pair.
+      fallback.hidden = original || state === "ok";
     }
     function setSymbol(next) {
       if (next === symbol) return;
