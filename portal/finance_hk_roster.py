@@ -10,6 +10,10 @@ HKEX_SOURCE = "https://www.hkex.com.hk/eng/services/trading/securities/securitie
 HKEX_SUPPLEMENT = ("https://www.hkex.com.hk/-/media/HKEX-Market/Services/Trading/Securities/"
                    "Securities-Lists/ISINs-assigned-by-Other-Numbering-Agencies/isino.xls")
 SCOPE = "binance_hk_stocks_trade_parameters"
+DIRECTORY_SCOPE = "binance_hk_market_directory"
+MARKET_DIRECTORY = "https://www.binance.com/en/markets/tradfi-HK-Stocks"
+MARKET_ETFS = "https://www.binance.com/en/markets/tradfi-HK-ETFs"
+CLASSIFIED_GROUPS = {"stock": "港股", "etf": "ETF"}
 HK_TYPES = {
     ("Equity", "Equity Securities (Main Board)"): ("港股", "stock"),
     ("Equity", "Equity Securities (GEM)"): ("港股", "stock"),
@@ -35,19 +39,22 @@ def canonical_code(raw_code):
 
 def _valid_header(payload, now):
     if (not isinstance(payload, dict) or type(payload.get("schema")) is not int
-            or payload["schema"] not in (1, 2) or payload.get("product") != "stocks"
-            or payload.get("scope") != SCOPE or payload.get("currentTradabilityVerified") is not False
+            or payload["schema"] not in (1, 2, 3) or payload.get("product") != "stocks"
+            or payload.get("currentTradabilityVerified") is not False
             or payload.get("venue") != "HKEX" or payload.get("currency") != "HKD"):
         return False
+    schema = payload["schema"]
+    scope, source = (DIRECTORY_SCOPE, MARKET_DIRECTORY) if schema == 3 else (SCOPE, BINANCE_SOURCE)
     binance = payload.get("binance")
-    if (not isinstance(binance, dict) or binance.get("url") != BINANCE_SOURCE
+    if (payload.get("scope") != scope or not isinstance(binance, dict) or binance.get("url") != source
+            or (schema == 3 and binance.get("etfsUrl") != MARKET_ETFS)
             or not isinstance(binance.get("sha256"), str) or not HASH.fullmatch(binance["sha256"])):
         return False
     try:
         captured = datetime.fromisoformat(binance["capturedAtUtc"])
         if captured.utcoffset() != timedelta(0) or captured > now:
             return False
-        if payload["schema"] == 2:
+        if schema in (2, 3):
             return True
         hkex = payload.get("hkex")
         return (isinstance(hkex, dict) and hkex.get("url") == HKEX_SOURCE
@@ -92,10 +99,15 @@ def _match(raw_code, row, *, supplemental_verified=False):
             "timezone": "Asia/Hong_Kong", "exchangeCode": raw_code}, None
 
 
-def _binance_only_roster(rows, count):
-    """Keep each published counter, without guessing security type or live availability."""
+def _binance_only_roster(rows, count, *, classified=False, counts=None):
+    """Read all published counters using only classification explicitly present on Binance."""
     if not isinstance(rows, dict) or type(count) is not int or count <= 0 or len(rows) != count:
         return {}
+    if classified and (not isinstance(counts, dict) or set(counts) != set(CLASSIFIED_GROUPS)
+                       or any(type(n) is not int or n < 0 for n in counts.values())
+                       or sum(counts.values()) != count):
+        return {}
+    observed = dict.fromkeys(CLASSIFIED_GROUPS, 0)
     result = {}
     for raw, row in rows.items():
         code = canonical_code(raw)
@@ -105,9 +117,16 @@ def _binance_only_roster(rows, count):
         name = row.get("name")
         if not isinstance(name, str) or not name.strip() or not name.isprintable():
             return {}
-        result[code] = {"name": name.strip(), "group": UNCLASSIFIED_GROUP, "venue": "HKEX",
-                        "currency": "HKD", "timezone": "Asia/Hong_Kong", "exchangeCode": raw}
-    return result
+        kind = row.get("type") if classified else None
+        if classified:
+            if not isinstance(kind, str) or kind not in CLASSIFIED_GROUPS:
+                return {}
+            observed[kind] += 1
+        result[code] = {"name": name.strip(), "group": CLASSIFIED_GROUPS.get(kind, UNCLASSIFIED_GROUP),
+                        "venue": "HKEX", "currency": "HKD", "timezone": "Asia/Hong_Kong", "exchangeCode": raw}
+        if classified:
+            result[code]["_classifiedSnapshot"] = True
+    return result if not classified or observed == counts else {}
 
 
 def verified_roster(payload, *, now=None):
@@ -117,9 +136,11 @@ def verified_roster(payload, *, now=None):
         return {}
     rows, review = payload.get("rows"), payload.get("review")
     count = payload["binance"].get("rows")
-    if payload["schema"] == 2:
-        # Schema 2 cannot silently carry over old cross-match exclusions.
-        return _binance_only_roster(rows, count) if review in (None, {}) else {}
+    if payload["schema"] in (2, 3):
+        # Direct Binance formats never silently carry over old cross-match exclusions.
+        return (_binance_only_roster(rows, count, classified=payload["schema"] == 3,
+                                     counts=payload["binance"].get("counts"))
+                if review in (None, {}) else {})
     if (not isinstance(rows, dict) or not isinstance(review, dict) or rows.keys() & review.keys()
             or type(count) is not int or count != len(rows) + len(review)):
         return {}
@@ -155,12 +176,14 @@ def overlay_registry(base, roster):
             continue
         group = entry["group"]
         binance_only = group == UNCLASSIFIED_GROUP
-        if binance_only:
+        classified_snapshot = entry.get("_classifiedSnapshot", False)
+        if binance_only and not classified_snapshot:
             group = old.get("group", group)
-        elif old and old["group"] != group and (old["group"], group) != ("ETF", "杠杆与反向 ETP"):
+        elif not binance_only and old and old["group"] != group and (old["group"], group) != ("ETF", "杠杆与反向 ETP"):
             continue
         merged = {**entry, **old, "group": group, "exchangeCode": entry["exchangeCode"]}
-        if binance_only:
+        merged.pop("_classifiedSnapshot", None)
+        if classified_snapshot or binance_only:
             merged["name"] = entry["name"]
         result[code] = admitted[code] = merged
     return result, admitted

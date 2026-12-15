@@ -12,7 +12,9 @@
   const empty = "—";
   const formatTime = value => new Date(value).toLocaleTimeString("zh-CN", {hour12: false});
   const marketUrl = symbol => "/finance/market/" + market + "/" + encodeURIComponent(symbol) + "/";
-  const marketsUrl = "markets/?market=" + market;
+  const marketsUrl = "markets/?" + new URLSearchParams({market, ...(root.dataset.directoryRegion ? {
+    region: root.dataset.directoryRegion, type: root.dataset.directoryType
+  } : {})});
   const stateText = {
     unavailable: "数据暂不可用", restricted: "数据源限制访问", limited: "数据源暂时限流"
   };
@@ -252,7 +254,6 @@
     const body = find("[data-markets]");
     const search = find("[data-search]");
     const quote = find("[data-quote]");
-    const asset = find("[data-asset]");
     const sort = find("[data-sort]");
     const only = find("[data-only-favorites]");
     const scroller = body.closest(".finance-table-scroll");
@@ -306,7 +307,6 @@
       matches = pairs.filter(pair => [pair.symbol, pair.exchangeCode, pair.binanceSymbol, pair.name, pair.quote_name, pair.venue, pairLabel(pair)].some(value =>
         value && searchKey(value).includes(term)) &&
         (!quote?.value || pair.quote === quote.value) &&
-        (!asset?.value || (asset.value === "香港证券" ? pair.venue === "HKEX" : pair.group === asset.value)) &&
         (!only.checked || favorites.has(pair.symbol)));
       matches.sort((a, b) => {
         const metric = field => Number(prices[b.symbol]?.[field] ?? 0) - Number(prices[a.symbol]?.[field] ?? 0);
@@ -323,12 +323,12 @@
       body.replaceChildren();
       appendRows(limit);
       if (!matches.length) {
-        const noFavorites = original && only.checked && !asset.value && !term;
+        const noFavorites = original && only.checked && !term;
         const message = noFavorites ? "当前目录中暂无自选标的" : "没有符合条件的" + entity;
         cell(body.insertRow(), pairs.length ? message : emptyDirectory).colSpan = 5;
       }
       scroller.scrollTop = position;
-      count.textContent = matches.length ? matches.length + " 个" + entity : "";
+      count.textContent = original || matches.length ? matches.length + " 个" + entity : "";
       syncVisibleTickers();
     }
     function appendRows(limit) {
@@ -432,19 +432,12 @@
         if (original) {
           // Count the displayed catalogue, not the backing archive or stored favourites.
           if (pairs.length) {
-            const stocks = pairs.filter(item => item.assetType === "stock").length;
-            const funds = pairs.filter(item => item.assetType === "etf").length;
             const histories = pairs.filter(item => Object.hasOwn(result.ticker?.data || {}, item.symbol)).length;
-            const verifiedLogos = pairs.filter(item => Object.hasOwn(assetLogos, item.base)).length;
-            const other = pairs.length - stocks - funds;
-            const hkCount = pairs.filter(item => item.venue === "HKEX").length;
-            const catalogueScope = result.catalog.coverage === "reviewed_us_and_hk_parameters"
-              ? "香港证券 " + hkCount + " 条 · 币安公开参数快照，非实时交易状态"
-              : result.catalog.coverage === "hk_parameters"
-                ? "香港证券 " + hkCount + " 条 · 币安港股参数快照，非实时交易状态" : "币安名单未全量核验";
-            note("收录 " + pairs.length + " 个标的（股票 " + stocks + "、ETF " + funds +
-              (other ? "、其他证券 " + other : "") + "） · " + catalogueScope + " · 本地历史 " + histories +
-              " · 已核验原图 " + verifiedLogos);
+            const snapshot = root.dataset.directoryRegion === "hk"
+              ? ["hk_parameters", "reviewed_us_and_hk_parameters"].includes(result.catalog.coverage)
+              : result.catalog.coverage === "reviewed_us_and_hk_parameters";
+            const catalogueScope = snapshot ? "币安目录快照，非实时交易状态" : "已核对目录，非实时交易状态";
+            note("收录 " + pairs.length + " 个标的 · " + catalogueScope + " · 本地历史 " + histories);
           } else {
             emptyDirectory = result.catalog.state === "ok" ? "暂无可展示的标的" : "暂未取得标的目录";
             note(emptyDirectory);
@@ -458,7 +451,9 @@
       }
       finally { loading = false; }
     }
-    for (const input of [search, quote || asset, sort, only]) input.addEventListener(input === search ? "input" : "change", () => draw(true));
+    for (const input of [search, quote, sort, only].filter(Boolean)) {
+      input.addEventListener(input === search ? "input" : "change", () => draw(true));
+    }
     scroller.addEventListener("scroll", () => {
       if (rows.size < matches.length && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 110) {
         appendRows(rows.size + size);
@@ -512,7 +507,7 @@
     const depthInfo = find("[data-depth-info]");
     const sourceLink = find("[data-original-source]");
     const onlineSource = find("[data-online-source]");
-    let onlineRows = [], archiveTicker;
+    let onlineRows = [], archiveTicker, historyOnlySelected = false;
     const originalCoverage = find("[data-original-coverage]");
     const dailyAudit = find("[data-daily-audit]");
     const dailySourceToggle = find("[data-daily-source-toggle]");
@@ -938,6 +933,7 @@
     }
     function resetHistory() {
       onlineRows = [];
+      historyOnlySelected = false;
       if (onlineSource) onlineSource.hidden = true;
       if (dailyAudit) {
         dailyAudit.hidden = true;
@@ -1168,6 +1164,34 @@
         const url = "market/tradfi/" + encodeURIComponent(symbol) + "/?part=latest&interval=" + interval.value;
         const latest = await read(url, controller.signal);
         if (controller.signal.aborted) return;
+        if (latest.historyOnly || historyOnlySelected) {
+          historyOnlySelected = true;
+          // A newly reviewed listing is not a live quote entitlement. Do
+          // not start a quote timer or overwrite the market list's prices.
+          delay = 0;
+          if (latest.state === "archive") {
+            watchNote(nativePeriod() === "1d" ? "本地原市场档案 · 非实时" : "分时仅展示本地原市场档案");
+          } else if (latest.state === "ok") {
+            store.ticker = {...latest.ticker, source: latest.source, feed: latest.feed};
+            drawTicker();
+            historyEnded = true;
+            setAvailablePeriods([...pair.periods, "1d", "1w", "1M", "3M"]);
+            setOnlineRows(latest.data);
+            find('[data-state="candles"]').textContent = "";
+            const feed = latest.feed === "sip" ? "SIP 拆股调整日线" : "港交所拆股调整日线";
+            watchNote([latest.source, feed, "已完成交易日 · 非实时", "数据至 " + originalDate(latest.chartThrough)].join(" · "));
+          } else {
+            if (onlineRows.length && ["unconfigured", "unsupported", "restricted"].includes(latest.state)) {
+              setOnlineRows([]);
+              setAvailablePeriods(pair.periods);
+              store.ticker = archiveTicker || null;
+              drawTicker();
+              showPanelState("candles", {state: "unavailable"});
+            }
+            fallbackNote(latest.state === "unconfigured" ? "历史日线尚未配置授权来源" : reason[latest.state] || reason.unavailable);
+          }
+          return;
+        }
         renderDailyAudit(latest.dailyAudit);
         setSeparateDaily(latest.separateDaily || null);
         if (latest.state !== "ok") {

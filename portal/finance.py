@@ -63,8 +63,8 @@ TRADFI_ETFS = frozenset("""
     IWM KORU KSTR LYTE MSTU MUU MVLL NVD NVDL QQQ RAM SKDD SKUU SMH SNXX SOXL SOXS SOXX SPY
     SQQQ STXX TBT TMF TQQQ TSLL TZA URNM UVXY XBI XLE ZCSH CSOPSKHYNIX2L CSOPSAMSUNG2L KODEX200
 """.split())
-TRADFI_GROUP_LABELS = ("美股", "香港证券", "港股", "ETF", "REIT", "杠杆与反向 ETP", "投资公司", "存托凭证",
-                       "商品", "中国内地股票", "韩国股票", "台湾股票", "外汇", "其他传统资产")
+TRADFI_REGIONS = {"us": "美股", "hk": "港股"}
+TRADFI_SECURITY_TYPES = {"stock": "股票", "etf": "ETF"}
 ASSET_NAMES = json.loads(Path(__file__).with_name("finance_names.json").read_text(encoding="utf-8"))
 # Binance reused these ticker codes for different instruments.
 # ANT's Anthropic predecessor used a different ticker and quoted share count.
@@ -337,6 +337,24 @@ def valid_symbol(symbol):
     return 1 <= len(symbol) <= 60 and symbol.replace("-", "").replace("_", "").isalnum()
 
 
+def tradfi_directory_region(row):
+    if (row["venue"], row["currency"], row["timezone"]) == ("HKEX", "HKD", "Asia/Hong_Kong"):
+        return "hk"
+    if row["currency"] == "USD" and row["timezone"] == "America/New_York":
+        return "us"
+    return None
+
+
+def tradfi_directory_scope(request):
+    region, security = request.GET.get("region"), request.GET.get("type")
+    return (region if region in TRADFI_REGIONS else "us",
+            security if security in TRADFI_SECURITY_TYPES else "stock")
+
+
+def tradfi_directory_url(region, security):
+    return reverse("finance") + "?" + urlencode({"market": "tradfi", "region": region, "type": security})
+
+
 def market_template(request, market, symbol="", *, instrument_page=False):
     original = market == "tradfi"
     intervals = [(code, label, code in tradfi.DAILY_PERIODS if original else supported(market, code),
@@ -347,19 +365,28 @@ def market_template(request, market, symbol="", *, instrument_page=False):
         logos = {**logos, **{code: {"url": reverse("finance-tradfi-logo", kwargs={"symbol": code}),
                                        "svg": entry["file"].endswith(".svg")}
                              for code, entry in finance_logo_store.local_manifest().items()}}
-    aliases, groups = {}, ()
+    aliases, regions, security_types = {}, (), ()
+    region, security, directory_back = "", "", reverse("finance") + "?market=" + market
     if original:
         visible = tradfi.visible_catalog()
-        if not instrument_page and symbol not in visible:
-            symbol = next(iter(visible), "")
-        # Filter embedded data too: an unlisted saved favorite must not leak
-        # through the page's alias map, group selector or approved-logo index.
-        aliases = {alias: code for alias, code in tradfi.ALIASES.items() if code in visible}
-        logos = {code: logo for code, logo in logos.items() if code in visible or (instrument_page and code == symbol)}
-        present = {entry["group"] for entry in visible.values()}
-        if any(entry["venue"] == "HKEX" for entry in visible.values()):
-            present.add("香港证券")
-        groups = [group for group in TRADFI_GROUP_LABELS if group in present]
+        if instrument_page:
+            identity = tradfi.INSTRUMENTS[symbol]
+            back_region = tradfi_directory_region(identity) or "us"
+            back_type = tradfi.asset_type(identity)
+            directory_back = tradfi_directory_url(back_region, back_type if back_type in TRADFI_SECURITY_TYPES else "stock")
+            display = {symbol: identity}
+        else:
+            region, security = tradfi_directory_scope(request)
+            display = {code: entry for code, entry in visible.items()
+                       if tradfi_directory_region(entry) == region and tradfi.asset_type(entry) == security}
+            if symbol not in display:
+                symbol = next(iter(display), "")
+            regions = [(label, tradfi_directory_url(code, security), region == code)
+                       for code, label in TRADFI_REGIONS.items()]
+            security_types = [(label, tradfi_directory_url(region, code), security == code)
+                              for code, label in TRADFI_SECURITY_TYPES.items()]
+        aliases = {alias: code for alias, code in tradfi.ALIASES.items() if code in display}
+        logos = {code: logo for code, logo in logos.items() if code in display}
     return render(request, "portal/finance.html", {
         "active": "finance", "finance_page": "market", "market": market, "symbol": symbol,
         "instrument_page": instrument_page,
@@ -370,8 +397,9 @@ def market_template(request, market, symbol="", *, instrument_page=False):
         "market_title": MARKETS[market][0],
         "market_source": "原市场行情" if original else "币安现货",
         "original_aliases": aliases,
-        "asset_groups": groups,
         "markets": [(code, config[0]) for code, config in MARKETS.items()],
+        "directory_regions": regions, "directory_types": security_types,
+        "directory_region": region, "directory_type": security, "directory_back": directory_back,
     })
 
 
@@ -451,7 +479,17 @@ def markets_api(request):
     if market not in MARKETS:
         raise Http404
     if market == "tradfi":
-        return JsonResponse(tradfi.market_data(request.GET.get("catalog") == "1"))
+        result = tradfi.market_data(request.GET.get("catalog") == "1")
+        if "region" in request.GET or "type" in request.GET:
+            region, security = tradfi_directory_scope(request)
+            catalog_rows = result["catalog"]["data"]
+            subset = {code: row for code, row in catalog_rows.items()
+                      if tradfi_directory_region(row) == region and row["assetType"] == security}
+            result["catalog"]["data"] = subset
+            if result["ticker"] is not None:
+                result["ticker"]["data"] = {code: row for code, row in result["ticker"]["data"].items()
+                                             if code in subset}
+        return JsonResponse(result)
     prices_request = None if request.GET.get("catalog") == "1" else _market_workers.submit(market_snapshots, market)
     info = catalog(market)
     prices = prices_request.result() if prices_request else None

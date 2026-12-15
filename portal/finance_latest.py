@@ -1,7 +1,9 @@
 """Optional exchange-matched quotes and daily extensions; never mutate local archives."""
 
 import os
-from datetime import UTC, datetime
+import re
+from collections import OrderedDict
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal, DecimalException
 from threading import Lock
 from time import monotonic, time
@@ -9,7 +11,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 
-from . import finance_alpaca, finance_daily, finance_krx, finance_tradfi as tradfi
+from . import finance_alpaca, finance_daily, finance_hk_roster, finance_krx, finance_tradfi as tradfi
 
 
 MICS = {"NASDAQ": "XNAS", "NYSE": "XNYS", "NYSE American": "XASE", "NYSE Arca": "ARCX",
@@ -19,9 +21,14 @@ STOCK_TYPES = {"Common Stock", "Preferred Stock", "American Depositary Receipt",
 _cache = {}
 _locks = [Lock() for _ in range(32)]
 _retry_at = 0
+_history_cache = OrderedDict()
+_history_cache_lock = Lock()
+_history_locks = [Lock() for _ in range(32)]
+_history_cache_size = 96
+HK_COUNTER = re.compile(r"[0-9]{4,5}")
 
 
-def fetch(endpoint, symbol, instrument, key, **options):
+def fetch(endpoint, symbol, instrument, key, *, expected_types=None, **options):
     global _retry_at
     if monotonic() < _retry_at:
         return "limited", None
@@ -44,7 +51,8 @@ def fetch(endpoint, symbol, instrument, key, **options):
     if (meta["symbol"], meta["mic_code"], meta["currency"]) != (symbol, mic, instrument["currency"]):
         raise ValueError("Instrument mismatch")
     if endpoint == "time_series":
-        types = {"ETF"} if tradfi.asset_type(instrument) == "etf" else STOCK_TYPES
+        types = expected_types if expected_types is not None else (
+            {"ETF"} if tradfi.asset_type(instrument) == "etf" else STOCK_TYPES)
         if meta["type"] not in types or meta["interval"] != "1day":
             raise ValueError("Incompatible series")
     return "ok", data
@@ -154,12 +162,104 @@ def provider_snapshot(symbol, instrument, local_preview):
     return {**(result or {"state": "unconfigured"}), "source": source or "Twelve Data"}
 
 
+def _imported_feed(symbol, instrument):
+    """Only reviewed registry entries, never an unclassified directory row."""
+    kind = tradfi.asset_type(instrument)
+    if kind not in {"stock", "etf"}:
+        return None
+    if (tradfi.US_ROSTER_CODES and symbol in tradfi.US_ROSTER_CODES
+            and finance_alpaca.supports(symbol, instrument)):
+        return "sip"
+    if (tradfi.HK_ROSTER.get(symbol) == instrument and instrument["venue"] == "HKEX"
+            and instrument["currency"] == "HKD" and instrument["timezone"] == "Asia/Hong_Kong"
+            and HK_COUNTER.fullmatch(symbol)
+            and finance_hk_roster.canonical_code(instrument.get("exchangeCode")) == symbol):
+        return "twelve-data-eod"
+    return None
+
+
+def _hong_kong_date():
+    return datetime.now(ZoneInfo("Asia/Hong_Kong")).date()
+
+
+def _hk_history(symbol, instrument):
+    key = os.environ.get("TWELVE_DATA_API_KEY", "").strip()
+    if not key:
+        return {"state": "unconfigured"}
+    # Date-only end bound prevents current-session candles from being treated
+    # as historical or complete, regardless of this account's data latency.
+    end = _hong_kong_date() - timedelta(days=1)
+    kind = {"ETF"} if tradfi.asset_type(instrument) == "etf" else {"Common Stock", "Preferred Stock"}
+    state, series = fetch("time_series", symbol, instrument, key, expected_types=kind,
+                          outputsize=300, order="desc", adjust="splits", end_date=end.isoformat())
+    if state != "ok" or not series:
+        return {"state": state}
+    records = series["values"]
+    if not isinstance(records, list) or len(records) > 300:
+        raise ValueError("Unexpected daily history size")
+    rows = [bar(row, end) for row in reversed(records) if row["datetime"] >= instrument.get("listed", "")]
+    if any(a[0] >= b[0] for a, b in zip(rows, rows[1:])):
+        raise ValueError("Unexpected daily history order")
+    return {"state": "ok", "rows": rows}
+
+
+def _selected_history(symbol, instrument, feed):
+    key = (feed, symbol)
+    with _history_locks[hash(key) % len(_history_locks)]:
+        with _history_cache_lock:
+            cached = _history_cache.get(key)
+            if cached and cached[0] > monotonic():
+                _history_cache.move_to_end(key)
+                return cached[1]
+        try:
+            if feed == "sip":
+                result = finance_alpaca.historical_daily(symbol, instrument)
+            else:
+                result = _hk_history(symbol, instrument)
+        except (requests.RequestException, ValueError, KeyError, TypeError, IndexError,
+                AttributeError, OverflowError, DecimalException, OSError):
+            result = {"state": "unavailable"}
+        if result["state"] == "ok" and not result.get("rows"):
+            result = {"state": "unavailable"}
+        ttl = 900 if result["state"] == "ok" else 60
+        with _history_cache_lock:
+            _history_cache[key] = (monotonic() + ttl, result)
+            _history_cache.move_to_end(key)
+            while len(_history_cache) > _history_cache_size:
+                _history_cache.popitem(last=False)
+        return result
+
+
+def _imported_daily(symbol, instrument, interval, local_preview):
+    context = {"historyOnly": True}
+    feed = _imported_feed(symbol, instrument) if local_preview else None
+    if not feed:
+        return {"state": "unsupported"}
+    archive = tradfi.series_rows(symbol)
+    if (symbol, "1d") in archive or (symbol, tradfi.actual_period(interval)) in archive:
+        # Never join the external history to an imported archive of unknown
+        # price basis. Leave the archived chart, ticker and pagination alone.
+        return {**context, "state": "archive"}
+    if interval not in tradfi.DAILY_PERIODS:
+        return {**context, "state": "unsupported"}
+    source = finance_alpaca.SOURCE if feed == "sip" else "Twelve Data"
+    result = _selected_history(symbol, instrument, feed)
+    if result["state"] != "ok":
+        return {**context, "state": result["state"], "source": source}
+    rows = result["rows"]
+    day, _, high, low, close, volume = rows[-1]
+    change = str((Decimal(close) / Decimal(rows[-2][4]) - 1) * 100) if len(rows) > 1 else None
+    ticker = {"price": close, "high": high, "low": low, "value": volume, "time": day, "change": change}
+    return {**context, "state": "ok", "source": source, "feed": feed, "historyFeed": feed,
+            "session": "eod", "quotedAt": None, "ticker": ticker, "chart": "extended",
+            "data": rows if interval == "1d" else tradfi.aggregate(rows, interval), "chartThrough": day}
+
+
 def latest_data(symbol, interval, *, local_preview=False):
     instrument = tradfi.INSTRUMENTS[symbol]
-    # A roster verifies identity only, not a new pricing entitlement. Keep
-    # the existing provider coverage; do not start lookups for newly imported listings.
-    if (tradfi.asset_type(instrument) not in {"stock", "etf"} or instrument["venue"] not in MICS
-            or symbol not in tradfi.BASE_INSTRUMENTS):
+    if symbol not in tradfi.BASE_INSTRUMENTS:
+        return _imported_daily(symbol, instrument, interval, local_preview)
+    if tradfi.asset_type(instrument) not in {"stock", "etf"} or instrument["venue"] not in MICS:
         return {"state": "unsupported"}
     result = provider_snapshot(symbol, instrument, local_preview).copy()
     if local_preview and symbol in finance_daily.PILOT_FEEDS and interval in tradfi.DAILY_PERIODS:

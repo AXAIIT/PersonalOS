@@ -1,5 +1,11 @@
 # 币安港股直接证券目录
 
+## 币安市场分类（格式 3，v0.2.5 起）
+
+直接按币安 [Stocks](https://www.binance.com/en/markets/tradfi-HK-Stocks) 和 [ETFs](https://www.binance.com/en/markets/tradfi-HK-ETFs) 两个市场标签导入，保留屏幕所示代码、名称和分组。2026-12-15 UTC 的捕获为 915 条 Stocks、100 条 ETFs，共 1,015 个代码。ETF 栏采用币安显示分类；不能将目录理解成实时、个别地区或账户可下单的标的。
+
+正式本机版把成品 JSON 放在 `%LOCALAPPDATA%\PersonalOS\data` 根目录，不需要 API Key 或开启目录环境变量。历史源的凭据独立配置；报价缺失是正常的空态。旧格式 1、2 仍可读，但未分类的旧快照条目不会混进「股票 / ETF」。
+
 ## 直接使用币安快照（格式 2）
 
 港股目录可以直接读取[币安交易参数 → Stocks → HK Stocks](https://www.binance.com/en/trade-parameters?biz=hkstocks)的本机快照，不请求 API、不要求 Key，不拿港交所名单删减或补充。每个有名称和 HKD 标记的原始五位代码都保留；仅当代码与本地另一个市场的既有标的发生实际身份冲突，才不会覆盖旧标的。参数表不是实时交易状态，不表示某账户、地区或时段可以买卖。美国目录和行情规则不变。

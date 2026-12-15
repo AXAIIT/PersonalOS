@@ -10,7 +10,7 @@
 {% endif %}
 {% endblock %}
 {% block content %}
-<section class="finance theme-finance" data-finance="{{ finance_page }}" data-market="{{ market }}" data-symbol="{{ symbol }}"{% if instrument_page %} data-instrument-page{% endif %} aria-labelledby="finance-title">
+<section class="finance theme-finance" data-finance="{{ finance_page }}" data-market="{{ market }}" data-symbol="{{ symbol }}"{% if directory_region %} data-directory-region="{{ directory_region }}" data-directory-type="{{ directory_type }}"{% endif %}{% if instrument_page %} data-instrument-page{% endif %} aria-labelledby="finance-title">
   <header class="finance-heading">
     <div><span class="heading-icon">{% module_icon "finance" %}</span><h1 id="finance-title">金融</h1></div>
     {% if market != 'tradfi' and finance_page != 'paper-trading' %}<div class="finance-heading-links" role="group" aria-label="交易所官网">
@@ -29,7 +29,7 @@
     <template data-check-icon>{% icon "check" "finance-check-mark" %}</template>
     {% if market == 'tradfi' %}{{ original_aliases|json_script:"finance-original-aliases" }}{% endif %}
     {% if instrument_page %}
-    <div class="finance-market-bar"><a class="finance-back" href="{% url 'finance' %}?market={{ market }}"><span aria-hidden="true">←</span> 返回{{ market_title }}</a></div>
+    <div class="finance-market-bar"><a class="finance-back" href="{{ directory_back }}"><span aria-hidden="true">←</span> 返回{{ market_title }}</a></div>
     {% else %}
     <div class="finance-market-bar">
       <nav class="finance-markets" aria-label="市场类别">
@@ -37,6 +37,16 @@
       </nav>
       <div class="finance-source-bar"><strong>{{ market_source }}</strong><p role="status" data-status>正在读取行情…</p></div>
     </div>
+    {% if market == 'tradfi' %}
+    <div class="finance-directory-tabs">
+      <nav class="finance-directory-tabs-region" aria-label="市场地区">
+        {% for label, url, selected in directory_regions %}<a href="{{ url }}"{% if selected %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+      </nav>
+      <nav class="finance-directory-tabs-type" aria-label="证券类型">
+        {% for label, url, selected in directory_types %}<a href="{{ url }}"{% if selected %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+      </nav>
+    </div>
+    {% endif %}
     {% endif %}
     <noscript><p>站内行情需启用 JavaScript。</p></noscript>
     <div class="finance-workspace">
@@ -48,9 +58,7 @@
     </header>
     <div class="finance-controls">
       <label class="search-field">{% icon "search" %}<span class="sr-only">{% if market == 'tradfi' %}搜索代码或资产名称{% else %}搜索交易对{% endif %}</span><input data-search type="search" placeholder="{% if market == 'tradfi' %}搜索代码或资产名称{% else %}搜索交易对{% endif %}" autocomplete="off"></label>
-      {% if market == 'tradfi' %}
-      <label>资产 <span class="finance-select"><select data-asset><option value="">全部</option>{% for group in asset_groups %}<option>{{ group }}</option>{% endfor %}</select>{% icon "chevron-down" %}</span></label>
-      {% else %}
+      {% if market != 'tradfi' %}
       <label>计价币 <span class="finance-select"><select data-quote><option value="">全部</option></select>{% icon "chevron-down" %}</span></label>
       {% endif %}
       <label>排序 <span class="finance-select"><select data-sort>{% if market == 'tradfi' %}<option value="symbol">代码</option>{% else %}<option value="value">24h 成交额</option>{% endif %}<option value="gain">涨幅</option><option value="loss">跌幅</option>{% if market != 'tradfi' %}<option value="symbol">名称</option>{% endif %}</select>{% icon "chevron-down" %}</span></label>

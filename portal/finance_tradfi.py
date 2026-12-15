@@ -21,10 +21,21 @@ from .finance_history import DAY, bucket_start
 BASE_INSTRUMENTS = json.loads(Path(__file__).with_name("finance_tradfi_instruments.json").read_text(encoding="utf-8"))
 def local_rosters(*, profile, https_host, data_root, authorized):
     """Do not bundle, publish, or sync separately authorized source data."""
-    if not authorized or profile not in {"local", "test"} or https_host:
+    if profile not in {"local", "test"} or https_host:
         return {}, None
-    return (finance_hk_roster.load_roster(data_root / "finance_binance_hk_roster.json"),
-            finance_us_roster.load_roster(data_root / "finance_binance_us_roster.json"))
+
+    def load_local(filename, loader, fallback):
+        # Dropping the data in the root is explicit opt-in for the formal
+        # loopback instance only. Keep the original per-profile route for
+        # backwards compatibility when explicitly enabled.
+        if profile == "local" and data_root.name == "local":
+            shared_snapshot = data_root.parent / filename
+            if shared_snapshot.is_file():
+                return loader(shared_snapshot)
+        return loader(data_root / filename) if authorized else fallback
+
+    return (load_local("finance_binance_hk_roster.json", finance_hk_roster.load_roster, {}),
+            load_local("finance_binance_us_roster.json", finance_us_roster.load_roster, None))
 
 
 _HK_INPUT, _US_INPUT = local_rosters(profile=settings.PROFILE, https_host=settings.HTTPS_HOST,

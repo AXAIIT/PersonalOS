@@ -174,6 +174,19 @@ def _load(fn, symbol, instrument, credentials, now, ny, ttl):
     return result
 
 
+def historical_daily(symbol, instrument):
+    """Download completed SIP days only; the selected-history caller caches results."""
+    if not supports(symbol, instrument):
+        return {"state": "unsupported"}
+    credentials = _credentials()
+    if not all(credentials):
+        return {"state": "unconfigured"}
+    try:
+        return _daily_history(symbol, instrument, credentials, _now(), ZoneInfo("America/New_York"))
+    except _failures:
+        return {"state": "unavailable"}
+
+
 def snapshot(symbol, instrument, *, include_history=True):
     if not supports(symbol, instrument):
         return {"state": "unsupported"}

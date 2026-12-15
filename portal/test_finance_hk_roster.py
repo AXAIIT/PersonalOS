@@ -106,6 +106,20 @@ class HKRosterTests(SimpleTestCase):
                     self.assertEqual(finance_latest.latest_data(symbol, "1d"), {"state": "unsupported"})
             provider.assert_not_called()
 
+    def test_formal_profile_loads_root_snapshot_without_flag_but_never_test_or_peer(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            name = "finance_binance_hk_roster.json"
+            (root / name).write_text(json.dumps(binance_fixture("00700")), encoding="utf-8")
+            for profile in ("local", "test", "peer-local", "peer-test"):
+                with self.subTest(profile=profile):
+                    options = dict(data_root=root / profile, profile=profile, https_host="", authorized=False)
+                    roster, us = tradfi.local_rosters(**options)
+                    self.assertEqual(set(roster), {"0700"} if profile == "local" else set())
+                    self.assertIsNone(us)
+                    self.assertEqual(tradfi.local_rosters(**(options | {"https_host": "example.test"})),
+                                     ({}, None))
+
     def test_local_rosters_require_explicit_authorization_and_local_profile(self):
         with TemporaryDirectory() as work:
             options = {"data_root": Path(work), "authorized": True, "profile": "test", "https_host": ""}
@@ -138,6 +152,29 @@ class BinanceOnlyHKRosterTests(SimpleTestCase):
         self.assertEqual({entry["exchangeCode"] for entry in result.values()}, set(raw))
         self.assertTrue(all(entry["group"] == "香港证券" for entry in result.values()))
         self.assertEqual(result["7799"]["name"], "Listing 07799")
+
+    def test_typed_binance_snapshot_requires_locations_types_and_exact_counts(self):
+        doc = binance_fixture("00700", "02800")
+        doc.update(schema=3, scope=hk.DIRECTORY_SCOPE)
+        doc["binance"].update(url=hk.MARKET_DIRECTORY, etfsUrl=hk.MARKET_ETFS,
+                             counts={"stock": 1, "etf": 1})
+        doc["rows"]["00700"]["type"] = "stock"
+        doc["rows"]["02800"]["type"] = "etf"
+        result = hk.verified_roster(doc, now=NOW)
+        self.assertEqual(set(result), {"0700", "2800"})
+        self.assertEqual([result[code]["group"] for code in ("0700", "2800")], ["港股", "ETF"])
+        _, overlay = hk.overlay_registry(tradfi.BASE_INSTRUMENTS, result)
+        self.assertEqual(overlay["0700"]["name"], "Listing 00700")
+        self.assertNotIn("_classifiedSnapshot", overlay["0700"])
+        for update in ({"etfsUrl": hk.MARKET_DIRECTORY}, {"counts": {"stock": 0, "etf": 2}},
+                       {"counts": {"stock": True, "etf": 1}}):
+            malformed = deepcopy(doc)
+            malformed["binance"].update(update)
+            self.assertEqual(hk.verified_roster(malformed, now=NOW), {})
+        for kind in ("spot", "option", [], None):
+            malformed = deepcopy(doc)
+            malformed["rows"]["00700"]["type"] = kind
+            self.assertEqual(hk.verified_roster(malformed, now=NOW), {})
 
     def test_one_bad_row_rejects_the_whole_binance_only_snapshot(self):
         cases = (
@@ -199,10 +236,9 @@ class HKDiscoveryTests(TestCase):
         self.enterContext(patch.object(tradfi, "ALIASES", tradfi.ALIASES | {
             row["exchangeCode"]: code for code, row in confirmed.items() if row["exchangeCode"] != code
         }))
-        page = self.client.get("/finance/?market=tradfi")
+        page = self.client.get("/finance/?market=tradfi&region=hk&type=stock")
         self.assertEqual(page.status_code, 200)
-        self.assertTrue({"港股", "ETF", "REIT", "杠杆与反向 ETP", "投资公司", "存托凭证"}
-                        <= set(page.context["asset_groups"]))
+        self.assertEqual([label for label, _, _ in page.context["directory_types"]], ["股票", "ETF"])
         self.assertNotContains(page, "币安已上架")
         self.assertEqual(page.context["original_aliases"]["00700"], "0700")
         self.assertEqual(page.context["original_aliases"]["HK0700USDT"], "0700")
@@ -238,9 +274,9 @@ class HKDiscoveryTests(TestCase):
             row["exchangeCode"]: code for code, row in roster.items() if row["exchangeCode"] != code
         }))
 
-        page = self.client.get("/finance/?market=tradfi")
+        page = self.client.get("/finance/?market=tradfi&region=hk&type=stock")
         self.assertEqual(page.status_code, 200)
-        self.assertIn("香港证券", page.context["asset_groups"])
+        self.assertEqual(page.context["directory_region"], "hk")
         self.assertNotContains(page, "币安已上架")
         self.assertEqual(page.context["original_aliases"]["00700"], "0700")
         self.assertRedirects(self.client.get("/finance/market/tradfi/02956/"),

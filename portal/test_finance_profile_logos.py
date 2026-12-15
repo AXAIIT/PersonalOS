@@ -55,8 +55,10 @@ class ProfileLogoAccessTests(TestCase):
     def test_page_only_receives_label_from_profile_when_authorized(self):
         self.enterContext(self.settings(DEBUG=True))
         with patch.object(finance, "enabled", return_value=True):
-            ok = self.client.get("/finance/?market=tradfi", HTTP_HOST="127.0.0.1")
+            stocks = self.client.get("/finance/?market=tradfi&type=stock", HTTP_HOST="127.0.0.1")
+            self.assertNotIn("QQQ", stocks.context["asset_logos"])
+            ok = self.client.get("/finance/?market=tradfi&type=etf", HTTP_HOST="127.0.0.1")
             self.assertEqual(ok.context["asset_logos"], {"QQQ": {"url": URL, "svg": True}})
             self.owner.return_value = False
-            anon = self.client.get("/finance/?market=tradfi", HTTP_HOST="127.0.0.1")
+            anon = self.client.get("/finance/?market=tradfi&type=etf", HTTP_HOST="127.0.0.1")
             self.assertEqual(anon.context["asset_logos"], {})
