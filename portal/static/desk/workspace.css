@@ -246,6 +246,15 @@ input::placeholder, textarea::placeholder { color: var(--muted); }
 }
 [data-editor-mode="split"] .rich-preview-pane { border-block-start: 1px solid var(--line); }
 @container (min-width: 42rem) {
+  [data-editor-mode="split"] .rich-surface .strategy-component-card {
+    block-size: var(--strategy-component-height, 0px);
+    background: transparent;
+    border: 0;
+    outline: 0;
+    padding: 0;
+    cursor: default;
+  }
+  [data-editor-mode="split"] .rich-surface .strategy-component-card > * { display: none; }
   [data-editor-mode="split"] .rich-ui { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   [data-editor-mode="split"] .rich-ui > .rich-toolbar { grid-column: 1 / -1; }
   [data-editor-mode="split"] .rich-edit-pane { grid-column: 1; grid-row: 2; }

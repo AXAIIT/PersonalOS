@@ -1,5 +1,6 @@
 body { background: var(--surface); }
 .strategy-article[data-strategy-edit-preview] { margin: 0; padding: .85rem 1rem; display: flow-root; }
+.strategy-preview-widget { display: flow-root; }
 .strategy-preview-text { display: flow-root; margin-block: .85rem; }
 .strategy-preview-text:first-child { margin-block-start: 0; }
 .strategy-preview-text:last-child { margin-block-end: 0; }

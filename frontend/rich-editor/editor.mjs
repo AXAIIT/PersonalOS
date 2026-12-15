@@ -10,6 +10,7 @@ import { setupContextMenu } from "./context-menu.mjs";
 import { setupLink } from "./link.mjs";
 import { followPreview } from "./preview-follow.mjs";
 import { componentView } from "./component-settings.mjs";
+import { reserveComponentHeights } from "./strategy-spacing.mjs";
 import { setupStrategyPreview } from "./strategy-preview.mjs";
 import {
   cleanHtml, hasContent, makeSchema, newAsset, previewDocument, readDocument, textDocument, writeDocument,
@@ -26,7 +27,11 @@ function enableEditor(field, revealEditor) {
   const previewEmpty = previewPane.querySelector("[data-rich-preview-empty]");
   const interactivePreview = previewPane.querySelector("[data-strategy-preview-url]");
   const fields = JSON.parse(ui.querySelector("#strategy-component-fields")?.textContent || "null");
-  const renderStrategyPreview = interactivePreview ? setupStrategyPreview(interactivePreview, () => follower.follow(true), fields) : null;
+  let componentHeights = new Map();
+  const renderStrategyPreview = interactivePreview ? setupStrategyPreview(interactivePreview, () => follower.follow(true), fields, heights => {
+    componentHeights = heights;
+    reserveComponentHeights(view.dom, componentHeights);
+  }) : null;
   const format = ui.querySelector("[data-block-format]");
   const buttons = [...ui.querySelectorAll("[data-command]")];
   const tableButtons = [...ui.querySelectorAll("[data-table-action]")];
@@ -91,6 +96,7 @@ function enableEditor(field, revealEditor) {
       if (uploadSelection) uploadSelection = uploadSelection.map(tr.mapping);
       view.updateState(view.state.apply(tr));
       if (tr.docChanged) {
+        if (interactivePreview) reserveComponentHeights(view.dom, componentHeights);
         saveValue();
         refreshPreview();
         feedback.textContent = "";

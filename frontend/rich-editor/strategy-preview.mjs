@@ -1,3 +1,4 @@
+import { widgetHeights } from "./strategy-spacing.mjs";
 import { valuesFrom } from "./component-settings.mjs";
 
 function https(value) {
@@ -9,6 +10,7 @@ function https(value) {
 
 function widgetPreview(doc, template, fields) {
   const wrapper = doc.createElement("div");
+  wrapper.className = "strategy-preview-widget";
   const element = template.firstElementChild.cloneNode(true);
   const heading = element.querySelector(":scope > :is(figcaption,h4,h5)") || doc.createElement("h4");
   if (!heading.parentNode) wrapper.append(heading);
@@ -85,7 +87,7 @@ function splitPreview(fragment) {
   return { keys, indices, settings, text };
 }
 
-export function setupStrategyPreview(host, onReady, fields) {
+export function setupStrategyPreview(host, onReady, fields, onHeights) {
   const status = host.querySelector("[data-strategy-preview-status]");
   const themeRoot = document.documentElement;
   let frame, textSlots, widgetSlots, layout, pending, sizeObserver;
@@ -136,6 +138,7 @@ export function setupStrategyPreview(host, onReady, fields) {
       const article = child?.querySelector("[data-strategy-edit-preview]");
       if (!article) {
         status.textContent = "暂时无法加载策略预览，请刷新后重试。";
+        onHeights(new Map());
         next.remove();
         frame = undefined;
         return;
@@ -149,7 +152,9 @@ export function setupStrategyPreview(host, onReady, fields) {
         article.append(slot);
         const widget = widgets.get(pending.keys[index]);
         if (widget) {
-          const preview = widgetPreview(child, widget, fields[pending.keys[index]]);
+          const id = pending.keys[index];
+          const preview = widgetPreview(child, widget, fields[id]);
+          preview.wrapper.dataset.previewComponentId = id;
           article.append(preview.wrapper);
           widgetSlots[index] = preview;
         }
@@ -158,12 +163,16 @@ export function setupStrategyPreview(host, onReady, fields) {
       syncTheme();
       updateText();
       status.hidden = true;
+      const wrappers = widgetSlots.filter(Boolean).map(widget => widget.wrapper);
       function resize() {
-        if (host.offsetWidth) next.style.height = `${Math.ceil(article.getBoundingClientRect().height)}px`;
+        if (frame !== next || !host.offsetWidth) return;
+        const height = Math.ceil(article.getBoundingClientRect().height) + "px";
+        if (next.style.height !== height) next.style.height = height;
+        onHeights(widgetHeights(wrappers));
       }
       resize();
       sizeObserver = new ResizeObserver(resize);
-      sizeObserver.observe(article);
+      for (const element of [article, ...wrappers]) sizeObserver.observe(element);
       article.dispatchEvent(new Event("personalos-strategy-ready"));
       onReady();
     }, { once: true });

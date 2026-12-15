@@ -41,6 +41,8 @@ export function componentView(labels, definitions) {
     const dom = document.createElement("div");
     dom.className = "strategy-component-card";
     dom.dataset.strategyComponent = id;
+    dom.setAttribute("role", "group");
+    dom.setAttribute("aria-label", labels[id]);
     dom.contentEditable = "false";
     const heading = document.createElement("button");
     heading.type = "button";
@@ -56,16 +58,23 @@ export function componentView(labels, definitions) {
     const source = setupComponentSource(id, fields, values => commit(values, true));
     panel.append(source.menu);
     const form = view.dom.closest("form");
-    function stopUnappliedSave(event) {
-      if (event.defaultPrevented || !source.pending()) return;
-      event.preventDefault();
-      if (view.dom.closest("[data-rich-edit]").hidden) {
+    function revealEditorForControl() {
+      if (!heading.getClientRects().length) {
         form.querySelector('[data-editor-view="visual"]')?.click();
       }
       view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, getPos())).scrollIntoView());
+    }
+    function revealInvalidControl(event) {
+      if (panel.contains(event.target) && !event.target.getClientRects().length) revealEditorForControl();
+    }
+    function stopUnappliedSave(event) {
+      if (event.defaultPrevented || !source.pending()) return;
+      event.preventDefault();
+      revealEditorForControl();
       source.focusPending();
     }
     form?.addEventListener("submit", stopUnappliedSave, true);
+    form?.addEventListener("invalid", revealInvalidControl, true);
     const controls = new Map();
     const details = document.createElement("details");
     const summary = document.createElement("summary");
@@ -145,7 +154,10 @@ export function componentView(labels, definitions) {
       },
       stopEvent(event) { return panel.contains(event.target) || heading.contains(event.target) && event.type !== "dragstart"; },
       ignoreMutation() { return true; },
-      destroy() { form?.removeEventListener("submit", stopUnappliedSave, true); },
+      destroy() {
+        form?.removeEventListener("submit", stopUnappliedSave, true);
+        form?.removeEventListener("invalid", revealInvalidControl, true);
+      },
     };
   };
 }
