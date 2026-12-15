@@ -63,7 +63,7 @@ TRADFI_ETFS = frozenset("""
     IWM KORU KSTR LYTE MSTU MUU MVLL NVD NVDL QQQ RAM SKDD SKUU SMH SNXX SOXL SOXS SOXX SPY
     SQQQ STXX TBT TMF TQQQ TSLL TZA URNM UVXY XBI XLE ZCSH CSOPSKHYNIX2L CSOPSAMSUNG2L KODEX200
 """.split())
-TRADFI_GROUP_LABELS = ("美股", "港股", "ETF", "REIT", "杠杆与反向 ETP", "投资公司", "存托凭证",
+TRADFI_GROUP_LABELS = ("美股", "香港证券", "港股", "ETF", "REIT", "杠杆与反向 ETP", "投资公司", "存托凭证",
                        "商品", "中国内地股票", "韩国股票", "台湾股票", "外汇", "其他传统资产")
 ASSET_NAMES = json.loads(Path(__file__).with_name("finance_names.json").read_text(encoding="utf-8"))
 # Binance reused these ticker codes for different instruments.
@@ -357,6 +357,8 @@ def market_template(request, market, symbol="", *, instrument_page=False):
         aliases = {alias: code for alias, code in tradfi.ALIASES.items() if code in visible}
         logos = {code: logo for code, logo in logos.items() if code in visible or (instrument_page and code == symbol)}
         present = {entry["group"] for entry in visible.values()}
+        if any(entry["venue"] == "HKEX" for entry in visible.values()):
+            present.add("香港证券")
         groups = [group for group in TRADFI_GROUP_LABELS if group in present]
     return render(request, "portal/finance.html", {
         "active": "finance", "finance_page": "market", "market": market, "symbol": symbol,

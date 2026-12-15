@@ -1,4 +1,4 @@
-"""Reviewed public Binance HK Stocks parameters matched to exact HKEX counters."""
+"""Local snapshots of the public Binance HK Stocks parameters directory."""
 
 import json
 import re
@@ -19,7 +19,8 @@ HK_TYPES = {
     ("Equity", "Investment Companies"): ("投资公司", "investment_company"),
     ("Equity", "Depositary Receipts"): ("存托凭证", "depositary_receipt"),
 }
-HK_ASSET_TYPES = dict(HK_TYPES.values())
+UNCLASSIFIED_GROUP = "香港证券"
+HK_ASSET_TYPES = {**dict(HK_TYPES.values()), UNCLASSIFIED_GROUP: "hk_security"}
 CODE = re.compile(r"[0-9]{5}")
 ISIN = re.compile(r"[A-Z]{2}[A-Z0-9]{9}[0-9]")
 HASH = re.compile(r"[0-9a-f]{64}")
@@ -33,25 +34,27 @@ def canonical_code(raw_code):
 
 
 def _valid_header(payload, now):
-    if (not isinstance(payload, dict) or type(payload.get("schema")) is not int or payload["schema"] != 1
-            or payload.get("product") != "stocks" or payload.get("scope") != SCOPE
-            or payload.get("currentTradabilityVerified") is not False
+    if (not isinstance(payload, dict) or type(payload.get("schema")) is not int
+            or payload["schema"] not in (1, 2) or payload.get("product") != "stocks"
+            or payload.get("scope") != SCOPE or payload.get("currentTradabilityVerified") is not False
             or payload.get("venue") != "HKEX" or payload.get("currency") != "HKD"):
         return False
-    binance, hkex = payload.get("binance"), payload.get("hkex")
-    if not isinstance(binance, dict) or not isinstance(hkex, dict):
-        return False
-    if binance.get("url") != BINANCE_SOURCE or hkex.get("url") != HKEX_SOURCE:
-        return False
-    if any(not isinstance(source.get("sha256"), str) or not HASH.fullmatch(source["sha256"])
-           for source in (binance, hkex)):
+    binance = payload.get("binance")
+    if (not isinstance(binance, dict) or binance.get("url") != BINANCE_SOURCE
+            or not isinstance(binance.get("sha256"), str) or not HASH.fullmatch(binance["sha256"])):
         return False
     try:
         captured = datetime.fromisoformat(binance["capturedAtUtc"])
-        effective = date.fromisoformat(hkex["asOfHongKong"])
+        if captured.utcoffset() != timedelta(0) or captured > now:
+            return False
+        if payload["schema"] == 2:
+            return True
+        hkex = payload.get("hkex")
+        return (isinstance(hkex, dict) and hkex.get("url") == HKEX_SOURCE
+                and isinstance(hkex.get("sha256"), str) and HASH.fullmatch(hkex["sha256"])
+                and date.fromisoformat(hkex["asOfHongKong"]) <= captured.date())
     except (ValueError, TypeError, KeyError):
         return False
-    return captured.utcoffset() == timedelta(0) and captured <= now and effective <= captured.date()
 
 
 def _valid_supplement(payload):
@@ -89,13 +92,34 @@ def _match(raw_code, row, *, supplemental_verified=False):
             "timezone": "Asia/Hong_Kong", "exchangeCode": raw_code}, None
 
 
+def _binance_only_roster(rows, count):
+    """Keep each published counter, without guessing security type or live availability."""
+    if not isinstance(rows, dict) or type(count) is not int or count <= 0 or len(rows) != count:
+        return {}
+    result = {}
+    for raw, row in rows.items():
+        code = canonical_code(raw)
+        if (not code or code in result or not isinstance(row, dict)
+                or row.get("code", raw) != raw or row.get("currency") != "HKD"):
+            return {}
+        name = row.get("name")
+        if not isinstance(name, str) or not name.strip() or not name.isprintable():
+            return {}
+        result[code] = {"name": name.strip(), "group": UNCLASSIFIED_GROUP, "venue": "HKEX",
+                        "currency": "HKD", "timezone": "Asia/Hong_Kong", "exchangeCode": raw}
+    return result
+
+
 def verified_roster(payload, *, now=None):
-    """Accept only reviewed, exact-counter matches from the pinned official sources."""
+    """Read either legacy HKEX-checked entries or the exact Binance-only directory."""
     now = now or datetime.now(UTC)
     if not _valid_header(payload, now):
         return {}
     rows, review = payload.get("rows"), payload.get("review")
     count = payload["binance"].get("rows")
+    if payload["schema"] == 2:
+        # Schema 2 cannot silently carry over old cross-match exclusions.
+        return _binance_only_roster(rows, count) if review in (None, {}) else {}
     if (not isinstance(rows, dict) or not isinstance(review, dict) or rows.keys() & review.keys()
             or type(count) is not int or count != len(rows) + len(review)):
         return {}
@@ -104,24 +128,39 @@ def verified_roster(payload, *, now=None):
             if (entry := _match(raw, row, supplemental_verified=supplemental)[0]) is not None}
 
 
+def _unique_json_keys(pairs):
+    decoded = {}
+    for key, value in pairs:
+        if key in decoded:
+            raise ValueError("Duplicate key in HK snapshot")
+        decoded[key] = value
+    return decoded
+
+
 def load_roster(path):
     try:
         if path.stat().st_size > 8 * 1024 * 1024:
             return {}
-        return verified_roster(json.loads(path.read_text(encoding="utf-8")))
+        return verified_roster(json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_json_keys))
     except (OSError, ValueError):
         return {}
 
 
 def overlay_registry(base, roster):
-    """Preserve old market identities, aliases and archives; overlay verified HK types."""
+    """Preserve identities and archives; only known entries can supply HK asset types."""
     result, admitted = dict(base), {}
     for code, entry in roster.items():
         old = base.get(code, {})
-        if old and (any(old.get(key) != entry[key] for key in ("venue", "currency", "timezone"))
-                    or (old["group"] != entry["group"] and
-                        not (old["group"] == "ETF" and entry["group"] == "杠杆与反向 ETP"))):
+        if old and any(old.get(key) != entry[key] for key in ("venue", "currency", "timezone")):
             continue
-        merged = {**entry, **old, "group": entry["group"]}
+        group = entry["group"]
+        binance_only = group == UNCLASSIFIED_GROUP
+        if binance_only:
+            group = old.get("group", group)
+        elif old and old["group"] != group and (old["group"], group) != ("ETF", "杠杆与反向 ETP"):
+            continue
+        merged = {**entry, **old, "group": group, "exchangeCode": entry["exchangeCode"]}
+        if binance_only:
+            merged["name"] = entry["name"]
         result[code] = admitted[code] = merged
     return result, admitted

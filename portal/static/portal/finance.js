@@ -305,7 +305,8 @@
       const term = searchKey(search.value);
       matches = pairs.filter(pair => [pair.symbol, pair.exchangeCode, pair.binanceSymbol, pair.name, pair.quote_name, pair.venue, pairLabel(pair)].some(value =>
         value && searchKey(value).includes(term)) &&
-        (!quote?.value || pair.quote === quote.value) && (!asset?.value || pair.group === asset.value) &&
+        (!quote?.value || pair.quote === quote.value) &&
+        (!asset?.value || (asset.value === "香港证券" ? pair.venue === "HKEX" : pair.group === asset.value)) &&
         (!only.checked || favorites.has(pair.symbol)));
       matches.sort((a, b) => {
         const metric = field => Number(prices[b.symbol]?.[field] ?? 0) - Number(prices[a.symbol]?.[field] ?? 0);
@@ -436,8 +437,11 @@
             const histories = pairs.filter(item => Object.hasOwn(result.ticker?.data || {}, item.symbol)).length;
             const verifiedLogos = pairs.filter(item => Object.hasOwn(assetLogos, item.base)).length;
             const other = pairs.length - stocks - funds;
+            const hkCount = pairs.filter(item => item.venue === "HKEX").length;
             const catalogueScope = result.catalog.coverage === "reviewed_us_and_hk_parameters"
-              ? "币安公开参数快照，非实时交易状态" : "币安名单未全量核验";
+              ? "香港证券 " + hkCount + " 条 · 币安公开参数快照，非实时交易状态"
+              : result.catalog.coverage === "hk_parameters"
+                ? "香港证券 " + hkCount + " 条 · 币安港股参数快照，非实时交易状态" : "币安名单未全量核验";
             note("收录 " + pairs.length + " 个标的（股票 " + stocks + "、ETF " + funds +
               (other ? "、其他证券 " + other : "") + "） · " + catalogueScope + " · 本地历史 " + histories +
               " · 已核验原图 " + verifiedLogos);

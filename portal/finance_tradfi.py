@@ -160,7 +160,10 @@ def market_data(catalog_only=False):
     pairs = {symbol: instrument(symbol, available, stored_periods=periods.get(symbol, ()))
              for symbol in visible_catalog()}
     prices = {code: row["ticker"] for (code, period), row in available.items() if period == "1d" and code in pairs}
-    coverage = "reviewed_us_and_hk_parameters" if US_ROSTER_CODES is not None and HK_ROSTER else "limited_documented_evidence"
+    if HK_ROSTER:
+        coverage = "reviewed_us_and_hk_parameters" if US_ROSTER_CODES is not None else "hk_parameters"
+    else:
+        coverage = "limited_documented_evidence"
     return {"catalog": {"state": "ok", "data": pairs, "coverage": coverage,
                         "currentTradabilityVerified": False}, "ticker": (
         None if catalog_only else {"state": "ok", "data": prices}), "favorites": []}

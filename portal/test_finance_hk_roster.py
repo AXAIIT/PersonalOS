@@ -1,5 +1,8 @@
+import json
 from copy import deepcopy
 from datetime import UTC, datetime
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from django.test import SimpleTestCase, TestCase
@@ -30,7 +33,7 @@ class HKRosterTests(SimpleTestCase):
         self.assertEqual(set(hk.verified_roster(example, now=NOW)), {"0700"})
         for key, value in (
             ("scope", "perpetual"), ("product", "bStocks"), ("venue", "XNAS"), ("currency", "USD"),
-            ("currentTradabilityVerified", True), ("review", {"00700": "duplicate"}), ("schema", 2),
+            ("currentTradabilityVerified", True), ("review", {"00700": "duplicate"}), ("schema", 3),
         ):
             with self.subTest(key=key):
                 self.assertEqual(hk.verified_roster({**example, key: value}, now=NOW), {})
@@ -104,8 +107,6 @@ class HKRosterTests(SimpleTestCase):
             provider.assert_not_called()
 
     def test_local_rosters_require_explicit_authorization_and_local_profile(self):
-        from tempfile import TemporaryDirectory
-        from pathlib import Path
         with TemporaryDirectory() as work:
             options = {"data_root": Path(work), "authorized": True, "profile": "test", "https_host": ""}
             with patch.object(hk, "load_roster", return_value={"0700": "test"}) as loader, \
@@ -118,6 +119,66 @@ class HKRosterTests(SimpleTestCase):
                 self.assertEqual(tradfi.local_rosters(**options), ({"0700": "test"}, {"ABCD": "test"}))
                 loader.assert_called_once_with(Path(work, "finance_binance_hk_roster.json"))
                 us_loader.assert_called_once_with(Path(work, "finance_binance_us_roster.json"))
+
+
+def binance_fixture(*codes):
+    payload = fixture()
+    del payload["hkex"], payload["review"]
+    payload["schema"] = 2
+    payload["binance"]["rows"] = len(codes)
+    payload["rows"] = {code: {"name": "Listing " + code, "currency": "HKD"} for code in codes}
+    return payload
+
+
+class BinanceOnlyHKRosterTests(SimpleTestCase):
+    def test_keeps_exact_codes_without_exchange_cross_match_or_guessed_types(self):
+        raw = ("00001", "00700", "02956", "02963", "07799", "10001")
+        result = hk.verified_roster(binance_fixture(*raw), now=NOW)
+        self.assertEqual(set(result), {"0001", "0700", "2956", "2963", "7799", "10001"})
+        self.assertEqual({entry["exchangeCode"] for entry in result.values()}, set(raw))
+        self.assertTrue(all(entry["group"] == "香港证券" for entry in result.values()))
+        self.assertEqual(result["7799"]["name"], "Listing 07799")
+
+    def test_one_bad_row_rejects_the_whole_binance_only_snapshot(self):
+        cases = (
+            ("currency", "CNY"), ("currency", None), ("name", " "), ("name", None),
+            ("name", "TEST\u0001"), ("code", "80700"),
+        )
+        for key, value in cases:
+            with self.subTest(key=key, value=value):
+                document = binance_fixture("00001", "00700")
+                document["rows"]["00700"][key] = value
+                self.assertEqual(hk.verified_roster(document, now=NOW), {})
+        for code in ("0700", "ＯＯ７００", "00000"):
+            self.assertEqual(hk.verified_roster(binance_fixture("00001", code), now=NOW), {})
+        document = binance_fixture("00001", "00700")
+        self.assertEqual(hk.verified_roster({**document, "review": {"02956": "excluded"}}, now=NOW), {})
+        document["binance"]["rows"] = 3
+        self.assertEqual(hk.verified_roster(document, now=NOW), {})
+
+    def test_file_reader_rejects_duplicate_json_keys_even_when_declared_count_matches(self):
+        with TemporaryDirectory() as work:
+            path = Path(work) / "finance_binance_hk_roster.json"
+            text = json.dumps(binance_fixture("00001"))
+            path.write_text(text, encoding="utf-8")
+            self.assertEqual(set(hk.load_roster(path)), {"0001"})
+            path.write_text(text.replace('"00001": {', '"00001": {}, "00001": {'), encoding="utf-8")
+            self.assertEqual(hk.load_roster(path), {})
+
+    def test_known_types_bookmarks_and_cross_market_collision_are_preserved(self):
+        codes = ("00700", "02800", "00001")
+        source = hk.verified_roster(binance_fixture(*codes), now=NOW)
+        their = {"name": "Other identity", "venue": "KRX", "currency": "KRW",
+                 "timezone": "Asia/Seoul", "group": "韩国股票", "legacy": ["KEEP"]}
+        base = {**tradfi.BASE_INSTRUMENTS, "0001": their}
+        registry, admitted = hk.overlay_registry(base, source)
+        self.assertEqual(set(admitted), {"0700", "2800"})
+        self.assertIs(registry["0001"], their)
+        self.assertEqual(admitted["0700"]["group"], "港股")
+        self.assertEqual(admitted["2800"]["group"], "ETF")
+        self.assertEqual(admitted["0700"]["legacy"], base["0700"]["legacy"])
+        self.assertEqual(admitted["0700"]["name"], "Listing 00700")
+        self.assertEqual(admitted["0700"]["exchangeCode"], "00700")
 
 
 class HKDiscoveryTests(TestCase):
@@ -162,3 +223,45 @@ class HKDiscoveryTests(TestCase):
             self.assertEqual(payload["candles"]["state"], "unavailable")
             self.assertIsNone(payload["ticker"]["data"])
             fetch.assert_not_called()
+
+
+    def test_binance_only_snapshot_drives_hk_discovery_at_normal_entry_without_prices(self):
+        self.enterContext(self.settings(DEBUG=True))
+        self.enterContext(patch.object(finance, "enabled", return_value=True))
+        codes = ("00001", "00700", "02800", "02956", "02963", "07799")
+        raw = hk.verified_roster(binance_fixture(*codes), now=NOW)
+        registry, roster = hk.overlay_registry(tradfi.BASE_INSTRUMENTS, raw)
+        self.enterContext(patch.object(tradfi, "INSTRUMENTS", registry))
+        self.enterContext(patch.object(tradfi, "HK_ROSTER", roster))
+        self.enterContext(patch.object(tradfi, "US_ROSTER_CODES", None))
+        self.enterContext(patch.object(tradfi, "ALIASES", tradfi.ALIASES | {
+            row["exchangeCode"]: code for code, row in roster.items() if row["exchangeCode"] != code
+        }))
+
+        page = self.client.get("/finance/?market=tradfi")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn("香港证券", page.context["asset_groups"])
+        self.assertNotContains(page, "币安已上架")
+        self.assertEqual(page.context["original_aliases"]["00700"], "0700")
+        self.assertRedirects(self.client.get("/finance/market/tradfi/02956/"),
+                             "/finance/market/tradfi/2956/", fetch_redirect_response=False)
+        # Existing archive details stay available if Binance does not list them in this snapshot.
+        self.assertEqual(self.client.get("/finance/market/tradfi/3033/").status_code, 200)
+        with patch.object(tradfi, "series_rows", return_value={}), \
+                patch.object(finance_latest, "provider_snapshot") as provider:
+            result = self.client.get("/finance/api/v1/markets/?market=tradfi").json()
+            catalog = result["catalog"]["data"]
+            self.assertEqual({code for code, row in catalog.items() if row["venue"] == "HKEX"}, set(roster))
+            self.assertIn("AAPL", catalog)
+            self.assertEqual(catalog["2800"]["assetType"], "etf")
+            self.assertEqual(catalog["0001"]["assetType"], "hk_security")
+            self.assertEqual(result["catalog"]["coverage"], "hk_parameters")
+            self.assertFalse(result["catalog"]["currentTradabilityVerified"])
+            self.assertEqual(result["ticker"]["data"], {})
+            self.assertFalse(tradfi.accepts_series("0001", {"kind": "reference", "unit": "HKD"}))
+            chart = self.client.get("/finance/api/v1/market/tradfi/0001/?part=chart").json()
+            self.assertEqual(chart["candles"]["state"], "unavailable")
+            self.assertIsNone(chart["ticker"]["data"])
+            latest = self.client.get("/finance/api/v1/market/tradfi/0001/?part=latest").json()
+            self.assertEqual(latest, {"state": "unsupported"})
+            provider.assert_not_called()
