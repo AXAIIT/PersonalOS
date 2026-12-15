@@ -5,15 +5,15 @@
   const api = "/finance/api/v1/";
   const market = root.dataset.market;
   const original = market === "tradfi";
-  const assetLogos = JSON.parse(find("#finance-asset-logos").textContent);
+  let assetLogos = JSON.parse(find("#finance-asset-logos").textContent);
   const logoRoot = find("[data-asset-logo-root]").dataset.url;
   const entity = original ? "标的" : "交易对";
   const favoritesKey = "personalos.finance.favorites" + (market === "spot" ? "" : "." + market);
   const empty = "—";
   const formatTime = value => new Date(value).toLocaleTimeString("zh-CN", {hour12: false});
   const marketUrl = symbol => "/finance/market/" + market + "/" + encodeURIComponent(symbol) + "/";
-  const marketsUrl = "markets/?" + new URLSearchParams({market, ...(root.dataset.directoryRegion ? {
-    region: root.dataset.directoryRegion, type: root.dataset.directoryType
+  const marketsUrl = () => "markets/?" + new URLSearchParams({market, ...(root.dataset.directoryRegion ? {
+    region: root.dataset.directoryRegion, type: root.dataset.directoryType, directory: "1"
   } : {})});
   const stateText = {
     unavailable: "数据暂不可用", restricted: "数据源限制访问", limited: "数据源暂时限流"
@@ -262,8 +262,14 @@
     let pairs = [], matches = [], prices = {}, priceState, connected = false, loading = false;
     let emptyDirectory = "暂未取得" + entity + "目录";
     const size = 30;
-    let selectionTimer;
+    let selectionTimer, directoryRequest, settledDirectory;
     const summary = find(".finance-summary");
+    const workspace = find(".finance-workspace");
+    const scopeControls = [...root.querySelectorAll("[data-directory-axis] a")].map(link => {
+      const axis = link.closest("[data-directory-axis]").dataset.directoryAxis;
+      const value = new URL(link.href).searchParams.get(axis);
+      return {link, axis, value};
+    });
     const rows = new Map();
     function onEvent(stream, data) {
       if (data.e !== "24hrTicker") return;
@@ -404,10 +410,36 @@
       watch.syncFavorite();
     }
     async function refresh() {
-      if (loading) return;
+      const scoped = scopeControls.length > 0;
+      const key = marketsUrl();
+      if (!scoped && loading) return;
+      if (scoped && directoryRequest?.key === key) return;
+      directoryRequest?.controller.abort();
+      const controller = new AbortController();
+      if (scoped) {
+        directoryRequest = {controller, key};
+        workspace.inert = true;
+        workspace.setAttribute("aria-busy", "true");
+        note("正在读取当前目录…");
+      }
       loading = true;
       try {
-        const result = await read(marketsUrl);
+        const result = await read(key, controller.signal);
+        if (controller.signal.aborted) return;
+        if (scoped && result.directory) {
+          assetLogos = result.directory.logos;
+          let changed = false;
+          for (const old of [...favorites]) {
+            const canonical = result.directory.aliases[old];
+            if (typeof canonical !== "string" || canonical === old) continue;
+            favorites.delete(old);
+            favorites.add(canonical);
+            changed = true;
+          }
+          if (changed) {
+            try { localStorage.setItem(favoritesKey, JSON.stringify([...favorites])); } catch { /* Optional. */ }
+          }
+        }
         priceState = result.ticker || result.catalog;
         if (result.ticker?.data) {
           for (const [symbol, value] of Object.entries(result.ticker.data)) {
@@ -425,8 +457,8 @@
               quote.value = quotes.includes(currentQuote) ? currentQuote : "";
             }
           }
-          if (!selectedSymbol && pairs.length) {
-            chooseSymbol(pairs[0].symbol);
+          if (!selectedSymbol || (scoped && !Object.hasOwn(result.catalog.data, selectedSymbol))) {
+            chooseSymbol(result.directory?.symbol || pairs[0]?.symbol || "");
           }
         }
         if (original) {
@@ -444,12 +476,67 @@
           }
         } else report(priceState, connected);
         if (!selectedSymbol) watch.showMarketStatus(result.catalog.state);
-        draw();
+        draw(scoped && settledDirectory !== key);
+        settledDirectory = key;
       } catch {
-        note("暂时无法取得行情");
+        if (controller.signal.aborted) return;
+        note(scoped ? "目录暂不可用，再点当前分类重试。" : "暂时无法取得行情");
         if (!selectedSymbol) watch.showMarketStatus("unavailable");
+        if (scoped) {
+          settledDirectory = undefined;
+          pairs = [];
+          chooseSymbol("");
+          emptyDirectory = "暂时无法取得当前目录";
+          watch.showMarketStatus("unavailable");
+          draw(true);
+        }
+      } finally {
+        if (scoped && directoryRequest?.controller === controller) {
+          directoryRequest = undefined;
+          workspace.inert = false;
+          workspace.removeAttribute("aria-busy");
+        }
+        loading = false;
       }
-      finally { loading = false; }
+    }
+
+    if (scopeControls.length) {
+      const official = find("[data-directory-official]");
+      function showDirectory(url, push = false) {
+        const params = url.searchParams;
+        const region = params.get("region") === "hk" ? "hk" : "us";
+        const type = params.get("type") === "etf" ? "etf" : "stock";
+        const changed = region !== root.dataset.directoryRegion || type !== root.dataset.directoryType;
+        if (changed) {
+          if (push) history.pushState(null, "", url.href);
+          root.dataset.directoryRegion = region;
+          root.dataset.directoryType = type;
+          search.value = "";
+          clearTimeout(selectionTimer);
+          summary.style.height = summary.style.overflow = "";
+          const values = {region, type};
+          for (const {link, axis, value} of scopeControls) {
+            const href = new URL(link.href);
+            for (const key of ["region", "type"]) href.searchParams.set(key, key === axis ? value : values[key]);
+            link.href = href.href;
+            if (values[axis] === value) link.setAttribute("aria-current", "page");
+            else link.removeAttribute("aria-current");
+          }
+          official.href = "https://www.binance.com/zh-CN/markets/tradfi-" +
+            region.toUpperCase() + "-" + (type === "etf" ? "ETFs" : "Stocks");
+        }
+        if (settledDirectory !== marketsUrl() || directoryRequest) refresh();
+      }
+
+      for (const {link} of scopeControls) {
+        link.addEventListener("click", event => {
+          if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+              event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          showDirectory(new URL(link.href), true);
+        });
+      }
+      window.addEventListener("popstate", () => showDirectory(new URL(location.href)));
     }
     for (const input of [search, quote, sort, only].filter(Boolean)) {
       input.addEventListener(input === search ? "input" : "change", () => draw(true));
@@ -1463,7 +1550,7 @@
   function chooseSymbol(symbol) {
     if (symbol !== selectedSymbol) {
       selectedSymbol = symbol;
-      document.title = (symbol ? symbol + " · " : "") + "金融 · PersonalOS";
+      document.title = (symbol ? symbol + " · " : "") + "币安 · 金融 · PersonalOS";
       marketList?.syncSelection();
       watch.setSymbol(symbol);
     }

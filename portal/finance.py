@@ -355,16 +355,31 @@ def tradfi_directory_url(region, security):
     return reverse("finance") + "?" + urlencode({"market": "tradfi", "region": region, "type": security})
 
 
+def tradfi_asset_logos(request):
+    if not local_finance_preview(request):
+        return TRADFI_OFFICIAL_LOGOS
+    return {**TRADFI_OFFICIAL_LOGOS, **{
+        code: {"url": reverse("finance-tradfi-logo", kwargs={"symbol": code}),
+               "svg": entry["file"].endswith(".svg")}
+        for code, entry in finance_logo_store.local_manifest().items()
+    }}
+
+
+def tradfi_scope_metadata(request, subset):
+    preferred = DEFAULT_SYMBOLS["tradfi"]
+    return {
+        "symbol": preferred if preferred in subset else next(iter(subset), ""),
+        "logos": {code: logo for code, logo in tradfi_asset_logos(request).items() if code in subset},
+        "aliases": {alias: code for alias, code in tradfi.ALIASES.items() if code in subset},
+    }
+
+
 def market_template(request, market, symbol="", *, instrument_page=False):
     original = market == "tradfi"
     intervals = [(code, label, code in tradfi.DAILY_PERIODS if original else supported(market, code),
                   tradfi.actual_period(code) if original else DERIVED.get(code, code))
                  for code, label in PERIODS if not original or code in tradfi.PERIODS]
-    logos = TRADFI_OFFICIAL_LOGOS if original else ASSET_LOGOS[market]
-    if original and local_finance_preview(request):
-        logos = {**logos, **{code: {"url": reverse("finance-tradfi-logo", kwargs={"symbol": code}),
-                                       "svg": entry["file"].endswith(".svg")}
-                             for code, entry in finance_logo_store.local_manifest().items()}}
+    logos = tradfi_asset_logos(request) if original else ASSET_LOGOS[market]
     aliases, regions, security_types = {}, (), ()
     region, security, directory_back = "", "", reverse("finance") + "?market=" + market
     if original:
@@ -501,6 +516,11 @@ def markets_api(request):
             if result["ticker"] is not None:
                 result["ticker"]["data"] = {code: row for code, row in result["ticker"]["data"].items()
                                              if code in subset}
+            if request.GET.get("directory") == "1":
+                result["directory"] = tradfi_scope_metadata(request, subset)
+                response = JsonResponse(result)
+                response["Cache-Control"] = "private, no-store"
+                return response
         return JsonResponse(result)
     prices_request = None if request.GET.get("catalog") == "1" else _market_workers.submit(market_snapshots, market)
     info = catalog(market)

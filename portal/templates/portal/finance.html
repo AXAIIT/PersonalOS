@@ -40,16 +40,16 @@
     </div>
     {% if market == 'tradfi' %}
     <div class="finance-directory-tabs">
-      <nav class="finance-directory-tabs-region" aria-label="市场地区">
+      <nav class="finance-directory-tabs-region" data-directory-axis="region" aria-label="市场地区">
         {% for label, url, selected in directory_regions %}<a href="{{ url }}"{% if selected %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
       </nav>
-      <nav class="finance-directory-tabs-type" aria-label="证券类型">
+      <nav class="finance-directory-tabs-type" data-directory-axis="type" aria-label="证券类型">
         {% for label, url, selected in directory_types %}<a href="{{ url }}"{% if selected %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
       </nav>
     </div>
     <p class="finance-directory-scope-note">
       币安公开目录，仅供看盘，不代表中国大陆账号的可交易范围。
-      <a href="{{ directory_official_cn }}" target="_blank" rel="noopener noreferrer">查看币安简中行情<span class="sr-only">（新标签页打开）</span></a>
+      <a href="{{ directory_official_cn }}" data-directory-official target="_blank" rel="noopener noreferrer">查看币安简中行情<span class="sr-only">（新标签页打开）</span></a>
     </p>
     {% endif %}
     {% endif %}

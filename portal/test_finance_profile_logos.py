@@ -62,3 +62,18 @@ class ProfileLogoAccessTests(TestCase):
             self.owner.return_value = False
             anon = self.client.get("/finance/?market=tradfi&type=etf", HTTP_HOST="127.0.0.1")
             self.assertEqual(anon.context["asset_logos"], {})
+
+    def test_scope_change_metadata_only_returns_allowed_assets_and_is_private(self):
+        url = "/finance/api/v1/markets/?market=tradfi&region=us&directory=1&type="
+        etf = self.client.get(url + "etf", HTTP_HOST="127.0.0.1")
+        self.assertEqual(etf["Cache-Control"], "private, no-store")
+        data = etf.json()
+        self.assertIn(data["directory"]["symbol"], data["catalog"]["data"])
+        self.assertEqual(data["directory"]["logos"]["QQQ"], {"url": URL, "svg": True})
+        stocks = self.client.get(url + "stock", HTTP_HOST="127.0.0.1").json()
+        self.assertNotIn("QQQ", stocks["directory"]["logos"])
+        self.owner.return_value = False
+        guest = self.client.get(url + "etf", HTTP_HOST="127.0.0.1").json()
+        self.assertNotIn("QQQ", guest["directory"]["logos"])
+        public = self.client.get("/finance/api/v1/markets/?market=tradfi&region=us&type=etf").json()
+        self.assertNotIn("directory", public)
