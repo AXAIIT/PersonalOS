@@ -171,14 +171,24 @@ def visible_catalog():
     return direct
 
 
-def market_data(catalog_only=False):
-    available = series_rows()
+def preview_series(symbol=None, *, local_preview=False, visible=None, include_bars=False):
+    available = series_rows(symbol)
+    if local_preview and (not symbol or (symbol, "1d") not in available):
+        from . import finance_tradfi_supplement as supplement
+        for key, row in supplement.series_rows(symbol, visible=visible, include_bars=include_bars).items():
+            available.setdefault(key, row)
+    return available
+
+
+def market_data(catalog_only=False, *, local_preview=False):
+    visible = visible_catalog()
+    available = preview_series(local_preview=local_preview, visible=visible)
     # Index once: a large roster must not scan all historical series per row.
     periods = defaultdict(list)
     for code, period in available:
         periods[code].append(period)
     pairs = {symbol: instrument(symbol, available, stored_periods=periods.get(symbol, ()))
-             for symbol in visible_catalog()}
+             for symbol in visible}
     prices = {code: row["ticker"] for (code, period), row in available.items() if period == "1d" and code in pairs}
     if HK_ROSTER:
         coverage = "reviewed_us_and_hk_parameters" if US_ROSTER_CODES is not None else "hk_parameters"
@@ -232,8 +242,15 @@ def bars(symbol, interval, *, before=None, limit=301):
     return aggregate(rows, interval)[-limit:]
 
 
-def chart_data(symbol, interval):
-    available = series_rows(symbol)
+def chart_rows(symbol, interval, current, *, before=None, limit=301):
+    if "_bars" not in current:
+        return bars(symbol, interval, before=before, limit=limit)
+    rows = [row for row in current["_bars"] if before is None or row[0] < before]
+    return (rows if interval == "1d" else aggregate(rows, interval))[-limit:]
+
+
+def chart_data(symbol, interval, *, local_preview=False):
+    available = preview_series(symbol, local_preview=local_preview, include_bars=True)
     pair = instrument(symbol, available)
     daily = available.get((symbol, "1d"), {})
     current = available.get((symbol, actual_period(interval)))
@@ -241,17 +258,18 @@ def chart_data(symbol, interval):
     if not current:
         result["candles"] = {"state": "unavailable", "data": None}
     else:
-        rows = bars(symbol, interval)
+        rows = chart_rows(symbol, interval, current)
         result["candles"] = {**current["coverage"], "state": "ok", "cache": "local",
                              "data": rows[-300:], "more": len(rows) > 300}
     return result
 
 
-def history_data(symbol, interval, before):
-    current = series_rows(symbol).get((symbol, actual_period(interval)))
+def history_data(symbol, interval, before, *, local_preview=False):
+    available = preview_series(symbol, local_preview=local_preview, include_bars=True)
+    current = available.get((symbol, actual_period(interval)))
     if not current:
         return None
-    rows = bars(symbol, interval, before=before, limit=901)
+    rows = chart_rows(symbol, interval, current, before=before, limit=901)
     more = len(rows) > 900
     rows = rows[-900:]
     return {"state": "ok", "cache": "local", "earliest": current["coverage"]["first"],

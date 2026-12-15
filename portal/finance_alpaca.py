@@ -113,7 +113,7 @@ def _latest_trade(symbol, instrument, credentials, now, ny):
     }
 
 
-def _daily_history(symbol, instrument, credentials, now, ny):
+def _daily_history(symbol, instrument, credentials, now, ny, *, limit=300, floor=None):
     today = now.astimezone(ny).date()
     last_close_boundary = datetime.combine(today, wall_time.min, ny) - timedelta(seconds=1)
     # A previous NY day only, and strictly outside the SIP subscription window.
@@ -121,8 +121,14 @@ def _daily_history(symbol, instrument, credentials, now, ny):
     if end < last_close_boundary:
         last_close_boundary -= timedelta(days=1)
         end = last_close_boundary.astimezone(UTC)
-    start = datetime.combine(today - timedelta(days=455), wall_time.min, ny)
-    params = {"feed": "sip", "timeframe": "1Day", "adjustment": "split", "asof": "-",
+    start = datetime.combine(today - timedelta(days=455 if limit <= 300 else 2 * limit), wall_time.min, ny)
+    if floor is not None:
+        start = max(start, datetime.combine(floor, wall_time.min, ny))
+    if start > end:
+        return {"state": "ok", "rows": []}
+    # Durable imports request the entity matching the current NY date and
+    # also refuse earlier bars where ticker history may refer to another issue.
+    params = {"feed": "sip", "timeframe": "1Day", "adjustment": "split", "asof": today.isoformat() if floor else "-",
               "start": start.isoformat(), "end": end.isoformat(), "limit": 1000, "sort": "asc"}
     rows = []
     previous = -1
@@ -154,7 +160,7 @@ def _daily_history(symbol, instrument, credentials, now, ny):
             previous = opened
         token = response.get("next_page_token")
         if not token:
-            return {"state": "ok", "rows": rows[-300:]}
+            return {"state": "ok", "rows": rows[-limit:]}
         if not isinstance(token, str) or len(token) > 512 or token in page_tokens:
             raise ValueError("Invalid daily page token")
         page_tokens.add(token)
@@ -175,15 +181,15 @@ def _load(fn, symbol, instrument, credentials, now, ny, ttl):
     return result
 
 
-def historical_daily(symbol, instrument):
+def historical_daily(symbol, instrument, *, limit=300, floor=None):
     """Download completed SIP days only; the selected-history caller caches results."""
-    if not supports(symbol, instrument):
+    if not supports(symbol, instrument) or type(limit) is not int or not 1 <= limit <= 1000:
         return {"state": "unsupported"}
     credentials = _credentials()
     if not all(credentials):
         return {"state": "unconfigured"}
     try:
-        return _daily_history(symbol, instrument, credentials, _now(), ZoneInfo("America/New_York"))
+        return _daily_history(symbol, instrument, credentials, _now(), ZoneInfo("America/New_York"), limit=limit, floor=floor)
     except _failures:
         return {"state": "unavailable"}
 

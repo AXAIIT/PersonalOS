@@ -1,13 +1,7 @@
 """Profile-local, hash-pinned issuer images. Never proxy a publisher at runtime."""
 
-import hashlib
-import json
-from pathlib import Path
-
 from django.conf import settings
-from scripts.import_tradfi_logos import MAX_BYTES, inspect_image, official_entry
-
-from .finance_tradfi import INSTRUMENTS
+from scripts.import_tradfi_logos import MAX_BYTES, official_entry, read_manifest, read_regular_file, verify_bytes
 
 
 MIME = {"svg": "image/svg+xml", "png": "image/png", "jpg": "image/jpeg"}
@@ -17,46 +11,41 @@ def approved_root():
     return settings.DATA_ROOT / "tradfi-official-logos"
 
 
-def local_manifest():
+def local_profile():
+    return settings.PROFILE in {"local", "test"} and not settings.HTTPS_HOST
+
+
+def local_manifest(catalog, *, symbol=None):
+    if not local_profile():
+        return {}
     root = approved_root()
     try:
-        # Don't serve files through a symlink or a hand-edited traversal path.
-        path = root / "approved.json"
-        if root.is_symlink() or path.is_symlink():
+        if root.is_symlink() or root.is_junction():
             return {}
-        with path.open("rb") as stream:
-            raw = stream.read(MAX_BYTES + 1)
-        if len(raw) > MAX_BYTES:
-            return {}
-        values = json.loads(raw)
+        values = read_manifest(root / "approved.json")
     except (OSError, ValueError):
         return {}
-    if not isinstance(values, dict):
-        return {}
     valid = {}
-    for symbol, row in values.items():
+    if symbol is not None:
+        values = {symbol: values[symbol]} if symbol in values else {}
+    for code, row in values.items():
         try:
-            official_entry(symbol, row, INSTRUMENTS)
+            official_entry(code, row, catalog, profile_local=True)
             image = root / row["file"]
             if image.is_file() and not image.is_symlink():
-                valid[symbol] = row
+                valid[code] = row
         except (TypeError, ValueError):
             continue
     return valid
 
 
-def image_data(symbol):
-    row = local_manifest().get(symbol)
+def image_data(symbol, catalog):
+    row = local_manifest(catalog, symbol=symbol).get(symbol)
     if row is None:
         return None
     try:
-        with (approved_root() / row["file"]).open("rb") as stream:
-            binary = stream.read(MAX_BYTES + 1)
-        if len(binary) > MAX_BYTES or hashlib.sha256(binary).hexdigest() != row["sha256"]:
-            return None
-        kind = inspect_image(binary)
-        if Path(row["file"]).suffix != "." + kind:
-            return None
+        binary = read_regular_file(approved_root() / row["file"], MAX_BYTES)
+        kind = verify_bytes(row, binary)
     except (OSError, ValueError):
         return None
     return binary, MIME[kind]

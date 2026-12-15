@@ -66,6 +66,55 @@ class OfficialLogoTest(TestCase):
             self.assertIn("bytes changed", report["failed"][0]["reason"])
             self.assertFalse(any(Path(folder).iterdir()))
 
+    def test_commons_requires_the_complete_exact_local_approval_and_registry_identity(self):
+        row = {**ROW, "kind": "commons", "issuer": "Synthetic ETF issuer",
+               "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Example.svg",
+               "rightsUrl": "https://commons.wikimedia.org/wiki/File:Example.svg"}
+        with patch.object(logos, "COMMONS", {"QQQ": row}), patch.object(logos, "download") as get:
+            logos.official_entry("QQQ", row, CATALOG, profile_local=True)
+            with self.assertRaisesRegex(ValueError, "Unknown official source"):
+                logos.stage({"QQQ": row}, CATALOG)
+            with self.assertRaisesRegex(ValueError, "Logo and listing identity"):
+                logos.official_entry("QQQ", row, {"QQQ": {**CATALOG["QQQ"], "currency": "HKD"}}, profile_local=True)
+            for delta in ({"issuer": "Wrong issuer"}, {"rightsUrl": row["rightsUrl"] + "?foo=1"},
+                          {"rightsUrl": "https://commons.wikimedia.org/wiki/Category:ETF"},
+                          {"issuerUrl": "https://www.invesco.com/other-fund/"},
+                          {"sourceUrl": row["sourceUrl"].replace("Example", "Same-host-Other-File")},
+                          {"sha256": "1" * 64}):
+                with self.subTest(delta=delta), self.assertRaisesRegex(ValueError, "Commons approval"):
+                    logos.official_entry("QQQ", {**row, **delta}, CATALOG, profile_local=True)
+            get.assert_not_called()
+
+    def test_manifest_file_limits_and_duplicate_keys(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "approved.json"
+            path.write_text(json.dumps({"QQQ": ROW}) + " " * logos.MAX_BYTES, encoding="utf-8")
+            self.assertEqual(logos.read_manifest(path), {"QQQ": ROW})
+            path.write_text('{"QQQ": {}, "QQQ": {}}', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Duplicate key"):
+                logos.read_manifest(path)
+            path.write_bytes(b" " * (logos.MAX_MANIFEST_BYTES + 1))
+            with self.assertRaisesRegex(ValueError, "Input exceeds size limit"):
+                logos.read_manifest(path)
+
+    def test_commons_approval_must_link_to_the_original_file_and_its_description(self):
+        row = {**ROW, "kind": "commons",
+               "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Original.svg",
+               "rightsUrl": "https://commons.wikimedia.org/wiki/File:Different.svg"}
+        with patch.object(logos, "COMMONS", {"QQQ": row}), self.assertRaisesRegex(ValueError, "Commons approval"):
+            logos.official_entry("QQQ", row, CATALOG, profile_local=True)
+
+    def test_exact_tencent_approval_is_local_only(self):
+        catalog = json.loads(logos.CATALOG.read_text(encoding="utf-8"))
+        logos.official_entry("0700", logos.TENCENT_LOCAL, catalog, profile_local=True)
+        with self.assertRaisesRegex(ValueError, "local personal-use approval"):
+            logos.official_entry("0700", logos.TENCENT_LOCAL, catalog)
+        for changed in ({"sha256": "a" * 64}, {"issuer": "Unrelated issuer"},
+                        {"sourceUrl": "https://www.tencent.com/wp-content/uploads/2022/12/Other.png"},
+                        {"rightsUrl": "https://www.tencent.com/"}):
+            with self.subTest(changed=changed), self.assertRaisesRegex(ValueError, "local personal-use approval"):
+                logos.official_entry("0700", {**logos.TENCENT_LOCAL, **changed}, catalog, profile_local=True)
+
     def test_rejects_active_svg_and_data_not_image(self):
         for thing in (
             b"<script>alert(1)</script>", b'<image href="https://example.org/img.png"/>',

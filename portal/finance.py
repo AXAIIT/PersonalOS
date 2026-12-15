@@ -14,7 +14,6 @@ from urllib.parse import urlencode
 from uuid import UUID
 
 import requests
-from django.conf import settings
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -47,6 +46,7 @@ ASSET_LOGOS = json.loads(Path(__file__).with_name("finance_asset_logos.json").re
 TRADFI_OFFICIAL_LOGOS = {
     code: item["file"] for code, item in json.loads(
         Path(__file__).with_name("finance_official_logos.json").read_text(encoding="utf-8")).items()
+    if item["kind"] != "commons" and code != "0700"  # The Tencent example is also local-only.
 }
 TRADFI_GROUPS = {
     "COMMODITY": "商品",
@@ -361,7 +361,7 @@ def tradfi_asset_logos(request):
     return {**TRADFI_OFFICIAL_LOGOS, **{
         code: {"url": reverse("finance-tradfi-logo", kwargs={"symbol": code}),
                "svg": entry["file"].endswith(".svg")}
-        for code, entry in finance_logo_store.local_manifest().items()
+        for code, entry in finance_logo_store.local_manifest(tradfi.INSTRUMENTS).items()
     }}
 
 
@@ -404,7 +404,7 @@ def market_template(request, market, symbol="", *, instrument_page=False):
         aliases = {alias: code for alias, code in tradfi.ALIASES.items() if code in display}
         logos = {code: logo for code, logo in logos.items() if code in display}
         display_symbol = display.get(symbol, {}).get("displaySymbol", symbol)
-    return render(request, "portal/finance.html", {
+    response = render(request, "portal/finance.html", {
         "active": "finance", "finance_page": "market", "market": market, "symbol": symbol,
         "display_symbol": display_symbol,
         "instrument_page": instrument_page,
@@ -423,6 +423,9 @@ def market_template(request, market, symbol="", *, instrument_page=False):
             f"{'ETFs' if security == 'etf' else 'Stocks'}" if region else ""
         ),
     })
+    if original:
+        response["Cache-Control"] = "private, no-store"
+    return response
 
 
 @require_safe
@@ -509,7 +512,7 @@ def markets_api(request):
     if market not in MARKETS:
         raise Http404
     if market == "tradfi":
-        result = tradfi.market_data(request.GET.get("catalog") == "1")
+        result = tradfi.market_data(request.GET.get("catalog") == "1", local_preview=local_finance_preview(request))
         if "region" in request.GET or "type" in request.GET:
             region, security = tradfi_directory_scope(request)
             catalog_rows = result["catalog"]["data"]
@@ -524,7 +527,9 @@ def markets_api(request):
                 response = JsonResponse(result)
                 response["Cache-Control"] = "private, no-store"
                 return response
-        return JsonResponse(result)
+        response = JsonResponse(result)
+        response["Cache-Control"] = "private, no-store"
+        return response
     prices_request = None if request.GET.get("catalog") == "1" else _market_workers.submit(market_snapshots, market)
     info = catalog(market)
     prices = prices_request.result() if prices_request else None
@@ -537,7 +542,7 @@ def markets_api(request):
 
 
 def local_finance_preview(request):
-    if settings.PROFILE not in {"local", "test"} or settings.HTTPS_HOST or not is_owner(request.user):
+    if not finance_logo_store.local_profile() or not is_owner(request.user):
         return False
     if request.META.get("REMOTE_ADDR") not in {"127.0.0.1", "::1"}:
         return False
@@ -556,7 +561,7 @@ def local_finance_preview(request):
 def tradfi_logo(request, symbol):
     if not local_finance_preview(request):
         raise Http404
-    result = finance_logo_store.image_data(symbol)
+    result = finance_logo_store.image_data(symbol, tradfi.INSTRUMENTS)
     if result is None:
         raise Http404
     content, content_type = result
@@ -582,7 +587,9 @@ def detail_api(request, market, symbol):
                 code, interval, local_preview=local_finance_preview(request)))
             response["Cache-Control"] = "private, no-store"
             return response
-        return JsonResponse(tradfi.chart_data(code, interval))
+        response = JsonResponse(tradfi.chart_data(code, interval, local_preview=local_finance_preview(request)))
+        response["Cache-Control"] = "private, no-store"
+        return response
     interval = request.GET.get("interval", "15m")
     if not supported(market, interval):
         return JsonResponse({"error": "不支持的 K 线周期"}, status=400)
@@ -629,9 +636,11 @@ def history_api(request, market, symbol):
         return JsonResponse({"error": "历史游标无效"}, status=400)
     before = int(raw)
     if market == "tradfi":
-        result = tradfi.history_data(tradfi.resolve(symbol), interval, before)
-        return JsonResponse(result if result else {"state": "unavailable", "error": "该周期暂无本地原市场历史"},
-                            status=200 if result else 404)
+        result = tradfi.history_data(tradfi.resolve(symbol), interval, before, local_preview=local_finance_preview(request))
+        response = JsonResponse(result if result else {"state": "unavailable", "error": "该周期暂无本地原市场历史"},
+                                status=200 if result else 404)
+        response["Cache-Control"] = "private, no-store"
+        return response
     base = DERIVED.get(interval, interval)
     query = {"symbol": symbol, "interval": base}
     floor = history_start(market, symbol)

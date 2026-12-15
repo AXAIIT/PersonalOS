@@ -3,7 +3,7 @@
 import os
 import re
 from collections import OrderedDict
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal, DecimalException
 from threading import Lock
 from time import monotonic, time
@@ -156,7 +156,7 @@ def provider_snapshot(symbol, instrument, local_preview):
 
     if result and result["state"] == "ok":
         return result
-    key = os.environ.get("TWELVE_DATA_API_KEY", "").strip()
+    key = os.environ.get("TWELVE_DATA_API_KEY", "").strip() if local_preview else ""
     if key:
         backup = snapshot(symbol, instrument, key)
         if backup["state"] == "ok" or not result or result["state"] == "unconfigured":
@@ -184,23 +184,29 @@ def _hong_kong_date():
     return datetime.now(ZoneInfo("Asia/Hong_Kong")).date()
 
 
-def _hk_history(symbol, instrument):
+def _hk_history(symbol, instrument, *, limit=300, floor=None):
+    if type(limit) is not int or not 1 <= limit <= 1000:
+        return {"state": "unsupported"}
     key = os.environ.get("TWELVE_DATA_API_KEY", "").strip()
     if not key:
         return {"state": "unconfigured"}
     # Date-only end bound prevents current-session candles from being treated
     # as historical or complete, regardless of this account's data latency.
     end = _hong_kong_date() - timedelta(days=1)
+    if floor is not None and floor > end:
+        return {"state": "ok", "rows": []}
+    options = {"start_date": floor.isoformat()} if floor is not None else {}
     kind = {"ETF"} if tradfi.asset_type(instrument) == "etf" else {"Common Stock", "Preferred Stock"}
     state, series = fetch("time_series", symbol, instrument, key, expected_types=kind,
-                          outputsize=300, order="desc", adjust="splits", end_date=end.isoformat())
+                          outputsize=limit, order="desc", adjust="splits", end_date=end.isoformat(), **options)
     if state != "ok" or not series:
         return {"state": state}
     records = series["values"]
-    if not isinstance(records, list) or len(records) > 300:
+    if not isinstance(records, list) or len(records) > limit:
         raise ValueError("Unexpected daily history size")
     rows = [bar(row, end) for row in reversed(records) if row["datetime"] >= instrument.get("listed", "")]
-    if any(a[0] >= b[0] for a, b in zip(rows, rows[1:])):
+    if (any(a[0] >= b[0] for a, b in zip(rows, rows[1:]))
+            or floor is not None and rows and datetime.fromtimestamp(rows[0][0] / 1000, UTC).date() < floor):
         raise ValueError("Unexpected daily history order")
     return {"state": "ok", "rows": rows}
 
@@ -215,7 +221,10 @@ def _selected_history(symbol, instrument, feed):
                 return cached[1]
         try:
             if feed == "sip":
-                result = finance_alpaca.historical_daily(symbol, instrument)
+                from . import finance_tradfi_supplement as supplement
+                floor = supplement.verified_floor(symbol, instrument)
+                result = finance_alpaca.historical_daily(
+                    symbol, instrument, **({"floor": date.fromisoformat(floor["since"])} if floor else {}))
             else:
                 result = _hk_history(symbol, instrument)
         except (requests.RequestException, ValueError, KeyError, TypeError, IndexError,
@@ -261,6 +270,10 @@ def latest_data(symbol, interval, *, local_preview=False):
     instrument = tradfi.INSTRUMENTS[symbol]
     if instrument.get("catalogOnly"):
         return {"state": "unsupported"}
+    if local_preview:
+        from . import finance_tradfi_supplement as supplement
+        if supplement.path().is_file() and not tradfi.series_rows(symbol).get((symbol, "1d")) and supplement.series_rows(symbol):
+            return {"historyOnly": True, "state": "archive"}
     if symbol not in tradfi.BASE_INSTRUMENTS:
         return _imported_daily(symbol, instrument, interval, local_preview)
     if tradfi.asset_type(instrument) not in {"stock", "etf"} or instrument["venue"] not in MICS:

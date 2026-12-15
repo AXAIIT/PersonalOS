@@ -4,10 +4,12 @@ import argparse
 import hashlib
 import io
 import json
+import os
 import re
+import stat
 import sys
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from xml.etree import ElementTree as ET
 
@@ -18,7 +20,9 @@ ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "portal/finance_tradfi_instruments.json"
 MANIFEST = ROOT / "portal/finance_official_logos.json"
 CANDIDATES = ROOT / "portal/finance_logo_candidates.json"
+COMMONS = json.loads((ROOT / "portal/finance_commons_logos.json").read_text(encoding="utf-8"))
 MAX_BYTES = 512 * 1024
+MAX_MANIFEST_BYTES = 4 * 1024 * 1024
 SVG = "{http://www.w3.org/2000/svg}"
 XLINK = "{http://www.w3.org/1999/xlink}href"
 SYMBOL = re.compile(r"[A-Z0-9][A-Z0-9.-]{0,19}")
@@ -41,9 +45,19 @@ ISSUERS = {
     "NVDA": ("www.nvidia.com",),
     "005930": ("www.samsung.com",),
     "009150": ("www.samsungsem.com",),
+    "0700": ("www.tencent.com",),
     "QQQ": ("www.invesco.com",),
 }
 BINANCE_IMAGE_HOST = "bin.bnbstatic.com"
+TENCENT_LOCAL = {
+    "venue": "HKEX", "group": "港股", "currency": "HKD",
+    "issuer": "Tencent Holdings Limited", "kind": "issuer",
+    "issuerUrl": "https://www.tencent.com/investors/equity-bond-information/",
+    "sourceUrl": "https://www.tencent.com/wp-content/uploads/2022/12/02_Tencent_Vertical-logo.png",
+    "rightsUrl": "https://www.tencent.com/newsroom/media-resources/logos/",
+    "file": "tradfi-0700-original.png",
+    "sha256": "e83f947c3d9a358eea51217f4ece2753cb6eaf379b7b655d81765606a923a78d",
+}
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -61,7 +75,7 @@ def hostname(url):
     return parts.hostname
 
 
-def official_entry(symbol, row, catalog):
+def official_entry(symbol, row, catalog, *, profile_local=False):
     expected = {"venue", "group", "currency", "issuer", "kind", "issuerUrl", "sourceUrl", "sha256", "file", "rightsUrl"}
     if not isinstance(row, dict) or row.keys() != expected or not all(isinstance(x, str) for x in row.values()):
         raise ValueError("Invalid logo manifest entry")
@@ -74,9 +88,23 @@ def official_entry(symbol, row, catalog):
     if row["kind"] == "issuer":
         if evidence not in ISSUERS.get(symbol, ()) or image != evidence:
             raise ValueError("Source is not allowlisted for this exact issuer/listing")
+        if symbol == "0700" and (not profile_local or row != TENCENT_LOCAL):
+            raise ValueError("No matching local personal-use approval for this exact Tencent image")
     elif row["kind"] == "binance":
         if evidence != "www.binance.com" or image != BINANCE_IMAGE_HOST:
             raise ValueError("Only Binance first-party evidence and asset host are allowed")
+    elif row["kind"] == "commons" and profile_local:
+        # No arbitrary Wikimedia files, redirects, variants or aggregate pages.
+        # Pin the complete exact listing, original URL, rights page and bytes.
+        src, rights = urlsplit(row["sourceUrl"]), urlsplit(row["rightsUrl"])
+        file = re.fullmatch(r"/wikipedia/commons/[a-f0-9]/[a-f0-9]{2}/([^/]+)", src.path)
+        description = re.fullmatch(r"/wiki/File:([^/]+)", rights.path)
+        if (row != COMMONS.get(symbol) or evidence in {"commons.wikimedia.org", "upload.wikimedia.org"}
+                or image != "upload.wikimedia.org"
+                or hostname(row["rightsUrl"]) != "commons.wikimedia.org"
+                or not file or not description or src.query or rights.query
+                or unquote(file[1]) != unquote(description[1])):
+            raise ValueError("No matching local Commons approval for this exact listing and image")
     else:
         raise ValueError("Unknown official source type")
     # A separate recorded rights decision is required. The origin link and
@@ -89,16 +117,55 @@ def official_entry(symbol, row, catalog):
         raise ValueError("Invalid reviewed filename")
 
 
+def read_regular_file(path, limit):
+    if not stat.S_ISREG(path.lstat().st_mode):
+        raise ValueError("Not a regular file")
+    # O_NOFOLLOW also protects the last path component if it is exchanged
+    # before open. O_NONBLOCK avoids waiting on a replaced named pipe.
+    def opener(filename, flags):
+        return os.open(filename, flags | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
+
+    with open(path, "rb", opener=opener) as stream:
+        if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+            raise ValueError("Not a regular file")
+        data = stream.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError("Input exceeds size limit")
+    return data
+
+
+def unique_keys(pairs):
+    value = {}
+    for key, item in pairs:
+        if key in value:
+            raise ValueError("Duplicate key in approved logo manifest")
+        value[key] = item
+    return value
+
+
+def read_manifest(path):
+    try:
+        values = json.loads(read_regular_file(path, MAX_MANIFEST_BYTES), object_pairs_hook=unique_keys)
+    except RecursionError as error:
+        raise ValueError("Too many nested values in approved logo manifest") from error
+    if not isinstance(values, dict):
+        raise ValueError("Logo manifest must map listing codes to approved originals")
+    return values
+
+
 def inspect_image(content):
     if not content or len(content) > MAX_BYTES:
         raise ValueError("Unsupported image size")
     if content.startswith(b"\x89PNG\r\n\x1a\n") or content.startswith(b"\xff\xd8\xff"):
-        with Image.open(io.BytesIO(content)) as image:
-            if (image.format not in {"PNG", "JPEG"} or not 1 <= image.width <= 2048 or not 1 <= image.height <= 2048
-                    or getattr(image, "is_animated", False)):
-                raise ValueError("Unsupported raster logo")
-            ext = "png" if image.format == "PNG" else "jpg"
-            image.verify()
+        try:
+            with Image.open(io.BytesIO(content)) as image:
+                if (image.format not in {"PNG", "JPEG"} or not 1 <= image.width <= 2048 or not 1 <= image.height <= 2048
+                        or getattr(image, "is_animated", False)):
+                    raise ValueError("Unsupported raster logo")
+                ext = "png" if image.format == "PNG" else "jpg"
+                image.verify()
+        except (Image.DecompressionBombError, SyntaxError) as error:
+            raise ValueError("Unsupported raster logo") from error
         return ext
     try:
         source = content.decode("utf-8-sig")
@@ -137,6 +204,15 @@ def download(url):
         return response.read(MAX_BYTES + 1)
 
 
+def verify_bytes(row, content):
+    if hashlib.sha256(content).hexdigest() != row["sha256"]:
+        raise ValueError("Logo bytes changed since review")
+    ext = inspect_image(content)
+    if Path(row["file"]).suffix != "." + ext:
+        raise ValueError("Logo type differs from reviewed filename")
+    return ext
+
+
 def stage(manifest, catalog, output=None):
     if not isinstance(manifest, dict):
         raise ValueError("Logo manifest must map listing codes to approved originals")
@@ -151,12 +227,8 @@ def stage(manifest, catalog, output=None):
     for symbol, row in manifest.items():
         try:
             content = download(row["sourceUrl"])
-            if hashlib.sha256(content).hexdigest() != row["sha256"]:
-                raise ValueError("Logo bytes changed since review")
-            ext = inspect_image(content)
+            verify_bytes(row, content)
             name = row["file"]
-            if Path(name).suffix != "." + ext:
-                raise ValueError("Logo type differs from reviewed filename")
             path = output / name
             if not path.exists():
                 with path.open("xb") as handle:
@@ -177,7 +249,7 @@ def main(argv=None):
     parser.add_argument("--stage", type=Path, help="Fetch reviewed bytes into this staging directory")
     args = parser.parse_args(argv)
     try:
-        result = stage(json.loads(args.manifest.read_text(encoding="utf-8")),
+        result = stage(read_manifest(args.manifest),
                        json.loads(args.catalog.read_text(encoding="utf-8")), args.stage)
     except (OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")

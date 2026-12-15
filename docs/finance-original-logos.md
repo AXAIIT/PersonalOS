@@ -8,6 +8,8 @@
 
 ## 在个人实例显示已经获准使用的原图
 
+从 v0.2.10 起，`manage.py import_tradfi_logos` 可以对照运行时已加载的本机目录离线安装，校验原字节与审批记录，并保留已批准的其他标的。腾讯 0700 入门见[本机原图和历史补档](./finance-local-completion.md#原图先从腾讯控股-0700-开始)，不涉及 GitHub 发布图像。
+
 只在你实际持有相应许可时创建 `approved-logos.json`，按子脚本的审核字段填写，并记录单独的 `rightsUrl`。只要许可证仍待核，就不要把候选复制到审核清单。测试配置可在同一 PowerShell 7 窗口运行：
 
 ```powershell

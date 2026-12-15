@@ -1,0 +1,8 @@
+{
+  "AAPL": {"name":"苹果","venue":"NASDAQ","since":"1980-12-12","url":"https://investor.apple.com/faq/default.aspx"},
+  "AAP": {"name":"Advance Auto Parts Inc.","venue":"NYSE","since":"2026-01-03","url":"https://www.sec.gov/Archives/edgar/data/1158449/000119312526051305/aap-20260103.htm"},
+  "QQQ": {"name":"纳斯达克 100 ETF","venue":"NASDAQ","since":"2025-12-22","url":"https://www.sec.gov/Archives/edgar/data/1067839/000110465925123273/tm2529177d1_485bpos.htm"},
+  "SPY": {"name":"标普 500 ETF","venue":"NYSE Arca","since":"1993-01-29","url":"https://www.ssga.com/us/en/individual/etfs/state-street-spdr-sp-500-etf-trust-spy"},
+  "0700": {"name":"TENCENT","venue":"HKEX","since":"2004-06-16","url":"https://www.tencent.com/en-us/articles/1600069.html"},
+  "2800": {"name":"TRACKER FUND","venue":"HKEX","since":"1999-11-12","url":"https://www.trahk.com.hk/en-hk/trahk-fund/fund-information/"}
+}

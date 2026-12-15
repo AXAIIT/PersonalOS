@@ -1,12 +1,15 @@
 from hashlib import sha256
+from io import StringIO
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from django.core.management import call_command, CommandError
 from django.test import TestCase
 
 from . import finance
+from scripts import import_tradfi_logos as logos
 
 
 IMAGE = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M1 1h8v8z" fill="#fff"/></svg>'
@@ -59,6 +62,7 @@ class ProfileLogoAccessTests(TestCase):
             self.assertNotIn("QQQ", stocks.context["asset_logos"])
             ok = self.client.get("/finance/?market=tradfi&type=etf", HTTP_HOST="127.0.0.1")
             self.assertEqual(ok.context["asset_logos"], {"QQQ": {"url": URL, "svg": True}})
+            self.assertEqual(ok["Cache-Control"], "private, no-store")
             self.owner.return_value = False
             anon = self.client.get("/finance/?market=tradfi&type=etf", HTTP_HOST="127.0.0.1")
             self.assertEqual(anon.context["asset_logos"], {})
@@ -77,3 +81,84 @@ class ProfileLogoAccessTests(TestCase):
         self.assertNotIn("QQQ", guest["directory"]["logos"])
         public = self.client.get("/finance/api/v1/markets/?market=tradfi&region=us&type=etf").json()
         self.assertNotIn("directory", public)
+
+
+HK_ENTRY = {
+    "issuer": "Synthetic HK issuer fixture",
+    "issuerUrl": "https://issuer.example.org/about/",
+    "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Example.svg",
+    "rightsUrl": "https://commons.wikimedia.org/wiki/File:Example.svg",
+    "kind": "commons", "sha256": sha256(IMAGE).hexdigest(), "file": "tradfi-0388-original.svg",
+    "venue": "HKEX", "group": "港股", "currency": "HKD",
+}
+HK_IDENTITY = {key: HK_ENTRY[key] for key in ("venue", "group", "currency")} | {
+    "timezone": "Asia/Hong_Kong", "exchangeCode": "00388", "name": "Synthetic HK issuer fixture",
+}
+
+
+class OfflineLogoImportTests(TestCase):
+    def setUp(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        self.enterContext(self.settings(DATA_ROOT=root, PROFILE="test", HTTPS_HOST=""))
+        self.stage = root / "staged"
+        self.stage.mkdir()
+        self.approved = root / "tradfi-official-logos" / "approved.json"
+        self.input = root / "input.json"
+        self.enterContext(patch.object(logos, "COMMONS", {"0388": HK_ENTRY}))
+        self.registry = {**finance.tradfi.BASE_INSTRUMENTS, "0388": HK_IDENTITY}
+        self.enterContext(patch.object(finance.tradfi, "INSTRUMENTS", self.registry))
+
+    def run_import(self, entries, image=IMAGE):
+        self.input.write_text(json.dumps(entries), encoding="utf-8")
+        if image is not None:
+            for row in entries.values():
+                (self.stage / row["file"]).write_bytes(image)
+        out = StringIO()
+        call_command("import_tradfi_logos", manifest=self.input, source_dir=self.stage, stdout=out)
+        return out.getvalue()
+
+    def test_new_local_registry_row_imports_without_network_and_preserves_existing_assets(self):
+        self.assertNotIn("0388", finance.tradfi.BASE_INSTRUMENTS)
+        with patch.object(logos, "download") as get:
+            self.run_import({"QQQ": ENTRY})
+            self.assertIn("新登记 1 个标的，写入 1 个原图文件", self.run_import({"0388": HK_ENTRY}))
+            final = self.approved.stat().st_mtime_ns
+            self.assertEqual(json.loads(self.approved.read_text()), {"0388": HK_ENTRY, "QQQ": ENTRY})
+            self.assertEqual((self.approved.parent / HK_ENTRY["file"]).read_bytes(), IMAGE)
+            self.assertIn("新登记 0 个标的，写入 0 个原图文件", self.run_import({"0388": HK_ENTRY}, image=None))
+            self.assertEqual(self.approved.stat().st_mtime_ns, final)
+            get.assert_not_called()
+
+    def test_rejects_import_on_peer_and_https(self):
+        for options in ({"PROFILE": "peer-test"}, {"PROFILE": "peer-local"}, {"HTTPS_HOST": "finance.example.org"}):
+            with self.subTest(options=options), self.settings(**options), self.assertRaisesRegex(CommandError, "仅限"):
+                self.run_import({"0388": HK_ENTRY})
+        self.assertFalse(self.approved.exists())
+
+    def test_changed_bytes_and_conflicting_approval_do_not_replace_existing_logo(self):
+        self.run_import({"QQQ": ENTRY})
+        before = self.approved.read_bytes()
+        with self.assertRaisesRegex(CommandError, "没有替换"):
+            self.run_import({"0388": HK_ENTRY}, image=IMAGE + b" ")
+        with self.assertRaisesRegex(CommandError, "不会覆盖"):
+            self.run_import({"QQQ": {**ENTRY, "rightsUrl": "https://rights.example.org/other"}})
+        self.assertEqual(self.approved.read_bytes(), before)
+        self.assertEqual(sorted(path.name for path in self.approved.parent.iterdir()), ["approved.json", ENTRY["file"]])
+
+    def test_hk_scope_and_logo_route_require_loopback_owner_even_with_loaded_approval(self):
+        self.run_import({"0388": HK_ENTRY})
+        origin = "/finance/?market=tradfi&region=hk&type=stock"
+        api = "/finance/api/v1/markets/?market=tradfi&region=hk&type=stock&directory=1"
+        image = "/finance/assets/tradfi/0388/"
+        with (self.settings(DEBUG=True), patch.object(finance.tradfi, "HK_ROSTER", {"0388": HK_IDENTITY}),
+              patch.object(finance, "enabled", return_value=True), patch.object(finance, "is_owner") as owner):
+            owner.return_value = True
+            self.assertIn("0388", self.client.get(origin, HTTP_HOST="127.0.0.1").context["asset_logos"])
+            self.assertEqual(self.client.get(image, HTTP_HOST="127.0.0.1").content, IMAGE)
+            self.assertIn("0388", self.client.get(api, HTTP_HOST="127.0.0.1").json()["directory"]["logos"])
+            for profile, is_owner in (("test", False), ("peer-test", True), ("peer-local", True)):
+                owner.return_value = is_owner
+                with self.subTest(profile=profile, owner=is_owner), self.settings(PROFILE=profile):
+                    self.assertNotIn("0388", self.client.get(origin, HTTP_HOST="127.0.0.1").context["asset_logos"])
+                    self.assertNotIn("0388", self.client.get(api, HTTP_HOST="127.0.0.1").json()["directory"]["logos"])
+                    self.assertEqual(self.client.get(image, HTTP_HOST="127.0.0.1").status_code, 404)

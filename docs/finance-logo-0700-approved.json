@@ -1,0 +1,14 @@
+{
+  "0700": {
+    "venue": "HKEX",
+    "group": "港股",
+    "currency": "HKD",
+    "issuer": "Tencent Holdings Limited",
+    "kind": "issuer",
+    "issuerUrl": "https://www.tencent.com/investors/equity-bond-information/",
+    "sourceUrl": "https://www.tencent.com/wp-content/uploads/2022/12/02_Tencent_Vertical-logo.png",
+    "rightsUrl": "https://www.tencent.com/newsroom/media-resources/logos/",
+    "file": "tradfi-0700-original.png",
+    "sha256": "e83f947c3d9a358eea51217f4ece2753cb6eaf379b7b655d81765606a923a78d"
+  }
+}

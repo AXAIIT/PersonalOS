@@ -1185,7 +1185,7 @@
       originalCoverage.textContent = details.filter(Boolean).join(" · ");
       originalCoverage.hidden = false;
       watchNote(pair.catalogOnly ? "已收录证券目录，暂无核验行情，不使用同代码商品价格。" :
-        hasData ? "" : "暂无可用的原市场行情");
+        candles.supplement ? "本机补充日线 · 非实时" : hasData ? "" : "暂无可用的原市场行情");
     }
     function describeSeparateToggle() {
       dailySourceToggle.hidden = !separateDaily;
@@ -1266,7 +1266,8 @@
           // not start a quote timer or overwrite the market list's prices.
           delay = 0;
           if (latest.state === "archive") {
-            watchNote(nativePeriod() === "1d" ? "本地原市场档案 · 非实时" : "分时仅展示本地原市场档案");
+            watchNote(nativePeriod() === "1d" ? (pair.coverage?.supplement ? "本机补充日线 · 非实时" : "本地原市场档案 · 非实时") :
+              "分时仅展示本地原市场档案");
           } else if (latest.state === "ok") {
             store.ticker = {...latest.ticker, source: latest.source, feed: latest.feed};
             drawTicker();
