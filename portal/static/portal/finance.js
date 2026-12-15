@@ -414,12 +414,15 @@
           }
         }
         if (result.catalog.data) {
-          const initial = !pairs.length;
           pairs = Object.values(result.catalog.data);
-          if (quote && initial) {
+          if (quote) {
+            const currentQuote = quote.value;
             const quotes = [...new Set(pairs.map(pair => pair.quote))].sort();
-            quote.replaceChildren(new Option("全部", ""), ...quotes.map(value => new Option(value, value)));
-            if (quotes.includes("USDT")) quote.value = "USDT";
+            const options = Array.from(quote.options).slice(1).map(option => option.value);
+            if (quotes.length !== options.length || quotes.some((value, i) => value !== options[i])) {
+              quote.replaceChildren(new Option("全部", ""), ...quotes.map(value => new Option(value, value)));
+              quote.value = quotes.includes(currentQuote) ? currentQuote : "";
+            }
           }
           if (!selectedSymbol && pairs.length) {
             chooseSymbol(pairs[0].symbol);
@@ -433,7 +436,7 @@
             const histories = pairs.filter(item => Object.hasOwn(result.ticker?.data || {}, item.symbol)).length;
             const verifiedLogos = pairs.filter(item => Object.hasOwn(assetLogos, item.base)).length;
             note("收录 " + pairs.length + " 个标的（股票 " + stocks + "、ETF " + funds +
-              "、其他 " + (pairs.length - stocks - funds) + "） · 本地历史 " + histories + " · 已核验原图 " + verifiedLogos);
+              "） · 币安名单未全量核验 · 本地历史 " + histories + " · 已核验原图 " + verifiedLogos);
           } else {
             emptyDirectory = result.catalog.state === "ok" ? "暂无可展示的标的" : "暂未取得标的目录";
             note(emptyDirectory);

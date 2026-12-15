@@ -15,7 +15,7 @@ API = "/finance/api/v1/"
 BOARD = "/finance/?market=tradfi"
 FAVORITES = "personalos.finance.favorites.tradfi"
 HIDDEN = {"005930", "069500", "300308", "SAMSUNGUSDT", "KODEX200USDT",
-          "ZHONGJIB", "AAPLB", "STXB", "AAPLUSDT"}
+          "ZHONGJIB", "AAPLB", "STXB", "AAPLUSDT", "CL", "EURUSD"}
 
 
 def public_catalog(request):
@@ -61,6 +61,7 @@ def verify_layout(browser, base, pairs, width, capture):
     page.goto(BOARD)
     expect(page.locator("[data-list-count]")).to_contain_text(str(len(pairs)) + " 个标的")
     expect(page.locator("[data-status]")).to_contain_text(f"收录 {len(pairs)} 个标的")
+    expect(page.locator("[data-status]")).to_contain_text("名单未全量核验")
     assert "币安已上架" not in page.locator("body").inner_text()
     selected = page.locator("[data-finance]").get_attribute("data-symbol")
     if not selected:

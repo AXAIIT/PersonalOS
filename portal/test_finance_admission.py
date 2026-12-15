@@ -26,20 +26,20 @@ class AdmissionTests(TestCase):
             return set(admission.admitted_instruments(
                 instruments, {"sources": sources, "listings": rows}, now=NOW))
 
-        self.assertEqual(visible({}), {"CL"})
+        self.assertEqual(visible({}), set())
         self.assertEqual(visible({s: example(s) for s in ("AAPL", "QQQ", "0700")}),
-                         {"AAPL", "QQQ", "0700", "CL"})
+                         {"AAPL", "QQQ", "0700"})
         for change in ({"group": "ETF"}, {"venue": "NYSE"}, {"currency": "HKD"}, {"timezone": "UTC"},
                        {"source": "unknown"}, {"binanceSymbol": "AAPLB"}, {"product": "bStock"},
                        {"product": "perpetual"}, {"event": "listing_directory"}, {"event": []},
                        {"event": {}}, {"effectiveAt": None}, {"effectiveAt": "2026-09-17"},
                        {"effectiveAt": "2026-12-15T00:00:01Z"}, {"tradability": "SELL"}):
             with self.subTest(change=change):
-                self.assertEqual(visible({"AAPL": example("AAPL", **change)}), {"CL"})
+                self.assertEqual(visible({"AAPL": example("AAPL", **change)}), set())
         for url in ("https://www.nasdaqtrader.com/", "http://www.binance.com/en/support/announcement/detail/test",
                     "https://www.binance.com.evil.com/en/support/announcement/detail/test",
                     "https://www.binance.com/en/markets/tradfi-US-Stocks"):
-            self.assertEqual(visible({"AAPL": example("AAPL")}, {"direct": url}), {"CL"})
+            self.assertEqual(visible({"AAPL": example("AAPL")}, {"direct": url}), set())
 
     def test_explicit_share_class_alias_never_normalizes_unrelated_tickers(self):
         instruments = {"BRK.B": tradfi.INSTRUMENTS["BRK.B"]}
@@ -57,7 +57,7 @@ class AdmissionTests(TestCase):
             visible = admission.admitted_instruments(tradfi.INSTRUMENTS, evidence, now=NOW)
             self.assertNotIn("AAPL", visible)
             self.assertNotIn("OPENAI", visible)
-            self.assertIn("CL", visible)
+            self.assertNotIn("CL", visible)
 
     def test_discovery_filters_catalog_ticker_groups_default_logos_and_aliases(self):
         self.enterContext(self.settings(DEBUG=True, DATA_ROOT=Path(self.enterContext(TemporaryDirectory()))))
@@ -73,16 +73,18 @@ class AdmissionTests(TestCase):
         self.assertEqual(page.context["asset_logos"], {"QQQ": "qqq.svg"})
         self.assertNotContains(page, "币安已上架")
         self.assertNotIn("韩国股票", page.context["asset_groups"])
+        self.assertNotIn("商品", page.context["asset_groups"])
+        self.assertNotIn("外汇", page.context["asset_groups"])
         self.assertIn("ETF", page.context["asset_groups"])
         self.assertIn(page.context["symbol"], tradfi.visible_catalog())
         self.assertNotEqual(page.context["symbol"], "SPCX")
-        rows = {(s, "1d"): {"ticker": {"price": "1"}} for s in ("SPCX", "QQQ", "005930")}
+        rows = {(s, "1d"): {"ticker": {"price": "1"}} for s in ("SPCX", "QQQ", "005930", "CL")}
         with patch.object(tradfi, "series_rows", return_value=rows), patch.object(finance, "upstream_get") as fetch:
             for only_catalog in ("0", "1"):
                 response = self.client.get("/finance/api/v1/markets/", {"market": "tradfi", "catalog": only_catalog}).json()
                 catalog = response["catalog"]["data"]
                 self.assertIn("QQQ", catalog)
-                self.assertIn("CL", catalog)
+                self.assertNotIn("CL", catalog)
                 for symbol in ("SPCX", "005930", "OPENAI"):
                     self.assertNotIn(symbol, catalog)
                 if only_catalog == "1":

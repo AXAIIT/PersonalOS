@@ -52,6 +52,22 @@ class FinanceTest(SimpleTestCase):
         self.assertEqual(get.call_count, 6)
 
     @patch("portal.finance.upstream_get")
+    def test_spot_catalog_keeps_all_quotes_and_requires_active_spot_permission(self, get):
+        def pair(symbol, base, quote, allowed=True, status="TRADING"):
+            return {"symbol": symbol, "baseAsset": base, "quoteAsset": quote,
+                    "status": status, "isSpotTradingAllowed": allowed}
+        get.return_value = Mock(status_code=200, json=Mock(return_value={"symbols": [
+            pair("BTCUSDT", "BTC", "USDT"), pair("BTCUSDC", "BTC", "USDC"),
+            pair("FOOTRY", "FOO", "TRY"), pair("ONLYMARGIN", "M", "USDT", False),
+            pair("FUTURE", "F", "USDT", "true"), pair("SUSPENDED", "S", "USDT", status="HALT"),
+        ]}))
+        result = self.client.get("/finance/api/v1/markets/?market=spot&catalog=1").json()
+        self.assertEqual(set(result["catalog"]["data"]), {"BTCUSDT", "BTCUSDC", "FOOTRY"})
+        self.assertIn("permissions=SPOT", get.call_args.args[0])
+        self.assertIn("symbolStatus=TRADING", get.call_args.args[0])
+        self.assertEqual(get.call_args.kwargs["timeout"], (4, 12))
+
+    @patch("portal.finance.upstream_get")
     def test_request_backoff_and_last_good_snapshot_survive_failure(self, get):
         get.side_effect = [
             Mock(status_code=200, json=Mock(return_value=[1])),

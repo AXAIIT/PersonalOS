@@ -33,7 +33,7 @@ from .finance_strategies import (STRATEGIES, STRATEGY_KEYS, builtin_strategy_rec
                                  strategy_page, strategy_text)
 
 
-SPOT = "https://www.binance.com"
+SPOT = "https://data-api.binance.vision"
 BINANCE = "https://www.binance.com/zh-CN"
 FAVORITES = ("BTCUSDT", "ETHUSDT", "BNBUSDT")
 MARKETS = {
@@ -133,7 +133,8 @@ def snapshot(path, params, ttl, normalize, *, market="spot"):
         state = "limited" if held else "unavailable"
         if not held:
             try:
-                response = upstream_get(url, timeout=(2, 3), allow_redirects=False)
+                timeout = (4, 12) if market == "spot" and path == "exchangeInfo" and "symbol" not in params else (2, 3)
+                response = upstream_get(url, timeout=timeout, allow_redirects=False)
                 if response.status_code in (418, 429):
                     state = "limited"
                     with _guard:
@@ -171,7 +172,7 @@ def catalog(market="spot", symbol=None):
             if row.get("status") != "TRADING":
                 continue
             if market == "spot":
-                if not row.get("isSpotTradingAllowed"):
+                if row.get("isSpotTradingAllowed") is not True:
                     continue
             elif row.get("contractType") != "TRADIFI_PERPETUAL":
                 continue

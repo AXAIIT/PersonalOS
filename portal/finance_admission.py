@@ -15,7 +15,6 @@ DIRECT_EVENTS = frozenset({
     "new_stock_trading", "recurring_buy_enabled", "identified_accessible_in_research", "adr_notice",
 })
 IDENTITY = ("group", "venue", "currency", "timezone")
-REFERENCE_GROUPS = {"商品", "外汇"}
 US_VENUES = {"NASDAQ", "NYSE", "NYSE Arca", "NYSE American", "Cboe BZX", "IEX"}
 # Only explicitly researched share-class aliases. Never normalize by stripping punctuation.
 DIRECT_ALIASES = {"BRK.B": "BRK-B"}
@@ -71,5 +70,4 @@ def admitted_instruments(instruments, evidence, *, now=None):
     if not isinstance(sources, dict) or not isinstance(listings, dict):
         sources, listings = {}, {}
     return {symbol: instrument for symbol, instrument in instruments.items()
-            if instrument.get("group") in REFERENCE_GROUPS
-            or _direct(symbol, instrument, listings.get(symbol), sources, now)}
+            if _direct(symbol, instrument, listings.get(symbol), sources, now)}
