@@ -10,7 +10,7 @@
 {% endif %}
 {% endblock %}
 {% block content %}
-<section class="finance theme-finance" data-finance="{{ finance_page }}" data-market="{{ market }}" data-symbol="{{ symbol }}" aria-labelledby="finance-title">
+<section class="finance theme-finance" data-finance="{{ finance_page }}" data-market="{{ market }}" data-symbol="{{ symbol }}"{% if instrument_page %} data-instrument-page{% endif %} aria-labelledby="finance-title">
   <header class="finance-heading">
     <div><span class="heading-icon">{% module_icon "finance" %}</span><h1 id="finance-title">金融</h1></div>
     {% if market != 'tradfi' and finance_page != 'paper-trading' %}<div class="finance-heading-links" role="group" aria-label="交易所官网">
@@ -24,15 +24,23 @@
     <a href="{% url 'finance-paper-trading' %}"{% if finance_page == 'paper-trading' %} aria-current="page"{% endif %}>模拟交易</a>
   </nav>
   {% if finance_page == 'market' %}
+    {{ asset_logos|json_script:"finance-asset-logos" }}
+    <template data-asset-logo-root data-url="{% static 'portal/asset-logos/' %}"></template>
+    <template data-check-icon>{% icon "check" "finance-check-mark" %}</template>
     {% if market == 'tradfi' %}{{ original_aliases|json_script:"finance-original-aliases" }}{% endif %}
+    {% if instrument_page %}
+    <div class="finance-market-bar"><a class="finance-back" href="{% url 'finance' %}?market={{ market }}"><span aria-hidden="true">←</span> 返回{{ market_title }}</a></div>
+    {% else %}
     <div class="finance-market-bar">
       <nav class="finance-markets" aria-label="市场类别">
         {% for key, title in markets %}<a href="{% url 'finance' %}?market={{ key }}"{% if key == market %} aria-current="page"{% endif %}>{{ title }}</a>{% endfor %}
       </nav>
       <div class="finance-source-bar"><strong>{{ market_source }}</strong><p role="status" data-status>正在读取行情…</p></div>
     </div>
+    {% endif %}
     <noscript><p>站内行情需启用 JavaScript。</p></noscript>
     <div class="finance-workspace">
+    {% if not instrument_page %}
     <section class="finance-market-list finance-panel" aria-labelledby="finance-market-title">
     <header class="finance-card-head">
       <h2 id="finance-market-title">{% if market == 'tradfi' %}标的{% else %}交易对{% endif %}</h2>
@@ -48,7 +56,6 @@
       <label>排序 <span class="finance-select"><select data-sort>{% if market == 'tradfi' %}<option value="symbol">代码</option>{% else %}<option value="value">24h 成交额</option>{% endif %}<option value="gain">涨幅</option><option value="loss">跌幅</option>{% if market != 'tradfi' %}<option value="symbol">名称</option>{% endif %}</select>{% icon "chevron-down" %}</span></label>
     </div>
     <template data-bookmark-icon>{% icon "bookmark" %}</template>
-    <template data-check-icon>{% icon "check" "finance-check-mark" %}</template>
     <div class="finance-table-scroll" role="region" aria-label="{% if market == 'tradfi' %}标的列表{% else %}交易对列表{% endif %}" tabindex="0"><table class="finance-table">
       <colgroup><col class="finance-col-favorite"><col class="finance-col-pair"><col class="finance-col-price"><col class="finance-col-change"><col class="finance-col-volume"></colgroup>
       <thead><tr><th scope="col"><span class="sr-only">自选</span></th>{% if market == 'tradfi' %}<th scope="col">标的</th><th scope="col" title="收盘价或参考价" aria-label="收盘价或参考价">价格</th><th scope="col">日涨跌</th><th scope="col">成交量</th>{% else %}<th scope="col">交易对</th><th scope="col">最新价</th><th scope="col" title="24 小时涨跌" aria-label="24 小时涨跌">涨跌</th><th scope="col" title="24 小时成交额" aria-label="24 小时成交额">成交额</th>{% endif %}</tr></thead>
@@ -56,9 +63,10 @@
     </table></div>
     <p class="finance-list-count" data-list-count></p>
     </section>
+    {% endif %}
     <section class="finance-summary finance-panel" aria-labelledby="finance-pair-title">
       <div class="finance-pair">
-        <h2 id="finance-pair-title" tabindex="-1">{{ symbol|default:"看盘" }}</h2>
+        <h2 id="finance-pair-title"><span data-pair-logo></span><span data-pair-title>{{ symbol|default:"看盘" }}</span></h2>
         <button type="button" class="button finance-favorite" data-favorite aria-pressed="false" hidden>{% icon "bookmark" %}<span>自选</span></button>
       </div>
     <dl class="finance-stats finance-stats-primary" data-watch-stats hidden>

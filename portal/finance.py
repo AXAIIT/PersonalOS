@@ -40,6 +40,7 @@ MARKETS = {
     "tradfi": ("传统金融", "https://www.binance.com", "/fapi/v1/"),
 }
 DEFAULT_SYMBOLS = {"spot": FAVORITES[0], "tradfi": "SPCX"}
+ASSET_LOGOS = json.loads(Path(__file__).with_name("finance_asset_logos.json").read_text(encoding="utf-8"))
 TRADFI_GROUPS = {
     "COMMODITY": "商品",
     "EQUITY": "美股",
@@ -327,13 +328,15 @@ def valid_symbol(symbol):
     return 1 <= len(symbol) <= 60 and symbol.replace("-", "").replace("_", "").isalnum()
 
 
-def market_template(request, market, symbol=""):
+def market_template(request, market, symbol="", *, instrument_page=False):
     original = market == "tradfi"
     intervals = [(code, label, code in tradfi.DAILY_PERIODS if original else supported(market, code),
                   tradfi.actual_period(code) if original else DERIVED.get(code, code))
                  for code, label in PERIODS if not original or code in tradfi.PERIODS]
     return render(request, "portal/finance.html", {
         "active": "finance", "finance_page": "market", "market": market, "symbol": symbol,
+        "instrument_page": instrument_page,
+        "asset_logos": ASSET_LOGOS[market],
         "intervals": intervals, "default_period": "1d" if original else "15m",
         "default_period_label": "1日" if original else "15分",
         "official_market": BINANCE + "/markets/overview" if not original else "",
@@ -361,11 +364,11 @@ def detail(request, market, symbol):
         original = tradfi.resolve(symbol, redirect_legacy=True)
         if original != symbol:
             return redirect("finance-market", market=market, symbol=original)
-        return market_template(request, market, original)
+        return market_template(request, market, original, instrument_page=True)
     # Route validation is cheap. The data endpoint separately checks the Binance catalog.
     if market not in MARKETS or not valid_symbol(symbol):
         raise Http404
-    return market_template(request, market, symbol)
+    return market_template(request, market, symbol, instrument_page=True)
 
 
 @require_safe

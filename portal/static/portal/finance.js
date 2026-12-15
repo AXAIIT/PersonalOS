@@ -5,6 +5,8 @@
   const api = "/finance/api/v1/";
   const market = root.dataset.market;
   const original = market === "tradfi";
+  const assetLogos = JSON.parse(find("#finance-asset-logos").textContent);
+  const logoRoot = find("[data-asset-logo-root]").dataset.url;
   const entity = original ? "标的" : "交易对";
   const favoritesKey = "personalos.finance.favorites" + (market === "spot" ? "" : "." + market);
   const empty = "—";
@@ -49,6 +51,22 @@
   }
 
   const pairLabel = pair => assetLabel(pair.base, pair.name) + (original ? "" : "/" + pair.quote);
+  function assetLogo(pair) {
+    const logo = document.createElement("span");
+    logo.className = "finance-asset-logo";
+    logo.setAttribute("aria-hidden", "true");
+    logo.textContent = pair.base.slice(0, 3);
+    if (Object.hasOwn(assetLogos, pair.base)) {
+      const image = document.createElement("img");
+      image.alt = "";
+      image.width = image.height = 32;
+      image.decoding = "async";
+      image.addEventListener("error", () => image.remove(), {once: true});
+      image.src = logoRoot + assetLogos[pair.base];
+      logo.append(image);
+    }
+    return logo;
+  }
   const searchKey = value => value.toUpperCase().replace(/[\s/_.()（）-]/g, "");
 
   function toggleFavorite(symbol) {
@@ -295,19 +313,23 @@
         row.insertCell().append(button);
         const link = document.createElement("a");
         link.href = marketUrl(pair.symbol);
-        link.textContent = original ? pair.base : pair.base + "/" + pair.quote;
+        link.className = "finance-asset-link";
+        const label = document.createElement("span");
+        label.textContent = original ? pair.base : pair.base + "/" + pair.quote;
         link.title = pairLabel(pair);
-        if (link.title !== link.textContent) {
+        if (pair.name && link.title !== label.textContent) {
           const name = document.createElement("span");
           name.className = "finance-pair-name";
           name.textContent = pair.name;
-          link.append(name);
+          label.append(name);
         }
         link.setAttribute("aria-label", link.title);
-        link.addEventListener("click", event => {
-          if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-          event.preventDefault();
-          chooseSymbol(pair.symbol, true);
+        link.append(assetLogo(pair), label);
+        row.classList.add("finance-asset-row");
+        row.addEventListener("click", event => {
+          if (event.target.closest("a, button") || event.ctrlKey || event.metaKey ||
+              event.shiftKey || event.altKey || window.getSelection()?.toString()) return;
+          link.click();
         });
         row.insertCell().append(link);
         const item = {...pair, link, button, price: cell(row, empty), change: cell(row, empty), value: cell(row, empty)};
@@ -348,8 +370,7 @@
             if (quotes.includes("USDT")) quote.value = "USDT";
           }
           if (!selectedSymbol && pairs.length) {
-            defaultSymbol = pairs[0].symbol;
-            chooseSymbol(defaultSymbol);
+            chooseSymbol(pairs[0].symbol);
           }
         }
         if (!selectedSymbol) watch.showMarketStatus(result.catalog.state);
@@ -377,7 +398,8 @@
     let symbol = "", lower = "";
     const interval = find("[data-interval]");
     const favorite = find("[data-favorite]");
-    const watchTitle = find("#finance-pair-title");
+    const watchTitle = find("[data-pair-title]");
+    const watchLogo = find("[data-pair-logo]");
     const watchBody = find("[data-watch-body]");
     const watchStats = find("[data-watch-stats]");
     const watchStatus = find("[data-watch-status]");
@@ -395,7 +417,7 @@
     let historyState;
     let olderRequest, historyCursor, earliest, historyEnded = false, historyError = "", fromCache = "";
     let loadAllPending = false, chartGesture = false, latestTime = 0, liveCandle;
-    let centeredBook = false, focusAfterLoad = false;
+    let centeredBook = false;
     let threshold = null, previousPrice = null;
     const alertMessage = find("[data-alert-message]");
     const indicatorOptions = [
@@ -431,11 +453,6 @@
       showWatchStatus();
     }
     function syncFavorite() { favorite.setAttribute("aria-pressed", favorites.has(symbol)); }
-    function focusWatch() {
-      focusAfterLoad = watchBody.hidden;
-      watchTitle.focus({preventScroll: true});
-      watchTitle.scrollIntoView({block: "start"});
-    }
     function showMarketStatus(state) {
       watchNote(stateText[state] || "选择" + entity + "查看行情。");
       fallback.hidden = state === "ok";
@@ -450,7 +467,6 @@
       pair = last = store.depth = store.ticker = null;
       historyState = undefined;
       connected = centeredBook = false;
-      focusAfterLoad = false;
       store.trades = [];
       store.candles.clear();
       if (original) {
@@ -480,6 +496,7 @@
       for (const status of root.querySelectorAll("[data-state]")) status.textContent = "正在读取…";
       if (!original) resetDepthBook();
       watchTitle.textContent = next || "看盘";
+      watchLogo.replaceChildren();
       watchBody.hidden = !next;
       watchStats.hidden = favorite.hidden = fallback.hidden = true;
       if (!original) find("[data-original]").href = "https://www.binance.com/zh-CN";
@@ -965,6 +982,10 @@
         if (requested !== revision) return;
         pair = data.pair;
         watchTitle.textContent = pairLabel(pair);
+        if (watchLogo.dataset.asset !== pair.base || !watchLogo.firstChild) {
+          watchLogo.replaceChildren(assetLogo(pair));
+          watchLogo.dataset.asset = pair.base;
+        }
         const wasHidden = watchBody.hidden;
         watchBody.hidden = watchStats.hidden = favorite.hidden = false;
         fallback.hidden = true;
@@ -1003,7 +1024,6 @@
         showHistory();
         if (wasHidden && !chart) prepareChart();
         if (wasHidden && !original) drawDepth();
-        if (focusAfterLoad) focusWatch();
         if (market === "spot") setStreams("watch", streams());
       } catch (error) {
         if (!closed && requested === revision) {
@@ -1054,7 +1074,8 @@
     }
     favorite.addEventListener("click", () => {
       toggleFavorite(symbol);
-      marketList.refreshFavorites();
+      if (marketList) marketList.refreshFavorites();
+      else syncFavorite();
     });
     interval.addEventListener("change", () => {
       revision++;
@@ -1142,42 +1163,36 @@
         if (button.dataset.panelTarget === "depth") drawDepth();
       });
     }
-    return {refresh, onEvent: onMarketEvent, onState, setSymbol, syncFavorite, showMarketStatus, focusWatch,
+    return {refresh, onEvent: onMarketEvent, onState, setSymbol, syncFavorite, showMarketStatus,
       missingSnapshot: () => Boolean(symbol && (!historyState || historyState === "unavailable")), periodicSnapshot};
   }
 
-  let selectedSymbol = "", defaultSymbol = root.dataset.symbol;
+  let selectedSymbol = "";
   const subscriptionGroups = new Map();
-  const marketList = overview();
+  const marketList = root.hasAttribute("data-instrument-page") ? null : overview();
   const watch = detail();
   const subscribe = original ? null : live((stream, data) => {
-    marketList.onEvent(stream, data);
+    marketList?.onEvent(stream, data);
     watch.onEvent(stream, data);
   }, value => {
-    marketList.onState(value);
+    marketList?.onState(value);
     watch.onState(value);
-  }, () => Promise.all([marketList.refresh(), watch.refresh()]),
-  () => marketList.missingSnapshot() || watch.missingSnapshot(), watch.periodicSnapshot);
+  }, () => Promise.all([marketList?.refresh(), watch.refresh()]),
+  () => marketList?.missingSnapshot() || watch.missingSnapshot(), watch.periodicSnapshot);
 
   function setStreams(group, streams) {
     if (!subscribe) return;
     subscriptionGroups.set(group, streams);
     subscribe([...subscriptionGroups.values()].flat());
   }
-  function chooseSymbol(symbol, fromList = false) {
+  function chooseSymbol(symbol) {
     if (symbol !== selectedSymbol) {
       selectedSymbol = symbol;
       document.title = (symbol ? symbol + " · " : "") + "金融 · PersonalOS";
-      marketList.syncSelection();
+      marketList?.syncSelection();
       watch.setSymbol(symbol);
-      if (fromList) history.pushState(null, "", marketUrl(symbol));
     }
-    if (fromList && matchMedia("(max-width: 77.99rem)").matches) watch.focusWatch();
   }
-  window.addEventListener("popstate", () => {
-    const parts = location.pathname.split("/").filter(Boolean);
-    chooseSymbol(parts[1] === "market" ? decodeURIComponent(parts[3]) : defaultSymbol);
-  });
-  chooseSymbol(defaultSymbol);
-  marketList.refresh();
+  chooseSymbol(root.dataset.symbol);
+  marketList?.refresh();
 })();

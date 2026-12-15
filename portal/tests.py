@@ -171,7 +171,14 @@ class LocalWebsiteTest(TestCase):
         for path, symbol in (("/finance/", "BTCUSDT"), ("/finance/market/spot/ETHUSDT/", "ETHUSDT")):
             page = self.visitor.get(path)
             self.assertContains(page, f'data-symbol="{symbol}"')
-            self.assertContains(page, "data-markets")
+            if path == "/finance/":
+                self.assertContains(page, "data-markets")
+                self.assertNotContains(page, "data-instrument-page")
+            else:
+                self.assertNotContains(page, "data-markets")
+                self.assertContains(page, "data-instrument-page")
+                self.assertContains(page, 'href="/finance/?market=spot"')
+                self.assertIn("ETH", page.context["asset_logos"])
             self.assertContains(page, "data-chart")
             self.assertNotContains(page, "只读账户")
             self.assertNotContains(page, "覆盖清单")
