@@ -24,7 +24,7 @@ from urllib3.util import Retry
 
 from .access import is_owner
 from .catalog import enabled
-from . import finance_tradfi as tradfi
+from . import finance_latest, finance_tradfi as tradfi
 from .finance_history import (DAY, DERIVED, PERIODS, WINDOW_BARS, archived_daily, bucket_start, candle_rows,
                               daily_boundary, display_rows, history_window, load_daily_catalog, save_daily_archive,
                               supported, window_start)
@@ -442,9 +442,13 @@ def detail_api(request, market, symbol):
     check_enabled()
     if market == "tradfi":
         interval = request.GET.get("interval", "1d")
-        if interval not in tradfi.PERIODS or request.GET.get("part", "") not in {"", "chart"}:
+        part = request.GET.get("part", "")
+        if interval not in tradfi.PERIODS or part not in {"", "chart", "latest"}:
             return JsonResponse({"error": "原市场暂未提供该行情类型或周期"}, status=400)
-        return JsonResponse(tradfi.chart_data(tradfi.resolve(symbol), interval))
+        code = tradfi.resolve(symbol)
+        if part == "latest":
+            return JsonResponse(finance_latest.latest_data(code, interval))
+        return JsonResponse(tradfi.chart_data(code, interval))
     interval = request.GET.get("interval", "15m")
     if not supported(market, interval):
         return JsonResponse({"error": "不支持的 K 线周期"}, status=400)

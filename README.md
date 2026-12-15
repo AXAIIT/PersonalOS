@@ -33,6 +33,13 @@ conda run -n PersonalOS --no-capture-output python -s manage.py import_papernote
 
 可在 PersonalOS 环境中运行 `./scripts/watch_papernotes.ps1`。脚本每 3 分钟从数据库核对有效、缺失及结构异常的解读数，补录进程退出且仍有缺项时会尝试恢复。状态和日志位于 `%LOCALAPPDATA%\PersonalOS\papernotes-audit\watch-local-2026`。使用 `-CheckOnly` 可单独检查覆盖率和 SQLite 完整性。全部入库后脚本再次检查数据库并写入完成状态，连续多次恢复无进展则记录待复核。
 
+### 金融：原市场历史与在线报价
+
+在“金融 → 市场 → 传统金融”选中股票或 ETF 后，先读开发副本的 `tradfi-original.sqlite3`。它是导入时的快照，不会随交易日自动更新。可在启动测试版的终端为服务进程配置环境变量 `TWELVE_DATA_API_KEY`，重启后选择 AAPL 验证。请勿把密钥写入代码、启动脚本或浏览器；仅在可信的个人环境启用，访问市场页面会消耗该密钥的额度。
+
+- 有授权时，仅为当前标的请求 [Twelve Data](https://twelvedata.com/docs/market-data/quote) 的日线和美股报价。美股盘中约每分钟刷新（[部分场所行情](https://support.twelvedata.com/en/articles/9935903-us-stock-market-data)，不代表全市场成交量），休市及亚洲市场日终约每 5 分钟刷新；隐藏页面暂停。以页面显示的交易所时间和订阅权限为准，非逐笔行情。
+- 近 300 根拆股调整日线仅在原市场、币种、品种和衔接收盘价通过校验后补充展示，并用于周/月/季线；无本地档案时可直接显示近期日线。不会改写原档，也不会把日线伪造成分钟线。分时、商品及外汇参考价仍按本地档案显示。无密钥、无权限、限流或断网时保留可用数据并提示原因。
+
 ## 一键启动
 
 需要 Windows x64、Git 和 Miniforge 或其他 Conda 发行版。双击启动脚本，首次启动会按需要创建名为 `PersonalOS` 的 Conda 环境、安装锁定依赖、初始化 SQLite 和创建管理员。网站只监听本机回环地址。已有环境和依赖时可以离线启动。
