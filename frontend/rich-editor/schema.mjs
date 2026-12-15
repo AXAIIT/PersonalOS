@@ -1,4 +1,6 @@
 import { DOMParser, DOMSerializer, Schema } from "prosemirror-model";
+import { tableNodes } from "prosemirror-tables";
+import { codeLanguage } from "./markdown.mjs";
 
 const assetId = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const strategyAnchor = /^(?:fi|dca|article-section)-[a-z0-9-]{1,60}$/;
@@ -25,7 +27,7 @@ export function makeSchema(assets, components) {
     paragraph: {
       group: "block", content: "inline*",
       parseDOM: [{ tag: "p" }, {
-        tag: "div", getAttrs: element => element.querySelector("p,div,h2,h3,ul,ol,blockquote,pre") ? false : null,
+        tag: "div", getAttrs: element => element.querySelector("p,div,h2,h3,h4,h5,h6,ul,ol,blockquote,pre,table,hr") ? false : null,
       }],
       toDOM: () => ["p", 0],
     },
@@ -35,16 +37,19 @@ export function makeSchema(assets, components) {
     },
     heading: {
       attrs: { level: { default: 2 }, anchor: { default: null } }, group: "block", content: "inline*", defining: true,
-      parseDOM: [2, 3].map(level => ({ tag: `h${level}`, getAttrs: element => {
+      parseDOM: [2, 3, 4, 5, 6].map(level => ({ tag: `h${level}`, getAttrs: element => {
         const anchor = element.dataset.strategyAnchor;
         return { level, anchor: level === 2 && components && strategyAnchor.test(anchor) ? anchor : null };
       } })),
       toDOM: node => [`h${node.attrs.level}`, node.attrs.anchor ? { "data-strategy-anchor": node.attrs.anchor } : {}, 0],
     },
     code_block: {
-      group: "block", content: "text*", marks: "", code: true, defining: true,
-      parseDOM: [{ tag: "pre", preserveWhitespace: "full" }], toDOM: () => ["pre", ["code", 0]],
+      attrs: { language: { default: null } }, group: "block", content: "text*", marks: "", code: true, defining: true,
+      parseDOM: [{ tag: "pre", preserveWhitespace: "full", getAttrs: element => ({
+        language: codeLanguage(element.getAttribute("data-code-language")),
+      }) }], toDOM: node => ["pre", node.attrs.language ? {"data-code-language": node.attrs.language} : {}, ["code", 0]],
     },
+    horizontal_rule: { group: "block", atom: true, parseDOM: [{ tag: "hr" }], toDOM: () => ["hr"] },
     bullet_list: { group: "block", content: "list_item+", parseDOM: [{ tag: "ul" }], toDOM: () => ["ul", 0] },
     ordered_list: {
       attrs: { order: { default: 1 } }, group: "block", content: "list_item+",
@@ -54,12 +59,19 @@ export function makeSchema(assets, components) {
       } }],
       toDOM: node => ["ol", node.attrs.order === 1 ? {} : { start: node.attrs.order }, 0],
     },
-    list_item: { content: "paragraph block*", defining: true, parseDOM: [{ tag: "li" }], toDOM: () => ["li", 0] },
+    list_item: {
+      attrs: { checked: { default: null } }, content: "paragraph block*", defining: true,
+      parseDOM: [{ tag: "li", getAttrs: element => {
+        const checked = element.getAttribute("data-task-checked");
+        return { checked: checked === "true" ? true : checked === "false" ? false : null };
+      } }], toDOM: node => ["li", node.attrs.checked === null ? {} : {"data-task-checked": String(node.attrs.checked)}, 0],
+    },
     text: { group: "inline" },
     hard_break: {
       group: "inline", inline: true, selectable: false,
       parseDOM: [{ tag: "br" }], toDOM: () => ["br"],
     },
+    ...tableNodes({ tableGroup: "block", cellContent: "paragraph+" }),
   };
   const marks = {
     link: {
@@ -82,6 +94,7 @@ export function makeSchema(assets, components) {
       }))],
       toDOM: () => ["u", 0],
     },
+    strike: { parseDOM: [{ tag: "s" }, { tag: "del" }, { tag: "strike" }], toDOM: () => ["s", 0] },
     code: { excludes: "_", code: true, parseDOM: [{ tag: "code" }], toDOM: () => ["code", 0] },
   };
   if (assets) {
@@ -122,7 +135,7 @@ export function cleanHtml(html, allowStrategy = false) {
   for (const element of template.content.querySelectorAll("script,style,iframe,object,embed,video,audio,svg,math,template,form,link,meta")) {
     element.remove();
   }
-  const allowed = new Set(["href", "style", "data-asset", "alt", "start"]);
+  const allowed = new Set(["href", "style", "data-asset", "alt", "start", "data-task-checked", "data-code-language"]);
   if (allowStrategy) {
     allowed.add("data-strategy-component");
     allowed.add("data-strategy-settings");

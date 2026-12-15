@@ -18,7 +18,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from .catalog import CONTENT, DEFAULTS, FIELDS, module_id
-from .content import Conflict, blob_path, ensure_files, image_type, rich_html, safe_url, store_blob, write
+from .content import Conflict, blob_path, ensure_files, image_type, rich_html, safe_url, store_blob, version_rich_body, write
 from .finance_strategies import validate_strategy
 from .access import owner_required as admin
 from .models import Asset, Change, Operation, Receipt, Record, SyncState
@@ -29,7 +29,7 @@ from .recipe_kitchen import shopping_key, validate_private
 
 PROTOCOL = 1
 LOCK = threading.Lock()
-COMMON = {"title", "summary", "category", "tags", "files", "body"}
+COMMON = {"title", "summary", "category", "tags", "files", "body", "rich_body_version"}
 
 
 def state():
@@ -142,6 +142,7 @@ def verify_snapshot(data):
             if not item.get("title") or len(item["title"]) > 240:
                 raise ValidationError("标题无效。")
             item["body"] = rich_html(item.get("body", ""))
+            data["live" if published else "draft"] = item = version_rich_body(item)
             if item.get("source_url") and not safe_url(item["source_url"]):
                 raise ValidationError("网址无效。")
             ensure_files(item)

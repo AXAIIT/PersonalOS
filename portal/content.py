@@ -29,17 +29,38 @@ def safe_url(value):
         return False
 
 
+RICH_BODY_VERSION = 1
+CODE_LANGUAGE = re.compile(r"[a-z0-9_+-]{1,32}", re.IGNORECASE | re.ASCII)
+RICH_STRUCTURE = re.compile(r"<(?:s|del|strike|hr|h[4-6]|table|tbody|thead|tr|td|th)(?=[\s/>])|\bdata-(?:task-checked|code-language)=", re.I)
+
+
+def version_rich_body(payload):
+    """Make older sync peers reject new markup rather than strip structure."""
+    if not isinstance(payload, dict):
+        return payload
+    version = payload.get("rich_body_version")
+    if version is not None and (type(version) is not int or version != RICH_BODY_VERSION):
+        raise ValidationError("正文格式版本不受支持，请升级配对端。")
+    if any(isinstance(payload.get(k), str) and RICH_STRUCTURE.search(payload[k])
+           for k in ("body", "strategy_document", "strategy_body")):
+        return {**payload, "rich_body_version": RICH_BODY_VERSION}
+    if "rich_body_version" in payload:
+        return {k: v for k, v in payload.items() if k != "rich_body_version"}
+    return payload
+
+
 STRATEGY_ANCHOR = re.compile(r"(?:dca|fi|article-section)-[a-z0-9-]{1,60}")
 
 
 def rich_html(value, render=False, *, strategy_components=None):
     soup = BeautifulSoup(value or "", "html.parser")
     allowed = {"p", "br", "ul", "ol", "li", "b", "strong", "em", "i", "u", "blockquote",
-               "pre", "code", "h2", "h3", "a", "img", "div"}
+               "pre", "code", "h2", "h3", "h4", "h5", "h6", "a", "img", "div", "s", "del", "strike", "hr",
+               "table", "thead", "tbody", "tr", "th", "td"}
     for tag in list(soup.find_all(True)):
         if not tag.name:
             continue
-        if tag.name in {"script", "style", "iframe", "object"}:
+        if tag.name in {"script", "style", "iframe", "object", "embed", "template", "svg", "math"}:
             tag.decompose()
             continue
         if tag.name not in allowed:
@@ -80,6 +101,10 @@ def rich_html(value, render=False, *, strategy_components=None):
             href = attrs["href"]
             if STRATEGY_ANCHOR.fullmatch(href[1:]):
                 tag["href"] = href
+        elif tag.name == "li" and attrs.get("data-task-checked") in {"true", "false"}:
+            tag["data-task-checked"] = attrs["data-task-checked"]
+        elif tag.name == "pre" and CODE_LANGUAGE.fullmatch(attrs.get("data-code-language", "")):
+            tag["data-code-language"] = attrs["data-code-language"].lower()
         elif tag.name == "ol":
             start = attrs.get("start", "")
             if start.isascii() and start.isdecimal() and len(start) <= 7 and 1 <= int(start) <= 1000000:
@@ -157,6 +182,8 @@ def ensure_files(data):
 
 @transaction.atomic
 def write(key, kind, draft, live, deleted, expected, action, *, queue=True, remote_version=None):
+    if kind in {"recipes", "skills", "bookmarks", "documents", "papers", "strategies"}:
+        draft, live = version_rich_body(draft), version_rich_body(live)
     rec = Record.objects.filter(pk=key).first()
     if rec is None:
         rec = Record(id=key, kind=kind)

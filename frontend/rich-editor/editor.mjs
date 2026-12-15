@@ -1,4 +1,7 @@
 import "prosemirror-view/style/prosemirror.css";
+import { DOMParser, Slice } from "prosemirror-model";
+import { renderMarkdown } from "./markdown.mjs";
+import { tableActions } from "./structures.mjs";
 import { closeHistory } from "prosemirror-history";
 import { EditorState, Selection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
@@ -25,6 +28,7 @@ function enableEditor(field, revealEditor) {
   const renderStrategyPreview = interactivePreview ? setupStrategyPreview(interactivePreview, () => follower.follow(true), fields) : null;
   const format = ui.querySelector("[data-block-format]");
   const buttons = [...ui.querySelectorAll("[data-command]")];
+  const tableButtons = [...ui.querySelectorAll("[data-table-action]")];
   const feedback = ui.querySelector("[data-rich-feedback]");
   const count = ui.querySelector("[data-rich-count]");
   const uploader = ui.querySelector("[data-image-upload='body']");
@@ -34,7 +38,7 @@ function enableEditor(field, revealEditor) {
   const initialValue = input.value;
   const initialDoc = readDocument(schema, initialValue);
   const required = input.required;
-  const openLink = setupLink(ui.querySelector("dialog"), () => view);
+  const openLink = setupLink(ui.querySelector("dialog[data-link-dialog]"), () => view);
   const commands = editorCommands(schema, openLink);
   let uploadSelection;
   let previewedDoc;
@@ -67,6 +71,7 @@ function enableEditor(field, revealEditor) {
       button.disabled = !run(state);
       if (active) button.setAttribute("aria-pressed", String(active(state)));
     }
+    for (const button of tableButtons) button.disabled = !tableActions[button.dataset.tableAction](state);
     count.textContent = `${[...state.doc.textContent].length} 字符`;
   }
 
@@ -123,6 +128,43 @@ function enableEditor(field, revealEditor) {
       commands.buttons[button.dataset.command][0](view.state, view.dispatch);
     });
   }
+  for (const button of tableButtons) {
+    button.addEventListener("mousedown", event => event.preventDefault());
+    button.addEventListener("click", () => {
+      view.focus();
+      tableActions[button.dataset.tableAction](view.state, view.dispatch);
+      button.closest("details").open = false;
+    });
+  }
+
+  const mdDialog = ui.querySelector("[data-markdown-dialog]");
+  const mdText = mdDialog.querySelector("textarea");
+  const mdError = mdDialog.querySelector("[data-markdown-error]");
+  ui.querySelector("[data-markdown-open]").addEventListener("click", () => {
+    mdError.textContent = "";
+    mdDialog.showModal();
+    mdText.focus();
+  });
+  mdDialog.querySelector("[data-markdown-cancel]").addEventListener("click", () => mdDialog.close());
+  mdDialog.querySelector("[data-markdown-insert]").addEventListener("click", () => {
+    let doc;
+    try {
+      const html = renderMarkdown(mdText.value);
+      doc = DOMParser.fromSchema(schema).parse(cleanHtml(html).content);
+      if (!hasContent(doc)) throw new Error("请输入 Markdown 正文。");
+    } catch (error) {
+      mdError.textContent = error instanceof RangeError ? error.message : "请输入可导入的 Markdown 正文。";
+      return;
+    }
+    const tr = closeHistory(view.state.tr.replaceSelection(new Slice(doc.content, 0, 0)));
+    mdDialog.close();
+    mdText.value = "";
+    view.focus();
+    view.dispatch(tr.scrollIntoView());
+    view.dispatch(closeHistory(view.state.tr));
+    feedback.textContent = "已插入 Markdown，可撤销。";
+  });
+
   format.addEventListener("change", () => {
     const mode = format.value;
     view.focus();

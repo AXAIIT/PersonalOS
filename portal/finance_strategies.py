@@ -11,7 +11,7 @@ from django.core.exceptions import ValidationError
 from django.template.loader import render_to_string
 from django.utils.html import strip_tags
 
-from .content import references, rich_html
+from .content import references, rich_html, version_rich_body
 from .models import Record
 from .strategy_settings import clean_settings, configured_component, fields_for
 
@@ -131,6 +131,9 @@ def validate_strategy(key, item):
     allowed = [{*STRATEGY_TEXT_LIMITS, field} for field in body_fields]
     if slug and isinstance(item, dict) and type(item.get("strategy_component_version")) is int and item["strategy_component_version"] == 1:
         allowed.append({*STRATEGY_TEXT_LIMITS, "strategy_document", "strategy_component_version"})
+    if isinstance(item, dict) and "rich_body_version" in item:
+        version_rich_body(item)  # Reject unsupported versions before validating fields.
+        allowed += [fields | {"rich_body_version"} for fields in allowed if "strategy_blocks" not in fields]
     if not isinstance(item, dict) or set(item) not in allowed:
         raise ValidationError("投资策略稿件格式无效。")
     for name, limit in STRATEGY_TEXT_LIMITS.items():

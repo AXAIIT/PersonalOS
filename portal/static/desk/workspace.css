@@ -176,6 +176,20 @@ input::placeholder, textarea::placeholder { color: var(--muted); }
 .strategy-component-fields details label { margin-top: .6rem; }
 .strategy-component-fields summary { cursor: pointer; color: var(--link); }
 .strategy-component-fields button { justify-self: start; font-size: .8rem; }
+.strategy-component-fields .strategy-component-source { padding-bottom: .65rem; border-bottom: 1px solid var(--line); }
+.strategy-component-source > :not(summary) { margin-block-start: .55rem; }
+.strategy-component-source > p { color: var(--muted); }
+.strategy-component-source textarea {
+  background: var(--code); color: var(--ink); padding: .55rem .65rem;
+  min-height: 8rem; resize: vertical; font-family: Consolas, "SFMono-Regular", monospace;
+}
+.strategy-component-source textarea[aria-invalid="true"] { border-color: var(--danger); }
+.strategy-component-source [data-component-source-status]:empty { display: none; }
+.strategy-component-source:has(textarea[aria-invalid="true"]) [data-component-source-status] { color: var(--danger); }
+.strategy-component-source-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.strategy-component-source dl { margin-block: .4rem; overflow-wrap: anywhere; }
+.strategy-component-source dt { font-weight: 650; }
+.strategy-component-source dd { margin: 0 0 .4rem; color: var(--muted); }
 .edit-grid, .assets-grid { display: grid; gap: 1.25rem; align-items: start; }
 .edit-grid { grid-template-columns: minmax(0, 2.2fr) minmax(14rem, 1fr); }
 .edit-grid:not(:has(> .edit-aside)) { grid-template-columns: minmax(0, 1fr); }

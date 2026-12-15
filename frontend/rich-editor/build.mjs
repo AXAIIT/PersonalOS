@@ -25,7 +25,7 @@ for (const input of Object.keys(result.metafile.inputs)) {
 const notices = [];
 for (const name of [...moduleNames].sort()) {
   const root = new URL(`node_modules/${name}/`, import.meta.url);
-  const files = (await readdir(root)).filter(file => /^licen[cs]e(\.|$)/i.test(file)).sort();
+  const files = (await readdir(root)).filter(file => /^licen[cs]e([.-]|$)/i.test(file)).sort();
   if (!files.length) throw new Error(`Missing license for ${name}`);
   const manifest = JSON.parse(await readFile(new URL("package.json", root), "utf8"));
   const licenses = await Promise.all(files.map(file => readFile(new URL(file, root), "utf8")));

@@ -1,3 +1,5 @@
+import { closeHistory } from "prosemirror-history";
+import { setupComponentSource } from "./component-source.mjs";
 import { NodeSelection } from "prosemirror-state";
 
 export function valuesFrom(raw) {
@@ -51,6 +53,19 @@ export function componentView(labels, definitions) {
     const panel = document.createElement("div");
     panel.className = "strategy-component-fields";
     panel.hidden = true;
+    const source = setupComponentSource(id, fields, values => commit(values, true));
+    panel.append(source.menu);
+    const form = view.dom.closest("form");
+    function stopUnappliedSave(event) {
+      if (event.defaultPrevented || !source.pending()) return;
+      event.preventDefault();
+      if (view.dom.closest("[data-rich-edit]").hidden) {
+        form.querySelector('[data-editor-view="visual"]')?.click();
+      }
+      view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, getPos())).scrollIntoView());
+      source.focusPending();
+    }
+    form?.addEventListener("submit", stopUnappliedSave, true);
     const controls = new Map();
     const details = document.createElement("details");
     const summary = document.createElement("summary");
@@ -73,17 +88,21 @@ export function componentView(labels, definitions) {
 
     function sync() {
       const values = valuesFrom(node.attrs.settings);
+      source.sync(values);
       title.textContent = typeof values.title === "string" && values.title.trim() || labels[id];
       for (const [name, input] of controls) {
         const value = typeof values[name] === "string" ? values[name] : fields[name].default;
         if (input.value !== value) input.value = value;
       }
     }
-    function commit(values) {
+    function commit(values, isolated = false) {
       const pos = getPos();
       const settings = Object.keys(values).length ? JSON.stringify(values) : null;
-      const tr = view.state.tr.setNodeMarkup(pos, null, { id, settings });
+      const tr = view.state.tr;
+      if (isolated) closeHistory(tr);
+      tr.setNodeMarkup(pos, null, { id, settings });
       view.dispatch(tr.setSelection(NodeSelection.create(tr.doc, pos)));
+      if (isolated) view.dispatch(closeHistory(view.state.tr));
     }
     dom.addEventListener("click", event => {
       if (panel.contains(event.target)) return;
@@ -126,6 +145,7 @@ export function componentView(labels, definitions) {
       },
       stopEvent(event) { return panel.contains(event.target) || heading.contains(event.target) && event.type !== "dragstart"; },
       ignoreMutation() { return true; },
+      destroy() { form?.removeEventListener("submit", stopUnappliedSave, true); },
     };
   };
 }

@@ -6,23 +6,38 @@
           <div class="rich-toolbar" role="group" aria-label="正文格式">
             <select data-block-format aria-label="段落格式">
               <option value="paragraph">正文</option><option value="heading2">二级标题</option><option value="heading3">三级标题</option>
+              <option value="heading4">四级标题</option><option value="heading5">五级标题</option><option value="heading6">六级标题</option>
               <option value="quote">引用</option><option value="code">代码块</option>
             </select>
             <div class="rich-tool-group" role="group" aria-label="文字样式">
               <button type="button" data-command="bold" aria-pressed="false" title="Ctrl / ⌘ + B"><b>粗体</b></button>
               <button type="button" data-command="italic" aria-pressed="false" title="Ctrl / ⌘ + I"><i>斜体</i></button>
               <button type="button" data-command="underline" aria-pressed="false" title="Ctrl / ⌘ + U"><u>下划线</u></button>
+              <button type="button" data-command="strike" aria-pressed="false" title="Ctrl / ⌘ + Shift + X"><s>删除线</s></button>
               <button type="button" data-command="inlineCode" aria-pressed="false">行内代码</button>
             </div>
             <div class="rich-tool-group" role="group" aria-label="列表与链接">
               <button type="button" data-command="insertUnorderedList" aria-pressed="false">项目列表</button>
               <button type="button" data-command="insertOrderedList" aria-pressed="false">编号列表</button>
+              <button type="button" data-command="task" aria-pressed="false">任务清单</button>
+              <button type="button" data-command="taskCheck" aria-pressed="false" title="切换任务完成状态">勾选任务</button>
               <button type="button" data-command="link" aria-pressed="false" aria-haspopup="dialog" title="Ctrl / ⌘ + K">链接</button>
             </div>
             <div class="rich-tool-group" role="group" aria-label="编辑历史">
               <button type="button" data-command="undo" title="Ctrl / ⌘ + Z">撤销</button>
               <button type="button" data-command="redo" title="Ctrl / ⌘ + Shift + Z">重做</button>
             </div>
+            <details class="rich-table-tools">
+              <summary>表格</summary>
+              <div class="rich-tool-group" role="group" aria-label="表格操作">
+                <button type="button" data-table-action="insert">插入 3×3 表格</button>
+                <button type="button" data-table-action="addRow">加行</button><button type="button" data-table-action="addColumn">加列</button>
+                <button type="button" data-table-action="removeRow">删行</button><button type="button" data-table-action="removeColumn">删列</button>
+                <button type="button" data-table-action="removeTable">删除表格</button>
+              </div>
+            </details>
+            <button type="button" data-command="divider">分隔线</button>
+            <button type="button" data-markdown-open aria-haspopup="dialog">导入 Markdown</button>
             {% if writing_template %}<button type="button" data-load-writing-template title="正文已有内容时，模板会添加到文末">加载{% if writing_template == 'strategies' %}策略{% else %}文章{% endif %}模板</button>{% endif %}
           </div>
           {% if writing_template %}<template data-writing-template>{% include "desk/writing_template.html" %}</template>{% endif %}
@@ -48,7 +63,15 @@
             </div>{% endif %}
             {% if kind == 'recipes' %}{% include "desk/recipe_image_upload.html" with image_target="body" image_label="小贴士配图" %}{% endif %}
           </div>
-          <dialog class="rich-dialog" aria-labelledby="{{ field.id_for_label }}-link-title">
+          <dialog class="rich-dialog" data-markdown-dialog aria-labelledby="{{ field.id_for_label }}-md-title">
+            <h2 id="{{ field.id_for_label }}-md-title">导入 Markdown</h2>
+            <p>粘贴 Markdown，插入到光标处或替换选区。图片保留说明文字；请通过文件库插入图片。</p>
+            <label>Markdown 源码<textarea spellcheck="false" maxlength="32768" rows="9" aria-describedby="{{ field.id_for_label }}-md-error"></textarea></label>
+            <p id="{{ field.id_for_label }}-md-error" data-markdown-error role="alert"></p>
+            <div class="rich-dialog-actions"><button type="button" data-markdown-cancel>取消</button>
+              <button type="button" class="primary" data-markdown-insert>插入到正文</button></div>
+          </dialog>
+          <dialog class="rich-dialog" data-link-dialog aria-labelledby="{{ field.id_for_label }}-link-title">
             <h2 id="{{ field.id_for_label }}-link-title">编辑链接</h2>
             <label>网址<input type="text" inputmode="url" autocomplete="off" placeholder="https://" data-link-url aria-describedby="{{ field.id_for_label }}-link-error"></label>
             <label>显示文字<input type="text" data-link-label></label>
