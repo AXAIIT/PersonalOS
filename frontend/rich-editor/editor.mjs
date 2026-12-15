@@ -20,6 +20,7 @@ function enableEditor(field, revealEditor) {
   if (!input) return;
   const ui = field.querySelector(".rich-ui");
   const editPane = ui.querySelector("[data-rich-edit]");
+  const toolbar = ui.querySelector(".rich-toolbar");
   const previewPane = ui.querySelector("[data-rich-preview]");
   const previewCopy = previewPane.querySelector("[data-rich-preview-copy]");
   const previewEmpty = previewPane.querySelector("[data-rich-preview-empty]");
@@ -269,9 +270,12 @@ function enableEditor(field, revealEditor) {
   input.required = false;
   input.hidden = true;
   ui.hidden = false;
+  const resizeToolbar = () => ui.style.setProperty("--editor-toolbar-height", `${toolbar.offsetHeight}px`);
+  resizeToolbar();
+  new ResizeObserver(resizeToolbar).observe(toolbar);
   updateToolbar();
   return mode => {
-    editPane.hidden = mode === "preview";
+    editPane.hidden = toolbar.hidden = mode === "preview";
     previewPane.hidden = mode === "visual";
     refreshPreview();
     follower.setMode(mode);

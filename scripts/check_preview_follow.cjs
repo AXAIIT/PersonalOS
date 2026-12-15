@@ -41,6 +41,7 @@ async function check(browser, framed) {
   await page.setContent(`<style>
     * { box-sizing:border-box; margin:0 }
     body { display:grid; grid-template-columns:1fr 1fr; padding-top:32px; align-items:start }
+    .rich-ui { display:contents }
     .rich-toolbar { height:58px }
     .ProseMirror > * { height:45px }
     aside { position:sticky; top:0; height:350px; overflow-y:scroll; overflow-anchor:none }
@@ -49,10 +50,10 @@ async function check(browser, framed) {
     iframe { display:block; border:1px solid; height:600px }
     @media(max-width:600px) { aside { position:static } }
   </style>
-  <main data-rich-edit><div class="rich-toolbar"></div></main>
+  <div class="rich-ui"><main data-rich-edit><div class="rich-toolbar"></div></main>
   <aside tabindex="0"><div data-rich-preview-copy></div>
     ${framed ? '<div data-strategy-preview-url><iframe></iframe></div>' : ""}
-  </aside>`);
+  </aside></div>`);
   await page.evaluate(() => {
     const iframe = document.querySelector("iframe");
     const host = iframe?.contentDocument.body || document.querySelector("[data-rich-preview-copy]");

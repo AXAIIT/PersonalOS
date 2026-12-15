@@ -5,7 +5,7 @@ export function followPreview(view, scrollArea) {
   let pageTop = window.scrollY;
   let previewTop = scrollArea.scrollTop;
   let current;
-  const toolbar = view.dom.closest("[data-rich-edit").querySelector(".rich-toolbar");
+  const toolbar = view.dom.closest(".rich-ui").querySelector(".rich-toolbar");
   const copy = scrollArea.querySelector("[data-rich-preview-copy]");
   const interactive = scrollArea.querySelector("[data-strategy-preview-url]");
 
