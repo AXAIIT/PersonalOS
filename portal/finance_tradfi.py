@@ -95,6 +95,10 @@ def asset_type(instrument):
 
 
 def accepts_series(symbol, coverage):
+    if symbol in finance_us_roster.QUALIFIED_COLLISIONS:
+        # The reviewed identity enables discovery, not a verified price series.
+        # In particular never display an old oil archive under an equity ID.
+        return False
     instrument = INSTRUMENTS[symbol]
     category = asset_type(instrument)
     if not category:
@@ -123,6 +127,8 @@ def read_connection(path):
 
 
 def series_rows(symbol=None):
+    if symbol in finance_us_roster.QUALIFIED_COLLISIONS:
+        return {}
     path = archive_path()
     if not path.is_file():
         return {}
@@ -130,8 +136,10 @@ def series_rows(symbol=None):
     with closing(read_connection(path)) as db:
         rows = {}
         for code, period, metadata in db.execute("SELECT symbol, period, metadata FROM series" + clause, values):
+            if code not in INSTRUMENTS or code in finance_us_roster.QUALIFIED_COLLISIONS:
+                continue
             data = json.loads(metadata)
-            if code in INSTRUMENTS and accepts_series(code, data.get("coverage", {})):
+            if accepts_series(code, data.get("coverage", {})):
                 rows[code, period] = data
         return rows
 
@@ -144,7 +152,8 @@ def instrument(symbol, available, *, stored_periods=None):
     if daily:
         periods += ["1w", "1M", "3M"]
     return {key: value for key, value in entry.items() if key != "legacy"} | {
-        "symbol": symbol, "base": symbol, "periods": periods, "coverage": daily.get("coverage"),
+        "symbol": symbol, "base": entry.get("displaySymbol", symbol), "periods": periods,
+        "coverage": daily.get("coverage"),
         "assetType": asset_type(entry),
     }
 
@@ -208,6 +217,8 @@ def aggregate(rows, interval):
 
 
 def bars(symbol, interval, *, before=None, limit=301):
+    if symbol in finance_us_roster.QUALIFIED_COLLISIONS:
+        return []
     period = actual_period(interval)
     bounds = " AND opened < ?" if before is not None else ""
     filters = (symbol, period, before) if before is not None else (symbol, period)

@@ -2,6 +2,7 @@
 from datetime import UTC, datetime
 import json
 import re
+from types import MappingProxyType
 
 from .finance_catalog_audit import EXCHANGES, NASDAQ_URL, OTHER_URL, SYMBOL
 
@@ -9,6 +10,27 @@ from .finance_catalog_audit import EXCHANGES, NASDAQ_URL, OTHER_URL, SYMBOL
 SOURCE = "https://www.binance.com/en/trade-parameters?biz=stocks"
 VENUES = {"NASDAQ", *EXCHANGES.values()}
 SHA256 = re.compile(r"[0-9a-f]{64}")
+# Official issuer identities, not a general policy to resolve ticker clashes.
+COLLISIONS = MappingProxyType({
+    "BZ": ("XNAS.BZ", "NASDAQ", r"^kanzhun limited\b.*\b(?:deposit[ao]ry shares?|ADSs?)\b"),
+    "CL": ("XNYS.CL", "NYSE", r"^colgate-palmolive\b.*\bcommon (?:stock|shares?)\b"),
+})
+QUALIFIED_COLLISIONS = frozenset(info[0] for info in COLLISIONS.values())
+
+
+def qualified_collision(symbol, old, current):
+    """Keep both sides of only the two audited stock/commodity collisions."""
+    spec = COLLISIONS.get(symbol)
+    if not spec or not old:
+        return None
+    qualified, venue, issuer = spec
+    if ((old.get("group"), old.get("venue"), old.get("currency"), old.get("timezone"))
+            != ("商品", "现货参考市场", "", "UTC")
+            or (current.get("group"), current.get("venue"), current.get("currency"), current.get("timezone"))
+            != ("美股", venue, "USD", "America/New_York")
+            or not re.search(issuer, current.get("name", ""), re.I)):
+        return None
+    return qualified
 
 
 def load_roster(path):
@@ -48,6 +70,7 @@ def load_roster(path):
         instruments = {}
         for canonical, raw, name, venue, etf in rows:
             if (not SYMBOL.fullmatch(canonical) or not SYMBOL.fullmatch(raw) or canonical in instruments
+                    or canonical in QUALIFIED_COLLISIONS
                     or (canonical != raw and (raw, canonical) != ("BRK-B", "BRK.B"))
                     or not isinstance(name, str) or not name.strip() or len(name) > 255
                     or venue not in VENUES or type(etf) is not bool):
@@ -69,10 +92,16 @@ def apply_roster(original, roster):
     aliases = {alias: target for target, row in original.items() for alias in row.get("legacy", [])}
     fields = ("group", "venue", "currency", "timezone")
     for code, current in roster.items():
+        if code in QUALIFIED_COLLISIONS:
+            continue
         old = original.get(code)
         if code in aliases and aliases[code] != code:
             continue
         if old and any(old.get(key) != current[key] for key in fields):
+            qualified = qualified_collision(code, old, current)
+            if qualified and qualified not in merged and qualified not in aliases:
+                merged[qualified] = {**current, "displaySymbol": code, "catalogOnly": True}
+                eligible.add(qualified)
             continue
         if old is None:
             merged[code] = current

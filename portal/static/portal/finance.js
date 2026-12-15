@@ -70,9 +70,10 @@
       logo.classList.add("finance-asset-logo-unverified");
       logo.title = "未核验官方原图";
     }
-    if (Object.hasOwn(assetLogos, pair.base)) {
+    const logoKey = original ? pair.symbol : pair.base;
+    if (Object.hasOwn(assetLogos, logoKey)) {
       const image = document.createElement("img");
-      const asset = assetLogos[pair.base];
+      const asset = assetLogos[logoKey];
       image.alt = "";
       if (typeof asset === "string" ? asset.endsWith(".svg") : asset.svg) {
         image.className = "finance-vector-logo";
@@ -314,7 +315,13 @@
         value && searchKey(value).includes(term)) &&
         (!quote?.value || pair.quote === quote.value) &&
         (!only.checked || favorites.has(pair.symbol)));
+      // Most US names contain "Class", so CL is easily buried under partial
+      // hits. Keep an exact visible, snapshot or qualified ticker at the top.
+      const exact = new Set(original && term && root.dataset.directoryRegion === "us" ? matches.filter(pair =>
+        [pair.base, pair.symbol, pair.binanceSymbol].some(value => value && searchKey(value) === term)) : []);
       matches.sort((a, b) => {
+        const exactFirst = Number(exact.has(b)) - Number(exact.has(a));
+        if (exactFirst) return exactFirst;
         const metric = field => Number(prices[b.symbol]?.[field] ?? 0) - Number(prices[a.symbol]?.[field] ?? 0);
         if (sort.value === "gain") return metric("change");
         if (sort.value === "loss") return -metric("change");
@@ -323,7 +330,7 @@
           if (a.quote !== b.quote) return a.quote.localeCompare(b.quote);
           return metric("value");
         }
-        return a.symbol.localeCompare(b.symbol);
+        return (original ? a.base.localeCompare(b.base) : a.symbol.localeCompare(b.symbol)) || a.symbol.localeCompare(b.symbol);
       });
       rows.clear();
       body.replaceChildren();
@@ -343,7 +350,7 @@
         const button = document.createElement("button");
         button.type = "button";
         button.append(bookmarkIcon.content.cloneNode(true));
-        button.setAttribute("aria-label", "自选 " + pair.symbol);
+        button.setAttribute("aria-label", "自选 " + (original ? pair.base : pair.symbol));
         button.setAttribute("aria-pressed", favorites.has(pair.symbol));
         button.addEventListener("click", () => {
           toggleFavorite(pair.symbol);
@@ -388,7 +395,7 @@
             find('[data-panel-target="chart"]')?.click();
             selectionTimer = setTimeout(() => summary.scrollIntoView({block: "start"}), 500);
           }
-          chooseSymbol(pair.symbol);
+          chooseSymbol(pair.symbol, pair.base);
         });
         row.insertCell().append(link);
         const item = {...pair, link, button, price: cell(row, empty), change: cell(row, empty), value: cell(row, empty)};
@@ -458,7 +465,8 @@
             }
           }
           if (!selectedSymbol || (scoped && !Object.hasOwn(result.catalog.data, selectedSymbol))) {
-            chooseSymbol(result.directory?.symbol || pairs[0]?.symbol || "");
+            const first = result.directory?.symbol || pairs[0]?.symbol || "";
+            chooseSymbol(first, result.catalog.data[first]?.base);
           }
         }
         if (original) {
@@ -625,7 +633,7 @@
       // TradFi links refer to a specific archive and cannot be shown without a pair.
       fallback.hidden = original || state === "ok";
     }
-    function setSymbol(next) {
+    function setSymbol(next, display = next) {
       if (next === symbol) return;
       symbol = next;
       lower = next.toLowerCase();
@@ -665,14 +673,14 @@
       }
       for (const status of root.querySelectorAll("[data-state]")) status.textContent = "正在读取…";
       if (!original) resetDepthBook();
-      watchTitle.textContent = next || "看盘";
+      watchTitle.textContent = display || "看盘";
       watchLogo.replaceChildren();
       watchBody.hidden = !next;
       watchStats.hidden = favorite.hidden = fallback.hidden = true;
       if (!original) find("[data-original]").href = "https://www.binance.com/zh-CN";
       syncFavorite();
       if (next) {
-        watchNote("正在读取 " + next + " 行情…");
+        watchNote("正在读取 " + display + " 行情…");
         refresh();
       } else {
         watchNote("选择" + entity + "查看行情。");
@@ -1176,7 +1184,8 @@
       }
       originalCoverage.textContent = details.filter(Boolean).join(" · ");
       originalCoverage.hidden = false;
-      watchNote(hasData ? "" : "暂无可用的原市场行情");
+      watchNote(pair.catalogOnly ? "已收录证券目录，暂无核验行情，不使用同代码商品价格。" :
+        hasData ? "" : "暂无可用的原市场行情");
     }
     function describeSeparateToggle() {
       dailySourceToggle.hidden = !separateDaily;
@@ -1232,7 +1241,7 @@
       dates.hidden = !dates.textContent;
     }
     async function refreshLatest() {
-      if (quoteRequest || document.hidden || !pair) return;
+      if (quoteRequest || document.hidden || !pair || pair.catalogOnly) return;
       clearTimeout(quoteTimer);
       const controller = new AbortController();
       quoteRequest = controller;
@@ -1361,9 +1370,9 @@
         if (requested !== revision) return;
         pair = data.pair;
         watchTitle.textContent = pairLabel(pair);
-        if (watchLogo.dataset.asset !== pair.base || !watchLogo.firstChild) {
+        if (watchLogo.dataset.asset !== pair.symbol || !watchLogo.firstChild) {
           watchLogo.replaceChildren(assetLogo(pair));
-          watchLogo.dataset.asset = pair.base;
+          watchLogo.dataset.asset = pair.symbol;
         }
         const wasHidden = watchBody.hidden;
         watchBody.hidden = watchStats.hidden = favorite.hidden = false;
@@ -1547,14 +1556,14 @@
     subscriptionGroups.set(group, streams);
     subscribe([...subscriptionGroups.values()].flat());
   }
-  function chooseSymbol(symbol) {
+  function chooseSymbol(symbol, display) {
     if (symbol !== selectedSymbol) {
       selectedSymbol = symbol;
-      document.title = (symbol ? symbol + " · " : "") + "币安 · 金融 · PersonalOS";
+      document.title = (symbol ? (original && display ? display : symbol) + " · " : "") + "币安 · 金融 · PersonalOS";
       marketList?.syncSelection();
-      watch.setSymbol(symbol);
+      watch.setSymbol(symbol, original ? display : symbol);
     }
   }
-  chooseSymbol(root.dataset.symbol);
+  chooseSymbol(root.dataset.symbol, root.dataset.displaySymbol);
   marketList?.refresh();
 })();

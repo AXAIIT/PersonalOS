@@ -139,6 +139,8 @@ KRX_SOURCE = "韩国金融委员会（KRX 日线）"
 
 def provider_snapshot(symbol, instrument, local_preview):
     """Enable the pilot sources only on trusted local instances."""
+    if instrument.get("catalogOnly"):
+        return {"state": "unsupported"}
     source = None
     if finance_alpaca.supports(symbol, instrument):
         source = "Alpaca"
@@ -257,6 +259,8 @@ def _imported_daily(symbol, instrument, interval, local_preview):
 
 def latest_data(symbol, interval, *, local_preview=False):
     instrument = tradfi.INSTRUMENTS[symbol]
+    if instrument.get("catalogOnly"):
+        return {"state": "unsupported"}
     if symbol not in tradfi.BASE_INSTRUMENTS:
         return _imported_daily(symbol, instrument, interval, local_preview)
     if tradfi.asset_type(instrument) not in {"stock", "etf"} or instrument["venue"] not in MICS:

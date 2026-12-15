@@ -18,7 +18,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from portal import finance_catalog_audit as ref  # noqa: E402
 from portal.finance_admission import admitted_instruments  # noqa: E402
-from portal.finance_us_roster import SOURCE  # noqa: E402
+from portal.finance_us_roster import SOURCE, qualified_collision  # noqa: E402
 
 
 def reconcile(raw, nasdaq, other, archived, *, captured_at, expected_rows, prior_evidence=None):
@@ -50,7 +50,8 @@ def reconcile(raw, nasdaq, other, archived, *, captured_at, expected_rows, prior
         old = archived.get(code)
         if raw_code != code and (raw_code, code) != ("BRK-B", "BRK.B"):
             review["alternate_ticker_requires_review"].append(raw_code)
-        elif old and any(old.get(k) != item[k] for k in ref.IDENTITY_FIELDS):
+        elif (old and any(old.get(k) != item[k] for k in ref.IDENTITY_FIELDS)
+              and not qualified_collision(code, old, item)):
             review["existing_identity_collision"].append(raw_code)
         elif code in protected and protected[code] != code:
             review["existing_legacy_alias_collision"].append(raw_code)

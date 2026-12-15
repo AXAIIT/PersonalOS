@@ -1,6 +1,6 @@
 {% extends "portal/base.html" %}
 {% load static ui_icons %}
-{% block title %}{% if symbol %}{{ symbol }} · {% endif %}币安 · 金融{% endblock %}
+{% block title %}{% if symbol %}{% firstof display_symbol symbol %} · {% endif %}币安 · 金融{% endblock %}
 {% block crumbs %}<a href="{% url 'finance' %}">金融</a><span aria-hidden="true">/</span><span aria-current="page">币安</span>{% endblock %}
 {% block page_assets %}
 <link rel="stylesheet" href="{% static 'portal/finance.css' %}">
@@ -10,7 +10,7 @@
 {% endif %}
 {% endblock %}
 {% block content %}
-<section class="finance theme-finance" data-finance="{{ finance_page }}" data-market="{{ market }}" data-symbol="{{ symbol }}"{% if directory_region %} data-directory-region="{{ directory_region }}" data-directory-type="{{ directory_type }}"{% endif %}{% if instrument_page %} data-instrument-page{% endif %} aria-labelledby="finance-title">
+<section class="finance theme-finance" data-finance="{{ finance_page }}" data-market="{{ market }}" data-symbol="{{ symbol }}"{% if display_symbol %} data-display-symbol="{{ display_symbol }}"{% endif %}{% if directory_region %} data-directory-region="{{ directory_region }}" data-directory-type="{{ directory_type }}"{% endif %}{% if instrument_page %} data-instrument-page{% endif %} aria-labelledby="finance-title">
   <header class="finance-heading">
     <div><span class="heading-icon">{% module_icon "finance" %}</span><h1 id="finance-title">金融</h1></div>
     {% if market != 'tradfi' and finance_page != 'paper-trading' and finance_page != 'market-home' %}<div class="finance-heading-links" role="group" aria-label="交易所官网">
@@ -79,7 +79,7 @@
     {% endif %}
     <section class="finance-summary finance-panel" aria-labelledby="finance-pair-title">
       <div class="finance-pair">
-        <h2 id="finance-pair-title"><span data-pair-logo></span><span data-pair-title>{{ symbol|default:"看盘" }}</span></h2>
+        <h2 id="finance-pair-title"><span data-pair-logo></span><span data-pair-title>{% firstof display_symbol symbol "看盘" %}</span></h2>
         <button type="button" class="button finance-favorite" data-favorite aria-pressed="false" hidden>{% icon "bookmark" %}<span>自选</span></button>
       </div>
     <dl class="finance-stats finance-stats-primary" data-watch-stats hidden>
@@ -88,7 +88,7 @@
       <div><dt>{% if market == 'tradfi' %}当日成交量{% else %}24h 成交额{% endif %}</dt><dd data-stat="value">—</dd></div>
     </dl>
       <div class="finance-watch-message">
-        <p class="finance-watch-status" data-watch-status role="status">{% if symbol %}正在读取 {{ symbol }} 行情…{% elif market == 'tradfi' %}选择标的查看行情。{% else %}选择交易对查看行情。{% endif %}</p>
+        <p class="finance-watch-status" data-watch-status role="status">{% if symbol %}正在读取 {% firstof display_symbol symbol %} 行情…{% elif market == 'tradfi' %}选择标的查看行情。{% else %}选择交易对查看行情。{% endif %}</p>
         {% if market == 'tradfi' %}
         <p class="finance-watch-status" data-original-coverage hidden></p>
         <details class="finance-daily-audit" data-daily-audit hidden>

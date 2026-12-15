@@ -382,6 +382,7 @@ def market_template(request, market, symbol="", *, instrument_page=False):
     logos = tradfi_asset_logos(request) if original else ASSET_LOGOS[market]
     aliases, regions, security_types = {}, (), ()
     region, security, directory_back = "", "", reverse("finance") + "?market=" + market
+    display_symbol = symbol
     if original:
         visible = tradfi.visible_catalog()
         if instrument_page:
@@ -402,8 +403,10 @@ def market_template(request, market, symbol="", *, instrument_page=False):
                               for code, label in TRADFI_SECURITY_TYPES.items()]
         aliases = {alias: code for alias, code in tradfi.ALIASES.items() if code in display}
         logos = {code: logo for code, logo in logos.items() if code in display}
+        display_symbol = display.get(symbol, {}).get("displaySymbol", symbol)
     return render(request, "portal/finance.html", {
         "active": "finance", "finance_page": "market", "market": market, "symbol": symbol,
+        "display_symbol": display_symbol,
         "instrument_page": instrument_page,
         "asset_logos": logos,
         "intervals": intervals, "default_period": "1d" if original else "15m",

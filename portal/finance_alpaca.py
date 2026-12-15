@@ -36,6 +36,7 @@ def configured():
 
 def supports(symbol, instrument):
     return (isinstance(instrument, dict) and tradfi.INSTRUMENTS.get(symbol) == instrument and bool(SAFE_SYMBOL.fullmatch(symbol))
+            and not instrument.get("catalogOnly")
             and bool(tradfi.asset_type(instrument)) and instrument["venue"] in VENUES
             and instrument["currency"] == "USD" and instrument["timezone"] == "America/New_York")
 
