@@ -58,7 +58,7 @@
     <template data-bookmark-icon>{% icon "bookmark" %}</template>
     <div class="finance-table-scroll" role="region" aria-label="{% if market == 'tradfi' %}标的列表{% else %}交易对列表{% endif %}" tabindex="0"><table class="finance-table">
       <colgroup><col class="finance-col-favorite"><col class="finance-col-pair"><col class="finance-col-price"><col class="finance-col-change"><col class="finance-col-volume"></colgroup>
-      <thead><tr><th scope="col"><span class="sr-only">自选</span></th>{% if market == 'tradfi' %}<th scope="col">标的</th><th scope="col" title="收盘价或参考价" aria-label="收盘价或参考价">价格</th><th scope="col">日涨跌</th><th scope="col">成交量</th>{% else %}<th scope="col">交易对</th><th scope="col">最新价</th><th scope="col" title="24 小时涨跌" aria-label="24 小时涨跌">涨跌</th><th scope="col" title="24 小时成交额" aria-label="24 小时成交额">成交额</th>{% endif %}</tr></thead>
+      <thead><tr><th scope="col"><span class="sr-only">自选</span></th>{% if market == 'tradfi' %}<th scope="col">标的</th><th scope="col" title="所选标的自动更新，其余为本地收盘价或参考价" aria-label="最新价或参考价">价格</th><th scope="col">日涨跌</th><th scope="col">成交量</th>{% else %}<th scope="col">交易对</th><th scope="col">最新价</th><th scope="col" title="24 小时涨跌" aria-label="24 小时涨跌">涨跌</th><th scope="col" title="24 小时成交额" aria-label="24 小时成交额">成交额</th>{% endif %}</tr></thead>
       <tbody data-markets></tbody>
     </table></div>
     <p class="finance-list-count" data-list-count></p>
@@ -70,7 +70,7 @@
         <button type="button" class="button finance-favorite" data-favorite aria-pressed="false" hidden>{% icon "bookmark" %}<span>自选</span></button>
       </div>
     <dl class="finance-stats finance-stats-primary" data-watch-stats hidden>
-      <div><dt>{% if market == 'tradfi' %}收盘/参考价{% else %}最新价{% endif %}</dt><dd data-stat="price">—</dd></div><div><dt>{% if market == 'tradfi' %}日涨跌{% else %}24h 涨跌{% endif %}</dt><dd data-stat="change">—</dd></div>
+      <div><dt>{% if market == 'tradfi' %}最新/参考价{% else %}最新价{% endif %}</dt><dd data-stat="price">—</dd></div><div><dt>{% if market == 'tradfi' %}日涨跌{% else %}24h 涨跌{% endif %}</dt><dd data-stat="change">—</dd></div>
       <div><dt>{% if market == 'tradfi' %}当日最高{% else %}24h 最高{% endif %}</dt><dd data-stat="high">—</dd></div><div><dt>{% if market == 'tradfi' %}当日最低{% else %}24h 最低{% endif %}</dt><dd data-stat="low">—</dd></div>
       <div><dt>{% if market == 'tradfi' %}当日成交量{% else %}24h 成交额{% endif %}</dt><dd data-stat="value">—</dd></div>
     </dl>
@@ -118,11 +118,7 @@
         <p class="finance-chart-legend" data-chart-legend hidden></p>
         <p class="finance-panel-state" data-state="candles"></p>
         <div data-chart class="finance-chart" aria-label="价格 K 线与成交量"></div>
-        <div class="finance-chart-history">
-          <div><button type="button" class="button" data-more-history>更早</button>
-          <button type="button" class="button" data-all-history>全部日线</button></div>
-          <p class="finance-panel-state" role="status" data-history-status></p>
-        </div>
+        <p class="finance-panel-state" role="status" data-history-status></p>
         <div class="finance-chart-footer">
         {% if market == 'spot' %}
           <details class="finance-alert-controls"><summary>价格提醒</summary>

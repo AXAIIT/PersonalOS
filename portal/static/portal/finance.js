@@ -51,6 +51,14 @@
   }
 
   const pairLabel = pair => assetLabel(pair.base, pair.name) + (original ? "" : "/" + pair.quote);
+  // Some bundled SVGs have absolute dimensions and no viewBox. Scaling the
+  // intrinsic image, not its SVG viewport, keeps the whole wordmark visible.
+  const logoSizes = new ResizeObserver(entries => {
+    for (const {target, contentRect} of entries) {
+      const image = target.querySelector("img");
+      if (image) image.style.setProperty("--logo-scale", contentRect.width / Math.max(image.naturalWidth, image.naturalHeight));
+    }
+  });
   function assetLogo(pair) {
     const logo = document.createElement("span");
     logo.className = "finance-asset-logo";
@@ -59,7 +67,15 @@
     if (Object.hasOwn(assetLogos, pair.base)) {
       const image = document.createElement("img");
       image.alt = "";
-      image.width = image.height = 32;
+      if (assetLogos[pair.base].endsWith(".svg")) {
+        image.className = "finance-vector-logo";
+        image.addEventListener("load", () => {
+          // viewBox-only SVGs otherwise shrink to the container before scaling.
+          image.style.width = image.naturalWidth + "px";
+          image.style.height = image.naturalHeight + "px";
+          logoSizes.observe(logo);
+        }, {once: true});
+      }
       image.decoding = "async";
       image.addEventListener("error", () => image.remove(), {once: true});
       image.src = logoRoot + assetLogos[pair.base];
@@ -236,6 +252,8 @@
     const bookmarkIcon = find("[data-bookmark-icon]");
     let pairs = [], matches = [], prices = {}, priceState, connected = false, loading = false;
     const size = 30;
+    let selectionTimer;
+    const summary = find(".finance-summary");
     const rows = new Map();
     function onEvent(stream, data) {
       if (data.e !== "24hrTicker") return;
@@ -269,7 +287,8 @@
       item.price.title = value?.price ?? "";
       item.change.title = value?.change != null ? value.change + "%" : "";
       item.value.title = value?.value != null ? decimalDisplay(value.value) + (original ? "" : " " + item.quote) : "";
-      if (original) item.price.title = [value?.price, item.coverage?.unit, item.venue].filter(Boolean).join(" · ");
+      if (original) item.price.title = [value?.price, item.coverage?.unit || item.currency, item.venue,
+        value?.time && new Date(value.time).toISOString().slice(0, 10), value?.source || "本地档案"].filter(Boolean).join(" · ");
     }
     function draw(reset = false) {
       const position = reset ? 0 : scroller.scrollTop;
@@ -327,9 +346,29 @@
         link.append(assetLogo(pair), label);
         row.classList.add("finance-asset-row");
         row.addEventListener("click", event => {
-          if (event.target.closest("a, button") || event.ctrlKey || event.metaKey ||
-              event.shiftKey || event.altKey || window.getSelection()?.toString()) return;
-          link.click();
+          if (event.target.closest("button") || event.button !== 0 || event.ctrlKey || event.metaKey ||
+              event.shiftKey || event.altKey || (event.detail < 2 && window.getSelection()?.toString())) return;
+          if (selectedSymbol === pair.symbol) {
+            // A real link preserves Enter, context menus and modified clicks.
+            if (!event.target.closest("a")) location.assign(link.href);
+            return;
+          }
+          event.preventDefault();
+          clearTimeout(selectionTimer);
+          // The desktop summary sits above the table. Its loading state and
+          // variable-length labels must not move a row between the two clicks.
+          if (matchMedia("(min-width: 78rem)").matches) {
+            summary.style.height = summary.getBoundingClientRect().height + "px";
+            summary.style.overflow = "clip";
+            selectionTimer = setTimeout(() => {
+              summary.style.height = summary.style.overflow = "";
+            }, 600);
+          } else {
+            summary.style.height = summary.style.overflow = "";
+            find('[data-panel-target="chart"]')?.click();
+            selectionTimer = setTimeout(() => summary.scrollIntoView({block: "start"}), 500);
+          }
+          chooseSymbol(pair.symbol);
         });
         row.insertCell().append(link);
         const item = {...pair, link, button, price: cell(row, empty), change: cell(row, empty), value: cell(row, empty)};
@@ -358,7 +397,7 @@
         priceState = result.ticker || result.catalog;
         if (result.ticker?.data) {
           for (const [symbol, value] of Object.entries(result.ticker.data)) {
-            if (!prices[symbol] || prices[symbol].time <= value.time) prices[symbol] = value;
+            if (!prices[symbol] || prices[symbol].time < value.time || (!original && prices[symbol].time === value.time)) prices[symbol] = value;
           }
         }
         if (result.catalog.data) {
@@ -390,7 +429,12 @@
       }
       syncVisibleTickers();
     }, {passive: true});
-    return {refresh, onEvent, onState, syncSelection, refreshFavorites,
+    function updateQuote(code, ticker) {
+      if (prices[code]?.time > ticker.time) return;
+      prices[code] = ticker;
+      if (rows.has(code)) updateRow(rows.get(code));
+    }
+    return {refresh, onEvent, onState, syncSelection, refreshFavorites, updateQuote,
       missingSnapshot: () => !priceState || priceState.state === "unavailable"};
   }
 
@@ -409,14 +453,13 @@
     const indicatorMenu = find("[data-indicators]");
     const checkIcon = find("[data-check-icon]");
     const chartLegend = find("[data-chart-legend]");
-    const allHistory = find("[data-all-history]");
-    const moreHistory = find("[data-more-history]");
     const historyStatus = find("[data-history-status]");
     const store = {trades: [], depth: null, ticker: null, candles: new Map()};
     let chart, candleSeries, lineSeries, volumeSeries, pair, connected = false, last, loading = false, revision = 0, request;
     let historyState;
     let olderRequest, historyCursor, earliest, historyEnded = false, historyError = "", fromCache = "";
-    let loadAllPending = false, chartGesture = false, latestTime = 0, liveCandle;
+    let historyTimer, historyFailures = 0, latestTime = 0, liveCandle;
+    let quoteTimer, quoteRequest;
     let centeredBook = false;
     let threshold = null, previousPrice = null;
     const alertMessage = find("[data-alert-message]");
@@ -531,12 +574,8 @@
       volumeSeries = chart.addSeries(lib.HistogramSeries, {priceScaleId: "", priceFormat: {type: "volume"}});
       volumeSeries.priceScale().applyOptions({scaleMargins: {top: .8, bottom: 0}});
       new MutationObserver(() => chart.applyOptions(chartTheme())).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
-      for (const event of ["pointerdown", "wheel"]) chartRoot.addEventListener(event, () => { chartGesture = true; }, {passive: true});
       chart.timeScale().subscribeVisibleLogicalRangeChange(range => {
-        if (chartGesture && range && range.from < 18) {
-          chartGesture = false;
-          loadOlder();
-        }
+        if (range && range.from < 40) queueHistory();
       });
     }
     function asCandle(row) {
@@ -840,9 +879,15 @@
       chartLegend.hidden = !labels.length;
     }
     function resetHistory() {
+      clearTimeout(quoteTimer);
+      quoteRequest?.abort();
+      quoteRequest = undefined;
       olderRequest?.abort();
       olderRequest = historyCursor = earliest = liveCandle = undefined;
-      historyEnded = loadAllPending = chartGesture = false;
+      clearTimeout(historyTimer);
+      historyTimer = null;
+      historyFailures = 0;
+      historyEnded = false;
       historyError = fromCache = "";
       latestTime = 0;
       showHistory();
@@ -866,67 +911,67 @@
       if (fromCache === "saved") text.push("历史已保存");
       if (fromCache === "unavailable") text.push("本地保存失败");
       if (fromCache === "pending_review") text.push("本地历史待复核");
-      if (olderRequest || loadAllPending) text.push("正在读取历史");
-      else if (historyError) text.push(historyError);
+      if (historyError) text.push(historyError);
       historyStatus.textContent = text.join(" · ");
-      moreHistory.disabled = start == null || Boolean(olderRequest) || historyEnded;
-      allHistory.disabled = !symbol || (interval.value === "1d" && start == null) || Boolean(olderRequest) || loadAllPending;
     }
-    async function loadOlder(all = false) {
-      if (!pair || !store.candles.size || olderRequest || historyEnded) {
-        if (all && historyEnded) chart?.timeScale().fitContent();
-        return;
-      }
+    function queueHistory() {
+      if (!pair || !store.candles.size || olderRequest || historyTimer || historyEnded || document.hidden) return;
+      const delay = historyFailures ? Math.min(60000, 3000 * 2 ** historyFailures) : 200;
+      historyTimer = setTimeout(() => {
+        historyTimer = null;
+        if (!document.hidden) loadOlder();
+      }, delay);
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && (interval.value === "1d" || chart?.timeScale().getVisibleLogicalRange()?.from < 40)) queueHistory();
+      if (original && !document.hidden && pair && !loading) refreshLatest();
+    });
+    async function loadOlder() {
       const controller = new AbortController();
       olderRequest = controller;
       historyError = "";
-      if (all && latestTime) historyCursor = latestTime;
       showHistory();
       const url = "history/" + market + "/" + encodeURIComponent(symbol) + "/?interval=" + interval.value;
       const initialStart = store.candles.keys().next().value;
       let prepended = 0, changed = false;
       try {
-        let emptyWindows = 0;
-        do {
-          const before = historyCursor ?? store.candles.keys().next().value;
-          const data = await read(url + "&before=" + before, controller.signal);
-          if (controller.signal.aborted) return;
-          if (data.state !== "ok" || (data.nextBefore != null && data.nextBefore >= before)) {
-            throw new Error("无法验证历史数据，请重试");
+        const before = historyCursor ?? store.candles.keys().next().value;
+        const data = await read(url + "&before=" + before, controller.signal);
+        if (controller.signal.aborted) return;
+        if (data.state !== "ok" || (data.nextBefore != null && data.nextBefore >= before)) {
+          throw new Error("无法验证历史数据，请重试");
+        }
+        earliest = data.earliest;
+        if (data.cache) fromCache = data.cache;
+        historyCursor = data.nextBefore;
+        historyEnded = historyCursor == null;
+        for (const row of data.data) {
+          const previous = store.candles.get(row[0]);
+          if (!previous && row[0] < initialStart) prepended++;
+          if (!previous || previous.some((value, i) => value !== row[i])) {
+            store.candles.set(row[0], row);
+            changed = true;
           }
-          earliest = data.earliest;
-          if (data.cache) fromCache = data.cache;
-          historyCursor = data.nextBefore;
-          historyEnded = historyCursor == null;
-          let added = 0;
-          for (const row of data.data) {
-            const previous = store.candles.get(row[0]);
-            if (!previous) {
-              added++;
-              if (row[0] < initialStart) prepended++;
-            }
-            if (!previous || previous.some((value, i) => value !== row[i])) {
-              store.candles.set(row[0], row);
-              changed = true;
-            }
-          }
-          if (changed) store.candles = new Map([...store.candles].sort(([a], [b]) => a - b));
-          if (!added) emptyWindows++;
-          showHistory();
-        } while (!historyEnded && (all || (prepended === 0 && emptyWindows < 3)));
+        }
+        if (changed) store.candles = new Map([...store.candles].sort(([a], [b]) => a - b));
+        historyFailures = 0;
       } catch {
-        if (!controller.signal.aborted) historyError = "历史暂不可用，可重新加载";
+        if (!controller.signal.aborted) {
+          historyFailures++;
+          historyError = "历史暂不可用，将自动重试";
+        }
       } finally {
         if (olderRequest === controller) {
           const range = chart?.timeScale().getVisibleLogicalRange();
           if (changed) {
-            drawCandles(all);
-            if (!all && range) chart.timeScale().setVisibleLogicalRange({from: range.from + prepended, to: range.to + prepended});
-          } else if (all && historyEnded) {
-            chart?.timeScale().fitContent();
+            drawCandles(false);
+            if (range) chart.timeScale().setVisibleLogicalRange({from: range.from + prepended, to: range.to + prepended});
           }
           olderRequest = undefined;
           showHistory();
+          // Daily history fills in the background. Large intraday datasets are
+          // paged only as the viewport approaches the left edge.
+          if (interval.value === "1d" || historyFailures || (range && range.from + prepended < 40)) queueHistory();
         }
       }
     }
@@ -950,15 +995,18 @@
         button.setAttribute("aria-pressed", button.dataset.period === interval.value);
       }
     }
-    function showOriginalCoverage(candles) {
-      const hasData = candles.state === "ok";
-      const valid = new Set(pair.periods);
+    function setAvailablePeriods(periods) {
+      const valid = new Set(periods);
       for (const option of interval.options) option.disabled = !valid.has(option.value);
       for (const button of periodMenu.querySelectorAll("[data-period]")) {
         button.disabled = !valid.has(button.dataset.period);
         button.title = button.disabled ? "暂无该周期原市场数据" : "";
       }
       updatePeriod();
+    }
+    function showOriginalCoverage(candles) {
+      const hasData = candles.state === "ok";
+      setAvailablePeriods(pair.periods);
       const priceType = {stock: "股票成交价", etf: "ETF 份额成交价"};
       const details = [pair.venue, candles.unit || pair.currency, priceType[pair.assetType]];
       if (pair.listed) details.push("上市 " + pair.listed);
@@ -975,6 +1023,64 @@
       originalCoverage.textContent = details.filter(Boolean).join(" · ");
       originalCoverage.hidden = false;
       watchNote(hasData ? "" : "暂无可用的原市场行情");
+    }
+    async function refreshLatest() {
+      if (quoteRequest || document.hidden || !pair) return;
+      clearTimeout(quoteTimer);
+      const controller = new AbortController();
+      quoteRequest = controller;
+      let delay = 60000;
+      const reason = {
+        unconfigured: "未配置 Twelve Data 密钥", unsupported: "该类资产仅提供原市场档案",
+        outdated: "在线数据早于本地档案", restricted: "行情源未授权", limited: "行情源限流",
+        unavailable: "在线行情暂不可用"
+      };
+      const fallbackNote = why => watchNote(why + (store.ticker ?
+        " · 显示上次数据 " + new Date(store.ticker.time).toISOString().slice(0, 10) : " · 暂无行情"));
+      try {
+        const url = "market/tradfi/" + encodeURIComponent(symbol) + "/?part=latest&interval=" + interval.value;
+        const latest = await read(url, controller.signal);
+        if (controller.signal.aborted) return;
+        if (latest.state !== "ok") {
+          if (["unconfigured", "unsupported", "restricted"].includes(latest.state)) delay = 0;
+          fallbackNote(reason[latest.state] || reason.unavailable);
+          return;
+        }
+        if (store.ticker && store.ticker.time > latest.ticker.time) {
+          fallbackNote("在线报价已回退");
+          return;
+        }
+        const session = {recent: "盘中报价", closed: "已休市", delayed: "延迟或时效未确认", eod: "日终数据"};
+        const when = latest.quotedAt ? new Date(latest.quotedAt).toLocaleString("zh-CN", {
+          timeZone: pair.timezone, hour12: false}) : new Date(latest.ticker.time).toISOString().slice(0, 10);
+        if (["closed", "eod"].includes(latest.session)) delay = 300000;
+        const notes = ["Twelve Data", session[latest.session], when + "（交易所时间）"];
+        if (pair.timezone === "America/New_York") notes.push("部分场所行情，成交量非全市场");
+        store.ticker = {...latest.ticker, source: "Twelve Data"};
+        marketList?.updateQuote(symbol, store.ticker);
+        drawTicker();
+        if (latest.chart === "extended") {
+          const fit = !store.candles.size;
+          if (fit) {
+            historyEnded = true;
+            setAvailablePeriods([...pair.periods, "1d", "1w", "1M", "3M"]);
+          }
+          for (const row of latest.data) store.candles.set(row[0], row);
+          drawCandles(fit);
+          showHistory();
+          find('[data-state="candles"]').textContent = "";
+          notes.push("日线按拆股调整补充");
+        } else if (latest.chart === "unmatched") notes.push("日线衔接未核实，图表保留本地档案");
+        else if (nativePeriod() !== "1d") notes.push("分时图仅展示本地档案");
+        watchNote(notes.join(" · "));
+      } catch {
+        if (!controller.signal.aborted) fallbackNote(reason.unavailable);
+      } finally {
+        if (quoteRequest === controller) {
+          quoteRequest = undefined;
+          if (delay) quoteTimer = setTimeout(refreshLatest, delay);
+        }
+      }
     }
     async function refreshChart(url, signal, requested, closed = false) {
       try {
@@ -994,11 +1100,15 @@
         if (!closed) {
           last = data.ticker;
           showWatchStatus();
-          if (data.ticker.data && (!store.ticker || store.ticker.time <= data.ticker.data.time)) store.ticker = data.ticker.data;
+          if (data.ticker.data && (!store.ticker || store.ticker.time < data.ticker.data.time ||
+              (!store.ticker.source && store.ticker.time === data.ticker.data.time))) store.ticker = data.ticker.data;
           drawTicker();
         }
         showPanelState("candles", data.candles);
-        if (original) showOriginalCoverage(data.candles);
+        if (original) {
+          showOriginalCoverage(data.candles);
+          refreshLatest();
+        }
         historyState = data.candles.state;
         if (data.candles.cache === "local" && !fromCache) fromCache = "local";
         if (data.candles.data) {
@@ -1012,14 +1122,7 @@
           if (connected && liveCandle) combined.set(liveCandle[0], liveCandle);
           store.candles = new Map([...combined].sort(([a], [b]) => a - b));
           drawCandles(fit);
-          if (loadAllPending && data.candles.state === "ok" && store.candles.size) {
-            loadAllPending = false;
-            loadOlder(true);
-          }
-        }
-        if (loadAllPending && data.candles.state !== "ok") {
-          loadAllPending = false;
-          historyError = "日线暂不可用，可重新加载";
+          if (fit || interval.value === "1d") queueHistory();
         }
         showHistory();
         if (wasHidden && !chart) prepareChart();
@@ -1027,11 +1130,6 @@
         if (market === "spot") setStreams("watch", streams());
       } catch (error) {
         if (!closed && requested === revision) {
-          if (loadAllPending) {
-            loadAllPending = false;
-            historyError = "日线暂不可用，可重新加载";
-            showHistory();
-          }
           watchNote(error.message || "暂时无法取得行情");
           if (!original) fallback.hidden = false;
         }
@@ -1125,16 +1223,6 @@
     }
     document.addEventListener("click", event => {
       for (const menu of menus) if (!menu.contains(event.target)) menu.open = false;
-    });
-    moreHistory.addEventListener("click", () => loadOlder());
-    allHistory.addEventListener("click", () => {
-      if (interval.value === "1d") loadOlder(true);
-      else {
-        interval.value = "1d";
-        interval.dispatchEvent(new Event("change"));
-        loadAllPending = true;
-        showHistory();
-      }
     });
     depthCanvas?.parentElement.addEventListener("toggle", () => {
       resetDepthBook();
