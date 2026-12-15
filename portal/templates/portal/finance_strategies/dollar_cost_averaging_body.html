@@ -79,12 +79,14 @@
           </div>
           <div class="dca-key" data-history-key></div>
           <div class="dca-plot" data-history-plot role="img" aria-label="所选指数和起点的历史定投路径" hidden></div>
-          <dl class="dca-numbers" data-history-metrics hidden>
-            <div><dt>累计投入</dt><dd data-history-principal></dd></div><div><dt>账户市值</dt><dd data-history-value></dd></div>
-            <div><dt>定投累计收益</dt><dd data-history-dca></dd></div><div><dt>一次性买入收益</dt><dd data-history-lump></dd></div>
-            <div><dt>指数收盘点位</dt><dd data-history-close></dd></div><div><dt>定投平均成本</dt><dd data-history-cost></dd></div>
-            <div><dt>亏损月份</dt><dd data-history-loss></dd></div><div><dt>最低账面收益</dt><dd data-history-worst></dd></div>
-          </dl>
+          <div class="dca-metrics">
+            <dl class="dca-numbers" data-history-metrics hidden>
+              <div><dt>累计投入</dt><dd data-history-principal></dd></div><div><dt>账户市值</dt><dd data-history-value></dd></div>
+              <div><dt>定投累计收益</dt><dd data-history-dca></dd></div><div><dt>一次性买入收益</dt><dd data-history-lump></dd></div>
+              <div><dt>指数收盘点位</dt><dd data-history-close></dd></div><div><dt>定投平均成本</dt><dd data-history-cost></dd></div>
+              <div><dt>亏损月份</dt><dd data-history-loss></dd></div><div><dt>最低账面收益</dt><dd data-history-worst></dd></div>
+            </dl>
+          </div>
           <p class="dca-readout" data-history-status role="status">每月投入 1,000 元。互动图表启用后，可跳到关键月份，也可拖动时间滑块或指向曲线查看历史点位。</p>
         </figure>
         {{ strategy_blocks.dca_peaks_5|safe }}

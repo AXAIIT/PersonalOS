@@ -85,8 +85,35 @@
 .dca-swatch.is-dashed { border-top-style: dashed; }
 .dca-plot { height: clamp(15rem, 32cqw, 30rem); }
 .dca-plot-short { height: clamp(11rem, 25cqw, 19rem); }
-.dca-numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: .55rem; }
-.dca-numbers dd { font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.dca-metrics { container: dca-metrics / inline-size; }
+.dca-numbers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .45rem .55rem;
+  margin-block: .65rem .55rem;
+}
+.dca-numbers > div {
+  min-width: 0;
+  padding: .42rem .34rem;
+  border-radius: .4rem;
+  background: var(--hover);
+}
+.dca-numbers dt { color: var(--muted); font-size: .78rem; line-height: 1.4; text-wrap: balance; }
+.dca-numbers dd {
+  margin: .12rem 0 0; font-size: .9rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.4;
+}
+.dca-numbers :is(dt, dd) { overflow-wrap: anywhere; }
+@container dca-metrics (min-width: 20.25rem) {
+  .dca-numbers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container dca-metrics (20.25rem <= width < 25rem) {
+  .dca-numbers { column-gap: .35rem; }
+  .dca-numbers > div { padding-inline: .24rem; }
+  .dca-numbers dd { font-size: .825rem; }
+}
+@container dca-metrics (min-width: 52rem) {
+  .dca-numbers { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
 .dca-readout { font-size: .82rem; color: var(--muted); margin-top: .75rem; line-height: 1.65; }
 .dca-bars { margin-top: .8rem; display: grid; gap: .25rem; }
 .dca-bars:empty { display: none; }
@@ -106,9 +133,6 @@ button.dca-bar-row:hover { border-color: var(--control); }
 .dca-outcome-table small { display: block; color: var(--muted); }
 .dca-outcome-table .button { padding: .25rem; font-size: inherit; }
 .dca-outcome-table .button[aria-pressed="true"] { background: var(--strategy-tint); color: var(--strategy-accent); }
-@container strategy-article (min-width: 60rem) {
-  .dca-numbers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
 @media (max-width: 540px) {
   .dca-glossary { grid-template-columns: 1fr; }
   .dca-inputs label { flex: 1 1 7.5rem; }
