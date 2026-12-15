@@ -22,6 +22,7 @@ urlpatterns = [
     path("recipes/shopping/", recipe_workbench.shopping, name="recipe-front-shopping"),
     path("recipes/<uuid:key>/", recipe_views.detail, name="recipe-detail"),
     path("finance/", finance.overview, name="finance"),
+    path("finance/market/", finance.market_home, name="finance-market-home"),
     path("finance/strategy/", finance.strategy, name="finance-strategy"),
     path("finance/strategy/<slug:slug>/", finance.strategy_detail, name="finance-strategy-detail"),
     path("finance/paper-trading/", finance.paper_trading, name="finance-paper-trading"),

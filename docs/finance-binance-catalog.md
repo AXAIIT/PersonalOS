@@ -1,5 +1,16 @@
 # 币安传统金融对账口径
 
+## 简体中文公开目录复核
+
+2026-12-15 14:18 UTC，在同一匿名浏览环境切换简中与英文页面比对；语言路径 `zh-CN` 不代表用户位于中国大陆，也不代表账户地区。
+
+- [港股股票](https://www.binance.com/zh-CN/markets/tradfi-HK-Stocks)逐页 915 条，[港股 ETF](https://www.binance.com/zh-CN/markets/tradfi-HK-ETFs)逐页 100 条。1,015 组代码和分类与上一版英文公开目录完全一致，无增减。
+- [美股股票](https://www.binance.com/zh-CN/markets/tradfi-US-Stocks)和[美股 ETF](https://www.binance.com/zh-CN/markets/tradfi-US-ETFs)从首末页和页数推算分别 4,831、3,132 条；首末页代码抽查与英文页面一致。没有逐条重读美股，不能把这两个数视为唯一标的或当前真实可交易数。PersonalOS 美股经身份审核的快照仍是 4,387 股票、3,082 ETF。
+- 未找到由币安公开提供的中国大陆直接股票/ETF 专属目录。可浏览、可见报价和可下单是不同的；[美股条款](https://www.binance.com/en/about-legal/terms-securities-trading)和[港股条款](https://www.binance.com/en/about-legal/terms-securities-trading-hk)均说明交易可能受地区限制。不能从语言、匿名页或价格空值推断个人账户资格。
+
+v0.2.6 无需重下或替换 v0.2.5 的目录 JSON。原证券详情、收藏和行情接入未改；新的「市场」空页不加载现货或传统金融目录。
+
+
 ## 目录展示与行情是两件事
 
 v0.2.0 起，股票与 ETF 只有在币安直接股票产品的公告或其他明确的官方证据中出现，并能与原市场证券身份对应，才进入传统金融目录。港交所和 Nasdaq Trader 的证券目录只能证明哪一种证券在原市场上市，不能证明币安提供这只证券。币安 bStocks 和 USDⓈ-M 永续作为另一类产品保留，不用它们的上架证据替代直股准入，也不用其报价补直股 K 线。

@@ -1,0 +1,14 @@
+{% extends "portal/finance.html" %}
+
+{% block title %}市场 · 金融{% endblock %}
+{% block crumbs %}
+  <a href="{% url 'finance' %}">金融</a><span aria-hidden="true">/</span>
+  <span aria-current="page">市场</span>
+{% endblock %}
+
+{% block finance_market_home %}
+  <section class="finance-panel finance-market-home" aria-labelledby="finance-market-home-title">
+    <header class="finance-card-head"><h2 id="finance-market-home-title">市场</h2></header>
+    <p class="finance-panel-state">暂无内容</p>
+  </section>
+{% endblock %}

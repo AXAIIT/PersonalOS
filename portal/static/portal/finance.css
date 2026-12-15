@@ -26,6 +26,12 @@
 .finance-nav a:hover { background: var(--hover); color: var(--ink); }
 .finance-nav a[aria-current] { background: var(--primary); border-color: var(--control); color: var(--ink); font-weight: 650; }
 .finance-market-bar { min-height: 3.25rem; margin: .65rem 0; }
+.finance-market-home { margin-top: .875rem; }
+.finance-directory-scope-note {
+  margin: 0 0 .75rem; color: var(--muted); font-size: .875rem;
+}
+.finance-directory-scope-note a { text-decoration: underline; text-underline-offset: .14em; }
+
 .finance-markets { display: flex; flex-wrap: wrap; gap: .15rem; }
 .finance-markets a { color: var(--muted); padding: .34rem .7rem; border: 1px solid transparent; border-radius: .5rem; font-size: .88rem; white-space: nowrap; }
 .finance-markets a:hover { background: var(--hover); }

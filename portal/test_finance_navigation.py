@@ -1,0 +1,44 @@
+from unittest.mock import patch
+
+from django.test import TestCase
+from django.urls import reverse
+
+from . import finance
+
+
+class FinanceSubmoduleTests(TestCase):
+    def setUp(self):
+        self.enterContext(self.settings(DEBUG=True))
+
+    def test_existing_binance_routes_and_tabs_keep_their_paths(self):
+        for suffix, expected in (("", "spot"), ("?market=tradfi&region=hk&type=etf", "tradfi")):
+            with self.subTest(suffix=suffix):
+                page = self.client.get(reverse("finance") + suffix)
+                self.assertContains(page, 'aria-current="page">币安</a>')
+                self.assertContains(page, 'href="/finance/market/">市场</a>')
+                self.assertContains(page, 'data-market="' + expected + '"')
+                self.assertContains(page, 'href="/finance/strategy/">投资策略</a>')
+                self.assertContains(page, 'href="/finance/paper-trading/">模拟交易</a>')
+        bookmark = self.client.get(reverse("finance-market", args=["tradfi", "0700"]))
+        self.assertContains(bookmark, 'data-symbol="0700"')
+        self.assertContains(bookmark, 'aria-current="page">币安</a>')
+
+    def test_market_placeholder_does_not_read_catalog_or_load_market_scripts(self):
+        with patch.object(finance.tradfi, "visible_catalog") as tradfi, patch.object(finance, "catalog") as spot:
+            response = self.client.get(reverse("finance-market-home"))
+            self.assertContains(response, 'aria-current="page">市场</a>')
+            self.assertContains(response, '暂无内容')
+            self.assertNotContains(response, 'data-markets')
+            self.assertNotContains(response, 'portal/finance.js')
+            self.assertNotContains(response, '打开币安官网')
+            self.assertContains(response, 'href="/finance/">币安</a>')
+            tradfi.assert_not_called()
+            spot.assert_not_called()
+
+    def test_public_simplified_chinese_directory_link_matches_selected_group(self):
+        for region in ("us", "hk"):
+            for kind, segment in (("stock", "Stocks"), ("etf", "ETFs")):
+                with self.subTest(region=region, kind=kind):
+                    page = self.client.get(reverse("finance"), {"market": "tradfi", "region": region, "type": kind})
+                    self.assertContains(page, '不代表中国大陆账号的可交易范围')
+                    self.assertContains(page, f'https://www.binance.com/zh-CN/markets/tradfi-{region.upper()}-{segment}')

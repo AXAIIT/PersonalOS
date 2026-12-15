@@ -400,6 +400,10 @@ def market_template(request, market, symbol="", *, instrument_page=False):
         "markets": [(code, config[0]) for code, config in MARKETS.items()],
         "directory_regions": regions, "directory_types": security_types,
         "directory_region": region, "directory_type": security, "directory_back": directory_back,
+        "directory_official_cn": (
+            f"{BINANCE}/markets/tradfi-{'HK' if region == 'hk' else 'US'}-"
+            f"{'ETFs' if security == 'etf' else 'Stocks'}" if region else ""
+        ),
     })
 
 
@@ -410,6 +414,14 @@ def overview(request):
     if market not in MARKETS:
         raise Http404
     return market_template(request, market, DEFAULT_SYMBOLS[market])
+
+
+@require_safe
+def market_home(request):
+    check_enabled()
+    return render(request, "portal/finance_market_home.html", {
+        "active": "finance", "finance_page": "market-home",
+    })
 
 
 @require_safe
