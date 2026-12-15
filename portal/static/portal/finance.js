@@ -63,11 +63,16 @@
     const logo = document.createElement("span");
     logo.className = "finance-asset-logo";
     logo.setAttribute("aria-hidden", "true");
-    logo.textContent = pair.base.slice(0, 3);
+    if (!original) logo.textContent = pair.base.slice(0, 3);
+    function missingOriginal() {
+      logo.classList.add("finance-asset-logo-unverified");
+      logo.title = "未核验官方原图";
+    }
     if (Object.hasOwn(assetLogos, pair.base)) {
       const image = document.createElement("img");
+      const asset = assetLogos[pair.base];
       image.alt = "";
-      if (assetLogos[pair.base].endsWith(".svg")) {
+      if (typeof asset === "string" ? asset.endsWith(".svg") : asset.svg) {
         image.className = "finance-vector-logo";
         image.addEventListener("load", () => {
           // viewBox-only SVGs otherwise shrink to the container before scaling.
@@ -77,10 +82,13 @@
         }, {once: true});
       }
       image.decoding = "async";
-      image.addEventListener("error", () => image.remove(), {once: true});
-      image.src = logoRoot + assetLogos[pair.base];
+      image.addEventListener("error", () => {
+        image.remove();
+        if (original) missingOriginal();
+      }, {once: true});
+      image.src = typeof asset === "string" ? logoRoot + asset : asset.url;
       logo.append(image);
-    }
+    } else if (original) missingOriginal();
     return logo;
   }
   const searchKey = value => value.toUpperCase().replace(/[\s/_.()（）-]/g, "");
@@ -413,7 +421,11 @@
           }
         }
         if (!selectedSymbol) watch.showMarketStatus(result.catalog.state);
-        if (original) note(Object.keys(result.ticker?.data || {}).length + " 个标的有本地历史");
+        if (original) {
+          const verifiedLogos = pairs.filter(item => Object.hasOwn(assetLogos, item.base)).length;
+          note(pairs.length + " 个标的 · " + Object.keys(result.ticker?.data || {}).length +
+            " 个有本地历史 · " + verifiedLogos + " 个有已核验原图");
+        }
         else report(priceState, connected);
         draw();
       } catch {

@@ -1,0 +1,877 @@
+{
+  "CRCLB": {
+    "underlyingISIN": "US1725731079",
+    "underlyingNameText": "Circle Internet",
+    "marketFirstLine": "New York Stock",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/2c03e5eeb62bbae461aec2496b715d021d25a0c9817462b5cf2c06d47133c046.pdf"
+  },
+  "MUB": {
+    "underlyingISIN": "US5951121038",
+    "underlyingNameText": "Micron Technology,",
+    "marketFirstLine": "National Association",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/2c03e5eeb62bbae461aec2496b715d021d25a0c9817462b5cf2c06d47133c046.pdf"
+  },
+  "NVDAB": {
+    "underlyingISIN": "US67066G1040",
+    "underlyingNameText": "NVIDIA",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/2c03e5eeb62bbae461aec2496b715d021d25a0c9817462b5cf2c06d47133c046.pdf"
+  },
+  "SNDKB": {
+    "underlyingISIN": "US80004C2008",
+    "underlyingNameText": "SanDisk",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/2c03e5eeb62bbae461aec2496b715d021d25a0c9817462b5cf2c06d47133c046.pdf"
+  },
+  "TSLAB": {
+    "underlyingISIN": "US88160R1014",
+    "underlyingNameText": "Tesla Inc.",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/2c03e5eeb62bbae461aec2496b715d021d25a0c9817462b5cf2c06d47133c046.pdf"
+  },
+  "SPCXB": {
+    "underlyingISIN": "US84615Q1031",
+    "underlyingNameText": "Space Exploration",
+    "marketFirstLine": "National",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-spcx",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/a9f8c2e7bf951c319104dbe773e04e48bf7ef571bbd4b385b450822102fd350c.pdf"
+  },
+  "AMDB": {
+    "underlyingISIN": "US0079031078",
+    "underlyingNameText": "Advanced Micro",
+    "marketFirstLine": "National Association",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-23-june",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/6ef0083f41a9442e7fa5b5e2cd4799eca00dc2654ed222ae2d0ef7116737c304.pdf"
+  },
+  "EWYB": {
+    "underlyingISIN": "US4642867729",
+    "underlyingNameText": "iShares MSCI South",
+    "marketFirstLine": "New York Stock",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-23-june",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/6ef0083f41a9442e7fa5b5e2cd4799eca00dc2654ed222ae2d0ef7116737c304.pdf"
+  },
+  "INTCB": {
+    "underlyingISIN": "US4581401001",
+    "underlyingNameText": "Intel Corporation",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-23-june",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/6ef0083f41a9442e7fa5b5e2cd4799eca00dc2654ed222ae2d0ef7116737c304.pdf"
+  },
+  "MSTRB": {
+    "underlyingISIN": "US5949724083",
+    "underlyingNameText": "Strategy Inc",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-23-june",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/6ef0083f41a9442e7fa5b5e2cd4799eca00dc2654ed222ae2d0ef7116737c304.pdf"
+  },
+  "LITEB": {
+    "underlyingISIN": "US55024U1097",
+    "underlyingNameText": "Lumentum Holdings",
+    "marketFirstLine": "National Association",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-30-june",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/d8b6e1393bc72f8a26727261092da01a43f52e06dc7323d32396821484bd83b1.pdf"
+  },
+  "METAB": {
+    "underlyingISIN": "US30303M1027",
+    "underlyingNameText": "Meta Platforms, Inc.",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-30-june",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/d8b6e1393bc72f8a26727261092da01a43f52e06dc7323d32396821484bd83b1.pdf"
+  },
+  "MSFTB": {
+    "underlyingISIN": "US5949181045",
+    "underlyingNameText": "Microsoft",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-30-june",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/d8b6e1393bc72f8a26727261092da01a43f52e06dc7323d32396821484bd83b1.pdf"
+  },
+  "PLTRB": {
+    "underlyingISIN": "US69608A1088",
+    "underlyingNameText": "Palantir",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-30-june",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/d8b6e1393bc72f8a26727261092da01a43f52e06dc7323d32396821484bd83b1.pdf"
+  },
+  "QQQB": {
+    "underlyingISIN": "US46090E1038",
+    "underlyingNameText": "Invesco QQQ Trust,",
+    "marketFirstLine": "NASDAQ Global",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-30-june",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/d8b6e1393bc72f8a26727261092da01a43f52e06dc7323d32396821484bd83b1.pdf"
+  },
+  "CBRSB": {
+    "underlyingISIN": "US15675D1037",
+    "underlyingNameText": "Cerebras Systems",
+    "marketFirstLine": "National Association",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-7-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/883015fb91bed27564f8aeb3089dab54e6f6f0e3c3ba243a7743321e67f991ea.pdf"
+  },
+  "COINB": {
+    "underlyingISIN": "US19260Q1076",
+    "underlyingNameText": "Coinbase Global,",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-7-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/883015fb91bed27564f8aeb3089dab54e6f6f0e3c3ba243a7743321e67f991ea.pdf"
+  },
+  "DRAMB": {
+    "underlyingISIN": "US77926X3200",
+    "underlyingNameText": "Roundhill Memory",
+    "marketFirstLine": "Cboe BZX",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-7-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/883015fb91bed27564f8aeb3089dab54e6f6f0e3c3ba243a7743321e67f991ea.pdf"
+  },
+  "GLWB": {
+    "underlyingISIN": "US2193501051",
+    "underlyingNameText": "Corning Inc.",
+    "marketFirstLine": "New York Stock",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-7-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/883015fb91bed27564f8aeb3089dab54e6f6f0e3c3ba243a7743321e67f991ea.pdf"
+  },
+  "GOOGLB": {
+    "underlyingISIN": "US02079K3059",
+    "underlyingNameText": "Alphabet Inc.",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-7-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/883015fb91bed27564f8aeb3089dab54e6f6f0e3c3ba243a7743321e67f991ea.pdf"
+  },
+  "NBISB": {
+    "underlyingISIN": "NL0009805522",
+    "underlyingNameText": "Nebius Group N.V.",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-7-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/883015fb91bed27564f8aeb3089dab54e6f6f0e3c3ba243a7743321e67f991ea.pdf"
+  },
+  "QCOMB": {
+    "underlyingISIN": "US7475251036",
+    "underlyingNameText": "QUALCOMM",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-7-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/883015fb91bed27564f8aeb3089dab54e6f6f0e3c3ba243a7743321e67f991ea.pdf"
+  },
+  "SOXLB": {
+    "underlyingISIN": "US25459W4583",
+    "underlyingNameText": "Direxion Daily",
+    "marketFirstLine": "NYSE Arca",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-7-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/883015fb91bed27564f8aeb3089dab54e6f6f0e3c3ba243a7743321e67f991ea.pdf"
+  },
+  "SPYB": {
+    "underlyingISIN": "US78462F1030",
+    "underlyingNameText": "SPDR S&P 500 ETF",
+    "marketFirstLine": "NYSE Arca",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-7-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/883015fb91bed27564f8aeb3089dab54e6f6f0e3c3ba243a7743321e67f991ea.pdf"
+  },
+  "WDCB": {
+    "underlyingISIN": "US9581021055",
+    "underlyingNameText": "Western Digital",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-7-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/883015fb91bed27564f8aeb3089dab54e6f6f0e3c3ba243a7743321e67f991ea.pdf"
+  },
+  "SKHYB": {
+    "underlyingISIN": "US78392B2060",
+    "underlyingNameText": "SK hynix Inc.",
+    "marketFirstLine": "National Association",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-13-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/694c42a04a50da036cb7f6c4afafe5eed7869e122a96697e30db412e8de369c1.pdf"
+  },
+  "AAOIB": {
+    "underlyingISIN": "US03823U1025",
+    "underlyingNameText": "Applied",
+    "marketFirstLine": "National Association",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-16-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/885a2d4779fe70c18720eafadb9a556d6c7456807a33b02d9b3db0b3d588940e.pdf"
+  },
+  "ARMB": {
+    "underlyingISIN": "US0420682058",
+    "underlyingNameText": "Arm Holdings PLC",
+    "marketFirstLine": "NASDAQ Global",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-16-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/885a2d4779fe70c18720eafadb9a556d6c7456807a33b02d9b3db0b3d588940e.pdf"
+  },
+  "AVGOB": {
+    "underlyingISIN": "US11135F1012",
+    "underlyingNameText": "Broadcom Inc.",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-16-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/885a2d4779fe70c18720eafadb9a556d6c7456807a33b02d9b3db0b3d588940e.pdf"
+  },
+  "BABAB": {
+    "underlyingISIN": "US01609W1027",
+    "underlyingNameText": "Alibaba Group",
+    "marketFirstLine": "New York Stock",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-16-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/885a2d4779fe70c18720eafadb9a556d6c7456807a33b02d9b3db0b3d588940e.pdf"
+  },
+  "HOODB": {
+    "underlyingISIN": "US7707001027",
+    "underlyingNameText": "Robinhood Markets",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-16-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/885a2d4779fe70c18720eafadb9a556d6c7456807a33b02d9b3db0b3d588940e.pdf"
+  },
+  "IBMB": {
+    "underlyingISIN": "US4592001014",
+    "underlyingNameText": "International",
+    "marketFirstLine": "NYSE",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-16-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/885a2d4779fe70c18720eafadb9a556d6c7456807a33b02d9b3db0b3d588940e.pdf"
+  },
+  "MRVLB": {
+    "underlyingISIN": "US5738741041",
+    "underlyingNameText": "Marvell Technology,",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-16-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/885a2d4779fe70c18720eafadb9a556d6c7456807a33b02d9b3db0b3d588940e.pdf"
+  },
+  "NOKB": {
+    "underlyingISIN": "US6549022043",
+    "underlyingNameText": "Nokia Corporation",
+    "marketFirstLine": "NYSE",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-16-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/885a2d4779fe70c18720eafadb9a556d6c7456807a33b02d9b3db0b3d588940e.pdf"
+  },
+  "RKLBB": {
+    "underlyingISIN": "US7731211089",
+    "underlyingNameText": "Rocket Lab Corp",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-16-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/885a2d4779fe70c18720eafadb9a556d6c7456807a33b02d9b3db0b3d588940e.pdf"
+  },
+  "TSMB": {
+    "underlyingISIN": "US8740391003",
+    "underlyingNameText": "Taiwan",
+    "marketFirstLine": "NYSE",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-16-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/885a2d4779fe70c18720eafadb9a556d6c7456807a33b02d9b3db0b3d588940e.pdf"
+  },
+  "AAPLB": {
+    "underlyingISIN": "US0378331005",
+    "underlyingNameText": "Apple Inc.",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-29-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/b807325fc3b32452d75fdc305e0487a2f9d44f41dc3a39043b3d46cad48a8b3b.pdf"
+  },
+  "BEB": {
+    "underlyingISIN": "US0937121079",
+    "underlyingNameText": "Bloom Energy",
+    "marketFirstLine": "New York Stock",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-29-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/b807325fc3b32452d75fdc305e0487a2f9d44f41dc3a39043b3d46cad48a8b3b.pdf"
+  },
+  "AMZNB": {
+    "underlyingISIN": "US0231351067",
+    "underlyingNameText": "Amazon.com, Inc.",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-29-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/b807325fc3b32452d75fdc305e0487a2f9d44f41dc3a39043b3d46cad48a8b3b.pdf"
+  },
+  "SOXSB": {
+    "underlyingISIN": "US25461H2913",
+    "underlyingNameText": "Direxion Daily",
+    "marketFirstLine": "NYSE Arca",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-29-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/b807325fc3b32452d75fdc305e0487a2f9d44f41dc3a39043b3d46cad48a8b3b.pdf"
+  },
+  "DELLB": {
+    "underlyingISIN": "US24703L2025",
+    "underlyingNameText": "Dell Technologies",
+    "marketFirstLine": "New York Stock",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-29-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/b807325fc3b32452d75fdc305e0487a2f9d44f41dc3a39043b3d46cad48a8b3b.pdf"
+  },
+  "FLNCB": {
+    "underlyingISIN": "US34379V1035",
+    "underlyingNameText": "Fluence Energy, Inc.",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-29-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/b807325fc3b32452d75fdc305e0487a2f9d44f41dc3a39043b3d46cad48a8b3b.pdf"
+  },
+  "AMATB": {
+    "underlyingISIN": "US0382221051",
+    "underlyingNameText": "Applied Materials,",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-29-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/b807325fc3b32452d75fdc305e0487a2f9d44f41dc3a39043b3d46cad48a8b3b.pdf"
+  },
+  "PYPLB": {
+    "underlyingISIN": "US70450Y1038",
+    "underlyingNameText": "PayPal Holdings,",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-29-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/b807325fc3b32452d75fdc305e0487a2f9d44f41dc3a39043b3d46cad48a8b3b.pdf"
+  },
+  "GSB": {
+    "underlyingISIN": "US38141G1040",
+    "underlyingNameText": "The Goldman Sachs",
+    "marketFirstLine": "New York Stock",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-29-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/b807325fc3b32452d75fdc305e0487a2f9d44f41dc3a39043b3d46cad48a8b3b.pdf"
+  },
+  "SMHB": {
+    "underlyingISIN": "US92189F6768",
+    "underlyingNameText": "VanEck",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-29-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/b807325fc3b32452d75fdc305e0487a2f9d44f41dc3a39043b3d46cad48a8b3b.pdf"
+  },
+  "ALABB": {
+    "underlyingISIN": "US04626A1034",
+    "underlyingNameText": "Astera Labs",
+    "marketFirstLine": "NASDAQ Global",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-5-august",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/7b15b56527ec114af2e1a7c8c942a4d37670a9bab37682fc709ad457a3a58635.pdf"
+  },
+  "ASMLB": {
+    "underlyingISIN": "USN070592100",
+    "underlyingNameText": "ASML",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-5-august",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/7b15b56527ec114af2e1a7c8c942a4d37670a9bab37682fc709ad457a3a58635.pdf"
+  },
+  "ASTSB": {
+    "underlyingISIN": "US00217D1000",
+    "underlyingNameText": "AST SpaceMobile",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-5-august",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/7b15b56527ec114af2e1a7c8c942a4d37670a9bab37682fc709ad457a3a58635.pdf"
+  },
+  "BMNRB": {
+    "underlyingISIN": "US09175A2069",
+    "underlyingNameText": "BitMine Immersion",
+    "marketFirstLine": "New York Stock",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-5-august",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/7b15b56527ec114af2e1a7c8c942a4d37670a9bab37682fc709ad457a3a58635.pdf"
+  },
+  "COHRB": {
+    "underlyingISIN": "US19247G1076",
+    "underlyingNameText": "Coherent",
+    "marketFirstLine": "New York Stock",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-5-august",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/7b15b56527ec114af2e1a7c8c942a4d37670a9bab37682fc709ad457a3a58635.pdf"
+  },
+  "CRDOB": {
+    "underlyingISIN": "KYG254571055",
+    "underlyingNameText": "Credo Technology",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-5-august",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/7b15b56527ec114af2e1a7c8c942a4d37670a9bab37682fc709ad457a3a58635.pdf"
+  },
+  "IRENB": {
+    "underlyingISIN": "AU0000185993",
+    "underlyingNameText": "IREN Limited",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-5-august",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/7b15b56527ec114af2e1a7c8c942a4d37670a9bab37682fc709ad457a3a58635.pdf"
+  },
+  "NFLXB": {
+    "underlyingISIN": "US64110L1061",
+    "underlyingNameText": "Netflix",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-5-august",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/7b15b56527ec114af2e1a7c8c942a4d37670a9bab37682fc709ad457a3a58635.pdf"
+  },
+  "SMCIB": {
+    "underlyingISIN": "US86800U3023",
+    "underlyingNameText": "Super Micro",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-5-august",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/7b15b56527ec114af2e1a7c8c942a4d37670a9bab37682fc709ad457a3a58635.pdf"
+  },
+  "USARB": {
+    "underlyingISIN": "US91733P1075",
+    "underlyingNameText": "USA Rare Earth",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-5-august",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/7b15b56527ec114af2e1a7c8c942a4d37670a9bab37682fc709ad457a3a58635.pdf"
+  },
+  "DJTB": {
+    "underlyingISIN": "US25400Q1058",
+    "underlyingNameText": "Trump Media &",
+    "marketFirstLine": "National Association",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-26-august",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/10126be8bd0e9374b60f7ac39f1d6303f6b68878dc171c1c504c936a6f4d12bf.pdf"
+  },
+  "CRMB": {
+    "underlyingISIN": "US79466L3024",
+    "underlyingNameText": "Salesforce, Inc.",
+    "marketFirstLine": "New York Stock",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-9-september",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/5af51586b96bb660c8017a4bc6c435daa5d2a79f9fd25a3c3c86fdfec41819a8.pdf"
+  },
+  "HIMSB": {
+    "underlyingISIN": "US4330001060",
+    "underlyingNameText": "Hims & Hers Health,",
+    "marketFirstLine": "New York Stock",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-9-september",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/5af51586b96bb660c8017a4bc6c435daa5d2a79f9fd25a3c3c86fdfec41819a8.pdf"
+  },
+  "CRWDB": {
+    "underlyingISIN": "US22788C1053",
+    "underlyingNameText": "CrowdStrike",
+    "marketFirstLine": "NASDAQ Global",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-2-september",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/0c06e6501c8fec3397faff7a1dd3ea406198ba7f0e4261dd7993ed75ef11d5b4.pdf"
+  },
+  "MRNAB": {
+    "underlyingISIN": "US60770K1079",
+    "underlyingNameText": "Moderna, Inc.",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-2-september",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/0c06e6501c8fec3397faff7a1dd3ea406198ba7f0e4261dd7993ed75ef11d5b4.pdf"
+  },
+  "SQQQB": {
+    "underlyingISIN": "US74350P6759",
+    "underlyingNameText": "ProShares UltraPro",
+    "marketFirstLine": "NASDAQ Global",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-2-september",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/0c06e6501c8fec3397faff7a1dd3ea406198ba7f0e4261dd7993ed75ef11d5b4.pdf"
+  },
+  "STXB": {
+    "underlyingISIN": "IE00BKVD2N49",
+    "underlyingNameText": "Seagate Technology",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-2-september",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/0c06e6501c8fec3397faff7a1dd3ea406198ba7f0e4261dd7993ed75ef11d5b4.pdf"
+  },
+  "GPROB": {
+    "underlyingISIN": "US38268T1034",
+    "underlyingNameText": "GoPro, Inc.",
+    "marketFirstLine": "NASDAQ Global",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-16-september",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/9cc557737f375bc47d9c14ac2b0bdca958130572646ccd0f1a025141e3df25a5.pdf"
+  },
+  "RDDTB": {
+    "underlyingISIN": "US75734B1008",
+    "underlyingNameText": "Reddit, Inc.",
+    "marketFirstLine": "New York Stock",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-16-september",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/9cc557737f375bc47d9c14ac2b0bdca958130572646ccd0f1a025141e3df25a5.pdf"
+  },
+  "AGPUB": {
+    "underlyingISIN": "US74039M4087",
+    "underlyingNameText": "Axe Compute Inc.",
+    "marketFirstLine": "NASDAQ Capital",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-23-september",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/96d9e56879628b1c99dd9613513e9c5a0c0050306a3aaa0b2d1f797b7a552003.pdf"
+  },
+  "AMCB": {
+    "underlyingISIN": "US00165C3025",
+    "underlyingNameText": "AMC Entertainment",
+    "marketFirstLine": "New York Stock",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-23-september",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/96d9e56879628b1c99dd9613513e9c5a0c0050306a3aaa0b2d1f797b7a552003.pdf"
+  },
+  "CYPHB": {
+    "underlyingISIN": "US52187K2006",
+    "underlyingNameText": "Cypherpunk",
+    "marketFirstLine": "NASDAQ-CM",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-23-september",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/96d9e56879628b1c99dd9613513e9c5a0c0050306a3aaa0b2d1f797b7a552003.pdf"
+  },
+  "GMEB": {
+    "underlyingISIN": "US36467W1099",
+    "underlyingNameText": "GameStop Corp.",
+    "marketFirstLine": "New York Stock",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-12-august",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/fc1efcea69ba4ec73d7ceb3b0e44c588dbf8311e24436c00a92f23fa049256c8.pdf"
+  },
+  "ADBEB": {
+    "underlyingISIN": "US00724F1012",
+    "underlyingNameText": "Adobe",
+    "marketFirstLine": "NASDAQ Global",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-30-september",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/712594eb508ed3d0600d877a82f44f861d38e126619d3fbb4c62e1cd68594ee8.pdf"
+  },
+  "FWDIB": {
+    "underlyingISIN": "US3499321038",
+    "underlyingNameText": "Forward Industries",
+    "marketFirstLine": "NASDAQ Capital",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-30-september",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/712594eb508ed3d0600d877a82f44f861d38e126619d3fbb4c62e1cd68594ee8.pdf"
+  },
+  "HPEB": {
+    "underlyingISIN": "US42824C1099",
+    "underlyingNameText": "Hewlett Packard",
+    "marketFirstLine": "New York Stock",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-30-september",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/712594eb508ed3d0600d877a82f44f861d38e126619d3fbb4c62e1cd68594ee8.pdf"
+  },
+  "PDDB": {
+    "underlyingISIN": "US7223041028",
+    "underlyingNameText": "PDD Holdings",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-30-september",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/712594eb508ed3d0600d877a82f44f861d38e126619d3fbb4c62e1cd68594ee8.pdf"
+  },
+  "SHAZB": {
+    "underlyingISIN": "US7789203061",
+    "underlyingNameText": "SharonAI",
+    "marketFirstLine": "NASDAQ Capital",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-30-september",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/712594eb508ed3d0600d877a82f44f861d38e126619d3fbb4c62e1cd68594ee8.pdf"
+  },
+  "WENB": {
+    "underlyingISIN": "US95058W1009",
+    "underlyingNameText": "Wendy's",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-30-september",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/712594eb508ed3d0600d877a82f44f861d38e126619d3fbb4c62e1cd68594ee8.pdf"
+  },
+  "ZMB": {
+    "underlyingISIN": "US98980L1017",
+    "underlyingNameText": "Zoom",
+    "marketFirstLine": "NASDAQ-GS",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-30-september",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/712594eb508ed3d0600d877a82f44f861d38e126619d3fbb4c62e1cd68594ee8.pdf"
+  },
+  "JPMB": {
+    "underlyingISIN": "US46625H1005",
+    "underlyingNameText": "JPMorgan Chase &",
+    "marketFirstLine": "New York Stock",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20061007",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/abd738a71ae636b846b768ad97e1d2f4cebd42ed7fae7391d53a8530033de229.pdf"
+  },
+  "LLYB": {
+    "underlyingISIN": "US5324571083",
+    "underlyingNameText": "Eli Lilly and",
+    "marketFirstLine": "New York Stock",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20061007",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/abd738a71ae636b846b768ad97e1d2f4cebd42ed7fae7391d53a8530033de229.pdf"
+  },
+  "SECZB": {
+    "underlyingISIN": "US81517B1017",
+    "underlyingNameText": "Securitize Corp.",
+    "marketFirstLine": "New York Stock",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20061007",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/abd738a71ae636b846b768ad97e1d2f4cebd42ed7fae7391d53a8530033de229.pdf"
+  },
+  "USDEB": {
+    "underlyingISIN": "US85238K1007",
+    "underlyingNameText": "StablecoinX Inc.",
+    "marketFirstLine": "NASDAQ",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20061007",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/abd738a71ae636b846b768ad97e1d2f4cebd42ed7fae7391d53a8530033de229.pdf"
+  },
+  "BBB": {
+    "underlyingISIN": "CA09228F1036",
+    "underlyingNameText": "BlackBerry Ltd",
+    "marketFirstLine": "New York Stock",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-14-october",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/38651bcfb0dd66793cee97d910ec9e0174b65e491b2dcecf6b0080d7c145e45d.pdf"
+  },
+  "MDBB": {
+    "underlyingISIN": "US60937P1066",
+    "underlyingNameText": "Mongodb Inc",
+    "marketFirstLine": "NASDAQ Global",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-14-october",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/38651bcfb0dd66793cee97d910ec9e0174b65e491b2dcecf6b0080d7c145e45d.pdf"
+  },
+  "PENGB": {
+    "underlyingISIN": "US7069151055",
+    "underlyingNameText": "Penguin Solutions,",
+    "marketFirstLine": "NASDAQ Global",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-14-october",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/38651bcfb0dd66793cee97d910ec9e0174b65e491b2dcecf6b0080d7c145e45d.pdf"
+  },
+  "UVXYB": {
+    "underlyingISIN": "US74347Y6804",
+    "underlyingNameText": "ProShares Ultra VIX",
+    "marketFirstLine": "Cboe BZX",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-14-october",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/38651bcfb0dd66793cee97d910ec9e0174b65e491b2dcecf6b0080d7c145e45d.pdf"
+  },
+  "BOTB": {
+    "underlyingISIN": "US77106T1079",
+    "underlyingNameText": "RoboStrategy",
+    "marketFirstLine": "NASDAQ",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261021",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/0c0e7dcb998ab82697158b0c047824ea9dc82f2d22c21ebb69133688edf267ca.pdf"
+  },
+  "BRKBB": {
+    "underlyingISIN": "US0846707026",
+    "underlyingNameText": "BERKSHIRE",
+    "marketFirstLine": "New York Stock",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261021",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/0c0e7dcb998ab82697158b0c047824ea9dc82f2d22c21ebb69133688edf267ca.pdf"
+  },
+  "KSTRB": {
+    "underlyingISIN": "US5007676944",
+    "underlyingNameText": "KraneShares China",
+    "marketFirstLine": "NYSE Arca",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261021",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/0c0e7dcb998ab82697158b0c047824ea9dc82f2d22c21ebb69133688edf267ca.pdf"
+  },
+  "TMFB": {
+    "underlyingISIN": "US25460G1388",
+    "underlyingNameText": "Direxion Daily 20+",
+    "marketFirstLine": "NYSE Arca",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261021",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/0c0e7dcb998ab82697158b0c047824ea9dc82f2d22c21ebb69133688edf267ca.pdf"
+  },
+  "VSTB": {
+    "underlyingISIN": "US92840M1027",
+    "underlyingNameText": "Vistra Corp",
+    "marketFirstLine": "New York Stock",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261021",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/0c0e7dcb998ab82697158b0c047824ea9dc82f2d22c21ebb69133688edf267ca.pdf"
+  },
+  "EWJB": {
+    "underlyingISIN": "US46434G8226",
+    "underlyingNameText": "iShares MSCI Japan",
+    "marketFirstLine": "NYSE Arca",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261118",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/48a567766cc80d31297a8125a8bd4490765363d54cd4f7a36fcb3712bd65876d.pdf"
+  },
+  "EWTB": {
+    "underlyingISIN": "US46434G7723",
+    "underlyingNameText": "iShares MSCI",
+    "marketFirstLine": "NYSE Arca",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261118",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/48a567766cc80d31297a8125a8bd4490765363d54cd4f7a36fcb3712bd65876d.pdf"
+  },
+  "EWZB": {
+    "underlyingISIN": "US4642864007",
+    "underlyingNameText": "iShares MSCI Brazil",
+    "marketFirstLine": "NYSE Arca",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261118",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/48a567766cc80d31297a8125a8bd4490765363d54cd4f7a36fcb3712bd65876d.pdf"
+  },
+  "EWZSB": {
+    "underlyingISIN": "US4642891315",
+    "underlyingNameText": "iShares MSCI Brazil",
+    "marketFirstLine": "NASDAQ",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261118",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/48a567766cc80d31297a8125a8bd4490765363d54cd4f7a36fcb3712bd65876d.pdf"
+  },
+  "IWMB": {
+    "underlyingISIN": "US4642876555",
+    "underlyingNameText": "iShares Russell 2000",
+    "marketFirstLine": "NYSE Arca",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261118",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/48a567766cc80d31297a8125a8bd4490765363d54cd4f7a36fcb3712bd65876d.pdf"
+  },
+  "MELIB": {
+    "underlyingISIN": "US58733R1023",
+    "underlyingNameText": "MercadoLibre, Inc.",
+    "marketFirstLine": "NASDAQ",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261118",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/48a567766cc80d31297a8125a8bd4490765363d54cd4f7a36fcb3712bd65876d.pdf"
+  },
+  "NUB": {
+    "underlyingISIN": "KYG6683N1034",
+    "underlyingNameText": "Nu Holdings Ltd.",
+    "marketFirstLine": "New York Stock",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261118",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/48a567766cc80d31297a8125a8bd4490765363d54cd4f7a36fcb3712bd65876d.pdf"
+  },
+  "ANTB": {
+    "underlyingISIN": "US03703U1079",
+    "underlyingNameText": "Anthropic, PBC",
+    "marketFirstLine": "NASDAQ Global",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261119",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/1256990c6ef513b1f833fb0c44bd92f3e43aa310d7fd0019021e32eb38e03b33.pdf"
+  },
+  "ARTYB": {
+    "underlyingISIN": "US46435U5561",
+    "underlyingNameText": "iShares Future AI &",
+    "marketFirstLine": "NYSE Arca",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261125",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/1d38d96452d0b5806a7c4e94da57a1684b1638b4b1354a14fa1f312a3f417b86.pdf"
+  },
+  "FRHCB": {
+    "underlyingISIN": "US3563901046",
+    "underlyingNameText": "Freedom Holding",
+    "marketFirstLine": "NASDAQ",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261125",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/1d38d96452d0b5806a7c4e94da57a1684b1638b4b1354a14fa1f312a3f417b86.pdf"
+  },
+  "IBITB": {
+    "underlyingISIN": "US46438F1012",
+    "underlyingNameText": "iShares Bitcoin Trust",
+    "marketFirstLine": "NASDAQ",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261125",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/1d38d96452d0b5806a7c4e94da57a1684b1638b4b1354a14fa1f312a3f417b86.pdf"
+  },
+  "IGVB": {
+    "underlyingISIN": "US4642875151",
+    "underlyingNameText": "iShares Expanded",
+    "marketFirstLine": "Cboe BZX",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261125",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/1d38d96452d0b5806a7c4e94da57a1684b1638b4b1354a14fa1f312a3f417b86.pdf"
+  },
+  "SOXXB": {
+    "underlyingISIN": "US4642875235",
+    "underlyingNameText": "iShares",
+    "marketFirstLine": "NASDAQ",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261125",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/1d38d96452d0b5806a7c4e94da57a1684b1638b4b1354a14fa1f312a3f417b86.pdf"
+  },
+  "MINIMAXB": {
+    "underlyingISIN": "KYG6181S1093",
+    "underlyingNameText": "MiniMax Group Inc.",
+    "marketFirstLine": "The Stock Exchange",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261201",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/786be7cdc6c6564a9b8078d084bba102e2564332534644f3193203a5ec34f453.pdf"
+  },
+  "TENCENTB": {
+    "underlyingISIN": "KYG875721634",
+    "underlyingNameText": "Tencent Holdings",
+    "marketFirstLine": "The Stock Exchange",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261201",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/786be7cdc6c6564a9b8078d084bba102e2564332534644f3193203a5ec34f453.pdf"
+  },
+  "ZHIPUB": {
+    "underlyingISIN": "CNE100007DH9",
+    "underlyingNameText": "Z.AI Co., Ltd.",
+    "marketFirstLine": "The Stock Exchange",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261201",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/786be7cdc6c6564a9b8078d084bba102e2564332534644f3193203a5ec34f453.pdf"
+  },
+  "TTWOB": {
+    "underlyingISIN": "US8740541094",
+    "underlyingNameText": "Take-Two",
+    "marketFirstLine": "NASDAQ",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261130",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/30e84b02305b5cabb108df2671e1c8a8fc5fb460d62a6b19ba7f9a26b2d982cd.pdf"
+  },
+  "COSTB": {
+    "underlyingISIN": "US22160K1051",
+    "underlyingNameText": "Costco Wholesale",
+    "marketFirstLine": "NASDAQ",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261209",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/a3b15b5cf71c4fb66dda5b470a6fa4ba35343ee8418c1b7925e0d6d82f2c72fa.pdf"
+  },
+  "XIAOMIB": {
+    "underlyingISIN": "KYG9830T1067",
+    "underlyingNameText": "Xiaomi Corporation",
+    "marketFirstLine": "HKEX",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261209",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/a3b15b5cf71c4fb66dda5b470a6fa4ba35343ee8418c1b7925e0d6d82f2c72fa.pdf"
+  },
+  "ZHONGJIB": {
+    "underlyingISIN": "CNE100007SR6",
+    "underlyingNameText": "Zhongji InnoLight",
+    "marketFirstLine": "HKEX",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261209",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/a3b15b5cf71c4fb66dda5b470a6fa4ba35343ee8418c1b7925e0d6d82f2c72fa.pdf"
+  },
+  "KORUB": {
+    "underlyingISIN": "US25461A3876",
+    "underlyingNameText": "South Korea Bull 3X",
+    "marketFirstLine": "NYSE Arca",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-22-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/ac7c867711c93cb535b5934815aa787a48464e1d541c134a7cb36a1464f4ceaf.pdf"
+  },
+  "AXTIB": {
+    "underlyingISIN": "US00246W1036",
+    "underlyingNameText": "AXT, Inc.",
+    "marketFirstLine": "NASDAQ",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-22-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/ac7c867711c93cb535b5934815aa787a48464e1d541c134a7cb36a1464f4ceaf.pdf"
+  },
+  "CRWVB": {
+    "underlyingISIN": "US21873S1087",
+    "underlyingNameText": "CoreWeave, Inc.",
+    "marketFirstLine": "NASDAQ",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-22-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/ac7c867711c93cb535b5934815aa787a48464e1d541c134a7cb36a1464f4ceaf.pdf"
+  },
+  "MUUB": {
+    "underlyingISIN": "US25461A5285",
+    "underlyingNameText": "Direxion MU Bull",
+    "marketFirstLine": "NASDAQ",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-22-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/ac7c867711c93cb535b5934815aa787a48464e1d541c134a7cb36a1464f4ceaf.pdf"
+  },
+  "MVLLB": {
+    "underlyingISIN": "US38747R5202",
+    "underlyingNameText": "GraniteShares 2X",
+    "marketFirstLine": "NASDAQ",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-22-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/ac7c867711c93cb535b5934815aa787a48464e1d541c134a7cb36a1464f4ceaf.pdf"
+  },
+  "SNXXB": {
+    "underlyingISIN": "US46152A6689",
+    "underlyingNameText": "Tradr 2X Long",
+    "marketFirstLine": "NYSE Arca",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-22-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/ac7c867711c93cb535b5934815aa787a48464e1d541c134a7cb36a1464f4ceaf.pdf"
+  },
+  "INTWB": {
+    "underlyingISIN": "US38747R5533",
+    "underlyingNameText": "GraniteShares 2X",
+    "marketFirstLine": "NASDAQ",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-22-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/ac7c867711c93cb535b5934815aa787a48464e1d541c134a7cb36a1464f4ceaf.pdf"
+  },
+  "TQQQB": {
+    "underlyingISIN": "US74347X8314",
+    "underlyingNameText": "ProShares UltraPro",
+    "marketFirstLine": "NASDAQ",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-22-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/ac7c867711c93cb535b5934815aa787a48464e1d541c134a7cb36a1464f4ceaf.pdf"
+  },
+  "QNTB": {
+    "underlyingISIN": "US74768A1043",
+    "underlyingNameText": "Quantinuum, Inc.",
+    "marketFirstLine": "NASDAQ",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-22-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/ac7c867711c93cb535b5934815aa787a48464e1d541c134a7cb36a1464f4ceaf.pdf"
+  },
+  "ORCLB": {
+    "underlyingISIN": "US68389X1054",
+    "underlyingNameText": "Oracle Corporation",
+    "marketFirstLine": "NYSE",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notice-bstock-22-july",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/ac7c867711c93cb535b5934815aa787a48464e1d541c134a7cb36a1464f4ceaf.pdf"
+  },
+  "BNCB": {
+    "underlyingISIN": "US86887P3091",
+    "underlyingNameText": "CEA Industries Inc.",
+    "marketFirstLine": "NASDAQ Capital",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-14-september",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/b6c40e7a34038e0422da68d43d4ca69044beffe6adbde4c64d126b2ba6dabbc1.pdf"
+  },
+  "APPB": {
+    "underlyingISIN": "US03831W1080",
+    "underlyingNameText": "AppLovin",
+    "marketFirstLine": "NASDAQ",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261028",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/30ec3eabb03e97c11bbaccd6e6ed44d35628b532d136b32213c574f342627178.pdf"
+  },
+  "BSPB": {
+    "underlyingISIN": "IT0005717696",
+    "underlyingNameText": "Bending Spoons",
+    "marketFirstLine": "NASDAQ",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261028",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/30ec3eabb03e97c11bbaccd6e6ed44d35628b532d136b32213c574f342627178.pdf"
+  },
+  "GEVB": {
+    "underlyingISIN": "US36828A1016",
+    "underlyingNameText": "GE Vernova Inc.",
+    "marketFirstLine": "New York Stock",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261028",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/30ec3eabb03e97c11bbaccd6e6ed44d35628b532d136b32213c574f342627178.pdf"
+  },
+  "SKDDB": {
+    "underlyingISIN": "US38747T3106",
+    "underlyingNameText": "GraniteShares 2x",
+    "marketFirstLine": "NASDAQ",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261028",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/30ec3eabb03e97c11bbaccd6e6ed44d35628b532d136b32213c574f342627178.pdf"
+  },
+  "SKUUB": {
+    "underlyingISIN": "US38747T3288",
+    "underlyingNameText": "GraniteShares 2x",
+    "marketFirstLine": "NASDAQ",
+    "officialAdmission": "https://www.binance.com/en/about-legal/admission-trading-notices-20261028",
+    "pdf": "https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/30ec3eabb03e97c11bbaccd6e6ed44d35628b532d136b32213c574f342627178.pdf"
+  }
+}

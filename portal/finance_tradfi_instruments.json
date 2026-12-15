@@ -455,7 +455,8 @@
     "timezone": "America/New_York",
     "legacy": [
       "ANTUSDT"
-    ]
+    ],
+    "listed": "2026-11-19"
   },
   "ANUU": {
     "name": "两倍做多 Anthropic ETF",
@@ -2531,5 +2532,1471 @@
     "legacy": [
       "ZSUSDT"
     ]
+  },
+  "A": {
+    "name": "Agilent Technologies, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "AADX": {
+    "name": "Applied Aerospace & Defense, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "ACGL": {
+    "name": "Arch Capital Group Ltd. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "ACWI": {
+    "name": "iShares MSCI ACWI ETF",
+    "group": "ETF",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "ADIG": {
+    "name": "ADI Global Distribution Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "ADM": {
+    "name": "Archer-Daniels-Midland Company Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "ADSK": {
+    "name": "Autodesk, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "AEE": {
+    "name": "Ameren Corporation Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "AFL": {
+    "name": "AFLAC Incorporated Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "AGG": {
+    "name": "iShares Core U.S. Aggregate Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "AIG": {
+    "name": "American International Group, Inc. New Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "AJG": {
+    "name": "Arthur J. Gallagher & Co. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "ALC": {
+    "name": "Alcon Inc. Ordinary Shares",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "ALIT": {
+    "name": "Alight, Inc. Class A Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "AME": {
+    "name": "AMETEK, Inc.",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "AMP": {
+    "name": "Ameriprise Financial, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "ARES": {
+    "name": "Ares Management Corporation Class A Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "AWK": {
+    "name": "American Water Works Company, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "AZO": {
+    "name": "AutoZone, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "BDX": {
+    "name": "Becton, Dickinson and Company Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "BIIB": {
+    "name": "Biogen Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "BIL": {
+    "name": "State Street SPDR Bloomberg 1-3 Month T-Bill ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "BKR": {
+    "name": "Baker Hughes Company - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "BND": {
+    "name": "Vanguard Total Bond Market ETF",
+    "group": "ETF",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "BSV": {
+    "name": "Vanguard Short-Term Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "BSX": {
+    "name": "Boston Scientific Corporation Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "BXDC": {
+    "name": "Blackstone Digital Infrastructure Trust Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "CAH": {
+    "name": "Cardinal Health, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "CARR": {
+    "name": "Carrier Global Corporation Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "CBOE": {
+    "name": "Cboe Global Markets, Inc. Common Stock",
+    "group": "美股",
+    "venue": "Cboe BZX",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "CBRE": {
+    "name": "CBRE Group Inc Common Stock Class A",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "CCI": {
+    "name": "Crown Castle Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "CCL": {
+    "name": "Carnival Corporation Ltd. Common Shares",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "CMG": {
+    "name": "Chipotle Mexican Grill, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "CNC": {
+    "name": "Centene Corporation Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "COR": {
+    "name": "Cencora, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "CRH": {
+    "name": "CRH PLC Ordinary Shares",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "D": {
+    "name": "Dominion Energy, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "DAL": {
+    "name": "Delta Air Lines, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "DGRO": {
+    "name": "iShares Core Dividend Growth ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "DHC": {
+    "name": "Diversified Healthcare Trust  - Common Shares of Beneficial Interest",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "DHI": {
+    "name": "D.R. Horton, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "DPC": {
+    "name": "DPC Holdings PLC Ordinary Shares",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "DVN": {
+    "name": "Devon Energy Corporation Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "DXCM": {
+    "name": "DexCom, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "ED": {
+    "name": "Consolidated Edison, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "EEM": {
+    "name": "iShares MSCI Emerging Index Fund",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "EFA": {
+    "name": "iShares MSCI EAFE ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "EL": {
+    "name": "Estee Lauder Companies, Inc. (The) Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "EROC": {
+    "name": "ERock, Inc. Class A Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "ETR": {
+    "name": "Entergy Corporation Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "EW": {
+    "name": "Edwards Lifesciences Corporation Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "EXC": {
+    "name": "Exelon Corporation - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "EXR": {
+    "name": "Extra Space Storage Inc Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "F": {
+    "name": "Ford Motor Company Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "FANG": {
+    "name": "Diamondback Energy, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "FAST": {
+    "name": "Fastenal Company - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "FDXF": {
+    "name": "FedEx Freight Holding Company, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "FER": {
+    "name": "Ferrovial N.V. - Ordinary Shares",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "FERG": {
+    "name": "Ferguson Enterprises Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "FISV": {
+    "name": "Fiserv, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "FITB": {
+    "name": "Fifth Third Bancorp Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "FIX": {
+    "name": "Comfort Systems USA, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "FNV": {
+    "name": "Franco-Nevada Corporation",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "FOX": {
+    "name": "Fox Corporation - Class B Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "FOXA": {
+    "name": "Fox Corporation - Class A Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "FRVO": {
+    "name": "Fervo Energy Company - Class A common stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "FTS": {
+    "name": "Fortis Inc. Common Shares",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "GBTC": {
+    "name": "Grayscale Bitcoin Trust (BTC)",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "GEHC": {
+    "name": "GE HealthCare Technologies Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "GGOV": {
+    "name": "iShares Global Government Bond USD Hedged Active ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "GLDM": {
+    "name": "SPDR Gold MiniShares Trust",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "GRMN": {
+    "name": "Garmin Ltd. Common Stock (Switzerland)",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "GWW": {
+    "name": "W.W. Grainger, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "HAWK": {
+    "name": "HawkEye 360, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "HEI": {
+    "name": "Heico Corporation Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "HEI.A": {
+    "name": "Heico Corporation Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "HIG": {
+    "name": "The Hartford Insurance Group, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "HSY": {
+    "name": "The Hershey Company Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "HUM": {
+    "name": "Humana Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "HYG": {
+    "name": "iShares iBoxx $ High Yield Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "IAU": {
+    "name": "iShares Gold Trust Shares",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "IAUM": {
+    "name": "iShares Gold Trust Micro Shares",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "IDXX": {
+    "name": "IDEXX Laboratories, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "IEF": {
+    "name": "iShares 7-10 Year Treasury Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "IEMG": {
+    "name": "iShares Core MSCI Emerging Markets ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "IJH": {
+    "name": "iShares Core S&P Mid-Cap ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "IJR": {
+    "name": "iShares Core S&P Small-Cap ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "ILMN": {
+    "name": "Illumina, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "INIO": {
+    "name": "INNIO N.V. - Ordinary Shares",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "INSM": {
+    "name": "Insmed Incorporated - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "IQQ": {
+    "name": "iShares Nasdaq 100 ETF",
+    "group": "ETF",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "IQV": {
+    "name": "IQVIA Holdings, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "IR": {
+    "name": "Ingersoll Rand Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "IRM": {
+    "name": "Iron Mountain Incorporated (Delaware)Common Stock REIT",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "ITOT": {
+    "name": "iShares Core S&P Total U.S. Stock Market ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "IVE": {
+    "name": "iShares S&P 500 Value ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "IVV": {
+    "name": "iShares Core S&P 500 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "IVW": {
+    "name": "iShares S&P 500 Growth ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "IWD": {
+    "name": "iShares Russell 1000 Value Index Fund",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "IWF": {
+    "name": "iShares Russell 1000 Growth Fund",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "KDP": {
+    "name": "Keurig Dr Pepper Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "KEYS": {
+    "name": "Keysight Technologies Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "KMB": {
+    "name": "Kimberly-Clark Corporation - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "KR": {
+    "name": "Kroger Company (The) Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "LCLN": {
+    "name": "Lincoln International, Inc. Class A Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "LFTO": {
+    "name": "Liftoff Mobile, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "LGL": {
+    "name": "LGL Group, Inc. (The) Common Stock",
+    "group": "美股",
+    "venue": "NYSE American",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "LH": {
+    "name": "Labcorp Holdings Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "LHX": {
+    "name": "L3Harris Technologies, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "LNG": {
+    "name": "Cheniere Energy, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "LQD": {
+    "name": "iShares iBoxx $ Investment Grade Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "LYV": {
+    "name": "Live Nation Entertainment, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "MCHP": {
+    "name": "Microchip Technology Incorporated - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "MDLN": {
+    "name": "Medline Inc. - Class A common stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "MET": {
+    "name": "MetLife, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "MLM": {
+    "name": "Martin Marietta Materials, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "MPWR": {
+    "name": "Monolithic Power Systems, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "MSCI": {
+    "name": "MSCI Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "MT": {
+    "name": "Arcelor Mittal NY Registry Shares NEW",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "MTB": {
+    "name": "M&T Bank Corporation Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "MTD": {
+    "name": "Mettler-Toledo International, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "MTUM": {
+    "name": "iShares MSCI USA Momentum Factor ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "MUB": {
+    "name": "iShares National Muni Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "NDAQ": {
+    "name": "Nasdaq, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "NTAP": {
+    "name": "NetApp, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "NTRA": {
+    "name": "Natera, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "NTRS": {
+    "name": "Northern Trust Corporation - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "NUE": {
+    "name": "Nucor Corporation Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "NXPI": {
+    "name": "NXP Semiconductors N.V. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "O": {
+    "name": "Realty Income Corporation Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "ODFL": {
+    "name": "Old Dominion Freight Line, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "OKE": {
+    "name": "ONEOK, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "OKTA": {
+    "name": "Okta, Inc. - Class A Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "ONT": {
+    "name": "Onterris, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "P": {
+    "name": "Everpure, Inc. Class A common stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "PAYX": {
+    "name": "Paychex, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "PEG": {
+    "name": "Public Service Enterprise Group Incorporated Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "PFF": {
+    "name": "iShares Preferred and Income Securities ETF",
+    "group": "ETF",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "PRU": {
+    "name": "Prudential Financial, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "PSA": {
+    "name": "Public Storage Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "QQQM": {
+    "name": "Invesco NASDAQ 100 ETF",
+    "group": "ETF",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "QUAL": {
+    "name": "iShares MSCI USA Quality Factor ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "RJF": {
+    "name": "Raymond James Financial, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "RKT": {
+    "name": "Rocket Companies, Inc. Class A Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "RMD": {
+    "name": "ResMed Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "ROIV": {
+    "name": "Roivant Sciences Ltd. - Common Shares",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "ROK": {
+    "name": "Rockwell Automation, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "ROP": {
+    "name": "Roper Technologies, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "RPRX": {
+    "name": "Royalty Pharma plc - Class A Ordinary Shares",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "RVMD": {
+    "name": "Revolution Medicines, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "SCHX": {
+    "name": "Schwab U.S. Large-Cap ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "SDY": {
+    "name": "State Street SPDR S&P Dividend ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "SGOV": {
+    "name": "iShares 0-3 Month Treasury Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "SHY": {
+    "name": "iShares 1-3 Year Treasury Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "SIVR": {
+    "name": "abrdn Physical Silver Shares ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "SN": {
+    "name": "SharkNinja, Inc. Ordinary Shares",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "SRE": {
+    "name": "DBA Sempra Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "STLD": {
+    "name": "Steel Dynamics, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "STT": {
+    "name": "State Street Corporation Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "SVC": {
+    "name": "Service Properties Trust - Common Shares of Beneficial Interest",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "SYY": {
+    "name": "Sysco Corporation Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "TDG": {
+    "name": "Transdigm Group Incorporated Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "TDY": {
+    "name": "Teledyne Technologies Incorporated Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "TEL": {
+    "name": "TE Connectivity plc Ordinary Shares",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "TFC": {
+    "name": "Truist Financial Corporation Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "TIP": {
+    "name": "iShares TIPS Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "TRGP": {
+    "name": "Targa Resources, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "UAL": {
+    "name": "United Airlines Holdings, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "UG": {
+    "name": "United-Guardian, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "UI": {
+    "name": "Ubiquiti Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "URI": {
+    "name": "United Rentals, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "USMV": {
+    "name": "iShares MSCI USA Min Vol Factor ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "VB": {
+    "name": "Vanguard Morningstar Small-Cap ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "VBR": {
+    "name": "Vanguard Morningstar Small-Cap Value ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "VCIT": {
+    "name": "Vanguard Intermediate-Term Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "VCLT": {
+    "name": "Vanguard Long-Term Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "VCSH": {
+    "name": "Vanguard Short-Term Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "VEEV": {
+    "name": "Veeva Systems Inc. Class A Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "VG": {
+    "name": "Venture Global, Inc. Class A common stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "VGIT": {
+    "name": "Vanguard Intermediate-Term Treasury ETF",
+    "group": "ETF",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "VGK": {
+    "name": "Vanguard FTSEEuropean ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "VGSH": {
+    "name": "Vanguard Short-Term Treasury ETF",
+    "group": "ETF",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "VIG": {
+    "name": "Vanguard Div Appreciation ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "VLUE": {
+    "name": "iShares MSCI USA Value Factor ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "VMC": {
+    "name": "Vulcan Materials Company (Holding Company) Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "VMRK": {
+    "name": "Vivmark Residential Common Shares of Beneficial Interest",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "VO": {
+    "name": "Vanguard Morningstar Mid-Cap ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "VPL": {
+    "name": "Vanguard FTSE Pacific ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "VTEB": {
+    "name": "Vanguard Tax-Exempt Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "VTR": {
+    "name": "Ventas, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "VXF": {
+    "name": "Vanguard Extended Market ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "VXUS": {
+    "name": "Vanguard Total International Stock ETF",
+    "group": "ETF",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "VYM": {
+    "name": "Vanguard High Dividend Yield ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "WAB": {
+    "name": "Westinghouse Air Brake Technologies Corporation Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "WAT": {
+    "name": "Waters Corporation Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "WCN": {
+    "name": "Waste Connections, Inc. Common Shares",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "WDAY": {
+    "name": "Workday, Inc. - Class A Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "WEC": {
+    "name": "WEC Energy Group, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "WTW": {
+    "name": "Willis Towers Watson Public Limited Company - Ordinary Shares",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "XEL": {
+    "name": "Xcel Energy Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "XLP": {
+    "name": "State Street Consumer Staples Select Sector SPDR ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "XYZ": {
+    "name": "Block, Inc. Class A Common Stock,",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "YUM": {
+    "name": "Yum! Brands, Inc.",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "ZTS": {
+    "name": "Zoetis Inc. Class A Common Stock",
+    "group": "美股",
+    "venue": "NYSE",
+    "currency": "USD",
+    "timezone": "America/New_York"
+  },
+  "0939": {
+    "name": "中国建设银行 H 股",
+    "group": "港股",
+    "venue": "HKEX",
+    "currency": "HKD",
+    "timezone": "Asia/Hong_Kong",
+    "listed": "2005-10-27"
+  },
+  "2800": {
+    "name": "盈富基金（Tracker Fund of Hong Kong）",
+    "group": "ETF",
+    "venue": "HKEX",
+    "currency": "HKD",
+    "timezone": "Asia/Hong_Kong",
+    "listed": "1999-11-12"
+  },
+  "3033": {
+    "name": "南方东英恒生科技指数 ETF",
+    "group": "ETF",
+    "venue": "HKEX",
+    "currency": "HKD",
+    "timezone": "Asia/Hong_Kong",
+    "listed": "2020-08-28"
+  },
+  "STX": {
+    "name": "希捷科技（Seagate Technology Holdings）",
+    "group": "美股",
+    "venue": "NASDAQ",
+    "currency": "USD",
+    "timezone": "America/New_York"
   }
 }

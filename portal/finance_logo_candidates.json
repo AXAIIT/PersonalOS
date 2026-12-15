@@ -1,0 +1,67 @@
+{
+  "005930": {
+    "issuer": "Samsung Electronics",
+    "kind": "issuer",
+    "issuerUrl": "https://www.samsung.com/us/about-us/brand-identity/logo/",
+    "sourceUrl": "https://www.samsung.com/etc.clientlibs/samsung/clientlibs/consumer/global/clientlib-common/resources/images/logo-square-letter.png",
+    "sha256": "fab9f883d795fd0d46124e3e6211e9674bc5324b50f69d4af9df2823d49caeb1",
+    "file": "tradfi-005930-original.png",
+    "venue": "KRX",
+    "group": "韩国股票",
+    "currency": "KRW",
+    "termsUrl": "https://www.samsung.com/us/common/legal/",
+    "review": "Samsung 不授予第三方使用其标志的权利。"
+  },
+  "009150": {
+    "issuer": "Samsung Electro-Mechanics",
+    "kind": "issuer",
+    "issuerUrl": "https://www.samsungsem.com/global/index.do",
+    "sourceUrl": "https://www.samsungsem.com/resources/images/global/common/logo_oval.svg",
+    "sha256": "57843824b3698f897db6e16e15980584a9006bea8d61599f2286a313d948beb5",
+    "file": "tradfi-009150-original.svg",
+    "venue": "KRX",
+    "group": "韩国股票",
+    "currency": "KRW",
+    "termsUrl": "https://www.samsungsem.com/global/guide/terms-of-use.do",
+    "review": "官网资料的复制和分发须获事先同意。"
+  },
+  "AAPL": {
+    "issuer": "Apple Inc.",
+    "kind": "issuer",
+    "issuerUrl": "https://www.apple.com/newsroom/",
+    "sourceUrl": "https://www.apple.com/ac/structured-data/images/knowledge_graph_logo.png",
+    "sha256": "4ea439d373443bf940df4c21ddfbd479fcaf3ecbe61928fa16004c67c28834cd",
+    "file": "tradfi-aapl-original.png",
+    "venue": "NASDAQ",
+    "group": "美股",
+    "currency": "USD",
+    "termsUrl": "https://www.apple.com/legal/intellectual-property/guidelinesfor3rdparties.html",
+    "review": "网站使用 Apple 图形标志须有明确书面许可。"
+  },
+  "NVDA": {
+    "issuer": "NVIDIA Corporation",
+    "kind": "issuer",
+    "issuerUrl": "https://www.nvidia.com/en-us/about-nvidia/legal-info/logo-brand-usage/",
+    "sourceUrl": "https://www.nvidia.com/content/nvidiaGDC/us/en_US/about-nvidia/legal-info/logo-brand-usage/_jcr_content/root/responsivegrid/nv_container_392921705/nv_container_412055486/nv_image.coreimg.svg/1776076920317/nvidia-logo-horz.svg",
+    "sha256": "4325ea0c4078941bce84b2b1c6f045c3daf36de44cfc4c89ac5c49186f4874e8",
+    "file": "tradfi-nvda-original.svg",
+    "venue": "NASDAQ",
+    "group": "美股",
+    "currency": "USD",
+    "termsUrl": "https://www.nvidia.com/en-us/about-nvidia/legal-info.html",
+    "review": "个人非商业内部副本不等于允许将原图随程序分发或公开展示。"
+  },
+  "QQQ": {
+    "issuer": "Invesco QQQ ETF",
+    "kind": "issuer",
+    "issuerUrl": "https://www.invesco.com/qqq-etf/en/home.html",
+    "sourceUrl": "https://www.invesco.com/content/dam/invesco/qqq-etf/en/logo/QQQ.svg",
+    "sha256": "2d2a0ac69fdd54e8b985c32a5578c409e09b39819a9e38416a11a270edd7722b",
+    "file": "tradfi-qqq-original.svg",
+    "venue": "NASDAQ",
+    "group": "ETF",
+    "currency": "USD",
+    "termsUrl": "https://www.invesco.com/us/en/resources/terms-of-use.html",
+    "review": "条款的个人使用许可不包含网站资料下载（网页缓存等明示例外除外）。"
+  }
+}

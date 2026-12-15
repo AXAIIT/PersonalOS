@@ -15,7 +15,7 @@ from uuid import UUID
 
 import requests
 from django.conf import settings
-from django.http import Http404, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.gzip import gzip_page
@@ -25,7 +25,7 @@ from urllib3.util import Retry
 
 from .access import is_owner
 from .catalog import enabled
-from . import finance_latest, finance_tradfi as tradfi
+from . import finance_latest, finance_logo_store, finance_tradfi as tradfi
 from .finance_history import (DAY, DERIVED, PERIODS, WINDOW_BARS, archived_daily, bucket_start, candle_rows,
                               daily_boundary, display_rows, history_window, load_daily_catalog, save_daily_archive,
                               supported, window_start)
@@ -42,6 +42,12 @@ MARKETS = {
 }
 DEFAULT_SYMBOLS = {"spot": FAVORITES[0], "tradfi": "SPCX"}
 ASSET_LOGOS = json.loads(Path(__file__).with_name("finance_asset_logos.json").read_text(encoding="utf-8"))
+# Legacy TradFi assets came from several providers and are not evidence of
+# an original mark. Only the issuer/platform provenance manifest enables one.
+TRADFI_OFFICIAL_LOGOS = {
+    code: item["file"] for code, item in json.loads(
+        Path(__file__).with_name("finance_official_logos.json").read_text(encoding="utf-8")).items()
+}
 TRADFI_GROUPS = {
     "COMMODITY": "商品",
     "EQUITY": "美股",
@@ -334,10 +340,15 @@ def market_template(request, market, symbol="", *, instrument_page=False):
     intervals = [(code, label, code in tradfi.DAILY_PERIODS if original else supported(market, code),
                   tradfi.actual_period(code) if original else DERIVED.get(code, code))
                  for code, label in PERIODS if not original or code in tradfi.PERIODS]
+    logos = TRADFI_OFFICIAL_LOGOS if original else ASSET_LOGOS[market]
+    if original and local_finance_preview(request):
+        logos = {**logos, **{code: {"url": reverse("finance-tradfi-logo", kwargs={"symbol": code}),
+                                       "svg": entry["file"].endswith(".svg")}
+                             for code, entry in finance_logo_store.local_manifest().items()}}
     return render(request, "portal/finance.html", {
         "active": "finance", "finance_page": "market", "market": market, "symbol": symbol,
         "instrument_page": instrument_page,
-        "asset_logos": ASSET_LOGOS[market],
+        "asset_logos": logos,
         "intervals": intervals, "default_period": "1d" if original else "15m",
         "default_period_label": "1日" if original else "15分",
         "official_market": BINANCE + "/markets/overview" if not original else "",
@@ -451,6 +462,21 @@ def local_finance_preview(request):
     if host == "[::1]" or host.startswith("[::1]:"):
         return True
     return host.partition(":")[0] in {"127.0.0.1", "localhost"}
+
+
+@require_safe
+def tradfi_logo(request, symbol):
+    if not local_finance_preview(request):
+        raise Http404
+    result = finance_logo_store.image_data(symbol)
+    if result is None:
+        raise Http404
+    content, content_type = result
+    response = HttpResponse(content, content_type=content_type)
+    response["Cache-Control"] = "private, no-store"
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; sandbox"
+    return response
 
 
 @require_safe

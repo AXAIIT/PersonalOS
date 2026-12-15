@@ -1,0 +1,2214 @@
+{
+  "asOfUtc": "2026-12-15T09:30:16Z",
+  "base": "7a98067280c14a18c2465b69dee045a7e8948a85",
+  "scope": "official-announcements-cross-checked-not-live-full-roster",
+  "complete": false,
+  "binanceDirect": {
+    "state": "credential_required",
+    "announcedVerified": 229,
+    "existingFromSubset": 24,
+    "added": 205,
+    "addedByAsset": {
+      "美股": 150,
+      "ETF": 55
+    }
+  },
+  "binancePerps": {
+    "state": "region_restricted",
+    "httpStatus": 451
+  },
+  "binanceSpot": {
+    "state": "region_restricted",
+    "httpStatus": 451
+  },
+  "exchangeDirectories": {
+    "nasdaq": {
+      "sha256": "cb2da1745251ed60e083575e01a784208975714c9fce4ee1649e4e3a53361e1a",
+      "sourceFileCreated": "File Creation Time: 1215202603:01"
+    },
+    "other": {
+      "sha256": "9ac63fc84a34579687633258c73d69ecc160967aacfaa1474a7f8708912736e1",
+      "sourceFileCreated": "File Creation Time: 1215202603:01"
+    }
+  },
+  "sources": {
+    "stocks_dec3": "https://www.binance.com/en/support/announcement/detail/986b1f7331e34da19c4e84eac2fe569f",
+    "stocks_sep21": "https://www.binance.com/en/square/post/368979201431387",
+    "stocks_api": "https://developers.binance.com/en/docs/catalog/advanced-trading-stocks-trading/api/rest-api/market-data",
+    "stocks_scope": "https://www.binance.com/en/learn/binance-stocks",
+    "stocks_ui": "https://www.binance.com/en/markets/tradfi-US-Stocks",
+    "futures_exchange": "https://fapi.binance.com/fapi/v1/exchangeInfo",
+    "spot_exchange": "https://api.binance.com/api/v3/exchangeInfo",
+    "nasdaq": "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt",
+    "other": "https://www.nasdaqtrader.com/dynamic/SymDir/otherlisted.txt",
+    "nasdaq_format": "https://www.nasdaqtrader.com/Trader.aspx?id=SymbolDirDefs",
+    "ant_ipodate": "https://www.sec.gov/Archives/edgar/data/927971/000121465926015389/y1211261fwp.htm",
+    "ant_direct_listing": "https://www.binance.com/en/support/announcement/detail/eb785eda143c4f478d4bb897934b5474",
+    "hk_binance_launch": "https://www.binance.com/en/support/announcement/detail/bacc7186b9bf46889f081561d8d7ff22",
+    "hk_binance_research": "https://www.binance.com/zh-TC/research/projects/hk-stocks-and-multi-asset-diversification",
+    "hkex_0939": "https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0926/2024092601405.pdf",
+    "hkex_2800": "https://www.hkex.com.hk/-/media/HKEX-Market/Services/Circulars-and-Notices/Participant-and-Members-Circulars/HKSCC/2022/ce_HKSCC_SKA_248_2022.pdf",
+    "hkex_3033": "https://www.hkex.com.hk/-/media/HKEX-Market/Services/Circulars-and-Notices/Participant-and-Members-Circulars/SEHK/2020/ce_SEHK_CT_098_2020_1.pdf",
+    "bstocks_dec9": "https://www.binance.com/en/support/announcement/detail/153f84a0fadc4700aa48f1725ad164f9",
+    "hk_bstock_crosslist": "https://www.binance.com/en/about-legal/admission-trading-notices-20261209",
+    "ccb_listed": "https://sg.ccb.com/en/investorv3/generalshareholderinfo/normalinfo.html?ctId=1&ptId=11",
+    "trahk_listed": "https://www.trahk.com.hk/en-hk/trahk-fund/fund-information/",
+    "bstocks_admission_index": "https://www.binance.com/en/about-legal/bstocks-digital-securities-documentation-admission-notices",
+    "stxb_admission": "https://www.binance.com/en/about-legal/admission-trading-notices-2-september"
+  },
+  "additions": {
+    "A": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "AADX": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "new_stock_trading",
+          "effectiveAt": "2026-09-21T13:30:00Z",
+          "source": "stocks_sep21"
+        }
+      ]
+    },
+    "ACGL": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "ACWI": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "ADIG": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "new_stock_trading",
+          "effectiveAt": "2026-09-21T13:30:00Z",
+          "source": "stocks_sep21"
+        }
+      ]
+    },
+    "ADM": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "ADSK": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "AEE": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "AFL": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "AGG": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "AIG": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "AJG": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "ALC": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "ALIT": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "new_stock_trading",
+          "effectiveAt": "2026-09-21T13:30:00Z",
+          "source": "stocks_sep21"
+        }
+      ]
+    },
+    "AME": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "AMP": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "ARES": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "AWK": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "AZO": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "BDX": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "BIIB": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "BIL": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "BKR": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "BND": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "BSV": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "BSX": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "BXDC": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "new_stock_trading",
+          "effectiveAt": "2026-09-21T13:30:00Z",
+          "source": "stocks_sep21"
+        }
+      ]
+    },
+    "CAH": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "CARR": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "CBOE": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "CBRE": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "CCI": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "CCL": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "CMG": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "CNC": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "COR": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "CRH": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "D": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "DAL": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "DGRO": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "DHC": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "new_stock_trading",
+          "effectiveAt": "2026-09-21T13:30:00Z",
+          "source": "stocks_sep21"
+        }
+      ]
+    },
+    "DHI": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "DPC": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "new_stock_trading",
+          "effectiveAt": "2026-09-21T13:30:00Z",
+          "source": "stocks_sep21"
+        }
+      ]
+    },
+    "DVN": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "DXCM": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "ED": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "EEM": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "EFA": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "EL": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "EROC": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "new_stock_trading",
+          "effectiveAt": "2026-09-21T13:30:00Z",
+          "source": "stocks_sep21"
+        }
+      ]
+    },
+    "ETR": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "EW": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "EXC": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "EXR": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "F": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "FANG": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "FAST": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "FDXF": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "new_stock_trading",
+          "effectiveAt": "2026-09-21T13:30:00Z",
+          "source": "stocks_sep21"
+        }
+      ]
+    },
+    "FER": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "FERG": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "FISV": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "FITB": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "FIX": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "FNV": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "FOX": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "FOXA": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "FRVO": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "new_stock_trading",
+          "effectiveAt": "2026-09-21T13:30:00Z",
+          "source": "stocks_sep21"
+        }
+      ]
+    },
+    "FTS": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "GBTC": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "new_stock_trading",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "GEHC": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "GGOV": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "new_stock_trading",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "GLDM": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "new_stock_trading",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "GRMN": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "GWW": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "HAWK": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "new_stock_trading",
+          "effectiveAt": "2026-09-21T13:30:00Z",
+          "source": "stocks_sep21"
+        }
+      ]
+    },
+    "HEI": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "HEI.A": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "HIG": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "HSY": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "HUM": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "HYG": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "IAU": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "IAUM": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "new_stock_trading",
+          "effectiveAt": "2026-09-21T13:30:00Z",
+          "source": "stocks_sep21"
+        }
+      ]
+    },
+    "IDXX": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "IEF": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "IEMG": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "IJH": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "IJR": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "ILMN": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "INIO": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "new_stock_trading",
+          "effectiveAt": "2026-09-21T13:30:00Z",
+          "source": "stocks_sep21"
+        }
+      ]
+    },
+    "INSM": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "IQQ": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "new_stock_trading",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "IQV": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "IR": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "IRM": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "ITOT": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "IVE": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "IVV": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "IVW": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "IWD": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "IWF": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "KDP": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "KEYS": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "KMB": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "KR": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "LCLN": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "new_stock_trading",
+          "effectiveAt": "2026-09-21T13:30:00Z",
+          "source": "stocks_sep21"
+        }
+      ]
+    },
+    "LFTO": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "new_stock_trading",
+          "effectiveAt": "2026-09-21T13:30:00Z",
+          "source": "stocks_sep21"
+        }
+      ]
+    },
+    "LGL": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "new_stock_trading",
+          "effectiveAt": "2026-09-21T13:30:00Z",
+          "source": "stocks_sep21"
+        }
+      ]
+    },
+    "LH": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "LHX": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "LNG": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "LQD": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "LYV": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "MCHP": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "MDLN": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "MET": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "MLM": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "MPWR": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "MSCI": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "MT": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "MTB": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "MTD": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "MTUM": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "MUB": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "NDAQ": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "NTAP": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "NTRA": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "NTRS": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "NUE": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "NXPI": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "O": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "ODFL": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "OKE": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "OKTA": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "ONT": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "new_stock_trading",
+          "effectiveAt": "2026-09-21T13:30:00Z",
+          "source": "stocks_sep21"
+        }
+      ]
+    },
+    "P": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "PAYX": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "PEG": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "PFF": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "PRU": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "PSA": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "QQQM": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "QUAL": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "RJF": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "RKT": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "RMD": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "ROIV": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "ROK": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "ROP": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "RPRX": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "RVMD": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "SCHX": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "SDY": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "SGOV": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "SHY": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "SIVR": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "new_stock_trading",
+          "effectiveAt": "2026-09-21T13:30:00Z",
+          "source": "stocks_sep21"
+        }
+      ]
+    },
+    "SN": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "SRE": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "STLD": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "STT": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "SVC": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "new_stock_trading",
+          "effectiveAt": "2026-09-21T13:30:00Z",
+          "source": "stocks_sep21"
+        }
+      ]
+    },
+    "SYY": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "TDG": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "TDY": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "TEL": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "TFC": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "TIP": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "TRGP": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "UAL": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "UG": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "new_stock_trading",
+          "effectiveAt": "2026-09-21T13:30:00Z",
+          "source": "stocks_sep21"
+        }
+      ]
+    },
+    "UI": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "URI": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "USMV": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "VB": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "VBR": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "VCIT": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "VCLT": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "VCSH": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "VEEV": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "VG": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "VGIT": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "VGK": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "VGSH": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "VIG": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "VLUE": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "VMC": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "VMRK": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "VO": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "VPL": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "VTEB": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "VTR": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "VXF": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "VXUS": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "VYM": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "WAB": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "WAT": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "WCN": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "WDAY": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "WEC": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "WTW": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "XEL": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "XLP": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "XYZ": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "YUM": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "ZTS": {
+      "marketIdentity": "other",
+      "binance": [
+        {
+          "event": "recurring_buy_enabled",
+          "effectiveAt": "2026-12-03T09:00:00Z",
+          "source": "stocks_dec3"
+        }
+      ]
+    },
+    "0939": {
+      "marketIdentity": "hkex_0939",
+      "binance": [
+        {
+          "source": "hk_binance_research",
+          "event": "identified_accessible_in_research"
+        }
+      ],
+      "listingDateSource": "ccb_listed"
+    },
+    "2800": {
+      "marketIdentity": "hkex_2800",
+      "binance": [
+        {
+          "source": "hk_binance_research",
+          "event": "identified_accessible_in_research"
+        }
+      ],
+      "listingDateSource": "trahk_listed"
+    },
+    "3033": {
+      "marketIdentity": "hkex_3033",
+      "binance": [
+        {
+          "source": "hk_binance_research",
+          "event": "identified_accessible_in_research"
+        }
+      ],
+      "listingDateSource": "hkex_3033"
+    },
+    "STX": {
+      "marketIdentity": "nasdaq",
+      "binance": [
+        {
+          "source": "stxb_admission",
+          "event": "bStock_admitted_not_direct_stock"
+        }
+      ]
+    }
+  },
+  "catalogCorrections": {
+    "ANT": {
+      "listed": "2026-11-19",
+      "sources": [
+        "ant_ipodate",
+        "ant_direct_listing"
+      ]
+    }
+  },
+  "binanceDirectHK": {
+    "state": "official-public-examples-only",
+    "added": 3,
+    "existingExample": "0700"
+  },
+  "tokenizedCrosswalk": {
+    "XIAOMIB": {
+      "underlying": "1810",
+      "venue": "HKEX",
+      "source": [
+        "bstocks_dec9",
+        "hk_bstock_crosslist"
+      ]
+    },
+    "ZHONGJIB": {
+      "underlying": "3308",
+      "venue": "HKEX",
+      "isin": "CNE100007SR6",
+      "source": [
+        "bstocks_dec9",
+        "hk_bstock_crosslist"
+      ]
+    },
+    "COSTB": {
+      "underlying": "COST",
+      "venue": "NASDAQ",
+      "source": [
+        "bstocks_dec9",
+        "hk_bstock_crosslist"
+      ]
+    },
+    "STXB": {
+      "underlying": "STX",
+      "venue": "NASDAQ",
+      "isin": "IE00BKVD2N49",
+      "source": [
+        "stxb_admission",
+        "nasdaq"
+      ]
+    }
+  },
+  "totals": {
+    "originalSecurities": 449,
+    "catalogEntries": 461,
+    "verifiedAdditions": 209
+  },
+  "tokenizedAdmissionScope": {
+    "completeCurrentTradingRoster": false,
+    "listedAdmissionDocumentsObserved": 28,
+    "distinctTokenCodesObserved": 125,
+    "identitiesFile": "finance_binance_bstocks_admission.json",
+    "addsOriginalListings": [
+      "STX"
+    ]
+  }
+}
