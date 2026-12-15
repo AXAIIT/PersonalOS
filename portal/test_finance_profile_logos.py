@@ -1,5 +1,5 @@
 from hashlib import sha256
-from io import StringIO
+from io import BytesIO, StringIO
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -83,12 +83,13 @@ class ProfileLogoAccessTests(TestCase):
         self.assertNotIn("directory", public)
 
 
+HK_IMAGE = IMAGE.replace(b"#fff", b"#000")
 HK_ENTRY = {
     "issuer": "Synthetic HK issuer fixture",
     "issuerUrl": "https://issuer.example.org/about/",
     "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Example.svg",
     "rightsUrl": "https://commons.wikimedia.org/wiki/File:Example.svg",
-    "kind": "commons", "sha256": sha256(IMAGE).hexdigest(), "file": "tradfi-0388-original.svg",
+    "kind": "commons", "sha256": sha256(HK_IMAGE).hexdigest(), "file": "tradfi-0388-original.svg",
     "venue": "HKEX", "group": "港股", "currency": "HKD",
 }
 HK_IDENTITY = {key: HK_ENTRY[key] for key in ("venue", "group", "currency")} | {
@@ -108,11 +109,11 @@ class OfflineLogoImportTests(TestCase):
         self.registry = {**finance.tradfi.BASE_INSTRUMENTS, "0388": HK_IDENTITY}
         self.enterContext(patch.object(finance.tradfi, "INSTRUMENTS", self.registry))
 
-    def run_import(self, entries, image=IMAGE):
+    def run_import(self, entries, image="default"):
         self.input.write_text(json.dumps(entries), encoding="utf-8")
         if image is not None:
             for row in entries.values():
-                (self.stage / row["file"]).write_bytes(image)
+                (self.stage / row["file"]).write_bytes((HK_IMAGE if row == HK_ENTRY else IMAGE) if image == "default" else image)
         out = StringIO()
         call_command("import_tradfi_logos", manifest=self.input, source_dir=self.stage, stdout=out)
         return out.getvalue()
@@ -124,7 +125,7 @@ class OfflineLogoImportTests(TestCase):
             self.assertIn("新登记 1 个标的，写入 1 个原图文件", self.run_import({"0388": HK_ENTRY}))
             final = self.approved.stat().st_mtime_ns
             self.assertEqual(json.loads(self.approved.read_text()), {"0388": HK_ENTRY, "QQQ": ENTRY})
-            self.assertEqual((self.approved.parent / HK_ENTRY["file"]).read_bytes(), IMAGE)
+            self.assertEqual((self.approved.parent / HK_ENTRY["file"]).read_bytes(), HK_IMAGE)
             self.assertIn("新登记 0 个标的，写入 0 个原图文件", self.run_import({"0388": HK_ENTRY}, image=None))
             self.assertEqual(self.approved.stat().st_mtime_ns, final)
             get.assert_not_called()
@@ -154,7 +155,7 @@ class OfflineLogoImportTests(TestCase):
               patch.object(finance, "enabled", return_value=True), patch.object(finance, "is_owner") as owner):
             owner.return_value = True
             self.assertIn("0388", self.client.get(origin, HTTP_HOST="127.0.0.1").context["asset_logos"])
-            self.assertEqual(self.client.get(image, HTTP_HOST="127.0.0.1").content, IMAGE)
+            self.assertEqual(self.client.get(image, HTTP_HOST="127.0.0.1").content, HK_IMAGE)
             self.assertIn("0388", self.client.get(api, HTTP_HOST="127.0.0.1").json()["directory"]["logos"])
             for profile, is_owner in (("test", False), ("peer-test", True), ("peer-local", True)):
                 owner.return_value = is_owner
@@ -162,3 +163,43 @@ class OfflineLogoImportTests(TestCase):
                     self.assertNotIn("0388", self.client.get(origin, HTTP_HOST="127.0.0.1").context["asset_logos"])
                     self.assertNotIn("0388", self.client.get(api, HTTP_HOST="127.0.0.1").json()["directory"]["logos"])
                     self.assertEqual(self.client.get(image, HTTP_HOST="127.0.0.1").status_code, 404)
+
+    def test_does_not_import_duplicate_issuer_bytes_for_different_security(self):
+        self.run_import({"QQQ": ENTRY})
+        before = self.approved.read_bytes()
+        impostor = {**HK_ENTRY, "sha256": ENTRY["sha256"]}
+        with (patch.object(logos, "COMMONS", {"0388": impostor}),
+              self.assertRaisesRegex(CommandError, "原字节相同")):
+            self.run_import({"0388": impostor}, image=IMAGE)
+        self.assertEqual(self.approved.read_bytes(), before)
+
+    def test_reviewed_download_uses_only_pinned_issuer_url_and_preserves_existing(self):
+        from .management.commands import import_tradfi_logos as cmd
+        with (patch.object(cmd, "REVIEWED_LOCAL", {"0388": HK_ENTRY}),
+              patch.object(finance.tradfi, "visible_catalog", return_value={"0388": HK_IDENTITY}),
+              patch.object(cmd, "download", return_value=HK_IMAGE) as fetch):
+            for _ in range(2):
+                call_command("import_tradfi_logos", reviewed=True, stdout=StringIO())
+            fetch.assert_called_once_with(HK_ENTRY["sourceUrl"])
+        self.assertEqual((self.approved.parent / HK_ENTRY["file"]).read_bytes(), HK_IMAGE)
+
+    def test_bad_reviewed_bytes_are_not_installed(self):
+        from .management.commands import import_tradfi_logos as cmd
+        with (patch.object(cmd, "REVIEWED_LOCAL", {"0388": HK_ENTRY}),
+              patch.object(finance.tradfi, "visible_catalog", return_value={"0388": HK_IDENTITY}),
+              patch.object(cmd, "download", return_value=b"bad"),
+              self.assertRaisesRegex(CommandError, "0388")):
+            call_command("import_tradfi_logos", reviewed=True, stderr=StringIO(), stdout=StringIO())
+        self.assertFalse(self.approved.exists())
+
+    def test_figma_bundle_reads_only_verified_member_without_extraction(self):
+        from zipfile import ZipFile
+        pack = BytesIO()
+        with ZipFile(pack, "w") as bundle:
+            bundle.writestr("../../not-an-asset.svg", b"ignored")
+            bundle.writestr(logos.FIGMA_MEMBER, IMAGE)
+        archive = pack.getvalue()
+        with patch.object(logos, "FIGMA_ARCHIVE_SHA256", sha256(archive).hexdigest()):
+            self.assertEqual(logos.figma_image(archive), IMAGE)
+            with self.assertRaisesRegex(ValueError, "changed"):
+                logos.figma_image(archive + b"x")

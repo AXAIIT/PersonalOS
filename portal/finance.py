@@ -360,7 +360,9 @@ def tradfi_asset_logos(request):
         return TRADFI_OFFICIAL_LOGOS
     return {**TRADFI_OFFICIAL_LOGOS, **{
         code: {"url": reverse("finance-tradfi-logo", kwargs={"symbol": code}),
-               "svg": entry["file"].endswith(".svg")}
+               "svg": entry["file"].endswith(".svg"),
+               **({"merckNotice": True} if entry == finance_logo_store.MERCK_LOCAL else {}),
+               **({"inset": True} if entry == finance_logo_store.FIGMA_LOCAL else {})}
         for code, entry in finance_logo_store.local_manifest(tradfi.INSTRUMENTS).items()
     }}
 

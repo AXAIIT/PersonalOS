@@ -185,6 +185,9 @@
   inset: 50% auto auto 50%; width: auto; height: auto; max-width: none; max-height: none;
   transform: translate(-50%, -50%) scale(var(--logo-scale, 0));
 }
+.finance-asset-logo-inset .finance-vector-logo {
+  transform: translate(-50%, -50%) scale(calc(.76 * var(--logo-scale, 0)));
+}
 .finance-asset-logo-unverified { background: transparent; border: 1px dashed var(--line); }
 .finance-asset-logo:has(.finance-vector-logo) { background: #fff; color: transparent; }
 .finance-pair .finance-asset-logo { width: 1.9rem; height: 1.9rem; font-size: .65rem; }

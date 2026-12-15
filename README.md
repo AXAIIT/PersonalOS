@@ -92,7 +92,7 @@ $env:APCA_API_SECRET_KEY = Read-Host 'Alpaca API secret key' -MaskInput
 
 「金融 → 币安 → 传统金融」的直接股票和 ETF 条目只收录有币安直接股票产品上架证据、且能匹配原市场身份的证券；币安代币化股票、永续合约及单纯的交易所上市记录不作为准入依据。目录基于已核实公告和快照，不是币安按账户或地区实时提供的可交易清单。已有历史档案不会被删除，原市场报价仍按原有数据源读取；目录可用不代表该标的已有 K 线。查看[目录证据与对账方法](./docs/finance-binance-catalog.md)。
 
-股票和 ETF 图标只显示可核验且获准使用的原图，缺图保留无标识占位。见[图标审核及个人实例导入](./docs/finance-original-logos.md)。
+股票和 ETF 图标只显示可核验且获准使用的原图，缺图保留无标识占位。已核实的原图可[一键安装并按分栏核对覆盖](./docs/finance-logo-coverage.md)。离线维护见[图标审核及个人实例导入](./docs/finance-original-logos.md)。
 
 ## 一键启动
 

@@ -77,6 +77,7 @@
       image.alt = "";
       if (typeof asset === "string" ? asset.endsWith(".svg") : asset.svg) {
         image.className = "finance-vector-logo";
+        if (asset.inset) logo.classList.add("finance-asset-logo-inset");
         image.addEventListener("load", () => {
           // viewBox-only SVGs otherwise shrink to the container before scaling.
           image.style.width = image.naturalWidth + "px";
@@ -435,6 +436,8 @@
         if (controller.signal.aborted) return;
         if (scoped && result.directory) {
           assetLogos = result.directory.logos;
+          const merckNotice = find("[data-merck-logo-notice]");
+          if (merckNotice) merckNotice.hidden = !assetLogos.MRK?.merckNotice;
           let changed = false;
           for (const old of [...favorites]) {
             const canonical = result.directory.aliases[old];

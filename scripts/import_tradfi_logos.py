@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from xml.etree import ElementTree as ET
+from zipfile import BadZipFile, ZipFile
 
 from PIL import Image
 
@@ -47,6 +48,7 @@ ISSUERS = {
     "009150": ("www.samsungsem.com",),
     "0700": ("www.tencent.com",),
     "QQQ": ("www.invesco.com",),
+    "MRK": ("www.merck.com",),
 }
 BINANCE_IMAGE_HOST = "bin.bnbstatic.com"
 TENCENT_LOCAL = {
@@ -58,6 +60,28 @@ TENCENT_LOCAL = {
     "file": "tradfi-0700-original.png",
     "sha256": "e83f947c3d9a358eea51217f4ece2753cb6eaf379b7b655d81765606a923a78d",
 }
+
+MERCK_LOCAL = {
+    "venue": "NYSE", "group": "美股", "currency": "USD",
+    "issuer": "Merck & Co., Inc.", "kind": "issuer",
+    "issuerUrl": "https://www.merck.com/media/company-fact-sheet/",
+    "sourceUrl": "https://www.merck.com/wp-content/uploads/sites/124/2020/06/02852_Merck_Logo_Horizontal_TealGrey_RGB.png",
+    "rightsUrl": "https://www.merck.com/media/media-library/",
+    "file": "tradfi-mrk-original.png",
+    "sha256": "61527f57feef6ed006de1ba86a73e63889de45b1b6e87fed76f97c966a047695",
+}
+FIGMA_LOCAL = {
+    "venue": "NYSE", "group": "美股", "currency": "USD",
+    "issuer": "Figma, Inc.", "kind": "issuer",
+    "issuerUrl": "https://www.sec.gov/Archives/edgar/data/1579878/000162828026070272/fig-20260930.htm",
+    "sourceUrl": "https://static.figma.com/uploads/4fbf4d754dbbc027ba1530205f8747cd97d532e5",
+    "rightsUrl": "https://www.figma.com/using-the-figma-brand/",
+    "file": "tradfi-fig-original.svg",
+    "sha256": "9798b710e015c7f3fa6101779e323568d6a5a022651d427021262ce850467b07",
+}
+FIGMA_ARCHIVE_SHA256 = "79615c11b3a407d978753ce79359a7f1f765cd3332066a61f49ea637031298a0"
+FIGMA_MEMBER = "Figma Brand Assets/Figma Icon (Full-color)/Figma Icon (Full-color).svg"
+REVIEWED_LOCAL = {"0700": TENCENT_LOCAL, "MRK": MERCK_LOCAL, "FIG": FIGMA_LOCAL}
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -86,10 +110,10 @@ def official_entry(symbol, row, catalog, *, profile_local=False):
         raise ValueError("Logo and listing identity do not match")
     evidence, image = hostname(row["issuerUrl"]), hostname(row["sourceUrl"])
     if row["kind"] == "issuer":
-        if evidence not in ISSUERS.get(symbol, ()) or image != evidence:
+        if symbol != "FIG" and (evidence not in ISSUERS.get(symbol, ()) or image != evidence):
             raise ValueError("Source is not allowlisted for this exact issuer/listing")
-        if symbol == "0700" and (not profile_local or row != TENCENT_LOCAL):
-            raise ValueError("No matching local personal-use approval for this exact Tencent image")
+        if symbol in REVIEWED_LOCAL and (not profile_local or row != REVIEWED_LOCAL[symbol]):
+            raise ValueError("No matching local personal-use approval for this exact issuer image")
     elif row["kind"] == "binance":
         if evidence != "www.binance.com" or image != BINANCE_IMAGE_HOST:
             raise ValueError("Only Binance first-party evidence and asset host are allowed")
@@ -153,13 +177,13 @@ def read_manifest(path):
     return values
 
 
-def inspect_image(content):
+def inspect_image(content, *, max_dimension=2048):
     if not content or len(content) > MAX_BYTES:
         raise ValueError("Unsupported image size")
     if content.startswith(b"\x89PNG\r\n\x1a\n") or content.startswith(b"\xff\xd8\xff"):
         try:
             with Image.open(io.BytesIO(content)) as image:
-                if (image.format not in {"PNG", "JPEG"} or not 1 <= image.width <= 2048 or not 1 <= image.height <= 2048
+                if (image.format not in {"PNG", "JPEG"} or not 1 <= image.width <= max_dimension or not 1 <= image.height <= max_dimension
                         or getattr(image, "is_animated", False)):
                     raise ValueError("Unsupported raster logo")
                 ext = "png" if image.format == "PNG" else "jpg"
@@ -204,10 +228,36 @@ def download(url):
         return response.read(MAX_BYTES + 1)
 
 
+def figma_image(archive):
+    # The brand bundle is pinned before opening it. Never extract member paths
+    # to disk; read only the single expected SVG with a hard byte limit.
+    if len(archive) > MAX_BYTES or hashlib.sha256(archive).hexdigest() != FIGMA_ARCHIVE_SHA256:
+        raise ValueError("Figma brand bundle changed since review")
+    try:
+        with ZipFile(io.BytesIO(archive)) as pack:
+            matches = [entry for entry in pack.infolist() if entry.filename == FIGMA_MEMBER]
+            if len(matches) != 1 or not 0 < matches[0].file_size <= MAX_BYTES:
+                raise ValueError("Missing or invalid Figma brand icon")
+            with pack.open(matches[0]) as source:
+                return source.read(MAX_BYTES + 1)
+    except (BadZipFile, RuntimeError) as error:
+        raise ValueError("Invalid Figma brand bundle") from error
+
+
+def download_figma():
+    with build_opener(NoRedirect()).open(Request(FIGMA_LOCAL["sourceUrl"], headers={
+        "User-Agent": "PersonalOS reviewed logo import/1.0",
+        "Accept": "application/zip, application/octet-stream",
+    }), timeout=10) as response:
+        if response.headers.get_content_type() not in {"application/zip", "application/octet-stream", "application/x-zip-compressed"}:
+            raise ValueError("Figma did not return the official archive")
+        return figma_image(response.read(MAX_BYTES + 1))
+
+
 def verify_bytes(row, content):
     if hashlib.sha256(content).hexdigest() != row["sha256"]:
         raise ValueError("Logo bytes changed since review")
-    ext = inspect_image(content)
+    ext = inspect_image(content, max_dimension=3072 if row == MERCK_LOCAL else 2048)
     if Path(row["file"]).suffix != "." + ext:
         raise ValueError("Logo type differs from reviewed filename")
     return ext
