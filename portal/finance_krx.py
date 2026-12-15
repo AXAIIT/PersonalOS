@@ -1,7 +1,9 @@
-"""KRX stock closes, published by Korea's FSC via data.go.kr (not intraday).
+"""Official KRX stock and KODEX 200 ETF daily market prices via Korea's FSC.
 
-https://www.data.go.kr/data/15094808/openapi.do — one update after 13:00 KST
-on the following business day. For local personal display only (KOGL type 4).
+https://www.data.go.kr/data/15094808/openapi.do (stocks)
+https://www.data.go.kr/data/15094806/openapi.do (ETFs)
+Updates after 13:00 KST on the next business day, not intraday. Local
+personal display only (KOGL type 4).
 """
 
 import os
@@ -20,14 +22,22 @@ from . import finance_tradfi as tradfi
 
 
 HOST = "apis.data.go.kr"
-PATH = "/1160100/GetStockSecuritiesInfoService_V2/getStockPriceInfo_V2"
+STOCKS = "/1160100/GetStockSecuritiesInfoService_V2/getStockPriceInfo_V2"
+ETFS = "/1160100/GetSecuritiesProductInfoService_V2/getETFPriceInfo_V2"
+SOURCE_URLS = {STOCKS: "https://www.data.go.kr/data/15094808/openapi.do",
+               ETFS: "https://www.data.go.kr/data/15094806/openapi.do"}
+KEY_NAMES = {STOCKS: "KOREA_DATA_SERVICE_KEY", ETFS: "KOREA_ETF_DATA_SERVICE_KEY"}
+# Market-listed share identity, not the underlying KOSPI 200 index or NAV.
+ETF_ISINS = {"069500": "KR7069500007"}
 KST = timezone(timedelta(hours=9))
 WINDOW = 365
 MAX_BYTES = 1024 * 1024
 _cache = {}
 _locks = {symbol: Lock() for symbol, item in tradfi.INSTRUMENTS.items()
-          if item["venue"] == "KRX" and item["group"] == "韩国股票"}
-_retry_at = 0
+          if item["venue"] == "KRX" and (item["group"] == "韩国股票"
+                                         or symbol in ETF_ISINS and item["group"] == "ETF")}
+_retry_at = {}
+_retry_lock = Lock()
 
 
 def _parse(content, symbol, start, end):
@@ -52,8 +62,14 @@ def _parse(content, symbol, start, end):
 
     bars = {}
     for item in items:
-        if item.findtext("srtnCd") != symbol or item.findtext("mrktCtg") != "KOSPI":
+        if item.findtext("srtnCd") != symbol:
             raise ValueError("Wrong listing")
+        if symbol in ETF_ISINS:
+            # The ETF endpoint has no mrktCtg. Verify both published identifiers.
+            if item.findtext("isinCd") != ETF_ISINS[symbol]:
+                raise ValueError("Wrong ETF")
+        elif item.findtext("mrktCtg") != "KOSPI":
+            raise ValueError("Wrong exchange")
         date = item.findtext("basDt", "")
         if not re.fullmatch(r"[0-9]{8}", date):
             raise ValueError("Invalid date")
@@ -74,42 +90,53 @@ def _parse(content, symbol, start, end):
 
     rows = [bars[stamp][0] for stamp in sorted(bars)]
     day, _, high, low, close, volume = rows[-1]
-    return {"source": "KRX / 韩国金融委员会公共数据", "feed": "krx-eod",
+    path = ETFS if symbol in ETF_ISINS else STOCKS
+    return {"source": "KRX / 韩国金融委员会公共数据", "sourceUrl": SOURCE_URLS[path], "feed": "krx-eod",
             "state": "ok", "session": "eod", "quotedAt": None, "rows": rows,
             "ticker": {"price": close, "high": high, "low": low, "value": volume,
                        "time": day, "change": bars[day][1]}}
 
 
-def _download(symbol, key):
-    global _retry_at
+def _throttle(path):
+    with _retry_lock:
+        _retry_at[path] = monotonic() + 600
+
+
+def _download(symbol, key, path):
     end = datetime.now(KST).date()
     start = end - timedelta(days=WINDOW)
-    query = urlencode({"serviceKey": key, "likeSrtnCd": symbol, "mrktCls": "KOSPI", "resultType": "xml",
+    filters = ({"isinCd": ETF_ISINS[symbol]} if path == ETFS else {"likeSrtnCd": symbol, "mrktCls": "KOSPI"})
+    query = urlencode({"serviceKey": key, "resultType": "xml", **filters,
                        "beginBasDt": start.strftime("%Y%m%d"), "endBasDt": end.strftime("%Y%m%d"),
                        "pageNo": 1, "numOfRows": WINDOW})
     # The serviceKey is a mandatory query parameter. Never follow redirects,
     # log URLs, expose upstream errors, or forward the key to the browser.
     with closing(HTTPSConnection(HOST, timeout=5)) as connection:
-        connection.request("GET", PATH + "?" + query)
+        connection.request("GET", path + "?" + query)
         response = connection.getresponse()
         if response.status in (401, 403):
             return {"state": "restricted"}
         if response.status == 429:
-            _retry_at = monotonic() + 600
+            _throttle(path)
             return {"state": "limited"}
         if response.status != 200:
             return {"state": "unavailable"}
         result = _parse(response.read(MAX_BYTES + 1), symbol, start, end)
     if result["state"] == "limited":
-        _retry_at = monotonic() + 600
+        _throttle(path)
     return result
 
 
+def supports(symbol, instrument):
+    return (symbol in _locks and instrument == tradfi.INSTRUMENTS[symbol]
+            and instrument["currency"] == "KRW" and instrument["timezone"] == "Asia/Seoul")
+
+
 def snapshot(symbol, instrument):
-    if (symbol not in _locks or instrument != tradfi.INSTRUMENTS[symbol]
-            or instrument["currency"] != "KRW" or instrument["timezone"] != "Asia/Seoul"):
+    if not supports(symbol, instrument):
         return {"state": "unsupported"}
-    key = os.environ.get("KOREA_DATA_SERVICE_KEY", "").strip()
+    path = ETFS if symbol in ETF_ISINS else STOCKS
+    key = os.environ.get(KEY_NAMES[path], "").strip()
     if not key:
         return {"state": "unconfigured"}
     fingerprint = sha256(key.encode()).digest()
@@ -117,10 +144,11 @@ def snapshot(symbol, instrument):
         cached = _cache.get(symbol)
         if cached and cached[0] > monotonic() and cached[1] == fingerprint:
             return cached[2].copy()
-        if monotonic() < _retry_at:
-            return {"state": "limited"}
+        with _retry_lock:
+            if monotonic() < _retry_at.get(path, 0):
+                return {"state": "limited"}
         try:
-            result = _download(symbol, key)
+            result = _download(symbol, key, path)
         except (OSError, HTTPException, ValueError, ElementTree.ParseError, LookupError):
             result = {"state": "unavailable"}
         ttl = 900 if result["state"] == "ok" else 60

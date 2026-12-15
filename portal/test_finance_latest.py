@@ -19,6 +19,7 @@ class LatestQuotesTest(SimpleTestCase):
         self.enterContext(self.settings(DATA_ROOT=Path(work)))
         self.enterContext(patch.object(finance, "enabled", return_value=True))
         self.owner = self.enterContext(patch.object(finance, "is_owner", return_value=True))
+        self.enterContext(patch.dict(finance_latest.finance_daily.PILOT_FEEDS, clear=True))
         self.enterContext(patch.dict(os.environ, TWELVE_DATA_API_KEY="unit-test-only"))
         self.enterContext(patch.object(finance_latest, "_cache", {}))
         self.enterContext(patch.object(finance_latest, "_retry_at", 0))

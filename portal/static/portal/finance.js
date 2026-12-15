@@ -478,6 +478,9 @@
     const onlineSource = find("[data-online-source]");
     let onlineRows = [], archiveTicker;
     const originalCoverage = find("[data-original-coverage]");
+    const dailyAudit = find("[data-daily-audit]");
+    const dailySourceToggle = find("[data-daily-source-toggle]");
+    let separateDaily, useSeparateDaily = false;
     let fullBook, waitingDepth = [], bookRevision = 0, bookLoading = false, bookRetry = 0;
     const names = {group: "资产类别", markPrice: "标记价", indexPrice: "指数价",
       lastFundingRate: "资金费率", nextFundingTime: "下次结算"};
@@ -519,6 +522,8 @@
         interval.value = "1d";
         updatePeriod();
         originalCoverage.hidden = true;
+        dailyAudit.hidden = true;
+        dailyAudit.open = false;
       }
       resetHistory();
       if (chart) drawCandles(false);
@@ -807,6 +812,7 @@
       }
     }
     function candleRows() {
+      if (useSeparateDaily && separateDaily) return separateDaily.data;
       if (!onlineRows.length) return [...store.candles.values()];
       const combined = new Map(store.candles);
       for (const row of onlineRows) combined.set(row[0], row);
@@ -896,6 +902,10 @@
     function resetHistory() {
       onlineRows = [];
       if (onlineSource) onlineSource.hidden = true;
+      if (dailyAudit) {
+        dailyAudit.hidden = true;
+        setSeparateDaily(null);
+      }
       clearTimeout(quoteTimer);
       quoteRequest?.abort();
       quoteRequest = undefined;
@@ -911,10 +921,15 @@
     }
     function showHistory() {
       const text = [];
-      const start = store.candles.keys().next().value ?? onlineRows[0]?.[0];
+      const start = useSeparateDaily ? separateDaily?.data[0]?.[0] :
+        store.candles.keys().next().value ?? onlineRows[0]?.[0];
       const intraday = ["s", "m", "h"].some(unit => nativePeriod().endsWith(unit));
       const date = value => original ? originalDate(value) : new Date(value).toISOString().slice(0, intraday ? 19 : 10).replace("T", " ");
       if (start != null && latestTime) text.push(date(start) + " 至 " + date(latestTime) + (original ? "" : " UTC"));
+      if (useSeparateDaily) {
+        historyStatus.textContent = [...text, separateDaily.source + " · 独立在线日线，未与档案拼接"].join(" · ");
+        return;
+      }
       if (historyEnded && earliest != null) text.push((original ? "档案最早记录 " : "币安该品种起点 ") + date(earliest));
       if (!original && interval.value === "1d" && historyEnded) {
         let previous, gaps = 0;
@@ -932,7 +947,7 @@
       historyStatus.textContent = text.join(" · ");
     }
     function queueHistory() {
-      if (!pair || !store.candles.size || olderRequest || historyTimer || historyEnded || document.hidden) return;
+      if (useSeparateDaily || !pair || !store.candles.size || olderRequest || historyTimer || historyEnded || document.hidden) return;
       const delay = historyFailures ? Math.min(60000, 3000 * 2 ** historyFailures) : 200;
       historyTimer = setTimeout(() => {
         historyTimer = null;
@@ -1041,6 +1056,59 @@
       originalCoverage.hidden = false;
       watchNote(hasData ? "" : "暂无可用的原市场行情");
     }
+    function describeSeparateToggle() {
+      dailySourceToggle.hidden = !separateDaily;
+      dailySourceToggle.setAttribute("aria-pressed", String(useSeparateDaily));
+      dailySourceToggle.textContent = useSeparateDaily ? "返回本地档案" : "查看独立在线日线";
+    }
+    function setSeparateDaily(series) {
+      const viewing = useSeparateDaily;
+      separateDaily = series;
+      if (!series) useSeparateDaily = false;
+      describeSeparateToggle();
+      if (viewing) {
+        drawCandles(!series);
+        showHistory();
+      }
+    }
+    dailySourceToggle?.addEventListener("click", () => {
+      if (!separateDaily) return;
+      useSeparateDaily = !useSeparateDaily;
+      describeSeparateToggle();
+      drawCandles(true);
+      showHistory();
+    });
+    function renderDailyAudit(audit) {
+      dailyAudit.hidden = !audit;
+      if (!audit) return;
+      const summary = dailyAudit.querySelector("[data-daily-audit-summary]");
+      const status = dailyAudit.querySelector("[data-daily-audit-status]");
+      const dates = dailyAudit.querySelector("[data-daily-audit-dates]");
+      const state = {
+        verified: "重叠日开高低收核对通过", providerOnly: "无历史档案，仅用此来源的日线",
+        unmatched: "重叠日不足 5 个或开高低收不符，未拼接",
+        basisUnknown: "本地档案复权口径未知，未拼接",
+        basisMismatch: "本地档案与在线复权口径不同，未拼接",
+        archive: "当前只核对本地档案，未补在线日线",
+        calendarUnknown: "此时间段的交易日历未核实，不判断缺口"
+      };
+      const missing = audit.missing || [];
+      const pending = audit.pending || [];
+      const sourceState = {unconfigured: "未配置来源密钥", restricted: "来源未授权",
+        limited: "来源限流", unavailable: "来源暂不可用"};
+      summary.textContent = audit.state === "calendarUnknown" ? "日线覆盖：日历待核" :
+        "日线覆盖：" + (audit.lastObserved ? "最近有数据 " + audit.lastObserved : "无可核对日线") + (audit.tested ? " · 待核 " + missing.length + " 个交易日" : "");
+      status.textContent = [audit.source, state[audit.state],
+        audit.basisMismatch ? state.basisMismatch : "", audit.mismatch ? state.unmatched : "",
+        sourceState[audit.sourceState],
+        audit.windowStart && audit.windowEnd ? "核对 " + audit.windowStart + " 至 " + audit.windowEnd : "",
+        audit.dueThrough ? "应发布至 " + audit.dueThrough : "",
+        audit.contiguousThrough ? "连续覆盖至 " + audit.contiguousThrough : "",
+        audit.backfilled ? "本次补齐 " + audit.backfilled + " 根" : ""].filter(Boolean).join(" · ");
+      dates.textContent = [missing.length ? "待核日期（可能含未确认停牌）：" + missing.join("、") : "",
+        pending.length ? "尚未到发布时间：" + pending.join("、") : ""].filter(Boolean).join("；");
+      dates.hidden = !dates.textContent;
+    }
     async function refreshLatest() {
       if (quoteRequest || document.hidden || !pair) return;
       clearTimeout(quoteTimer);
@@ -1061,7 +1129,10 @@
         const url = "market/tradfi/" + encodeURIComponent(symbol) + "/?part=latest&interval=" + interval.value;
         const latest = await read(url, controller.signal);
         if (controller.signal.aborted) return;
+        renderDailyAudit(latest.dailyAudit);
+        setSeparateDaily(latest.separateDaily || null);
         if (latest.state !== "ok") {
+          if (latest.dailyAudit) setOnlineRows([]);
           if (["unconfigured", "unsupported", "restricted"].includes(latest.state)) {
             delay = 0;
             onlineSource.hidden = true;
@@ -1075,31 +1146,37 @@
         }
         const previous = store.ticker;
         const completedSIP = previous?.feed === "iex" && latest.feed === "sip" && latest.session === "eod";
-        const older = previous && (previous.time > latest.ticker.time ||
+        const older = latest.ticker && previous && (previous.time > latest.ticker.time ||
           (previous.time === latest.ticker.time && previous.quotedAt && !completedSIP &&
             (!latest.quotedAt || latest.quotedAt < previous.quotedAt)));
         const session = {recent: latest.feed === "iex" ? "近期成交" : "盘中报价",
           closed: "已休市", delayed: latest.feed === "iex" ? "上次成交（非实时）" : "延迟或时效未确认", eod: "日终数据"};
-        const when = latest.quotedAt ? new Date(latest.quotedAt).toLocaleString("zh-CN", {
-          timeZone: pair.timezone, hour12: false}) : new Date(latest.ticker.time).toISOString().slice(0, 10);
+        const when = !latest.ticker ? "" : latest.quotedAt ? new Date(latest.quotedAt).toLocaleString("zh-CN", {
+          timeZone: pair.timezone, hour12: false}) : originalDate(latest.ticker.time);
         if (["closed", "eod"].includes(latest.session) && latest.source !== "Alpaca") delay = 300000;
-        const notes = [latest.source, session[latest.session], when + "（交易所时间）"];
+        const notes = [latest.source, latest.ticker ? session[latest.session] : "在线报价早于档案，保留档案报价",
+          when ? when + "（交易所时间）" : ""].filter(Boolean);
         if (latest.feed === "iex") notes.push("IEX 单一交易场所，非全市场");
         else if (latest.feed === "sip") notes.push("SIP 全市场日线，非实时");
         else if (latest.feed === "krx-eod") notes.push("下一交易日 13:00 韩国时间后更新，非实时");
         else if (pair.timezone === "America/New_York") notes.push("部分场所行情，成交量非全市场");
-        if (!older) {
+        if (latest.ticker && !older) {
           store.ticker = {...latest.ticker, source: latest.source, feed: latest.feed, quotedAt: latest.quotedAt};
           marketList?.updateQuote(symbol, store.ticker);
           drawTicker();
-        } else {
+        } else if (older) {
           const heldTime = previous.quotedAt ? new Date(previous.quotedAt).toLocaleString("zh-CN", {
             timeZone: pair.timezone, hour12: false}) : originalDate(previous.time);
           notes.splice(0, notes.length, "在线报价回退，保留 " +
             (previous.source || "本地档案") + " 上次数据 " + heldTime + "（交易所时间）");
         }
         onlineSource.hidden = latest.feed !== "krx-eod" && (!older || previous?.source !== onlineSource.dataset.source);
-        if (latest.feed === "krx-eod") onlineSource.dataset.source = latest.source;
+        if (latest.feed === "krx-eod") {
+          onlineSource.dataset.source = latest.source;
+          const url = symbol === "069500" ? "https://www.data.go.kr/data/15094806/openapi.do" :
+            "https://www.data.go.kr/data/15094808/openapi.do";
+          onlineSource.querySelector("a").href = url;
+        }
         if (latest.chart === "extended") {
           if (!store.candles.size) {
             historyEnded = true;
@@ -1113,7 +1190,7 @@
           if (latest.chartThrough) notes.push("在线日线至 " + originalDate(latest.chartThrough));
         } else {
           setOnlineRows([]);
-          if (latest.chart === "unmatched") notes.push("日线衔接未核实，图表保留本地档案");
+          if (latest.chart === "unmatched") notes.push("在线日线和本地档案未拼接");
           else if (nativePeriod() !== "1d") notes.push("分时图仅展示本地档案");
           else if (latest.historyFeed === "krx-eod" && interval.value !== "1d") notes.push("本周期仅展示本地档案");
           else if (latest.historyState && latest.historyState !== "ok") notes.push("在线日线暂不可用");

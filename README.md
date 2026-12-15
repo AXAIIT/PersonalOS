@@ -46,7 +46,8 @@ conda run -n PersonalOS --no-capture-output python -s manage.py import_papernote
 | 市场 | 可选来源 | 时效与限制 |
 |---|---|---|
 | 美股原股、ETF | [Alpaca Basic](https://docs.alpaca.markets/us/docs/about-market-data-api)，配置 `APCA_API_KEY_ID`、`APCA_API_SECRET_KEY` | IEX 的上笔成交，不是全市场实时成交；图表用已完成交易日的 SIP 拆股调整日线，不把 IEX 成交拼成日 K。 |
-| 目录内 KOSPI 股票（不含 ETF） | [韩国金融委员会 / data.go.kr 的股票日线](https://www.data.go.kr/data/15094808/openapi.do)，申请对应服务后配置 `KOREA_DATA_SERVICE_KEY`（未 URL 编码的原始值） | 下一交易日韩国时间 13:00 后发布，仅原始日线，非实时。显示时注明来源，仅限本机个人非商业用途；不对外服务、不再分发。 |
+| 目录内 KOSPI 股票 | [韩国金融委员会 / data.go.kr 的股票日线](https://www.data.go.kr/data/15094808/openapi.do)，申请对应服务后配置 `KOREA_DATA_SERVICE_KEY`（未 URL 编码的原始值） | 下一交易日韩国时间 13:00 后发布，仅原始日线，非实时。显示时注明来源，仅限本机个人非商业用途；不对外服务、不再分发。 |
+| KRX ETF 069500（KODEX 200） | [韩国金融委员会 / data.go.kr 的 ETF 日线](https://www.data.go.kr/data/15094806/openapi.do)，单独申请该服务，配置 `KOREA_ETF_DATA_SERVICE_KEY` | 下一交易日韩国时间 13:00 后发布；用场内成交价，不用净值或标的指数。仅本机管理员原样查看，不聚合、不导出或再分发。 |
 | 其他受支持标的 / 备用 | [Twelve Data](https://twelvedata.com/docs/market-data/quote)，配置 `TWELVE_DATA_API_KEY` | 取决于交易所和套餐；美股部分场所，不能视为全市场。 |
 
 在同一个 PowerShell 窗口安全输入凭据和启动，示例（按需选择来源；仅当前窗口及启动的服务继承）：
@@ -55,11 +56,17 @@ conda run -n PersonalOS --no-capture-output python -s manage.py import_papernote
 $env:APCA_API_KEY_ID = Read-Host 'Alpaca API key ID'
 $env:APCA_API_SECRET_KEY = Read-Host 'Alpaca API secret key' -MaskInput
 # 若已开通韩国官方股票日线，在此窗口单独设置：
-# $env:KOREA_DATA_SERVICE_KEY = Read-Host 'Korea data.go.kr service key' -MaskInput
+# $env:KOREA_DATA_SERVICE_KEY = Read-Host 'Korea data.go.kr stock service key' -MaskInput
+# 069500 需要另行开通 ETF 服务（填未 URL 编码的原始密钥）：
+# $env:KOREA_ETF_DATA_SERVICE_KEY = Read-Host 'Korea data.go.kr ETF service key' -MaskInput
 .\启动测试版.cmd
 ```
 
-若 Windows PowerShell 不支持 `-MaskInput`，使用 PowerShell 7 运行上面的命令。先在本机 `http://127.0.0.1:8781/admin/` 登录管理员。试点仅接受非同步的本机回环请求并拒绝常见代理头，但无法识别不带代理头的转发；不要代理、映射或公开启用了这些密钥的实例，也不要导出行情给第三方。浏览 `http://127.0.0.1:8781/finance/`，选择 AAPL 或 009150，查看数据来源和交易所时间。无密钥、无权限、限流、离线或在线数据比档案更旧，保留本地数据；归档与在线日线须核对重叠日收盘价才拼接。分时图仍只使用本地档案，不创建伪造数据。隐藏标签页暂停后续请求。
+若 Windows PowerShell 不支持 `-MaskInput`，使用 PowerShell 7 运行上面的命令。先在本机 `http://127.0.0.1:8781/admin/` 登录管理员。试点仅接受非同步的本机回环请求并拒绝常见代理头，但无法识别不带代理头的转发；不要代理、映射或公开启用了密钥的实例，也不要导出行情给第三方。打开 `http://127.0.0.1:8781/finance/?market=tradfi`，选择标的。
+
+**日线覆盖与补缺试点（AAPL、QQQ、005930、069500）：** 展开「日线覆盖」可看来源、截至哪天、连续覆盖到哪天、待核日期，以及已收盘但未到发布时间的日期。只核对经复核日历内最近 90 个自然日；试点日历覆盖 Nasdaq 2025–2027、KRX 2026 至 2027-01-04。超出明确显示「日历待核」，不按周一到周五猜缺口。未核实的个券停牌保留待核，不补虚假 K 线。
+
+本地归档与在线原市场、币种和复权口径相容，且不少于 5 个重叠交易日的开高低收均吻合，才在图上补中间缺口和最新日线。口径未知或不一致时，点「查看独立在线日线」单独看数据，不与归档拼接。最多只查所选标的；原始 SQLite 不改写，在线日线仅用于本机展示和内存缓存，不写成永久档案。无授权或不可用时保留历史；分时仍沿用本地档案。
 
 ## 一键启动
 

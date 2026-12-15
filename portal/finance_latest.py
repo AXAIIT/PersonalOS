@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 
-from . import finance_alpaca, finance_krx, finance_tradfi as tradfi
+from . import finance_alpaca, finance_daily, finance_krx, finance_tradfi as tradfi
 
 
 MICS = {"NASDAQ": "XNAS", "NYSE": "XNYS", "NYSE Arca": "ARCX", "Cboe BZX": "BATS",
@@ -135,13 +135,12 @@ def provider_snapshot(symbol, instrument, local_preview):
     if finance_alpaca.supports(symbol, instrument):
         source = "Alpaca"
         result = finance_alpaca.snapshot(symbol, instrument) if local_preview else None
-    elif (instrument["venue"] == "KRX" and instrument["group"] == "韩国股票"
-          and instrument["currency"] == "KRW" and instrument["timezone"] == "Asia/Seoul"):
+    elif finance_krx.supports(symbol, instrument):
         source = KRX_SOURCE
         result = finance_krx.snapshot(symbol, instrument) if local_preview else None
         if result and result["state"] == "ok":
-            result = {**result, "source": source, "feed": "krx-eod",
-                      "historySource": source, "historyFeed": "krx-eod"}
+            result = {**result, "source": result.get("source") or source, "feed": "krx-eod",
+                      "historySource": result.get("source") or source, "historyFeed": "krx-eod"}
     else:
         result = None
 
@@ -151,7 +150,7 @@ def provider_snapshot(symbol, instrument, local_preview):
     if key:
         backup = snapshot(symbol, instrument, key)
         if backup["state"] == "ok" or not result or result["state"] == "unconfigured":
-            return {**backup, "source": "Twelve Data"}
+            return {**backup, "source": "Twelve Data", "primaryState": (result or {}).get("state")}
     return {**(result or {"state": "unconfigured"}), "source": source or "Twelve Data"}
 
 
@@ -160,6 +159,20 @@ def latest_data(symbol, interval, *, local_preview=False):
     if not tradfi.asset_type(instrument) or instrument["venue"] not in MICS:
         return {"state": "unsupported"}
     result = provider_snapshot(symbol, instrument, local_preview).copy()
+    if local_preview and symbol in finance_daily.PILOT_FEEDS and interval in tradfi.DAILY_PERIODS:
+        archive = tradfi.series_rows(symbol).get((symbol, "1d"))
+        audit, extra, through = finance_daily.overlay(symbol, instrument, result, archive, interval)
+        separate = finance_daily.independent_daily(symbol, result, audit, archive, interval)
+        result = {k: v for k, v in result.items() if k != "rows"}
+        if result["state"] != "ok":
+            return {**result, "dailyAudit": audit}
+        if archive and result["ticker"]["time"] < archive["coverage"]["last"]:
+            # A stale quote must not replace a more recent archive price;
+            # valid historical gap repairs are independent of that quote.
+            result["ticker"] = None
+        chart = "extended" if extra else "unmatched" if separate else "archive"
+        return {**result, "dailyAudit": audit, "chart": chart, "data": extra,
+                "chartThrough": through, "separateDaily": separate}
     if result["state"] != "ok":
         return result
     rows = result.pop("rows")

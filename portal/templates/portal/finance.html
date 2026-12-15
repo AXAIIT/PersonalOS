@@ -78,8 +78,14 @@
         <p class="finance-watch-status" data-watch-status role="status">{% if symbol %}正在读取 {{ symbol }} 行情…{% elif market == 'tradfi' %}选择标的查看行情。{% else %}选择交易对查看行情。{% endif %}</p>
         {% if market == 'tradfi' %}
         <p class="finance-watch-status" data-original-coverage hidden></p>
+        <details class="finance-daily-audit" data-daily-audit hidden>
+          <summary data-daily-audit-summary>日线覆盖核对</summary>
+          <p data-daily-audit-status></p>
+          <p data-daily-audit-dates></p>
+          <button type="button" class="button" data-daily-source-toggle aria-pressed="false" hidden>查看独立在线日线</button>
+        </details>
         <p class="finance-watch-status" data-market-fallback hidden><a data-original-source target="_blank" rel="noopener noreferrer">历史档案来源 {% icon "external-link" %}</a></p>
-        <p class="finance-watch-status" data-online-source hidden><a href="https://www.data.go.kr/data/15094808/openapi.do" target="_blank" rel="noopener noreferrer">韩国金融委员会公共数据：KRX 日线来源与许可 {% icon "external-link" %}</a></p>
+        <p class="finance-watch-status" data-online-source hidden><a href="https://www.data.go.kr/data/15094808/openapi.do" target="_blank" rel="noopener noreferrer">韩国金融委员会公共数据：日线来源与许可 {% icon "external-link" %}</a></p>
         {% else %}
         <p class="finance-watch-status" data-market-fallback hidden><a href="{{ official_market }}" target="_blank" rel="noopener noreferrer">在币安查看{{ market_title }} {% icon "external-link" %}</a></p>
         {% endif %}

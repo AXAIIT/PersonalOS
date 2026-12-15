@@ -283,3 +283,7 @@
 .finance[data-instrument-page] .finance-workspace {
   grid-template-columns: minmax(0, 1fr); grid-template-areas: "summary" "watch";
 }
+
+.finance-daily-audit { margin-top: .55rem; color: var(--muted); font-size: .81rem; overflow-wrap: anywhere; }
+.finance-daily-audit summary { width: fit-content; max-width: 100%; cursor: pointer; color: var(--accent); }
+.finance-daily-audit p { margin: .3rem 0 0; }
