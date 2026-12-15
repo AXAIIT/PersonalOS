@@ -78,6 +78,8 @@ $env:APCA_API_SECRET_KEY = Read-Host 'Alpaca API secret key' -MaskInput
 
 解压成品中的 `finance_binance_hk_roster.json`、`finance_binance_us_roster.json` 到 `%LOCALAPPDATA%\PersonalOS\data` 根目录；如自设 `PERSONALOS_DATA_ROOT`，就放那个根目录。正式本机版启动后自动读取，不需要为目录配置环境变量或 API Key。文件不随 Git 或 Release，也不进入同步。测试版和旧版的按环境开关仍可使用。打开 <http://127.0.0.1:8780/finance/?market=tradfi>。
 
+从已有快照升级时，只替换新版本单独提供的同名市场文件，不需要重装其他市场或清空数据库。
+
 目录只说明币安匿名公开页面有这个代码，不代表中国大陆、美国或任何账号能交易。港股以币安市场的两组选项为准，包括其 ETF 栏中列出的部分杠杆或反向产品；单个标的可能停牌或无报价。美股以币安代码与可确认原市场身份的股票/ETF 交集为准。见[币安美股条款](https://www.binance.com/en/about-legal/terms-securities-trading)及[港股条款](https://www.binance.com/en/about-legal/terms-securities-trading-hk)。
 
 新加入且没有本地历史的股票/ETF，已登录的本机管理员可按需读取有授权来源的最近最多 300 根已完成日 K 线。美股用已配置的 Alpaca SIP 历史，港股用已配置且覆盖标的的 Twelve Data。周、月、季从日线聚合；没有授权、没有结果或代码/市场/币种不符，不补假数据。不会下载全市场、不写回本地档案、不新增实时或分钟线。港股 ETF 等品种是否有行情由套餐和提供方决定。
