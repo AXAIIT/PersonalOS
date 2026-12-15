@@ -62,6 +62,7 @@
         <section class="rich-preview-pane" data-rich-preview aria-label="{{ field.label }}预览" hidden>
           <p class="rich-preview-heading" aria-hidden="true">正文预览</p>
           <div class="rich-preview-body">
+            <div class="rich-preview-scroll" data-rich-preview-scroll tabindex="0" aria-label="正文预览滚动区">
             <div class="rich-text rich-preview-copy" data-rich-preview-copy></div>
             {% if strategy_preview_url %}
             <div class="rich-interactive-preview" data-strategy-preview-url="{{ strategy_preview_url }}" hidden>
@@ -69,6 +70,7 @@
             </div>
             {% endif %}
             <p class="rich-preview-empty" data-rich-preview-empty hidden>暂无正文</p>
+            </div>
           </div>
         </section>
       </div>{% endif %}

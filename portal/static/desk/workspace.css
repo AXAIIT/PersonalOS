@@ -214,6 +214,15 @@ input::placeholder, textarea::placeholder { color: var(--muted); }
   [data-editor-mode="split"] .rich-preview-pane { grid-column: 2; }
   [data-editor-mode="split"] .rich-preview-pane { border-block-start: 0; border-inline-start: 1px solid var(--line); }
   [data-editor-mode="split"] .rich-preview-body { grid-row: 2 / span 2; }
+  [data-editor-mode="split"] .rich-preview-scroll {
+    position: sticky;
+    inset-block-start: var(--editor-mode-bar-height, 0px);
+    max-block-size: calc(100dvh - var(--editor-mode-bar-height, 0px) - .75rem);
+    overflow-y: auto;
+    overflow-anchor: none;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+  }
   [data-editor-mode="split"] .rich-preview-heading { display: flex; align-items: center; }
   [data-editor-mode="split"] .rich-toolbar { border-start-end-radius: 0; }
 }

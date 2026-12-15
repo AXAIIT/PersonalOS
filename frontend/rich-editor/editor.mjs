@@ -5,6 +5,7 @@ import { EditorView } from "prosemirror-view";
 import { editorCommands } from "./commands.mjs";
 import { setupContextMenu } from "./context-menu.mjs";
 import { setupLink } from "./link.mjs";
+import { followPreview } from "./preview-follow.mjs";
 import { setupStrategyPreview } from "./strategy-preview.mjs";
 import {
   cleanHtml, hasContent, makeSchema, newAsset, previewDocument, readDocument, textDocument, writeDocument,
@@ -19,7 +20,7 @@ function enableEditor(field, revealEditor) {
   const previewCopy = previewPane.querySelector("[data-rich-preview-copy]");
   const previewEmpty = previewPane.querySelector("[data-rich-preview-empty]");
   const interactivePreview = previewPane.querySelector("[data-strategy-preview-url]");
-  const renderStrategyPreview = interactivePreview ? setupStrategyPreview(interactivePreview) : null;
+  const renderStrategyPreview = interactivePreview ? setupStrategyPreview(interactivePreview, () => follower.follow(true)) : null;
   const format = ui.querySelector("[data-block-format]");
   const buttons = [...ui.querySelectorAll("[data-command]")];
   const feedback = ui.querySelector("[data-rich-feedback]");
@@ -41,13 +42,15 @@ function enableEditor(field, revealEditor) {
     const doc = view.state.doc;
     if (previewPane.hidden || doc === previewedDoc) return;
     const empty = !hasContent(doc);
+    const fragment = empty ? null : previewDocument(schema, doc);
+    if (fragment) [...fragment.children].forEach((node, index) => { node.dataset.previewBlockIndex = index; });
     if (renderStrategyPreview) {
       previewCopy.hidden = true;
       interactivePreview.hidden = empty;
-      if (!empty) renderStrategyPreview(previewDocument(schema, doc));
+      if (fragment) renderStrategyPreview(fragment);
     } else {
       previewCopy.replaceChildren();
-      if (!empty) previewCopy.append(previewDocument(schema, doc));
+      if (fragment) previewCopy.append(fragment);
       previewCopy.hidden = empty;
     }
     previewEmpty.hidden = !empty;
@@ -85,6 +88,7 @@ function enableEditor(field, revealEditor) {
         view.dom.removeAttribute("aria-invalid");
       }
       updateToolbar();
+      if (tr.docChanged || tr.selectionSet) follower.follow(true);
     },
     transformPastedHTML: html => cleanHtml(html, Boolean(components)).innerHTML,
     handlePaste(_view, event) {
@@ -107,6 +111,7 @@ function enableEditor(field, revealEditor) {
   });
 
   setupContextMenu(view, commands);
+  const follower = followPreview(view, previewPane.querySelector("[data-rich-preview-scroll]"));
 
   for (const button of buttons) {
     button.addEventListener("mousedown", event => event.preventDefault());
@@ -224,6 +229,7 @@ function enableEditor(field, revealEditor) {
     editPane.hidden = mode === "preview";
     previewPane.hidden = mode === "visual";
     refreshPreview();
+    follower.setMode(mode);
   };
 }
 

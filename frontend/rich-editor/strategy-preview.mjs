@@ -1,22 +1,24 @@
 function splitPreview(fragment) {
   const keys = [];
+  const indices = [];
   const text = [document.createDocumentFragment()];
   for (const node of [...fragment.childNodes]) {
     const key = node.dataset?.strategyComponent;
     if (key && !keys.includes(key)) {
       keys.push(key);
+      indices.push(node.dataset.previewBlockIndex);
       text.push(document.createDocumentFragment());
     } else {
       text.at(-1).append(node);
     }
   }
-  return { keys, text };
+  return { keys, indices, text };
 }
 
-export function setupStrategyPreview(host) {
+export function setupStrategyPreview(host, onReady) {
   const status = host.querySelector("[data-strategy-preview-status]");
   const themeRoot = document.documentElement;
-  let frame, textSlots, layout, pending, sizeObserver;
+  let frame, textSlots, widgetSlots, layout, pending, sizeObserver;
 
   function syncTheme() {
     if (frame?.contentDocument?.documentElement) {
@@ -30,6 +32,9 @@ export function setupStrategyPreview(host) {
       slot.replaceChildren(pending.text[index]);
       slot.hidden = !slot.hasChildNodes();
     });
+    widgetSlots?.forEach((widget, index) => {
+      if (widget) widget.dataset.previewBlockIndex = pending.indices[index];
+    });
   }
 
   return fragment => {
@@ -42,6 +47,7 @@ export function setupStrategyPreview(host) {
 
     sizeObserver?.disconnect();
     textSlots = undefined;
+    widgetSlots = undefined;
     layout = signature;
     const next = document.createElement("iframe");
     next.title = "策略正文与交互图表实时预览";
@@ -64,12 +70,17 @@ export function setupStrategyPreview(host) {
       }
       const widgets = new Map([...child.querySelectorAll("template[data-preview-component]")]
         .map(template => [template.dataset.previewComponent, template.content]));
+      widgetSlots = [];
       textSlots = pending.text.map((_, index) => {
         const slot = child.createElement("div");
         slot.className = "rich-text strategy-preview-text";
         article.append(slot);
         const widget = widgets.get(pending.keys[index]);
-        if (widget) article.append(widget.cloneNode(true));
+        if (widget) {
+          const element = widget.firstElementChild.cloneNode(true);
+          article.append(element);
+          widgetSlots[index] = element;
+        }
         return slot;
       });
       syncTheme();
@@ -82,6 +93,7 @@ export function setupStrategyPreview(host) {
       sizeObserver = new ResizeObserver(resize);
       sizeObserver.observe(article);
       article.dispatchEvent(new Event("personalos-strategy-ready"));
+      onReady();
     }, { once: true });
     next.src = host.dataset.strategyPreviewUrl;
     host.append(next);
