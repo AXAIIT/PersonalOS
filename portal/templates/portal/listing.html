@@ -4,7 +4,9 @@
 {% block crumbs %}<span aria-current="page">{{ module.title }}</span>{% endblock %}
 {% block content %}
 <div class="section-page theme-{{ module.key }}">
-  <header class="page-heading"><span class="heading-icon">{% module_icon module.key %}</span><h1>{{ module.title }}</h1></header>
+  <header class="page-heading"><span class="heading-icon">{% module_icon module.key %}</span><h1>{{ module.title }}</h1>
+    {% if can_create_entry %}<a class="button primary" href="{% url 'desk-new' module.key %}">{% icon "plus" %}新建{{ entry_label }}</a>{% endif %}
+  </header>
   <form class="filter-form" method="get" role="search">
     <label class="search-field">{% icon "search" %}<span class="sr-only">搜索{{ module.title }}</span><input type="search" name="q" value="{{ q }}" placeholder="{% if module.key == 'recipes' %}搜索菜名或食材{% elif module.key == 'skills' %}搜索技能、用途或工具{% else %}搜索{{ module.title }}{% endif %}"></label>
     {% if categories %}<label class="category-field"><span class="sr-only">分类</span><select name="category"><option value="">全部分类</option>{% for name in categories %}<option value="{{ name }}"{% if category == name %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>{% icon "chevron-down" "category-chevron" %}</label>{% endif %}
@@ -16,7 +18,7 @@
   {% elif q or category %}
     <div class="empty-box">{% icon "search" %}<p>没有找到匹配的内容</p><a href="{{ module.url }}">查看全部{{ module.title }}</a></div>
   {% else %}
-    <div class="empty-box">{% module_icon module.key %}<p>暂无已发布的内容</p></div>
+    <div class="empty-box">{% module_icon module.key %}<p>暂无已发布的{{ entry_label|default:"内容" }}</p></div>
   {% endif %}
 </div>
 {% endblock %}

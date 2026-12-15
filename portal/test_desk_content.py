@@ -56,3 +56,63 @@ class DeskContentTest(TestCase):
         self.assertRedirects(self.client.post(delete_url, {"base_version": document.version}), list_url)
         self.assertNotContains(self.client.get(list_url), document.title)
         self.assertContains(self.client.get("/admin/content/skills/"), skill.title)
+
+    def test_sidebar_keeps_old_skill_route_and_adds_two_internal_modules(self):
+        from .catalog import module_id
+
+        public = Client()
+        self.assertContains(public.get("/skills/"), "<h1>Skills管理</h1>", html=True)
+        legacy = write(module_id("skills"), "navigation",
+                       {"key": "skills", "title": "Skill", "enabled": True,
+                        "position": 71, "external_url": ""}, None, False, 0, "settings")
+        home = public.get("/")
+        self.assertContains(home, "Skills管理")
+        self.assertNotContains(home, ">Skill<")
+        current = next(module for module in home.context["nav"] if module.key == "skills")
+        self.assertEqual((current.position, current.url), (71, "/skills/"))
+        legacy.refresh_from_db()
+        self.assertEqual(legacy.draft["title"], "Skill")
+        for kind, title in (("project-plans", "项目计划"), ("second-brain", "第二大脑")):
+            with self.subTest(kind=kind):
+                self.assertContains(home, f'href="/{kind}/"')
+                detail = public.get(f"/{kind}/")
+                self.assertContains(detail, f"<h1>{title}</h1>", html=True)
+                self.assertContains(detail, f'href="/{kind}/" class="nav-entry" aria-current="page"')
+                self.assertNotContains(detail, f'/admin/new/{kind}/')
+                self.assertEqual(public.get(f"/admin/new/{kind}/").status_code, 302)
+
+    def test_new_sections_keep_drafts_private_and_publish_into_only_the_chosen_section(self):
+        from .models import Record
+
+        self.client.force_login(get_user_model().objects.create_superuser("section-owner"))
+        public = Client()
+        self.assertContains(self.client.get("/admin/content/skills/"), "<h1>Skills管理</h1>", html=True)
+        for kind, other, title, action in (
+                ("project-plans", "second-brain", "测试项目计划", "新建计划"),
+                ("second-brain", "project-plans", "测试知识笔记", "新建笔记")):
+            with self.subTest(kind=kind):
+                self.assertContains(self.client.get(f"/{kind}/"), action)
+                self.assertContains(self.client.get(f"/admin/new/{kind}/"), "草稿仅管理员可见")
+                response = self.client.post(f"/admin/new/{kind}/", {
+                    "base_version": 0, "title": title, "category": "验收", "body": "<p>验收正文</p>",
+                })
+                record = Record.objects.get(kind=kind, title=title)
+                editor = f"/admin/edit/{record.pk}/"
+                self.assertRedirects(response, editor)
+                page = f"/{kind}/{record.pk}/"
+                self.assertNotContains(public.get("/"), title)
+                self.assertNotContains(public.get(f"/{kind}/"), title)
+                self.assertEqual(public.get(page).status_code, 404)
+                self.assertEqual(public.get(f"/admin/preview/{record.pk}/").status_code, 302)
+                preview = self.client.get(f"/admin/preview/{record.pk}/")
+                self.assertRedirects(self.client.post(f"/admin/action/{record.pk}/publish/", {
+                    "base_version": record.version, "ticket": preview.context["ticket"],
+                }), editor)
+                self.assertContains(public.get(f"/{kind}/", {"q": title, "category": "验收"}), title)
+                self.assertContains(public.get(page), "验收正文")
+                self.assertNotContains(public.get(f"/{other}/"), title)
+                self.assertEqual(public.get(f"/{other}/{record.pk}/").status_code, 404)
+                record.refresh_from_db()
+                self.assertRedirects(self.client.post(f"/admin/action/{record.pk}/unpublish/",
+                                                      {"base_version": record.version}), editor)
+                self.assertEqual(public.get(page).status_code, 404)

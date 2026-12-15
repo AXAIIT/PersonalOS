@@ -7,7 +7,8 @@ from django.utils.http import quote_etag
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_safe
 
-from .catalog import CONTENT, enabled, modules
+from .access import is_owner
+from .catalog import CONTENT, NEW_SECTIONS, enabled, modules
 from .content import blob_path, references, rich_html
 from .feeds import collection_batch
 from .models import Asset, Record
@@ -61,7 +62,9 @@ def listing(request, kind):
     batch = collection_batch(request, filtered, 24)
     template = "portal/listing_batch.html" if request.GET.get("batch") == "1" else "portal/listing.html"
     return render(request, template, {**batch, "module": mod, "items": batch["page"].object_list, "q": q,
-                                      "categories": categories, "category": category, "active": kind})
+                                      "categories": categories, "category": category, "active": kind,
+                                      "entry_label": NEW_SECTIONS.get(kind),
+                                      "can_create_entry": kind in NEW_SECTIONS and is_owner(request.user)})
 
 
 def detail_context(rec, data, preview=False):

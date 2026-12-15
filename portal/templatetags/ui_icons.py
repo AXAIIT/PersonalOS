@@ -9,6 +9,8 @@ MODULE_ICONS = {
     "home": "layout-grid",
     "recipes": "cooking-pot",
     "skills": "terminal",
+    "project-plans": "folder-open",
+    "second-brain": "library-big",
     "papers": "files",
     "bookmarks": "bookmark",
     "finance": "chart-candlestick",

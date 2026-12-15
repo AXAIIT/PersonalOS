@@ -8,11 +8,12 @@
 {% endblock %}
 {% block content_nav %}aria-current="page"{% endblock %}
 {% block content %}
-{% if kind != 'recipes' %}<a class="back" href="{% url 'desk-content' kind %}">返回{{ kind_title }}管理</a>{% endif %}
+{% if kind != 'recipes' %}<a class="back" href="{% url 'desk-content' kind %}">返回{{ kind_title }}</a>{% endif %}
 <div class="page-heading"><h1>{{ editor_title }}</h1>
   {% if record.live or record.deleted %}<span class="pill{% if record.deleted %} muted{% endif %}">{% if record.deleted %}已删除{% else %}已有公开版本{% endif %}</span>{% endif %}
 </div>
 {% if kind == 'recipes' %}{% include "desk/recipe_nav.html" %}{% endif %}
+{% if personal_section %}<p class="subtle">草稿仅管理员可见。发布后，访客也能查看正文和所附文件。</p>{% endif %}
 <div class="edit-grid">
 <form method="post" enctype="multipart/form-data" class="panel form-panel content-form" id="entry-form">
   {% csrf_token %}

@@ -17,7 +17,7 @@
     {% for item in kinds %}
     <li><a class="creation-card theme-{{ item.key }}" href="{% url 'desk-content' item.key %}">
       <span class="create-icon" aria-hidden="true">{% module_icon item.key %}</span>
-      <span><strong>{{ item.title }}管理</strong><span class="creation-description">{{ item.description }}</span></span>
+      <span><strong>{{ item.management_title }}</strong><span class="creation-description">{{ item.description }}</span></span>
       <span class="content-module-count">{{ item.count }} 条内容</span>
     </a></li>
     {% endfor %}

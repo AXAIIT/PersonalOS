@@ -1,4 +1,6 @@
 .theme-recipes { --accent: var(--recipe-ink); --tint: var(--recipe-tint); }
 .theme-skills { --accent: var(--skill-ink); --tint: var(--skill-tint); }
-.theme-bookmarks { --accent: var(--bookmark-ink); --tint: var(--bookmark-tint); }
-.theme-documents, .theme-papers { --accent: var(--document-ink); --tint: var(--document-tint); }
+.theme-bookmarks, .theme-project-plans { --accent: var(--bookmark-ink); --tint: var(--bookmark-tint); }
+.theme-documents, .theme-papers, .theme-second-brain { --accent: var(--document-ink); --tint: var(--document-tint); }
+
+.section-page .page-heading { flex-wrap: wrap; }

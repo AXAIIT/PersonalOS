@@ -16,7 +16,7 @@ from django.views.decorators.http import require_POST, require_safe
 
 from . import paper_forms, paper_views, public, recipe_forms
 from .access import owner_required as admin
-from .catalog import CONTENT, DEFAULTS, module_id, modules
+from .catalog import CONTENT, DEFAULTS, NEW_SECTIONS, module_id, modules
 from .content import Conflict, ensure_files, references, register_asset, safe_url, store_blob, write
 from .feeds import collection_batch
 from .finance_strategies import (COMPONENTS, STRATEGY_KEYS, STRATEGY_SLUGS, builtin_markup, builtin_strategy_draft, builtin_strategy_records,
@@ -31,6 +31,8 @@ from .recipe_text import EXAMPLE as RECIPE_TEXT_EXAMPLE
 CREATION_DESCRIPTIONS = {
     "recipes": "记录食材、用量和做法",
     "skills": "整理使用方法和示例",
+    "project-plans": "记录目标、阶段和下一步",
+    "second-brain": "整理笔记、心得和资料",
     "bookmarks": "保存网址和收藏理由",
     "papers": "收录书目，撰写公开解读",
     "documents": "撰写图文笔记和资料",
@@ -56,7 +58,8 @@ def index(request, kind=None):
     q = request.GET.get("q", "").strip()
     rows = Record.objects.filter(kind__in=CONTENT, deleted=False)
     overview = kind is None and not (q or request.GET.get("view") == "all" or "page" in request.GET or "batch" in request.GET)
-    kinds = [{"key": key, "title": title, "description": CREATION_DESCRIPTIONS[key]} for key, title in CONTENT.items()]
+    kinds = [{"key": key, "title": title, "management_title": management_title(key),
+              "description": CREATION_DESCRIPTIONS[key]} for key, title in CONTENT.items()]
     if overview:
         counts = dict(rows.values("kind").annotate(total=Count("id")).values_list("kind", "total"))
         counts["strategies"] = counts.get("strategies", 0) + len(STRATEGY_KEYS) - len(builtin_strategy_records())
@@ -75,7 +78,7 @@ def index(request, kind=None):
     batch = collection_batch(request, rows, 40)
     template = "desk/content_batch.html" if request.GET.get("batch") == "1" else "desk/index.html"
     return render(request, template, {**batch, "rows": batch["page"].object_list, "kinds": kinds,
-                  "kind": kind, "kind_title": CONTENT.get(kind), "q": q, "page_title": f"{CONTENT[kind]}管理" if kind else "全部内容",
+                  "kind": kind, "kind_title": CONTENT.get(kind), "q": q, "page_title": management_title(kind) if kind else "全部内容",
                   "new_label": content_label("新建", kind) if kind else ""})
 
 
@@ -98,9 +101,12 @@ def strategy_rows(q):
     return rows
 
 
+def management_title(kind):
+    return CONTENT[kind] if kind == "skills" else f"{CONTENT[kind]}管理"
+
+
 def content_label(verb, kind):
-    separator = " " if kind == "skills" else ""
-    return f"{verb}{separator}{CONTENT[kind]}"
+    return f"{verb} Skill" if kind == "skills" else f"{verb}{NEW_SECTIONS.get(kind, CONTENT[kind])}"
 
 
 @admin
@@ -170,7 +176,8 @@ def edit(request, key=None, kind=None):
         extra = {"recipe_rows": (("食材", ingredients), ("制作步骤", steps)),
                  "recipe_taxonomy": recipe_forms.taxonomy_options(), "recipe_text_example": RECIPE_TEXT_EXAMPLE}
     return render(request, "desk/edit.html", {"form": form, "record": rec, "kind": kind,
-                  "kind_title": CONTENT[kind], "history": history,
+                  "kind_title": management_title(kind), "history": history,
+                  "personal_section": kind in NEW_SECTIONS,
                   "editor_title": content_label("编辑" if rec or slug else "新建", kind),
                   "preview_url": reverse("desk-preview", args=[key]) if rec else None,
                   "builtin_strategy": bool(slug),
