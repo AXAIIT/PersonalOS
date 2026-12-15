@@ -63,6 +63,8 @@ class AdmissionTests(TestCase):
         self.enterContext(self.settings(DEBUG=True, DATA_ROOT=Path(self.enterContext(TemporaryDirectory()))))
         self.enterContext(patch.object(finance, "enabled", return_value=True))
         self.enterContext(patch.object(finance, "TRADFI_OFFICIAL_LOGOS", {"SPCX": "hidden.svg", "QQQ": "qqq.svg"}))
+        self.enterContext(patch.object(tradfi, "US_ROSTER_CODES", None))
+        self.enterContext(patch.object(tradfi, "HK_ROSTER", {}))
         self.enterContext(patch.object(tradfi, "DIRECT_EVIDENCE",
                                        {"sources": SOURCES, "listings": {"QQQ": example("QQQ")}}))
         page = self.client.get("/finance/?market=tradfi")
@@ -99,9 +101,9 @@ class AdmissionTests(TestCase):
         self.assertEqual(self.client.get("/finance/api/v1/market/tradfi/005930/").json()["pair"]["symbol"], "005930")
 
     def test_pinned_evidence_matches_the_original_market_registry(self):
-        visible = tradfi.visible_catalog()
-        direct = {code for code, entry in visible.items() if tradfi.asset_type(entry)}
+        direct = set(admission.admitted_instruments(tradfi.BASE_INSTRUMENTS, tradfi.DIRECT_EVIDENCE))
         self.assertEqual(direct, set(tradfi.DIRECT_EVIDENCE["listings"]))
+        visible = tradfi.visible_catalog()
         self.assertTrue({"AAPL", "QQQ", "SPCX"} <= direct)
         self.assertNotIn("005930", visible)
         self.assertNotIn("069500", visible)

@@ -303,7 +303,7 @@
       const position = reset ? 0 : scroller.scrollTop;
       const limit = reset ? size : Math.max(size, rows.size);
       const term = searchKey(search.value);
-      matches = pairs.filter(pair => [pair.symbol, pair.name, pair.quote_name, pair.venue, pairLabel(pair)].some(value =>
+      matches = pairs.filter(pair => [pair.symbol, pair.exchangeCode, pair.binanceSymbol, pair.name, pair.quote_name, pair.venue, pairLabel(pair)].some(value =>
         value && searchKey(value).includes(term)) &&
         (!quote?.value || pair.quote === quote.value) && (!asset?.value || pair.group === asset.value) &&
         (!only.checked || favorites.has(pair.symbol)));
@@ -435,8 +435,12 @@
             const funds = pairs.filter(item => item.assetType === "etf").length;
             const histories = pairs.filter(item => Object.hasOwn(result.ticker?.data || {}, item.symbol)).length;
             const verifiedLogos = pairs.filter(item => Object.hasOwn(assetLogos, item.base)).length;
+            const other = pairs.length - stocks - funds;
+            const catalogueScope = result.catalog.coverage === "reviewed_us_and_hk_parameters"
+              ? "币安公开参数快照，非实时交易状态" : "币安名单未全量核验";
             note("收录 " + pairs.length + " 个标的（股票 " + stocks + "、ETF " + funds +
-              "） · 币安名单未全量核验 · 本地历史 " + histories + " · 已核验原图 " + verifiedLogos);
+              (other ? "、其他证券 " + other : "") + "） · " + catalogueScope + " · 本地历史 " + histories +
+              " · 已核验原图 " + verifiedLogos);
           } else {
             emptyDirectory = result.catalog.state === "ok" ? "暂无可展示的标的" : "暂未取得标的目录";
             note(emptyDirectory);
@@ -1068,7 +1072,9 @@
     function showOriginalCoverage(candles) {
       const hasData = candles.state === "ok";
       setAvailablePeriods(pair.periods);
-      const priceType = {stock: "股票成交价", etf: "ETF 份额成交价"};
+      const priceType = {stock: "股票成交价", etf: "ETF 份额成交价", reit: "REIT 份额成交价",
+        leveraged_inverse_etp: "杠杆与反向 ETP 成交价", investment_company: "投资公司股份成交价",
+        depositary_receipt: "存托凭证成交价"};
       const details = [pair.venue, candles.unit || pair.currency, priceType[pair.assetType]];
       if (pair.listed) details.push("上市 " + pair.listed);
       if (hasData) {

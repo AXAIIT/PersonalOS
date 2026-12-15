@@ -1,6 +1,7 @@
 """Original-market instruments and read-only access to their local archives."""
 
 import json
+import os
 import sqlite3
 from collections import defaultdict
 from contextlib import closing
@@ -13,12 +14,30 @@ from django.conf import settings
 from django.http import Http404
 
 from .finance_admission import admitted_instruments, load_evidence
+from . import finance_hk_roster, finance_us_roster
 from .finance_history import DAY, bucket_start
 
 
-INSTRUMENTS = json.loads(Path(__file__).with_name("finance_tradfi_instruments.json").read_text(encoding="utf-8"))
+BASE_INSTRUMENTS = json.loads(Path(__file__).with_name("finance_tradfi_instruments.json").read_text(encoding="utf-8"))
+def local_rosters(*, profile, https_host, data_root, authorized):
+    """Do not bundle, publish, or sync separately authorized source data."""
+    if not authorized or profile not in {"local", "test"} or https_host:
+        return {}, None
+    return (finance_hk_roster.load_roster(data_root / "finance_binance_hk_roster.json"),
+            finance_us_roster.load_roster(data_root / "finance_binance_us_roster.json"))
+
+
+_HK_INPUT, _US_INPUT = local_rosters(profile=settings.PROFILE, https_host=settings.HTTPS_HOST,
+                                   data_root=settings.DATA_ROOT,
+                                   authorized=os.getenv("PERSONALOS_TRADFI_AUTHORIZED_SNAPSHOTS") == "1")
+_INSTRUMENTS_WITH_HK, HK_ROSTER = finance_hk_roster.overlay_registry(BASE_INSTRUMENTS, _HK_INPUT)
+INSTRUMENTS, US_ROSTER_CODES = finance_us_roster.apply_roster(_INSTRUMENTS_WITH_HK, _US_INPUT)
 DIRECT_EVIDENCE = load_evidence()
 ALIASES = {alias: code for code, row in INSTRUMENTS.items() for alias in row.get("legacy", [])}
+for code, entry in HK_ROSTER.items():
+    raw_code = entry["exchangeCode"]
+    if raw_code not in INSTRUMENTS:
+        ALIASES.setdefault(raw_code, code)
 STOCK_GROUPS = {"美股", "中国内地股票", "港股", "韩国股票", "台湾股票"}
 SECURITY_SOURCES = {
     "finance.yahoo.com", "www.nasdaq.com", "quote.eastmoney.com", "kind.krx.co.kr",
@@ -61,7 +80,7 @@ def asset_type(instrument):
         return "etf"
     if instrument["group"] in STOCK_GROUPS:
         return "stock"
-    return None
+    return finance_hk_roster.HK_ASSET_TYPES.get(instrument["group"])
 
 
 def accepts_series(symbol, coverage):
@@ -106,10 +125,11 @@ def series_rows(symbol=None):
         return rows
 
 
-def instrument(symbol, available):
+def instrument(symbol, available, *, stored_periods=None):
     entry = INSTRUMENTS[symbol]
     daily = available.get((symbol, "1d"), {})
-    periods = [period for code, period in available if code == symbol]
+    periods = (list(stored_periods) if stored_periods is not None else
+               [period for code, period in available if code == symbol])
     if daily:
         periods += ["1w", "1M", "3M"]
     return {key: value for key, value in entry.items() if key != "legacy"} | {
@@ -121,14 +141,28 @@ def instrument(symbol, available):
 def visible_catalog():
     # Filter only discovery; the historical registry and all original aliases
     # remain available for direct bookmarks and read-only archive access.
-    return admitted_instruments(INSTRUMENTS, DIRECT_EVIDENCE)
+    # The official HK parameter snapshot supersedes old one-off research rows.
+    direct = admitted_instruments(BASE_INSTRUMENTS, DIRECT_EVIDENCE)
+    if US_ROSTER_CODES is not None:
+        direct = {code: row for code, row in direct.items() if row["timezone"] != "America/New_York"}
+        direct.update((code, row) for code, row in INSTRUMENTS.items() if code in US_ROSTER_CODES)
+    if HK_ROSTER:
+        direct = {code: row for code, row in direct.items() if row["venue"] != "HKEX"} | HK_ROSTER
+    return direct
 
 
 def market_data(catalog_only=False):
     available = series_rows()
-    pairs = {symbol: instrument(symbol, available) for symbol in visible_catalog()}
+    # Index once: a large roster must not scan all historical series per row.
+    periods = defaultdict(list)
+    for code, period in available:
+        periods[code].append(period)
+    pairs = {symbol: instrument(symbol, available, stored_periods=periods.get(symbol, ()))
+             for symbol in visible_catalog()}
     prices = {code: row["ticker"] for (code, period), row in available.items() if period == "1d" and code in pairs}
-    return {"catalog": {"state": "ok", "data": pairs}, "ticker": (
+    coverage = "reviewed_us_and_hk_parameters" if US_ROSTER_CODES is not None and HK_ROSTER else "limited_documented_evidence"
+    return {"catalog": {"state": "ok", "data": pairs, "coverage": coverage,
+                        "currentTradabilityVerified": False}, "ticker": (
         None if catalog_only else {"state": "ok", "data": prices}), "favorites": []}
 
 

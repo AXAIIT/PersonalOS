@@ -8,6 +8,35 @@ v0.2.0 起，股票与 ETF 只有在币安直接股票产品的公告或其他�
 - 已核验的上架公告只能证明公布范围，不能证明此刻仍可交易，更不能证明名单穷尽。公开快照不会冒充实时可交易名单。
 - 完成准入不代表本地历史完整。行情仍由原市场来源提供：现有 Alpaca Basic 配置用于美国 IEX 上笔成交和符合权限的 SIP 已完成日线，港股目录证据本身不提供行情。未接入或无数据就不显示为实时；不扩展在线小时线、分钟线。
 
+## v0.2.3 交易参数离线核对
+
+[币安美股](https://www.binance.com/en/trade-parameters?biz=stocks)与[币安港股](https://www.binance.com/en/trade-parameters?biz=hkstocks)的公开交易参数页只说明页面收录，**不提供实时买卖状态或分地区、账户权限**。两份表均已逐页核对。2026-12-15 的结果：
+
+| 市场 | 币安表行数 | 严格匹配 | 待核或排除 |
+| --- | ---: | --- | ---: |
+| 美国 | 7,964（399 页） | 4,387 只股票、3,082 只 ETF | 495 |
+| 香港 | 1,013（51 页） | 903 只股票、75 只 ETF、32 个其他直接证券 | 3 |
+
+美国使用 Nasdaq Trader 的同日参考表逐项核对主上市地和类别。待核包括缺少明确身份或类型、Nasdaq 财务状态非正常值、旧档案冲突及非同形代码；不将这些情况描述成币安下架。香港的三项排除、其他证券分类及五位柜台规则见[港股目录说明](./finance-binance-hk-roster.md)。不使用合约、代币或原市场报价补作币安交易资格。
+
+**只发布程序，不再分发整份数据。** [港交所使用条款](https://www.hkex.com.hk/global/exchange/terms-of-use?sc_lang=en)限制数据和派生目录的再分发；在没有明确数据使用许可前，原表、核对后的逐条清单均不写入 GitHub，不随 Release 或同步传输。程序不代抓这些页面，也不自动获取行情。未配置任何本机快照时，仍显示原有 564 个可核对条目。快照须从你有权加工、保存并在本机显示的来源生成，不要把仅能查看的数据或含密钥的文件放入仓库。
+
+为测试版安装已授权快照：
+
+1. 参照[港股格式与指令](./finance-binance-hk-roster.md)。美股输入是官方 US Stocks 参数表每行一个原始代码（保留顺序和重复行）、对应时间的 Nasdaq Trader 两份名单和核对时间。以下的总行数与时间是示例，替换成你的快照实际值。
+2. 输出保存在测试版数据目录（如另设 `PERSONALOS_DATA_ROOT`，改成其 `test` 子目录），审阅终端返回的匹配/待核统计。快照结构检查不能代替来源授权或确认交易权限。
+3. 从同一个 PowerShell 窗口启用并重启。仅限 `test` / `local` 本机配置，不在同步站加载。两份可独立启用，未加载一侧保留旧目录。
+
+```powershell
+$target = Join-Path $env:LOCALAPPDATA 'PersonalOS\data\test'
+New-Item -ItemType Directory -Force $target | Out-Null
+conda run -n PersonalOS --no-capture-output python -m scripts.reconcile_binance_us_parameters --binance-codes .\us-codes.txt --nasdaq .\nasdaqlisted.txt --other .\otherlisted.txt --archive .\portal\finance_tradfi_instruments.json --prior-evidence .\portal\finance_binance_direct_evidence.json --captured-at 2026-12-15T12:19:00Z --expected-rows 7964 --output (Join-Path $target 'finance_binance_us_roster.json')
+$env:PERSONALOS_TRADFI_AUTHORIZED_SNAPSHOTS = '1'
+.\启动测试版.cmd
+```
+
+打开 `http://127.0.0.1:8781/finance/?market=tradfi`。浏览器没有实时报价时仍照常显示暂无数据；本次未改变原市场行情规则，不新增港股在线报价，也不自动放开新美股的在线行情。
+
 ## v0.2.1 展示范围
 
 - 加密现货通过币安官方免密钥行情接口读取交易中的 Spot 交易对，默认计价币为「全部」，仍可手动筛 USDT 等。不把停牌、纯杠杆或期货交易对当作现货。若股票代币确实在币安现货市场交易，按它的现货代码展示，不替代直股。

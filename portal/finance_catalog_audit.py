@@ -13,7 +13,9 @@ FUTURES_URL = "https://fapi.binance.com/fapi/v1/exchangeInfo"
 NASDAQ_URL = "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt"
 OTHER_URL = "https://www.nasdaqtrader.com/dynamic/SymDir/otherlisted.txt"
 SYMBOL = re.compile(r"[A-Z0-9]{1,12}(?:[.\-][A-Z0-9]{1,6})?", re.ASCII)
-EXCHANGES = {"N": "NYSE", "P": "NYSE Arca", "Z": "Cboe BZX", "A": "NYSE American", "V": "IEX"}
+# Nasdaq DTN2026-10 and DTN2025-22 document the two separate Texas listings.
+EXCHANGES = {"N": "NYSE", "P": "NYSE Arca", "Z": "Cboe BZX", "A": "NYSE American", "V": "IEX",
+             "F": "Texas Stock Exchange", "M": "NYSE Texas"}
 # Require an explicit non-test listing classification; a generic non-ETF
 # row can be a warrant, unit or preferred share, so it is not automatically a stock.
 STOCK_LABEL = re.compile(
@@ -65,7 +67,7 @@ def directory_timestamp(raw):
     return stamp
 
 
-def listing_directory(nasdaq, other):
+def listing_directory(nasdaq, other, *, reviewed_equities=()):
     """Exact exchange directory names and CQS aliases, never strip ticker punctuation."""
     by_key, identities = {}, {}
     for raw, listed in ((nasdaq, True), (other, False)):
@@ -103,6 +105,13 @@ def listing_directory(nasdaq, other):
             if identities.setdefault(identity, classification) != classification:
                 raise ValueError("交易所名单中同一标的存在名称或类别冲突。")
             group = company_class(name, row["ETF"])
+            if (not group and row["ETF"] == "N" and identity in reviewed_equities
+                    and not re.search(r"warrants?|subscription rights?|\bunits?\b|preferred (?:stock|shares?)|"
+                                      r"\b(?:notes?|debentures?|bonds?)\b",
+                                      re.sub(r"(?i)\b(?:representing|repstg)\b.*$", "", name), re.I)):
+                # Previously verified original shares sometimes omit "Common
+                # Stock" (e.g. Visa) or spell out a share class under an ADR.
+                group = "美股"
             if not group:
                 continue
             item = {"symbol": canonical, "name": name, "group": group, "venue": venue,

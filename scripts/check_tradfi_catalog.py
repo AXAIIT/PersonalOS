@@ -61,7 +61,9 @@ def verify_layout(browser, base, pairs, width, capture):
     page.goto(BOARD)
     expect(page.locator("[data-list-count]")).to_contain_text(str(len(pairs)) + " 个标的")
     expect(page.locator("[data-status]")).to_contain_text(f"收录 {len(pairs)} 个标的")
-    expect(page.locator("[data-status]")).to_contain_text("名单未全量核验")
+    expect(page.locator("[data-status]")).to_contain_text("币安")
+    status = page.locator("[data-status]").inner_text()
+    assert "名单未全量核验" in status or "非实时交易状态" in status
     assert "币安已上架" not in page.locator("body").inner_text()
     selected = page.locator("[data-finance]").get_attribute("data-symbol")
     if not selected:

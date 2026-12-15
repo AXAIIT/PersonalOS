@@ -156,7 +156,10 @@ def provider_snapshot(symbol, instrument, local_preview):
 
 def latest_data(symbol, interval, *, local_preview=False):
     instrument = tradfi.INSTRUMENTS[symbol]
-    if not tradfi.asset_type(instrument) or instrument["venue"] not in MICS:
+    # A roster verifies identity only, not a new pricing entitlement. Keep
+    # the existing provider coverage; do not start lookups for newly imported listings.
+    if (tradfi.asset_type(instrument) not in {"stock", "etf"} or instrument["venue"] not in MICS
+            or symbol not in tradfi.BASE_INSTRUMENTS):
         return {"state": "unsupported"}
     result = provider_snapshot(symbol, instrument, local_preview).copy()
     if local_preview and symbol in finance_daily.PILOT_FEEDS and interval in tradfi.DAILY_PERIODS:
