@@ -31,6 +31,7 @@
             <div class="rich-footer"><span id="{{ field.id_for_label }}-feedback" data-rich-feedback role="status"></span><small data-rich-count></small></div>
             {% if strategy_components %}
             {{ strategy_components|json_script:"strategy-component-labels" }}
+            {{ strategy_component_fields|json_script:"strategy-component-fields" }}
             <div class="asset-insert">
               <label>图表与资料组件
                 <select data-strategy-component-select><option value="">选择组件</option>{% for key, label in strategy_components.items %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select>

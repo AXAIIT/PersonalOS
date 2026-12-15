@@ -20,7 +20,7 @@ from .catalog import CONTENT, DEFAULTS, module_id, modules
 from .content import Conflict, ensure_files, references, register_asset, safe_url, store_blob, write
 from .feeds import collection_batch
 from .finance_strategies import (COMPONENTS, STRATEGY_KEYS, STRATEGY_SLUGS, builtin_markup, builtin_strategy_draft, builtin_strategy_records,
-                                 strategy_articles, strategy_page, validate_strategy)
+                                 component_fields, strategy_articles, strategy_page, validate_strategy)
 from .forms import AssetForm, EditorForm, StrategyArticleForm
 from .models import Asset, Record, Revision
 from .paper_data import folded, matching_papers, validate_paper
@@ -174,6 +174,7 @@ def edit(request, key=None, kind=None):
                   "editor_title": content_label("编辑" if rec or slug else "新建", kind),
                   "preview_url": reverse("desk-preview", args=[key]) if rec else None,
                   "builtin_strategy": bool(slug),
+                  "strategy_component_fields": component_fields(slug) if slug else {},
                   "strategy_preview_url": reverse("desk-strategy-components", args=[slug]) if slug else "",
                   "strategy_components": {key: label for key, (label, _) in COMPONENTS.get(slug, {}).items()},
                   "writing_template": kind if not rec and not slug and kind in {"documents", "strategies"} else "",

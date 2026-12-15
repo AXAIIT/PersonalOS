@@ -6,6 +6,7 @@ import { editorCommands } from "./commands.mjs";
 import { setupContextMenu } from "./context-menu.mjs";
 import { setupLink } from "./link.mjs";
 import { followPreview } from "./preview-follow.mjs";
+import { componentView } from "./component-settings.mjs";
 import { setupStrategyPreview } from "./strategy-preview.mjs";
 import {
   cleanHtml, hasContent, makeSchema, newAsset, previewDocument, readDocument, textDocument, writeDocument,
@@ -20,7 +21,8 @@ function enableEditor(field, revealEditor) {
   const previewCopy = previewPane.querySelector("[data-rich-preview-copy]");
   const previewEmpty = previewPane.querySelector("[data-rich-preview-empty]");
   const interactivePreview = previewPane.querySelector("[data-strategy-preview-url]");
-  const renderStrategyPreview = interactivePreview ? setupStrategyPreview(interactivePreview, () => follower.follow(true)) : null;
+  const fields = JSON.parse(ui.querySelector("#strategy-component-fields")?.textContent || "null");
+  const renderStrategyPreview = interactivePreview ? setupStrategyPreview(interactivePreview, () => follower.follow(true), fields) : null;
   const format = ui.querySelector("[data-block-format]");
   const buttons = [...ui.querySelectorAll("[data-command]")];
   const feedback = ui.querySelector("[data-rich-feedback]");
@@ -74,6 +76,7 @@ function enableEditor(field, revealEditor) {
 
   view = new EditorView(ui.querySelector("[data-rich-mount]"), {
     state: EditorState.create({ schema, doc: initialDoc, plugins: commands.plugins }),
+    nodeViews: fields ? { strategy_component: componentView(components, fields) } : {},
     attributes: {
       class: "rich-text rich-surface", role: "textbox", "aria-labelledby": `${input.id}-label`,
       "aria-describedby": feedback.id, "aria-multiline": "true", "aria-required": String(required),

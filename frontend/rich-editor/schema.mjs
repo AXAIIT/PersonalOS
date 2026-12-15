@@ -102,13 +102,14 @@ export function makeSchema(assets, components) {
   }
   if (components) {
     nodes.strategy_component = {
-      group: "block", atom: true, draggable: true, attrs: { id: {} },
+      group: "block", atom: true, draggable: true, attrs: { id: {}, settings: { default: null } },
       parseDOM: [{ tag: "div[data-strategy-component]", priority: 60, getAttrs: element => {
         const id = element.dataset.strategyComponent;
-        return Object.prototype.hasOwnProperty.call(components, id) ? { id } : false;
+        if (!Object.prototype.hasOwnProperty.call(components, id)) return false;
+        return { id, settings: element.dataset.strategySettings || null };
       } }],
       toDOM: node => ["div", {
-        "data-strategy-component": node.attrs.id, class: "strategy-component-card", contenteditable: "false",
+        "data-strategy-component": node.attrs.id, "data-strategy-settings": node.attrs.settings, class: "strategy-component-card", contenteditable: "false",
       }, components[node.attrs.id]],
     };
   }
@@ -124,6 +125,7 @@ export function cleanHtml(html, allowStrategy = false) {
   const allowed = new Set(["href", "style", "data-asset", "alt", "start"]);
   if (allowStrategy) {
     allowed.add("data-strategy-component");
+    allowed.add("data-strategy-settings");
     allowed.add("data-strategy-anchor");
   }
   const styles = ["font-weight", "font-style", "text-decoration", "text-decoration-line"];
@@ -157,14 +159,13 @@ export function readDocument(schema, raw) {
 
 export function hasContent(doc) {
   if (doc.textContent.trim()) return true;
-  const image = doc.type.schema.nodes.image;
-  if (!image) return false;
-  let hasImage = false;
+  const { image, strategy_component: component } = doc.type.schema.nodes;
+  let hasBlock = false;
   doc.descendants(node => {
-    if (node.type === image) hasImage = true;
-    return !hasImage;
+    if (node.type === image || node.type === component) hasBlock = true;
+    return !hasBlock;
   });
-  return hasImage;
+  return hasBlock;
 }
 
 export function previewDocument(schema, doc) {

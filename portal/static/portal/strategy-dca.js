@@ -145,7 +145,7 @@
     }
     find(root, "cost-controls").hidden = false;
     input.max = rows.length - 1;
-    input.value = input.max;
+    input.value = Math.min(Number(input.defaultValue), Number(input.max));
     input.addEventListener("input", () => update(true));
     chart?.timeScale().fitContent();
     update(false);
@@ -256,7 +256,9 @@
     }
 
     fillSelect(select, Object.entries(indexNames), "csi");
-    chooseIndex("csi", "2007-10");
+    const chooseDefault = () => chooseIndex(...(root.dataset.defaultIndex || "csi,2007-10").split(","));
+    chooseDefault();
+    root.addEventListener("strategy-default-index", chooseDefault);
     select.addEventListener("change", () => chooseIndex(select.value));
     start.addEventListener("change", changeStart);
     mode.addEventListener("change", () => draw(false));
@@ -302,7 +304,11 @@
     const series = chart.addSeries(window.LightweightCharts.HistogramSeries, {
       base: 0, priceLineVisible: false, lastValueVisible: false,
     });
-    let selected = "csi";
+    let selected = root.dataset.defaultIndex || "csi";
+    root.addEventListener("strategy-default-index", () => {
+      selected = root.dataset.defaultIndex;
+      renderSummary();
+    });
     let indexRows = {};
     let position;
 

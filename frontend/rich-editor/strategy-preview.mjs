@@ -1,21 +1,91 @@
+import { valuesFrom } from "./component-settings.mjs";
+
+function https(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password && !value.includes("\\");
+  } catch { return false; }
+}
+
+function widgetPreview(doc, template, fields) {
+  const wrapper = doc.createElement("div");
+  const element = template.firstElementChild.cloneNode(true);
+  const heading = element.querySelector(":scope > :is(figcaption,h4,h5)") || doc.createElement("h4");
+  if (!heading.parentNode) wrapper.append(heading);
+  const credit = doc.createElement("p");
+  credit.className = "strategy-note";
+  wrapper.append(element, credit);
+  let previous;
+  function apply(raw) {
+    if (previous === raw) return;
+    const values = valuesFrom(raw);
+    const before = valuesFrom(previous);
+    previous = raw;
+    const get = name => typeof values[name] === "string" && values[name].trim() || fields[name]?.default || "";
+    heading.textContent = get("title");
+    heading.hidden = !heading.textContent;
+    const source = get("source");
+    const url = https(get("url")) ? get("url") : "";
+    credit.hidden = !source && !url;
+    credit.replaceChildren("数据来源：");
+    if (url) {
+      const link = doc.createElement("a");
+      link.href = url;
+      link.rel = "noopener noreferrer";
+      link.target = "_blank";
+      link.textContent = source || url;
+      credit.append(link);
+    } else credit.append(source);
+    element.querySelectorAll("li > a:not([download])").forEach((a, index) => {
+      if (!fields["ref" + (index + 1)]) return;
+      a.firstChild.textContent = get("ref" + (index + 1));
+      const name = "link" + (index + 1);
+      a.href = https(get(name)) ? get(name) : fields[name].default;
+    });
+    if (element.localName === "dl") element.querySelectorAll("dt").forEach((term, index) => {
+      term.textContent = get("term" + (index + 1));
+      term.nextElementSibling.textContent = get("note" + (index + 1));
+    });
+    for (const [name, spec] of Object.entries(fields)) {
+      if (before[name] === values[name]) continue;
+      const value = get(name);
+      if (spec.options && !Object.hasOwn(spec.options, value)) continue;
+      if (spec.selector) {
+        const input = element.querySelector(spec.selector);
+        if (spec.type === "number" && (!Number.isFinite(+value) || +value < +spec.min || +value > +spec.max)) continue;
+        if (input.localName === "input") input.defaultValue = value;
+        input.value = value;
+        input.dispatchEvent(new Event(input.localName === "select" ? "change" : "input"));
+      } else if (name === "dataset" || name === "rate") {
+        const key = name === "dataset" ? "index" : "rate";
+        element.setAttribute("data-default-" + key, value);
+        element.dispatchEvent(new Event("strategy-default-" + key));
+      }
+    }
+  }
+  return { wrapper, apply };
+}
+
 function splitPreview(fragment) {
   const keys = [];
   const indices = [];
+  const settings = [];
   const text = [document.createDocumentFragment()];
   for (const node of [...fragment.childNodes]) {
     const key = node.dataset?.strategyComponent;
     if (key && !keys.includes(key)) {
       keys.push(key);
+      settings.push(node.dataset.strategySettings || "");
       indices.push(node.dataset.previewBlockIndex);
       text.push(document.createDocumentFragment());
     } else {
       text.at(-1).append(node);
     }
   }
-  return { keys, indices, text };
+  return { keys, indices, settings, text };
 }
 
-export function setupStrategyPreview(host, onReady) {
+export function setupStrategyPreview(host, onReady, fields) {
   const status = host.querySelector("[data-strategy-preview-status]");
   const themeRoot = document.documentElement;
   let frame, textSlots, widgetSlots, layout, pending, sizeObserver;
@@ -33,7 +103,9 @@ export function setupStrategyPreview(host, onReady) {
       slot.hidden = !slot.hasChildNodes();
     });
     widgetSlots?.forEach((widget, index) => {
-      if (widget) widget.dataset.previewBlockIndex = pending.indices[index];
+      if (!widget) return;
+      widget.wrapper.dataset.previewBlockIndex = pending.indices[index];
+      widget.apply(pending.settings[index]);
     });
   }
 
@@ -77,9 +149,9 @@ export function setupStrategyPreview(host, onReady) {
         article.append(slot);
         const widget = widgets.get(pending.keys[index]);
         if (widget) {
-          const element = widget.firstElementChild.cloneNode(true);
-          article.append(element);
-          widgetSlots[index] = element;
+          const preview = widgetPreview(child, widget, fields[pending.keys[index]]);
+          article.append(preview.wrapper);
+          widgetSlots[index] = preview;
         }
         return slot;
       });

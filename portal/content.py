@@ -54,6 +54,9 @@ def rich_html(value, render=False, *, strategy_components=None):
                 raise ValidationError("策略正文中的组件无效，请使用编辑器插入组件。")
             tag.clear()
             tag["data-strategy-component"] = component
+            # clean_strategy_article validates this against the exact built-in widget.
+            if "data-strategy-settings" in attrs:
+                tag["data-strategy-settings"] = attrs["data-strategy-settings"]
             continue
         if tag.name == "h2" and anchor and STRATEGY_ANCHOR.fullmatch(anchor):
             tag["data-strategy-anchor"] = anchor

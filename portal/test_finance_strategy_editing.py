@@ -1,14 +1,16 @@
+import json
 from copy import deepcopy
 from unittest.mock import Mock
 from uuid import uuid4
 
+from bs4 import BeautifulSoup
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.test import Client, TestCase, override_settings
 
 from .content import write
-from .finance_strategies import COMPONENTS, STRATEGIES, STRATEGY_KEYS, builtin_strategy_draft, clean_strategy_article
+from .finance_strategies import COMPONENTS, STRATEGIES, STRATEGY_KEYS, builtin_strategy_draft, clean_strategy_article, render_strategy_document
 from .models import Operation, Record
 from .sync import transfer_out, verify_snapshot
 
@@ -129,6 +131,74 @@ class StrategyEditingTest(TestCase):
         for invalid in (card * 2, card.replace("fi-calculator", "dca-cost"), f"<blockquote>{card}</blockquote>"):
             with self.assertRaises(ValidationError):
                 clean_strategy_article(text + invalid, slug)
+
+    @staticmethod
+    def configured_marker(key, values):
+        marker = BeautifulSoup("", "html.parser").new_tag("div", attrs={
+            "data-strategy-component": key, "data-strategy-settings": json.dumps(values, ensure_ascii=False)})
+        return str(marker)
+
+    def test_settings_are_saved_previewed_and_published_only_with_the_draft(self):
+        slug = "financial-independence"
+        key = STRATEGY_KEYS[slug]
+        self.client.force_login(get_user_model().objects.create_superuser("component-author"))
+        editor = f"/admin/edit/{key}/"
+        visitor = Client()
+        public = f"/finance/strategy/{slug}/"
+        marker = self.configured_marker("fi-calculator", {
+            "title": "家庭试算 <b>不是 HTML</b>", "source": "示例预算", "url": "https://example.org/budget",
+            "spending": "25000", "realRate": "4"})
+        self.assertRedirects(self.client.post(editor, {"base_version": 0, "title": "测试", "body": marker}), editor)
+        record = Record.objects.get(pk=key)
+        self.assertEqual(record.draft["strategy_component_version"], 1)
+        self.assertEqual(self.client.get(editor).context["form"]["body"].value(), record.draft["strategy_document"])
+        verify_snapshot(record.snapshot())
+        self.assertNotContains(visitor.get(public), "示例预算")
+        preview = f"/admin/preview/{key}/"
+        page = self.client.get(preview + "?page=1")
+        ticket = self.client.get(preview).context["ticket"]
+        self.assertRedirects(self.client.post(f"/admin/action/{key}/publish/",
+                                              {"base_version": record.version, "ticket": ticket}), editor)
+        for response in (page, visitor.get(public)):
+            soup = BeautifulSoup(response.content, "html.parser")
+            self.assertEqual(soup.select_one("[data-fi-calculator] input[name=spending]")["value"], "25000")
+            self.assertEqual(soup.select_one("[data-fi-calculator] input[name=realRate]")["value"], "4")
+            self.assertEqual(soup.select_one('a[href="https://example.org/budget"]').get_text(), "示例预算")
+            self.assertIn("家庭试算 <b>不是 HTML</b>", soup.get_text())
+            self.assertNotContains(response, "<b>不是 HTML</b>")
+
+    def test_trusted_dataset_terms_and_reference_overrides(self):
+        body = "".join([
+            self.configured_marker("dca-history", {"dataset": "ndx,2000-03", "view": "cost"}),
+            self.configured_marker("dca-terms", {"term1": "每月投入", "note1": "按月投入相同金额。"}),
+            self.configured_marker("dca-sources", {"ref1": "一手资料", "link1": "https://example.org/source"}),
+        ])
+        html, _, _ = render_strategy_document("dollar-cost-averaging", body)
+        soup = BeautifulSoup(html, "html.parser")
+        chart = soup.select_one("[data-dca-history]")
+        self.assertEqual(chart["data-default-index"], "ndx,2000-03")
+        self.assertTrue(chart["data-source"].endswith("strategy-dca-data.json"))
+        self.assertEqual(chart.select_one("[data-history-view] option[selected]")["value"], "cost")
+        self.assertEqual(soup.select_one(".dca-glossary dt").get_text(), "每月投入")
+        self.assertEqual(soup.select_one(".dca-glossary dd").get_text(), "按月投入相同金额。")
+        self.assertEqual(soup.select_one(".strategy-sources a")["href"], "https://example.org/source")
+        self.assertIn("一手资料", soup.select_one(".strategy-sources a").get_text())
+        self.assertTrue(soup.select_one("a[download]")["href"].endswith("strategy-dca-data.json"))
+
+    def test_settings_reject_unsafe_unknown_and_out_of_range_data(self):
+        for key, values in [
+            ("dca-history", {"dataset": "https://example.org/data"}), ("dca-history", {"view": "unknown"}),
+            ("dca-sources", {"link1": "javascript:alert(1)"}), ("dca-cost", {"month": "6"}),
+            ("fi-reverse", {"assets": "NaN"}), ("fi-calculator", {"children": "1.2"}),
+            ("fi-calculator", {"spending": "10000001"}), ("fi-calculator", {"title": ["not text"]}),
+            ("fi-converter", {"url": "https://user:password@example.org"}),
+            ("fi-calculator", {"rate": "10"}), ("fi-calculator", {"onclick": "alert(1)"}),
+            ("fi-calculator", ["not a dictionary"]),
+        ]:
+            slug = "financial-independence" if key.startswith("fi-") else "dollar-cost-averaging"
+            with self.subTest(key=key, values=values), self.assertRaises(ValidationError):
+                clean_strategy_article(self.configured_marker(key, values), slug)
+
     def test_new_strategy_has_stable_public_url_and_can_be_removed(self):
         owner = get_user_model().objects.create_superuser("strategy-author")
         self.client.force_login(owner)

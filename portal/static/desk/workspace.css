@@ -158,6 +158,24 @@ input::placeholder, textarea::placeholder { color: var(--muted); }
 .strategy-metadata[open] summary { margin-bottom: .75rem; }
 .strategy-component-card { background: var(--canvas); border: 1px dashed var(--control); border-radius: .48rem; padding: .55rem .85rem; color: var(--muted); font-size: .88rem; }
 .rich-surface .strategy-component-card { cursor: grab; }
+.strategy-component-card .strategy-component-heading {
+  display: flex; gap: .4rem; justify-content: space-between; align-items: center;
+  width: 100%; min-height: 2rem; padding: 0; text-align: start; border: none; background: transparent; color: var(--ink);
+}
+.strategy-component-heading span { flex: none; font-size: .8rem; color: var(--link); }
+.strategy-component-heading strong { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.strategy-component-fields:not([hidden]) {
+  display: grid; gap: .65rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  margin-top: .45rem; padding-top: .65rem; border-top: 1px solid var(--line); cursor: auto; line-height: 1.4;
+}
+.strategy-component-fields label { display: grid; min-width: 0; gap: .25rem; color: var(--ink); }
+.strategy-component-fields :is(input, select, textarea) { min-width: 0; width: 100%; font-size: .9rem; }
+.strategy-component-fields :is(input, textarea):invalid { border-color: var(--danger); }
+.strategy-component-fields :is(details, small, button), .strategy-component-fields label:has([data-setting="title"], [data-setting="url"]) { grid-column: 1 / -1; }
+.strategy-component-fields details { min-width: 0; }
+.strategy-component-fields details label { margin-top: .6rem; }
+.strategy-component-fields summary { cursor: pointer; color: var(--link); }
+.strategy-component-fields button { justify-self: start; font-size: .8rem; }
 .edit-grid, .assets-grid { display: grid; gap: 1.25rem; align-items: start; }
 .edit-grid { grid-template-columns: minmax(0, 2.2fr) minmax(14rem, 1fr); }
 .edit-grid:not(:has(> .edit-aside)) { grid-template-columns: minmax(0, 1fr); }
@@ -227,6 +245,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); }
   [data-editor-mode="split"] .rich-toolbar { border-start-end-radius: 0; }
 }
 .rich-preview-heading { color: var(--muted); padding: .65rem 1rem; border-bottom: 1px solid var(--line); font-size: .86rem; font-weight: 620; }
+.rich-preview-copy [data-preview-current] { box-shadow: -3px 0 color-mix(in srgb, var(--focus) 55%, transparent); }
 .rich-preview-empty { color: var(--muted); padding: 1rem; }
 [data-editor-mode="preview"] .rich-preview-copy { max-inline-size: 72ch; margin-inline: auto; }
 [data-editor-mode="preview"] .rich-interactive-preview { max-inline-size: 76ch; margin-inline: auto; }

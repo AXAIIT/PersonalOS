@@ -177,7 +177,11 @@
     const note = panel.querySelector('[data-fi-multiplier-note]');
     const rates = panel.querySelector('[data-fi-sensitivity]');
     const gapButtons = [...panel.querySelectorAll('[data-fi-gap-preset]')];
-    let selectedRate = 2.5;
+    let selectedRate = Number(panel.dataset.defaultRate || 2.5);
+    panel.addEventListener('strategy-default-rate', () => {
+      selectedRate = Number(panel.dataset.defaultRate);
+      update();
+    });
 
     const scenarios = [1, 2, 2.5, 3, 4].map((rate) => {
       const button = document.createElement('button');

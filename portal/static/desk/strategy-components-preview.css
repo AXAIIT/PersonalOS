@@ -5,3 +5,4 @@ body { background: var(--surface); }
 .strategy-preview-text:last-child { margin-block-end: 0; }
 .strategy-preview-text h2 { font-size: 1.5em; }
 .strategy-preview-text h3 { font-size: 1.17em; }
+[data-strategy-edit-preview] [data-preview-current] { box-shadow: -3px 0 color-mix(in srgb, var(--focus) 55%, transparent); }

@@ -3,7 +3,7 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.core.exceptions import ValidationError
 from .catalog import FIELDS
 from .content import ensure_files, rich_html, safe_url
-from .finance_strategies import ARTICLE_LIMIT, STRATEGY_TEXT_LIMITS, builtin_editor_body, clean_strategy_article, strategy_text
+from .finance_strategies import ARTICLE_LIMIT, STRATEGY_TEXT_LIMITS, builtin_editor_body, clean_strategy_article, has_component_settings, strategy_text
 from .models import Asset
 
 
@@ -90,7 +90,10 @@ class StrategyArticleForm(StrategyMetadataForm):
         if self.legacy is not None and self.data["body"].replace("\r\n", "\n").strip() == self.initial["body"]:
             return {**super().payload(), "strategy_blocks": self.legacy}
         field = "strategy_document" if self.slug else "strategy_body"
-        return {**super().payload(), field: body}
+        payload = {**super().payload(), field: body}
+        if self.slug and has_component_settings(body):
+            payload["strategy_component_version"] = 1
+        return payload
 
 
 class AssetForm(forms.Form):

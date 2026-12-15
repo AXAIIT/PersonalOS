@@ -1,6 +1,7 @@
 """Built-in strategy articles and their editable copy."""
 
 import json
+from functools import lru_cache
 from html import unescape
 from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
@@ -12,6 +13,7 @@ from django.utils.html import strip_tags
 
 from .content import references, rich_html
 from .models import Record
+from .strategy_settings import clean_settings, configured_component, fields_for
 
 STRATEGIES = {
     "dollar-cost-averaging": {
@@ -102,19 +104,34 @@ def clean_strategy_html(value, limit=BLOCK_LIMIT, *, strategy_components=None):
 
 def clean_strategy_article(value, slug=None):
     cleaned = clean_strategy_html(value, ARTICLE_LIMIT, strategy_components=COMPONENTS.get(slug))
-    if not unescape(strip_tags(cleaned)).strip():
-        raise ValidationError("请输入策略正文。")
+    markers = []
     if slug:
-        markers = BeautifulSoup(cleaned, "html.parser").select("[data-strategy-component]")
+        soup = BeautifulSoup(cleaned, "html.parser")
+        markers = soup.select("[data-strategy-component]")
         if len(markers) != len({marker["data-strategy-component"] for marker in markers}):
             raise ValidationError("每个内置图表或资料组件只能插入一次。")
+        for marker in markers:
+            if "data-strategy-settings" not in marker.attrs:
+                continue
+            key = marker["data-strategy-component"]
+            settings = clean_settings(marker.attrs.pop("data-strategy-settings"), component_fields(slug)[key])
+            if settings:
+                marker["data-strategy-settings"] = json.dumps(settings, ensure_ascii=False, separators=(",", ":"))
+        cleaned = str(soup)
+        if len(cleaned) > ARTICLE_LIMIT:
+            raise ValidationError("正文及组件属性过长。")
+    if not markers and not unescape(strip_tags(cleaned)).strip():
+        raise ValidationError("请输入策略正文。")
     return cleaned
 
 
 def validate_strategy(key, item):
     slug = STRATEGY_SLUGS.get(key)
     body_fields = {"strategy_blocks", "strategy_document"} if slug else {"strategy_body"}
-    if not isinstance(item, dict) or not any(set(item) == {*STRATEGY_TEXT_LIMITS, field} for field in body_fields):
+    allowed = [{*STRATEGY_TEXT_LIMITS, field} for field in body_fields]
+    if slug and isinstance(item, dict) and type(item.get("strategy_component_version")) is int and item["strategy_component_version"] == 1:
+        allowed.append({*STRATEGY_TEXT_LIMITS, "strategy_document", "strategy_component_version"})
+    if not isinstance(item, dict) or set(item) not in allowed:
         raise ValidationError("投资策略稿件格式无效。")
     for name, limit in STRATEGY_TEXT_LIMITS.items():
         value = item[name]
@@ -125,6 +142,10 @@ def validate_strategy(key, item):
         return
     if "strategy_document" in item:
         item["strategy_document"] = clean_strategy_article(item["strategy_document"], slug)
+        # Older peers reject unknown top-level fields instead of silently stripping
+        # the component attributes while validating the HTML of a synced record.
+        if has_component_settings(item["strategy_document"]):
+            item["strategy_component_version"] = 1
         return
     blocks = item["strategy_blocks"]
     if not isinstance(blocks, dict) or set(blocks) - COPY_DEFAULTS[slug]["blocks"].keys():
@@ -145,6 +166,16 @@ def builtin_markup(slug, data=None):
     source = BeautifulSoup(html, "html.parser")
     components = {key: source.select_one(selector) for key, (_, selector) in COMPONENTS[slug].items()}
     return source, components
+
+
+@lru_cache(maxsize=2)
+def component_fields(slug):
+    _, components = builtin_markup(slug)
+    return {key: fields_for(key, node) for key, node in components.items()}
+
+
+def has_component_settings(body):
+    return "data-strategy-settings" in body and bool(BeautifulSoup(body, "html.parser").select_one("[data-strategy-settings]"))
 
 
 def builtin_editor_body(slug, data):
@@ -208,7 +239,10 @@ def render_strategy_document(slug, body):
         if current is output and (node.name or str(node).strip()):
             current = output.new_tag("section", attrs={"class": "strategy-section"})
             output.append(current)
-        current.append(components[key] if key else node)
+        fragment = components[key] if key else node
+        if key and node.has_attr("data-strategy-settings"):
+            fragment = configured_component(output, key, fragment, json.loads(node["data-strategy-settings"]))
+        current.append(fragment)
     return str(output), headings, calculator_anchor
 
 
