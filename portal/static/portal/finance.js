@@ -429,9 +429,10 @@
       }
       syncVisibleTickers();
     }, {passive: true});
-    function updateQuote(code, ticker) {
-      if (prices[code]?.time > ticker.time) return;
-      prices[code] = ticker;
+    function updateQuote(code, ticker, reset = false) {
+      if (!reset && prices[code]?.time > ticker.time) return;
+      if (ticker) prices[code] = ticker;
+      else delete prices[code];
       if (rows.has(code)) updateRow(rows.get(code));
     }
     return {refresh, onEvent, onState, syncSelection, refreshFavorites, updateQuote,
@@ -474,6 +475,8 @@
     const depthCanvas = find("[data-depth-chart]");
     const depthInfo = find("[data-depth-info]");
     const sourceLink = find("[data-original-source]");
+    const onlineSource = find("[data-online-source]");
+    let onlineRows = [], archiveTicker;
     const originalCoverage = find("[data-original-coverage]");
     let fullBook, waitingDepth = [], bookRevision = 0, bookLoading = false, bookRetry = 0;
     const names = {group: "资产类别", markPrice: "标记价", indexPrice: "指数价",
@@ -507,7 +510,7 @@
       revision++;
       request?.abort();
       setStreams("watch", []);
-      pair = last = store.depth = store.ticker = null;
+      pair = last = store.depth = store.ticker = archiveTicker = null;
       historyState = undefined;
       connected = centeredBook = false;
       store.trades = [];
@@ -584,10 +587,9 @@
         color: close >= open ? "#16805b80" : "#c3475180"}];
     }
     function drawTicker() {
-      if (!store.ticker) return;
       for (const field of ["price", "high", "low", "value", "change"]) {
         const el = find('[data-stat="' + field + '"]');
-        const value = store.ticker[field];
+        const value = store.ticker?.[field];
         const price = original && pair.coverage?.source === "Yahoo Finance" && value != null
           ? quotedPrice.format(value) : decimalDisplay(value);
         el.textContent = field === "change" ? changeText(value) : field === "value" && value != null
@@ -782,7 +784,7 @@
         if (interval.value === "line") lineSeries.update({time: candle.time, value: candle.close});
         else candleSeries.update(candle);
         volumeSeries.update(volume);
-        if (selectedIndicators.size) drawIndicators([...store.candles.values()]);
+        if (selectedIndicators.size) drawIndicators(candleRows());
         if (advanced) showHistory();
         find('[data-state="candles"]').textContent = "";
       } else if (event.lastUpdateId && (!store.depth || event.lastUpdateId >= store.depth.sequence)) {
@@ -804,10 +806,16 @@
         }
       }
     }
+    function candleRows() {
+      if (!onlineRows.length) return [...store.candles.values()];
+      const combined = new Map(store.candles);
+      for (const row of onlineRows) combined.set(row[0], row);
+      return [...combined.values()].sort((a, b) => a[0] - b[0]);
+    }
     function drawCandles(fit) {
       prepareChart();
       if (!chart) return;
-      const rows = [...store.candles.values()];
+      const rows = candleRows();
       const values = rows.map(asCandle);
       const reference = original && pair?.coverage?.kind === "reference";
       const isLine = interval.value === "line" || reference;
@@ -878,7 +886,16 @@
       chartLegend.replaceChildren(...labels);
       chartLegend.hidden = !labels.length;
     }
+    function setOnlineRows(rows) {
+      const fit = !onlineRows.length && !store.candles.size;
+      if (!onlineRows.length && !rows.length) return;
+      onlineRows = rows;
+      drawCandles(fit);
+      showHistory();
+    }
     function resetHistory() {
+      onlineRows = [];
+      if (onlineSource) onlineSource.hidden = true;
       clearTimeout(quoteTimer);
       quoteRequest?.abort();
       quoteRequest = undefined;
@@ -894,7 +911,7 @@
     }
     function showHistory() {
       const text = [];
-      const start = store.candles.keys().next().value;
+      const start = store.candles.keys().next().value ?? onlineRows[0]?.[0];
       const intraday = ["s", "m", "h"].some(unit => nativePeriod().endsWith(unit));
       const date = value => original ? originalDate(value) : new Date(value).toISOString().slice(0, intraday ? 19 : 10).replace("T", " ");
       if (start != null && latestTime) text.push(date(start) + " 至 " + date(latestTime) + (original ? "" : " UTC"));
@@ -1031,47 +1048,76 @@
       quoteRequest = controller;
       let delay = 60000;
       const reason = {
-        unconfigured: "未配置 Twelve Data 密钥", unsupported: "该类资产仅提供原市场档案",
+        unconfigured: "未启用在线行情（试点需在本机登录并配置密钥）", unsupported: "该类资产仅提供原市场档案",
         outdated: "在线数据早于本地档案", restricted: "行情源未授权", limited: "行情源限流",
         unavailable: "在线行情暂不可用"
       };
-      const fallbackNote = why => watchNote(why + (store.ticker ?
-        " · 显示上次数据 " + new Date(store.ticker.time).toISOString().slice(0, 10) : " · 暂无行情"));
+      const fallbackNote = why => {
+        if (onlineRows.length) watchNote(why + " · 本次未更新，图表保留上次在线日线 " + originalDate(onlineRows.at(-1)[0]));
+        else watchNote(why + (store.ticker ?
+          " · 显示上次报价 " + originalDate(store.ticker.time) : " · 暂无行情"));
+      };
       try {
         const url = "market/tradfi/" + encodeURIComponent(symbol) + "/?part=latest&interval=" + interval.value;
         const latest = await read(url, controller.signal);
         if (controller.signal.aborted) return;
         if (latest.state !== "ok") {
-          if (["unconfigured", "unsupported", "restricted"].includes(latest.state)) delay = 0;
+          if (["unconfigured", "unsupported", "restricted"].includes(latest.state)) {
+            delay = 0;
+            onlineSource.hidden = true;
+            setOnlineRows([]);
+            store.ticker = archiveTicker || null;
+            marketList?.updateQuote(symbol, store.ticker, true);
+            drawTicker();
+          }
           fallbackNote(reason[latest.state] || reason.unavailable);
           return;
         }
-        if (store.ticker && store.ticker.time > latest.ticker.time) {
-          fallbackNote("在线报价已回退");
-          return;
-        }
-        const session = {recent: "盘中报价", closed: "已休市", delayed: "延迟或时效未确认", eod: "日终数据"};
+        const previous = store.ticker;
+        const completedSIP = previous?.feed === "iex" && latest.feed === "sip" && latest.session === "eod";
+        const older = previous && (previous.time > latest.ticker.time ||
+          (previous.time === latest.ticker.time && previous.quotedAt && !completedSIP &&
+            (!latest.quotedAt || latest.quotedAt < previous.quotedAt)));
+        const session = {recent: latest.feed === "iex" ? "近期成交" : "盘中报价",
+          closed: "已休市", delayed: latest.feed === "iex" ? "上次成交（非实时）" : "延迟或时效未确认", eod: "日终数据"};
         const when = latest.quotedAt ? new Date(latest.quotedAt).toLocaleString("zh-CN", {
           timeZone: pair.timezone, hour12: false}) : new Date(latest.ticker.time).toISOString().slice(0, 10);
-        if (["closed", "eod"].includes(latest.session)) delay = 300000;
-        const notes = ["Twelve Data", session[latest.session], when + "（交易所时间）"];
-        if (pair.timezone === "America/New_York") notes.push("部分场所行情，成交量非全市场");
-        store.ticker = {...latest.ticker, source: "Twelve Data"};
-        marketList?.updateQuote(symbol, store.ticker);
-        drawTicker();
+        if (["closed", "eod"].includes(latest.session) && latest.source !== "Alpaca") delay = 300000;
+        const notes = [latest.source, session[latest.session], when + "（交易所时间）"];
+        if (latest.feed === "iex") notes.push("IEX 单一交易场所，非全市场");
+        else if (latest.feed === "sip") notes.push("SIP 全市场日线，非实时");
+        else if (latest.feed === "krx-eod") notes.push("下一交易日 13:00 韩国时间后更新，非实时");
+        else if (pair.timezone === "America/New_York") notes.push("部分场所行情，成交量非全市场");
+        if (!older) {
+          store.ticker = {...latest.ticker, source: latest.source, feed: latest.feed, quotedAt: latest.quotedAt};
+          marketList?.updateQuote(symbol, store.ticker);
+          drawTicker();
+        } else {
+          const heldTime = previous.quotedAt ? new Date(previous.quotedAt).toLocaleString("zh-CN", {
+            timeZone: pair.timezone, hour12: false}) : originalDate(previous.time);
+          notes.splice(0, notes.length, "在线报价回退，保留 " +
+            (previous.source || "本地档案") + " 上次数据 " + heldTime + "（交易所时间）");
+        }
+        onlineSource.hidden = latest.feed !== "krx-eod" && (!older || previous?.source !== onlineSource.dataset.source);
+        if (latest.feed === "krx-eod") onlineSource.dataset.source = latest.source;
         if (latest.chart === "extended") {
-          const fit = !store.candles.size;
-          if (fit) {
+          if (!store.candles.size) {
             historyEnded = true;
-            setAvailablePeriods([...pair.periods, "1d", "1w", "1M", "3M"]);
+            setAvailablePeriods([...pair.periods, "1d",
+              ...(latest.historyFeed === "krx-eod" ? [] : ["1w", "1M", "3M"])]);
           }
-          for (const row of latest.data) store.candles.set(row[0], row);
-          drawCandles(fit);
-          showHistory();
+          setOnlineRows(latest.data);
           find('[data-state="candles"]').textContent = "";
-          notes.push("日线按拆股调整补充");
-        } else if (latest.chart === "unmatched") notes.push("日线衔接未核实，图表保留本地档案");
-        else if (nativePeriod() !== "1d") notes.push("分时图仅展示本地档案");
+          notes.push(latest.historyFeed === "krx-eod" ? "补充 KRX 原始日线" :
+            latest.historyFeed === "sip" ? "补充 SIP 拆股调整日线" : "补充拆股调整日线");
+          if (latest.chartThrough) notes.push("在线日线至 " + originalDate(latest.chartThrough));
+        } else {
+          setOnlineRows([]);
+          if (latest.chart === "unmatched") notes.push("日线衔接未核实，图表保留本地档案");
+          else if (nativePeriod() !== "1d") notes.push("分时图仅展示本地档案");
+          else if (latest.historyFeed === "krx-eod" && interval.value !== "1d") notes.push("本周期仅展示本地档案");
+          else if (latest.historyState && latest.historyState !== "ok") notes.push("在线日线暂不可用");
+        }
         watchNote(notes.join(" · "));
       } catch {
         if (!controller.signal.aborted) fallbackNote(reason.unavailable);
@@ -1099,6 +1145,7 @@
           encodeURIComponent(pair.base + "_" + pair.quote);
         if (!closed) {
           last = data.ticker;
+          if (original) archiveTicker = data.ticker.data;
           showWatchStatus();
           if (data.ticker.data && (!store.ticker || store.ticker.time < data.ticker.data.time ||
               (!store.ticker.source && store.ticker.time === data.ticker.data.time))) store.ticker = data.ticker.data;
@@ -1207,7 +1254,7 @@
       input.addEventListener("change", () => {
         if (input.checked) selectedIndicators.add(name);
         else selectedIndicators.delete(name);
-        drawIndicators([...store.candles.values()]);
+        drawIndicators(candleRows());
       });
     }
     const menus = [...root.querySelectorAll(".finance-menu")];

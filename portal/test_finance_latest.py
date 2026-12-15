@@ -18,6 +18,7 @@ class LatestQuotesTest(SimpleTestCase):
         work = self.enterContext(TemporaryDirectory())
         self.enterContext(self.settings(DATA_ROOT=Path(work)))
         self.enterContext(patch.object(finance, "enabled", return_value=True))
+        self.owner = self.enterContext(patch.object(finance, "is_owner", return_value=True))
         self.enterContext(patch.dict(os.environ, TWELVE_DATA_API_KEY="unit-test-only"))
         self.enterContext(patch.object(finance_latest, "_cache", {}))
         self.enterContext(patch.object(finance_latest, "_retry_at", 0))
@@ -35,7 +36,7 @@ class LatestQuotesTest(SimpleTestCase):
 
     def latest(self, symbol="AAPL", interval="1d"):
         response = self.client.get(f"/finance/api/v1/market/tradfi/{symbol}/",
-                                   {"part": "latest", "interval": interval})
+                                   {"part": "latest", "interval": interval}, HTTP_HOST="127.0.0.1")
         self.assertNotIn(b"unit-test-only", response.content)
         return response.json()
 
@@ -112,3 +113,54 @@ class LatestQuotesTest(SimpleTestCase):
         self.assertEqual(self.latest()["state"], "limited")
         self.assertEqual(self.latest("MSFT")["state"], "limited")
         self.get.assert_called_once()
+
+
+    def test_iex_quote_and_sip_history_are_independent(self):
+        self.archive("100")
+        stamp = dated("2025-12-11")
+        quote = {"price": "105", "time": stamp, "high": None, "low": None, "value": None, "change": None}
+        adapter_result = {"state": "ok", "source": "Alpaca", "feed": "iex", "session": "recent",
+                          "quotedAt": stamp + 14 * 3600000, "ticker": quote, "historyFeed": "sip",
+                          "rows": [[dated("2025-12-09"), "99", "104", "90", "100", "12"],
+                                   [dated("2025-12-10"), "100", "104", "99", "102", "400"]]}
+        with patch.object(finance_latest.finance_alpaca, "snapshot", return_value=adapter_result):
+            result = self.latest()
+            self.assertEqual(result["ticker"], quote)
+            self.assertEqual((result["chart"], result["chartThrough"]), ("extended", dated("2025-12-10")))
+            self.assertNotEqual(result["data"][-1][0], stamp)
+            self.assertEqual(self.latest(interval="1h")["chart"], "archive")
+            adapter_result["rows"] = []
+            self.assertEqual(self.latest()["ticker"], quote)
+            self.assertEqual(self.latest()["chart"], "archive")
+            adapter_result["ticker"] = {**quote, "time": dated("2025-12-08")}
+            self.assertEqual(self.latest()["state"], "outdated")
+        self.get.assert_not_called()
+
+    def test_krx_is_daily_only_and_does_not_reach_public_requests(self):
+        stamp = dated("2025-12-10")
+        eod = {"state": "ok", "session": "eod", "quotedAt": None,
+               "ticker": {"price": "10100", "time": stamp},
+               "rows": [[stamp, "10100", "10200", "10000", "10100", "5"]]}
+        path = "/finance/api/v1/market/tradfi/009150/?part=latest"
+        with patch.dict(os.environ, TWELVE_DATA_API_KEY=""), patch.object(
+                finance_latest.finance_krx, "snapshot", return_value=eod) as provider:
+            response = self.client.get(path, HTTP_HOST="127.0.0.1")
+            self.assertEqual(response["Cache-Control"], "private, no-store")
+            self.assertEqual(response.json()["feed"], "krx-eod")
+            self.assertEqual(response.json()["data"], eod["rows"])
+            self.assertEqual(self.latest("009150", "1w")["chart"], "archive")
+            for options in ({"REMOTE_ADDR": "192.0.2.10"}, {"HTTP_X_FORWARDED_FOR": "192.0.2.10"},
+                            {"HTTP_FORWARDED": "for=192.0.2.10"}, {"HTTP_SEC_FETCH_SITE": "cross-site"}):
+                self.assertEqual(self.client.get(path, HTTP_HOST="127.0.0.1", **options).json()["state"], "unconfigured")
+            with self.settings(PROFILE="peer-test"):
+                self.assertEqual(self.client.get(path, HTTP_HOST="127.0.0.1").json()["state"], "unconfigured")
+            self.owner.return_value = False
+            self.assertEqual(self.client.get(path, HTTP_HOST="127.0.0.1").json()["state"], "unconfigured")
+            self.assertEqual(provider.call_count, 2)
+        self.get.assert_not_called()
+
+    def test_falls_back_to_authorized_twelve_data_on_pilot_failure(self):
+        with patch.object(finance_latest.finance_alpaca, "snapshot", return_value={"state": "restricted"}):
+            self.get.side_effect = [self.response(self.series), self.response(self.quote)]
+            result = self.latest()
+        self.assertEqual((result["state"], result["source"]), ("ok", "Twelve Data"))

@@ -14,6 +14,7 @@ from urllib.parse import urlencode
 from uuid import UUID
 
 import requests
+from django.conf import settings
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -436,6 +437,22 @@ def markets_api(request):
     return JsonResponse({"catalog": info, "ticker": prices, "favorites": FAVORITES if market == "spot" else []})
 
 
+def local_finance_preview(request):
+    if settings.PROFILE not in {"local", "test"} or settings.HTTPS_HOST or not is_owner(request.user):
+        return False
+    if request.META.get("REMOTE_ADDR") not in {"127.0.0.1", "::1"}:
+        return False
+    if any(key == "HTTP_FORWARDED" or key.startswith("HTTP_X_FORWARDED_")
+           for key in request.META):
+        return False
+    if request.META.get("HTTP_SEC_FETCH_SITE") in {"cross-site", "same-site"}:
+        return False
+    host = request.get_host().lower()
+    if host == "[::1]" or host.startswith("[::1]:"):
+        return True
+    return host.partition(":")[0] in {"127.0.0.1", "localhost"}
+
+
 @require_safe
 @gzip_page
 def detail_api(request, market, symbol):
@@ -447,7 +464,10 @@ def detail_api(request, market, symbol):
             return JsonResponse({"error": "原市场暂未提供该行情类型或周期"}, status=400)
         code = tradfi.resolve(symbol)
         if part == "latest":
-            return JsonResponse(finance_latest.latest_data(code, interval))
+            response = JsonResponse(finance_latest.latest_data(
+                code, interval, local_preview=local_finance_preview(request)))
+            response["Cache-Control"] = "private, no-store"
+            return response
         return JsonResponse(tradfi.chart_data(code, interval))
     interval = request.GET.get("interval", "15m")
     if not supported(market, interval):

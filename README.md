@@ -35,10 +35,25 @@ conda run -n PersonalOS --no-capture-output python -s manage.py import_papernote
 
 ### 金融：原市场历史与在线报价
 
-在“金融 → 市场 → 传统金融”选中股票或 ETF 后，先读开发副本的 `tradfi-original.sqlite3`。它是导入时的快照，不会随交易日自动更新。可在启动测试版的终端为服务进程配置环境变量 `TWELVE_DATA_API_KEY`，重启后选择 AAPL 验证。请勿把密钥写入代码、启动脚本或浏览器；仅在可信的个人环境启用，访问市场页面会消耗该密钥的额度。
+在「金融 → 市场 → 传统金融」选中标的，先读 `tradfi-original.sqlite3`。它是导入时的历史快照，不会自动更新。在线源只为当前标的读取，默认不开启；请勿把凭据写进代码、启动脚本、浏览器或 Git。
 
-- 有授权时，仅为当前标的请求 [Twelve Data](https://twelvedata.com/docs/market-data/quote) 的日线和美股报价。美股盘中约每分钟刷新（[部分场所行情](https://support.twelvedata.com/en/articles/9935903-us-stock-market-data)，不代表全市场成交量），休市及亚洲市场日终约每 5 分钟刷新；隐藏页面暂停。以页面显示的交易所时间和订阅权限为准，非逐笔行情。
-- 近 300 根拆股调整日线仅在原市场、币种、品种和衔接收盘价通过校验后补充展示，并用于周/月/季线；无本地档案时可直接显示近期日线。不会改写原档，也不会把日线伪造成分钟线。分时、商品及外汇参考价仍按本地档案显示。无密钥、无权限、限流或断网时保留可用数据并提示原因。
+| 市场 | 可选来源 | 时效与限制 |
+|---|---|---|
+| 美股原股、ETF | [Alpaca Basic](https://docs.alpaca.markets/us/docs/about-market-data-api)，配置 `APCA_API_KEY_ID`、`APCA_API_SECRET_KEY` | IEX 的上笔成交，不是全市场实时成交；图表用已完成交易日的 SIP 拆股调整日线，不把 IEX 成交拼成日 K。 |
+| 目录内 KOSPI 股票（不含 ETF） | [韩国金融委员会 / data.go.kr 的股票日线](https://www.data.go.kr/data/15094808/openapi.do)，申请对应服务后配置 `KOREA_DATA_SERVICE_KEY`（未 URL 编码的原始值） | 下一交易日韩国时间 13:00 后发布，仅原始日线，非实时。显示时注明来源，仅限本机个人非商业用途；不对外服务、不再分发。 |
+| 其他受支持标的 / 备用 | [Twelve Data](https://twelvedata.com/docs/market-data/quote)，配置 `TWELVE_DATA_API_KEY` | 取决于交易所和套餐；美股部分场所，不能视为全市场。 |
+
+在同一个 PowerShell 窗口安全输入凭据和启动，示例（按需选择来源；仅当前窗口及启动的服务继承）：
+
+```powershell
+$env:APCA_API_KEY_ID = Read-Host 'Alpaca API key ID'
+$env:APCA_API_SECRET_KEY = Read-Host 'Alpaca API secret key' -MaskInput
+# 若已开通韩国官方股票日线，在此窗口单独设置：
+# $env:KOREA_DATA_SERVICE_KEY = Read-Host 'Korea data.go.kr service key' -MaskInput
+.\启动测试版.cmd
+```
+
+若 Windows PowerShell 不支持 `-MaskInput`，使用 PowerShell 7 运行上面的命令。先在本机 `http://127.0.0.1:8781/admin/` 登录管理员。试点仅接受非同步的本机回环请求并拒绝常见代理头，但无法识别不带代理头的转发；不要代理、映射或公开启用了这些密钥的实例，也不要导出行情给第三方。浏览 `http://127.0.0.1:8781/finance/`，选择 AAPL 或 009150，查看数据来源和交易所时间。无密钥、无权限、限流、离线或在线数据比档案更旧，保留本地数据；归档与在线日线须核对重叠日收盘价才拼接。分时图仍只使用本地档案，不创建伪造数据。隐藏标签页暂停后续请求。
 
 ## 一键启动
 

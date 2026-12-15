@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 
-from . import finance_tradfi as tradfi
+from . import finance_alpaca, finance_krx, finance_tradfi as tradfi
 
 
 MICS = {"NASDAQ": "XNAS", "NYSE": "XNYS", "NYSE Arca": "ARCX", "Cboe BZX": "BATS",
@@ -126,21 +126,50 @@ def download(symbol, instrument, key):
             "ticker": {"price": close, "high": high, "low": low, "value": volume, "time": day, "change": change}}
 
 
-def latest_data(symbol, interval):
+KRX_SOURCE = "韩国金融委员会（KRX 日线）"
+
+
+def provider_snapshot(symbol, instrument, local_preview):
+    """Enable the pilot sources only on trusted local instances."""
+    source = None
+    if finance_alpaca.supports(symbol, instrument):
+        source = "Alpaca"
+        result = finance_alpaca.snapshot(symbol, instrument) if local_preview else None
+    elif (instrument["venue"] == "KRX" and instrument["group"] == "韩国股票"
+          and instrument["currency"] == "KRW" and instrument["timezone"] == "Asia/Seoul"):
+        source = KRX_SOURCE
+        result = finance_krx.snapshot(symbol, instrument) if local_preview else None
+        if result and result["state"] == "ok":
+            result = {**result, "source": source, "feed": "krx-eod",
+                      "historySource": source, "historyFeed": "krx-eod"}
+    else:
+        result = None
+
+    if result and result["state"] == "ok":
+        return result
+    key = os.environ.get("TWELVE_DATA_API_KEY", "").strip()
+    if key:
+        backup = snapshot(symbol, instrument, key)
+        if backup["state"] == "ok" or not result or result["state"] == "unconfigured":
+            return {**backup, "source": "Twelve Data"}
+    return {**(result or {"state": "unconfigured"}), "source": source or "Twelve Data"}
+
+
+def latest_data(symbol, interval, *, local_preview=False):
     instrument = tradfi.INSTRUMENTS[symbol]
     if not tradfi.asset_type(instrument) or instrument["venue"] not in MICS:
         return {"state": "unsupported"}
-    key = os.environ.get("TWELVE_DATA_API_KEY", "").strip()
-    if not key:
-        return {"state": "unconfigured"}
-    result = snapshot(symbol, instrument, key).copy()
+    result = provider_snapshot(symbol, instrument, local_preview).copy()
     if result["state"] != "ok":
         return result
     rows = result.pop("rows")
     archive = tradfi.series_rows(symbol).get((symbol, "1d"))
-    if archive and rows[-1][0] < archive["coverage"]["last"]:
-        return {"state": "outdated"}
-    if interval not in tradfi.DAILY_PERIODS:
+    if archive and result["ticker"]["time"] < archive["coverage"]["last"]:
+        return {"state": "outdated", "source": result["source"]}
+    # Intraday charts never receive daily bars. FSC allows original daily
+    # display only; do not build derived weekly/monthly/quarterly bars.
+    if (not rows or interval not in tradfi.DAILY_PERIODS
+            or (result.get("historyFeed") == "krx-eod" and interval != "1d")):
         return {**result, "chart": "archive"}
     if archive:
         # Refuse to join across an unverified split, a stale series or different
@@ -155,6 +184,8 @@ def latest_data(symbol, interval):
             # Include the archive's portion of the first extended week/month/quarter.
             start = tradfi.aggregate(rows[:1], interval)[0][0]
             rows = [row for row in local if row[0] >= start] + rows
+    chart_through = rows[-1][0] if rows else None
     if interval != "1d":
         rows = tradfi.aggregate(rows, interval)
-    return {**result, "chart": "extended" if rows else "archive", "data": rows}
+    return {**result, "chart": "extended" if rows else "archive",
+            "chartThrough": chart_through, "data": rows}

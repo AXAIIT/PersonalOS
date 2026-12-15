@@ -61,6 +61,10 @@ class Command(BaseCommand):
         try:
             proxy = ({"trusted_proxy": "127.0.0.1", "trusted_proxy_headers": {"x-forwarded-proto"}}
                      if settings.PROFILE == "peer-local" and settings.HTTPS_HOST else {})
+            if settings.PROFILE in {"local", "test"}:
+                # Keep them untrusted, but preserve for the optional data
+                # providers' loopback-only request checks in Django.
+                proxy["clear_untrusted_proxy_headers"] = False
             server = create_server(application, host="127.0.0.1", port=port, threads=6, **proxy)
         except OSError as exc:
             raise CommandError(f"端口 {port} 已被占用：{exc}") from exc
