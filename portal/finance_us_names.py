@@ -2,8 +2,11 @@
 import re
 from functools import lru_cache
 
+from . import finance_us_labels as labels
+from .finance_us_etf_names import translated_etf_name
+from .finance_us_labels import HAN
 
-HAN = re.compile(r"[\u3400-\u9fff]")
+
 # Names already verified from individual issuer/regulatory publications. This is
 # a small fallback for the bundled roster, not a copy of the local US snapshot.
 BUNDLED_FULL_NAMES = {
@@ -55,13 +58,14 @@ def short_name(full, is_etf):
     return LEGAL_FORM.sub("", issuer).strip(" ,.-") or normalized
 
 
-def metadata(symbol, entry, *, bundled=None, roster=None):
+def metadata(symbol, entry, *, bundled=None, roster=None, local_preview=False):
     if not is_us_security(entry):
         return {}
     original = entry["name"]
     # Match the locally reviewed row only within the same market identity.
     # A qualified equity key can have a look-alike commodity in the old registry.
-    roster_row = (roster or {}).get(entry.get("displaySymbol", symbol))
+    code = entry.get("displaySymbol", symbol)
+    roster_row = (roster or {}).get(code)
     matching_snapshot = same_market(entry, roster_row)
     localized = bundled["name"] if same_market(entry, bundled) else original
     chinese = localized if HAN.search(localized) else ""
@@ -77,12 +81,25 @@ def metadata(symbol, entry, *, bundled=None, roster=None):
         else:
             full = "" if HAN.search(original) else original
     short = short_name(full, entry["group"] == "ETF") if full else ""
-    # A curated existing English brand such as SpaceX is a better short name
-    # than a legal issuer string. Only adopt it with the same bundled identity.
-    if matching_snapshot and same_market(entry, bundled) and not HAN.search(localized):
-        brand = short_name(localized, entry["group"] == "ETF")
-        if len(brand) < len(short):
-            short = brand
-    # An empty displayName means ticker alone; keep English names available
-    # for search and instrument details, never as a fallback for the list.
-    return {"fullName": full, "shortName": short, "chineseName": chinese, "displayName": chinese}
+    # A ticker can change hands even on the same venue. Do not search or
+    # display the old issuer's Chinese alias or English brand on the new row.
+    extra = {}
+    if matching_snapshot and same_market(entry, bundled):
+        if labels.recycled_ticker(code, full, localized):
+            chinese = ""
+            extra["name"] = full
+        elif not chinese:
+            brand = short_name(localized, entry["group"] == "ETF")
+            if len(brand) < len(short):
+                short = brand
+    if not chinese:
+        label, origin = labels.lookup(code, entry, full, local_preview=local_preview)
+        if label:
+            chinese = label.chinese
+            extra.update(chineseNameType=label.kind, chineseNameSource=origin, chineseNameSourceUrl=label.source)
+        elif full and entry["group"] == "ETF":
+            chinese = translated_etf_name(full)
+            if chinese:
+                extra.update(chineseNameType="译名", chineseNameSource="据英文全称生成")
+    # Empty displayName means ticker alone. English stays searchable in all cases.
+    return {"fullName": full, "shortName": short, "chineseName": chinese, "displayName": chinese, **extra}

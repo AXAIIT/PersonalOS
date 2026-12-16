@@ -1,0 +1,7 @@
+SELECT ?stock ?exchange ?symbol WHERE {
+VALUES ?exchange { wd:Q13677 wd:Q82059 }
+?stock p:P414 ?statement.
+?statement ps:P414 ?exchange; pq:P249 ?symbol; wikibase:rank ?rank.
+FILTER (?rank != wikibase:DeprecatedRank)
+FILTER NOT EXISTS { ?statement pq:P582 ?ended }
+}

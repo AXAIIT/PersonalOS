@@ -179,7 +179,7 @@
 .finance-table .finance-asset-link, .finance-pair h2 { display: flex; align-items: center; gap: .35rem; }
 .finance-asset-link > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .finance-asset-link .finance-pair-compact {
-  display: block; white-space: normal; overflow-wrap: anywhere; line-height: 1.2;
+  display: block; white-space: normal; overflow-wrap: anywhere; text-wrap: balance; line-height: 1.2;
   text-overflow: clip;
 }
 .finance-instrument-names {

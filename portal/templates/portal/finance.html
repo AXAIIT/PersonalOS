@@ -107,7 +107,15 @@
     <dl class="finance-stats finance-instrument-names" aria-label="证券名称" data-instrument-names>
       <div><dt>原始全名</dt><dd>{{ instrument_names.fullName|default:"暂无可靠来源" }}</dd></div>
       <div><dt>简称</dt><dd>{{ instrument_names.shortName|default:"暂无可靠来源" }}</dd></div>
-      <div><dt>中文名</dt><dd>{{ instrument_names.chineseName|default:"暂无可靠来源" }}</dd></div>
+      <div>
+        <dt>{% if instrument_names.chineseNameType == "译名" %}中文参考译名{% else %}中文名{% endif %}</dt>
+        <dd>{{ instrument_names.chineseName|default:"暂无可靠来源" }}</dd>
+        {% if instrument_names.chineseNameSourceUrl %}
+        <dd><small>{{ instrument_names.chineseNameSource }} · <a href="{{ instrument_names.chineseNameSourceUrl }}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">{% if instrument_names.chineseNameType == "译名" %}原文依据{% else %}名称来源{% endif %}</a></small></dd>
+        {% elif instrument_names.chineseNameSource %}
+        <dd><small>{{ instrument_names.chineseNameSource }}</small></dd>
+        {% endif %}
+      </div>
     </dl>
     {% endif %}
     <dl class="finance-stats finance-stats-extra" data-extra hidden></dl>

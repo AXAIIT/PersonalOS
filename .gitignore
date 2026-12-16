@@ -10,4 +10,5 @@ frontend/rich-editor/node_modules/
 # Licensed catalogue files are local-only; never add them to the repository.
 finance_binance_hk_roster.json
 finance_binance_us_roster.json
+/data/finance_us_labels.json
 tradfi-official-logos/

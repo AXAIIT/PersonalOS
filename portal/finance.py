@@ -406,7 +406,7 @@ def market_template(request, market, symbol="", *, instrument_page=False):
         visible = tradfi.visible_catalog()
         if instrument_page:
             identity = tradfi.INSTRUMENTS[symbol]
-            instrument_names = tradfi.instrument_names(symbol, identity)
+            instrument_names = tradfi.instrument_names(symbol, identity, local_preview=local_finance_preview(request))
             back_region = tradfi_directory_region(identity) or "us"
             back_type = tradfi.asset_type(identity)
             directory_back = tradfi_directory_url(back_region, back_type if back_type in TRADFI_SECURITY_TYPES else "stock")

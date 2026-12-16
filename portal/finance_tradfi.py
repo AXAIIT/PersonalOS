@@ -269,18 +269,20 @@ def original_preview_series(symbol=None, *, local_preview=False, available=None,
     return result
 
 
-def instrument_names(symbol, entry):
-    return finance_us_names.metadata(symbol, entry, bundled=BASE_INSTRUMENTS.get(symbol), roster=_US_INPUT)
+def instrument_names(symbol, entry, *, local_preview=False):
+    return finance_us_names.metadata(symbol, entry, bundled=BASE_INSTRUMENTS.get(symbol),
+                                     roster=_US_INPUT, local_preview=local_preview)
 
 
-def instrument(symbol, available, *, stored_periods=None):
+def instrument(symbol, available, *, stored_periods=None, local_preview=False):
     entry = INSTRUMENTS[symbol]
     daily = available.get((symbol, "1d"), {})
     periods = (list(stored_periods) if stored_periods is not None else
                [period for code, period in available if code == symbol])
     if daily:
         periods += ["1w", "1M", "3M"]
-    return {key: value for key, value in entry.items() if key != "legacy"} | instrument_names(symbol, entry) | {
+    names = instrument_names(symbol, entry, local_preview=local_preview)
+    return {key: value for key, value in entry.items() if key != "legacy"} | names | {
         "symbol": symbol, "base": entry.get("displaySymbol", symbol), "periods": periods,
         "coverage": daily.get("coverage"),
         "assetType": asset_type(entry),
@@ -316,7 +318,7 @@ def market_data(catalog_only=False, *, local_preview=False):
     periods = defaultdict(list)
     for code, period in available:
         periods[code].append(period)
-    pairs = {symbol: instrument(symbol, available, stored_periods=periods.get(symbol, ()))
+    pairs = {symbol: instrument(symbol, available, stored_periods=periods.get(symbol, ()), local_preview=local_preview)
              for symbol in visible}
     prices = {code: row["ticker"] for (code, period), row in available.items() if period == "1d" and code in pairs}
     if HK_ROSTER:
@@ -396,7 +398,7 @@ def chart_rows(symbol, interval, current, *, before=None, limit=301):
 
 def chart_data(symbol, interval, *, local_preview=False):
     available = preview_series(symbol, local_preview=local_preview, include_bars=True)
-    pair = instrument(symbol, available)
+    pair = instrument(symbol, available, local_preview=local_preview)
     daily = available.get((symbol, "1d"), {})
     current = available.get((symbol, actual_period(interval)))
     result = {"pair": pair, "interval": interval, "ticker": {"state": "ok", "data": daily.get("ticker")}}
