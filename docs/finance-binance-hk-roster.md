@@ -4,7 +4,7 @@
 
 直接按币安 [Stocks](https://www.binance.com/en/markets/tradfi-HK-Stocks) 和 [ETFs](https://www.binance.com/en/markets/tradfi-HK-ETFs) 两个市场标签导入，保留屏幕所示代码、名称和分组。2026-12-15 UTC 的捕获为 915 条 Stocks、100 条 ETFs，共 1,015 个代码。ETF 栏采用币安显示分类；不能将目录理解成实时、个别地区或账户可下单的标的。
 
-正式本机版把成品 JSON 放在 `%LOCALAPPDATA%\PersonalOS\data` 根目录，不需要 API Key 或开启目录环境变量。历史源的凭据独立配置；报价缺失是正常的空态。旧格式 1、2 仍可读，但未分类的旧快照条目不会混进「股票 / ETF」。
+从 v0.2.12 起，本机正式版和开发副本都可以直接读取项目根目录的 `PersonalOS\data`，或 `%LOCALAPPDATA%\PersonalOS\data` 根目录；不用挪进 `test`，不需要 API Key 或目录环境开关。历史源的凭据独立配置；报价缺失是正常的空态。旧格式 1、2 仍可读，但未分类的旧快照条目不会混进「股票 / ETF」。
 
 ## 直接使用币安快照（格式 2）
 

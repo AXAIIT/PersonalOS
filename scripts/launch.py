@@ -79,7 +79,8 @@ def main():
     testing = "test" in args.profile
     source = ROOT if testing else local_code()
     python = runtime(source, testing)
-    env = dict(os.environ, PERSONALOS_PROFILE=args.profile, PYTHONUTF8="1", PYTHONNOUSERSITE="1")
+    env = dict(os.environ, PERSONALOS_PROFILE=args.profile, PERSONALOS_CHECKOUT_ROOT=str(ROOT),
+               PYTHONUTF8="1", PYTHONNOUSERSITE="1")
     def manage(*parts):
         return subprocess.run([python, "manage.py", *parts], cwd=source, env=env, check=True)
     if os.name == "nt":

@@ -75,7 +75,9 @@
       const image = document.createElement("img");
       const asset = assetLogos[logoKey];
       image.alt = "";
-      if (typeof asset === "string" ? asset.endsWith(".svg") : asset.svg) {
+      const filename = typeof asset === "string" ? asset : asset.file;
+      if (asset.legacy) logo.title = "旧图标映射（未核验原图）";
+      if (filename ? filename.endsWith(".svg") : asset.svg) {
         image.className = "finance-vector-logo";
         if (asset.inset) logo.classList.add("finance-asset-logo-inset");
         image.addEventListener("load", () => {
@@ -90,7 +92,7 @@
         image.remove();
         if (original) missingOriginal();
       }, {once: true});
-      image.src = typeof asset === "string" ? logoRoot + asset : asset.url;
+      image.src = filename ? logoRoot + filename : asset.url;
       logo.append(image);
     } else if (original) missingOriginal();
     return logo;

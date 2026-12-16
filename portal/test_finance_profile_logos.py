@@ -61,11 +61,11 @@ class ProfileLogoAccessTests(TestCase):
             stocks = self.client.get("/finance/?market=tradfi&type=stock", HTTP_HOST="127.0.0.1")
             self.assertNotIn("QQQ", stocks.context["asset_logos"])
             ok = self.client.get("/finance/?market=tradfi&type=etf", HTTP_HOST="127.0.0.1")
-            self.assertEqual(ok.context["asset_logos"], {"QQQ": {"url": URL, "svg": True}})
+            self.assertEqual(ok.context["asset_logos"]["QQQ"], {"url": URL, "svg": True})
             self.assertEqual(ok["Cache-Control"], "private, no-store")
             self.owner.return_value = False
             anon = self.client.get("/finance/?market=tradfi&type=etf", HTTP_HOST="127.0.0.1")
-            self.assertEqual(anon.context["asset_logos"], {})
+            self.assertEqual(anon.context["asset_logos"]["QQQ"], {"file": "tradfi-qqq.svg", "legacy": True})
 
     def test_scope_change_metadata_only_returns_allowed_assets_and_is_private(self):
         url = "/finance/api/v1/markets/?market=tradfi&region=us&directory=1&type="
@@ -78,7 +78,7 @@ class ProfileLogoAccessTests(TestCase):
         self.assertNotIn("QQQ", stocks["directory"]["logos"])
         self.owner.return_value = False
         guest = self.client.get(url + "etf", HTTP_HOST="127.0.0.1").json()
-        self.assertNotIn("QQQ", guest["directory"]["logos"])
+        self.assertEqual(guest["directory"]["logos"]["QQQ"], {"file": "tradfi-qqq.svg", "legacy": True})
         public = self.client.get("/finance/api/v1/markets/?market=tradfi&region=us&type=etf").json()
         self.assertNotIn("directory", public)
 

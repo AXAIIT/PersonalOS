@@ -41,8 +41,8 @@ MARKETS = {
 }
 DEFAULT_SYMBOLS = {"spot": FAVORITES[0], "tradfi": "SPCX"}
 ASSET_LOGOS = json.loads(Path(__file__).with_name("finance_asset_logos.json").read_text(encoding="utf-8"))
-# Legacy TradFi assets came from several providers and are not evidence of
-# an original mark. Only the issuer/platform provenance manifest enables one.
+# Verified and legacy logos are kept in separate maps. A legacy image is
+# display-only compatibility and never evidence of issuer approval.
 TRADFI_OFFICIAL_LOGOS = {
     code: item["file"] for code, item in json.loads(
         Path(__file__).with_name("finance_official_logos.json").read_text(encoding="utf-8")).items()
@@ -355,10 +355,26 @@ def tradfi_directory_url(region, security):
     return reverse("finance") + "?" + urlencode({"market": "tradfi", "region": region, "type": security})
 
 
+def tradfi_legacy_logos():
+    result = {}
+    for code, filename in ASSET_LOGOS["tradfi"].items():
+        historical = tradfi.BASE_INSTRUMENTS.get(code)
+        current = tradfi.INSTRUMENTS.get(code)
+        # Use the original listing key only. New listings with a qualified key
+        # or a changed market/type never borrow a logo via display aliases.
+        if historical and current and all(
+            historical.get(field) == current.get(field) for field in ("venue", "group", "currency")
+        ):
+            result[code] = filename
+    return result
+
+
 def tradfi_asset_logos(request):
+    images = {code: {"file": filename, "legacy": True} for code, filename in tradfi_legacy_logos().items()}
+    images.update(TRADFI_OFFICIAL_LOGOS)
     if not local_finance_preview(request):
-        return TRADFI_OFFICIAL_LOGOS
-    return {**TRADFI_OFFICIAL_LOGOS, **{
+        return images
+    return {**images, **{
         code: {"url": reverse("finance-tradfi-logo", kwargs={"symbol": code}),
                "svg": entry["file"].endswith(".svg"),
                **({"merckNotice": True} if entry == finance_logo_store.MERCK_LOCAL else {}),

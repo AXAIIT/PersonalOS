@@ -19,17 +19,19 @@ from .finance_history import DAY, bucket_start
 
 
 BASE_INSTRUMENTS = json.loads(Path(__file__).with_name("finance_tradfi_instruments.json").read_text(encoding="utf-8"))
-def local_rosters(*, profile, https_host, data_root, authorized):
+def local_rosters(*, profile, https_host, data_root, authorized, project_data=None):
     """Do not bundle, publish, or sync separately authorized source data."""
     if profile not in {"local", "test"} or https_host:
         return {}, None
 
     def load_local(filename, loader, fallback):
-        # Dropping the data in the root is explicit opt-in for the formal
-        # loopback instance only. Keep the original per-profile route for
-        # backwards compatibility when explicitly enabled.
-        if profile == "local" and data_root.name == "local":
-            shared_snapshot = data_root.parent / filename
+        # Both loopback profiles can read the shared input without moving it.
+        # Per-profile database, assets and credentials are never read here.
+        shared_roots = ([project_data] if project_data is not None else [])
+        if data_root.name == profile:
+            shared_roots.append(data_root.parent)
+        for root in dict.fromkeys(shared_roots):
+            shared_snapshot = root / filename
             if shared_snapshot.is_file():
                 return loader(shared_snapshot)
         return loader(data_root / filename) if authorized else fallback
@@ -39,7 +41,7 @@ def local_rosters(*, profile, https_host, data_root, authorized):
 
 
 _HK_INPUT, _US_INPUT = local_rosters(profile=settings.PROFILE, https_host=settings.HTTPS_HOST,
-                                   data_root=settings.DATA_ROOT,
+                                   data_root=settings.DATA_ROOT, project_data=settings.TRADFI_PROJECT_DATA,
                                    authorized=os.getenv("PERSONALOS_TRADFI_AUTHORIZED_SNAPSHOTS") == "1")
 _INSTRUMENTS_WITH_HK, HK_ROSTER = finance_hk_roster.overlay_registry(BASE_INSTRUMENTS, _HK_INPUT)
 INSTRUMENTS, US_ROSTER_CODES = finance_us_roster.apply_roster(_INSTRUMENTS_WITH_HK, _US_INPUT)

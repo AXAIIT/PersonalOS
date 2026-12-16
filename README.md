@@ -74,9 +74,9 @@ $env:APCA_API_SECRET_KEY = Read-Host 'Alpaca API secret key' -MaskInput
 
 本地归档与在线原市场、币种和复权口径相容，且不少于 5 个重叠交易日的开高低收均吻合，才在图上补中间缺口和最新日线。口径未知或不一致时，点「查看独立在线日线」单独看数据，不与归档拼接。最多只查所选标的；原始 SQLite 不改写，在线日线仅用于本机展示和内存缓存，不写成永久档案。无授权或不可用时保留历史；分时仍沿用本地档案。
 
-### 正式本机版：传统金融目录文件
+### 本机正式版和开发副本：传统金融目录文件
 
-解压成品中的 `finance_binance_hk_roster.json`、`finance_binance_us_roster.json` 到 `%LOCALAPPDATA%\PersonalOS\data` 根目录；如自设 `PERSONALOS_DATA_ROOT`，就放那个根目录。正式本机版启动后自动读取，不需要为目录配置环境变量或 API Key。文件不随 Git 或 Release，也不进入同步。测试版和旧版的按环境开关仍可使用。打开 <http://127.0.0.1:8780/finance/?market=tradfi>。
+解压目录中的两份 JSON 到项目根目录下的 `PersonalOS\data`，或 Windows 的 `%LOCALAPPDATA%\PersonalOS\data` 根目录。正式本机版和本地开发副本启动时都会读取，项目内目录优先；不必移到 `test`，不需要额外环境变量或 API Key。数据库、已核验图标和密钥仍按实例隔离。文件不随 Git 或 Release，也不进入同步。开发副本：http://127.0.0.1:8781/finance/?market=tradfi，正式实例：http://127.0.0.1:8780/finance/?market=tradfi。
 
 从已有快照升级时，只替换新版本单独提供的同名市场文件，不需要重装其他市场或清空数据库。
 
@@ -92,7 +92,7 @@ $env:APCA_API_SECRET_KEY = Read-Host 'Alpaca API secret key' -MaskInput
 
 「金融 → 币安 → 传统金融」的直接股票和 ETF 条目只收录有币安直接股票产品上架证据、且能匹配原市场身份的证券；币安代币化股票、永续合约及单纯的交易所上市记录不作为准入依据。目录基于已核实公告和快照，不是币安按账户或地区实时提供的可交易清单。已有历史档案不会被删除，原市场报价仍按原有数据源读取；目录可用不代表该标的已有 K 线。查看[目录证据与对账方法](./docs/finance-binance-catalog.md)。
 
-股票和 ETF 图标只显示可核验且获准使用的原图，缺图保留无标识占位。已核实的原图可[一键安装并按分栏核对覆盖](./docs/finance-logo-coverage.md)。离线维护见[图标审核及个人实例导入](./docs/finance-original-logos.md)。
+股票和 ETF 优先显示已核验原图，缺失时可用同一标的的旧图标映射；旧图标不是已核验原图，没有映射时仍留占位。已核实的原图可[一键安装并按分栏核对覆盖](./docs/finance-logo-coverage.md)。离线维护见[图标审核及个人实例导入](./docs/finance-original-logos.md)。
 
 ## 一键启动
 

@@ -13,6 +13,8 @@ RELEASE = __version__
 DATA_ROOT = Path(os.getenv("PERSONALOS_DATA_ROOT") or
                  (Path(os.getenv("LOCALAPPDATA", Path.home())) / "PersonalOS" / "data")) / PROFILE
 DATA_ROOT.mkdir(parents=True, exist_ok=True)
+# launch.py records the original checkout even if the formal code is an archived tag.
+TRADFI_PROJECT_DATA = (Path(source) if (source := os.getenv("PERSONALOS_CHECKOUT_ROOT")) else BASE_DIR) / "data"
 
 
 def private_value(name):

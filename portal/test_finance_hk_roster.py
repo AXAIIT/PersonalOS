@@ -106,7 +106,7 @@ class HKRosterTests(SimpleTestCase):
                     self.assertEqual(finance_latest.latest_data(symbol, "1d"), {"state": "unsupported"})
             provider.assert_not_called()
 
-    def test_formal_profile_loads_root_snapshot_without_flag_but_never_test_or_peer(self):
+    def test_local_and_test_load_shared_root_without_flag_but_never_peer(self):
         with TemporaryDirectory() as work:
             root = Path(work)
             name = "finance_binance_hk_roster.json"
@@ -115,10 +115,28 @@ class HKRosterTests(SimpleTestCase):
                 with self.subTest(profile=profile):
                     options = dict(data_root=root / profile, profile=profile, https_host="", authorized=False)
                     roster, us = tradfi.local_rosters(**options)
-                    self.assertEqual(set(roster), {"0700"} if profile == "local" else set())
+                    self.assertEqual(set(roster), {"0700"} if profile in {"local", "test"} else set())
                     self.assertIsNone(us)
                     self.assertEqual(tradfi.local_rosters(**(options | {"https_host": "example.test"})),
                                      ({}, None))
+
+    def test_checkout_data_root_wins_without_copying_profile_data(self):
+        with TemporaryDirectory() as work:
+            project = Path(work) / "checkout" / "data"
+            root = Path(work) / "app" / "data"
+            project.mkdir(parents=True)
+            root.mkdir(parents=True)
+            filename = "finance_binance_hk_roster.json"
+            (project / filename).write_text(json.dumps(binance_fixture("00700")), encoding="utf-8")
+            (root / filename).write_text(json.dumps(binance_fixture("00992")), encoding="utf-8")
+            for profile in ("test", "local", "peer-test", "peer-local"):
+                with self.subTest(profile=profile):
+                    profile_dir = root / profile
+                    options = dict(profile=profile, https_host="", project_data=project,
+                                   data_root=profile_dir, authorized=False)
+                    roster, _ = tradfi.local_rosters(**options)
+                    self.assertEqual(set(roster), {"0700"} if profile in {"local", "test"} else set())
+                    self.assertFalse(profile_dir.exists())
 
     def test_local_rosters_require_explicit_authorization_and_local_profile(self):
         with TemporaryDirectory() as work:
