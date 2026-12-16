@@ -3,7 +3,7 @@ from unittest.mock import patch
 from django.test import SimpleTestCase, TestCase
 
 from . import finance, finance_tradfi as tradfi
-from .finance_us_names import LIST_WIDTH, compact_name, metadata, short_name
+from .finance_us_names import metadata, short_name
 
 
 def us_entry(name, group="美股", venue="NASDAQ"):
@@ -38,30 +38,25 @@ class USSecurityNameUnitTests(SimpleTestCase):
             "Issuer Short-Term Inflation-Protected Securities Index Fund ETF",
         )
 
-    def test_long_display_names_are_bounded_but_details_are_not_clipped(self):
-        long_name = "Direxion Daily Robotics, Artificial Intelligence & Automation Index Bull 2X ETF"
-        name = metadata("UBOT", us_entry(long_name, "ETF"))
-        self.assertIn("…", name["displayName"])
-        self.assertLessEqual(len(name["displayName"]), LIST_WIDTH)
-        self.assertEqual(name["fullName"], long_name)
-        self.assertEqual(name["shortName"], long_name)
-        self.assertEqual(compact_name("应用光电"), "应用光电")
-        self.assertLessEqual(len(compact_name("长" * 60)), LIST_WIDTH // 2 + 1)
+    def test_english_only_stock_and_etf_names_are_searchable_but_not_display_names(self):
+        for code, full, short, group in (
+            ("AACI", AACI_FULL, "Armada Acquisition III", "美股"),
+            ("TESTETF", "Example Daily Semiconductor Bear 3X Exchange-Traded Fund",
+             "Example Daily Semiconductor Bear 3X ETF", "ETF"),
+        ):
+            with self.subTest(code=code):
+                self.assertEqual(metadata(code, us_entry(full, group)), {
+                    "fullName": full, "shortName": short, "chineseName": "", "displayName": "",
+                })
 
-    def test_shared_etf_names_keep_the_underlying_and_direction(self):
-        for underlying, suffix in (("AVGO", "2X Long AVGO ETF"), ("HIMS", "2X Long HIMS ETF"),
-                                   ("HOOD", "2X Short HOOD ETF")):
-            full = "Defiance Daily Target " + suffix
-            name = metadata(underlying, us_entry(full, "ETF"))
-            self.assertTrue(name["displayName"].startswith("Defiance "))
-            self.assertLessEqual(len(name["displayName"]), LIST_WIDTH)
-            self.assertTrue(name["displayName"].endswith(suffix.removesuffix(" ETF")))
-            self.assertEqual(name["shortName"], full)
-            self.assertEqual(name["fullName"], full)
-        label = compact_name("Vanguard Short-Term Inflation-Protected Securities Index Fund ETF", True)
-        self.assertTrue(label.startswith("Vanguard … "))
-        self.assertTrue(label.endswith("Index Fund"))
-        self.assertLessEqual(len(label), LIST_WIDTH)
+    def test_display_keeps_the_whole_existing_chinese_name(self):
+        chinese = "测试基金超长中文名但不会裁剪" * 5
+        source = us_entry("Example Fund ETF", "ETF")
+        bundled = us_entry(chinese, "ETF")
+        names = metadata("TESTETF", bundled, bundled=bundled, roster={"TESTETF": source})
+        self.assertEqual(names["chineseName"], chinese)
+        self.assertEqual(names["displayName"], chinese)
+        self.assertEqual(names["fullName"], source["name"])
 
     def test_offline_bundled_aliases_do_not_become_fake_full_names(self):
         aaoi = tradfi.BASE_INSTRUMENTS["AAOI"]
@@ -112,11 +107,11 @@ class USSecurityNameIntegrationTests(TestCase):
         }))
 
     def test_list_and_chart_keep_full_short_and_chinese_names_without_changing_identity(self):
-        for security, code, compact, short, chinese in (
-            ("stock", "AACI", "Armada Acquisition III", "Armada Acquisition III", ""),
+        for security, code, display, short, chinese in (
+            ("stock", "AACI", "", "Armada Acquisition III", ""),
             ("stock", "AAOI", "应用光电", "Applied Optoelectronics", "应用光电"),
             ("etf", "QQQ", "纳斯达克 100 ETF", "Invesco QQQ", "纳斯达克 100 ETF"),
-            ("etf", "RSP", "Invesco S&P 500 Equal Weight ETF", "Invesco S&P 500 Equal Weight ETF", ""),
+            ("etf", "RSP", "", "Invesco S&P 500 Equal Weight ETF", ""),
         ):
             with self.subTest(code=code):
                 listing = self.client.get("/finance/api/v1/markets/",
@@ -127,7 +122,7 @@ class USSecurityNameIntegrationTests(TestCase):
                 self.assertEqual(row["symbol"], code)
                 self.assertEqual(row["base"], code)
                 self.assertEqual(row["name"], tradfi.INSTRUMENTS[code]["name"])
-                self.assertEqual((row["displayName"], row["shortName"], row["chineseName"]), (compact, short, chinese))
+                self.assertEqual((row["displayName"], row["shortName"], row["chineseName"]), (display, short, chinese))
                 self.assertTrue(row["fullName"])
 
     def test_details_render_name_fields_without_requiring_quote_or_js(self):

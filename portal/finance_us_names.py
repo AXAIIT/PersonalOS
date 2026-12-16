@@ -1,7 +1,6 @@
 """Presentation-only names for U.S. stocks and ETFs; never pricing identities."""
 import re
 from functools import lru_cache
-from unicodedata import combining, east_asian_width
 
 
 HAN = re.compile(r"[\u3400-\u9fff]")
@@ -32,11 +31,8 @@ LEGAL_FORM = re.compile(
 EXCHANGE_TRADED_FUND = re.compile(r"\bexchange[- ]traded fund(?: shares)?\b", re.I)
 ETF_SHARES = re.compile(r"\bETF Shares$", re.I)
 ETF_TRUST = re.compile(r"\bETF Trust$", re.I)
-ETF_LIST_BOILERPLATE = re.compile(r"\s+ETF(?= - |$)", re.I)
-STATE_STREET_SPDR = re.compile(r"^State Street (?=SPDR\b)", re.I)
 QQQ_TRUST = re.compile(r"^Invesco QQQ Trust, Series 1$", re.I)
 ENGLISH_IN_PARENS = re.compile(r"[（(]([A-Za-z][^（）()]*)[）)]$")
-LIST_WIDTH = 34
 
 
 def is_us_security(entry):
@@ -57,62 +53,6 @@ def short_name(full, is_etf):
         return ETF_TRUST.sub("ETF", ETF_SHARES.sub("ETF", EXCHANGE_TRADED_FUND.sub("ETF", normalized)))
     issuer = COMMON_SHARE.sub("", normalized).rstrip(" ,.-")
     return LEGAL_FORM.sub("", issuer).strip(" ,.-") or normalized
-
-
-def columns(value):
-    return sum(0 if combining(char) else 2 if east_asian_width(char) in {"F", "W"} else 1
-               for char in value)
-
-
-def compact_etf(value):
-    # ETF families often start with the same long issuer/strategy label.
-    # Keep contiguous whole words at both ends so the underlying, expiry,
-    # or direction at the end still distinguishes sibling products.
-    branded = STATE_STREET_SPDR.sub("", value)
-    if columns(branded) <= LIST_WIDTH:
-        return branded
-    # The user is already in the ETF tab. Reserve the narrow list space
-    # for fund-specific words when the type suffix is otherwise redundant.
-    branded = ETF_LIST_BOILERPLATE.sub("", branded)
-    if columns(branded) <= LIST_WIDTH:
-        return branded
-    words = branded.split()
-    if len(words) < 3 or columns(words[0]) > 12:
-        return ""
-    head = words[0]
-    index = 1
-    while index < len(words) - 1 and columns(head + " " + words[index]) <= 12:
-        head += " " + words[index]
-        index += 1
-    tail = []
-    for word in reversed(words[index + 1:]):
-        candidate = " ".join([word, *tail])
-        if columns(head + " … " + candidate) > LIST_WIDTH:
-            break
-        tail.insert(0, word)
-    return head + " … " + " ".join(tail) if tail else ""
-
-
-@lru_cache(maxsize=16384)
-def compact_name(value, is_etf=False):
-    """Bound list labels only; search and details retain the unclipped text."""
-    widths = [0 if combining(char) else 2 if east_asian_width(char) in {"F", "W"} else 1
-              for char in value]
-    if sum(widths) <= LIST_WIDTH:
-        return value
-    if is_etf and not HAN.search(value) and (fragment := compact_etf(value)):
-        return fragment
-    width = 0
-    for index, size in enumerate(widths):
-        width += size
-        if width >= LIST_WIDTH:
-            # Budget for the ellipsis; leave combining marks attached to the
-            # preceding character, and prefer a word boundary in Latin text.
-            prefix = value[:index]
-            word = prefix.rfind(" ")
-            return (prefix[:word] if word >= LIST_WIDTH // 2 and not HAN.search(value)
-                    else prefix).rstrip(" ,.-") + "…"
-    return value
 
 
 def metadata(symbol, entry, *, bundled=None, roster=None):
@@ -143,5 +83,6 @@ def metadata(symbol, entry, *, bundled=None, roster=None):
         brand = short_name(localized, entry["group"] == "ETF")
         if len(brand) < len(short):
             short = brand
-    return {"fullName": full, "shortName": short, "chineseName": chinese,
-            "displayName": compact_name(chinese or short, entry["group"] == "ETF")}
+    # An empty displayName means ticker alone; keep English names available
+    # for search and instrument details, never as a fallback for the list.
+    return {"fullName": full, "shortName": short, "chineseName": chinese, "displayName": chinese}
