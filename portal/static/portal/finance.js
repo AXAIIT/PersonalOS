@@ -43,7 +43,11 @@
     const timeout = AbortSignal.timeout(20000);
     const res = await fetch(api + url, {signal: signal ? AbortSignal.any([timeout, signal]) : timeout});
     const result = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(result.error || (res.status === 404 ? "该交易对不可用" : "行情请求失败"));
+    if (!res.ok) {
+      const error = new Error(result.error || (res.status === 404 ? "该交易对不可用" : "行情请求失败"));
+      error.status = res.status;
+      throw error;
+    }
     return result;
   }
 
@@ -303,15 +307,20 @@
     let result;
     try {
       result = await read("markets/?" + new URLSearchParams({market, quotes: codes.join(",")}), controller.signal);
-    } catch { result = {state: "unavailable"}; }
+    } catch (error) {
+      result = {state: [401, 403, 404].includes(error.status) ? "access" : "unavailable"};
+    }
     if (controller.signal.aborted) return;
     const hk = result.feed === "xhkg";
     const messages = {
-      restricted: hk ? "Alpaca 港股行情未授权，需单独订阅 XHKG" : "Alpaca IEX 行情未授权",
-      unconfigured: "Alpaca 最新成交未配置", disabled: "港股最新成交未启用，需单独授权 XHKG",
-      limited: "最新成交限流，稍后重试", unavailable: "最新成交暂不可用", unsupported: ""
+      access: "本机行情接口不可用，请刷新页面并确认管理员登录状态。",
+      restricted: "Alpaca 拒绝了成交查询，请核对密钥和 " + (hk ? "XHKG" : "IEX") + " 行情权限。",
+      unconfigured: "本实例未读到完整的 Alpaca 密钥。请在启动命令后加 -Alpaca，按提示输入密钥并重启本实例。",
+      disabled: "港股在线成交未启用。确认已订阅 XHKG 后，设置 ALPACA_HK_LIVE=1 并重启。",
+      limited: "最新成交查询受限流，稍后自动重试。", unavailable: "暂未取得有效成交，稍后自动重试。",
+      unsupported: "当前标的不支持批量成交查询。"
     };
-    const disabled = ["restricted", "unconfigured", "disabled"].includes(result.state);
+    const disabled = ["access", "restricted", "unconfigured", "disabled"].includes(result.state);
     printStatus = result.state === "ok" ? "" : messages[result.state] ?? messages.unavailable;
     for (const code of codes) {
       const trade = result.data?.[code];
@@ -429,7 +438,7 @@
         const action = next ? "按" + label + next : "恢复默认排序";
         let context = "";
         if (original && key === "price") context = liveNote ?
-          "已授权时更新可见行和所选标的，其他为上次成交、收盘价或参考价。" : "所选标的自动更新，其余为本地收盘价或参考价。";
+          "已授权时更新可见行和所选标的，其他为上次成交、收盘价或参考价。" : "当前显示本地收盘价或参考价，非实时。";
         if (key === "change" || key === "turnover") context = (original ? "当日" : "24 小时") + label + "。";
         if (!original && (key === "price" || key === "turnover")) context += "同一计价币内排序。";
         button.title = disabled ? noTurnover + "，成交量不等于成交额" : context + action;
@@ -718,6 +727,13 @@
           if (push) history.pushState(null, "", url.href);
           root.dataset.directoryRegion = region;
           root.dataset.directoryType = type;
+          const login = find("[data-quote-login]");
+          if (login) {
+            const target = location.pathname + "?" + new URLSearchParams({market, region, type});
+            const href = new URL(login.href);
+            href.searchParams.set("next", target);
+            login.href = href.href;
+          }
           search.value = "";
           sortKey = direction = "";
           clearTimeout(selectionTimer);
@@ -921,8 +937,16 @@
     }
     function drawTicker() {
       const trade = latestPrint(symbol, store.ticker);
+      if (original) {
+        let kind = "最新/参考价";
+        if (trade) kind = freshPrint(trade) ? "最近成交" : "上次成交";
+        else if (store.ticker && store.ticker === archiveTicker) kind = "档案价（非实时）";
+        else if (store.ticker?.feed && !store.ticker.quotedAt) kind = "日终价（非实时）";
+        find("[data-price-kind]").textContent = kind;
+      }
       if (liveNote) {
         const info = [trade && printLabel(trade), printStatus];
+        if (!trade && prints.has(symbol) && !printStatus) info.push("成交不比已有报价新，保留原价。");
         if (trade && store.ticker?.time && !store.ticker.quotedAt) {
           info.push("其余统计按 " + new Date(store.ticker.time).toISOString().slice(0, 10) + " 日线");
         }
@@ -1458,19 +1482,26 @@
     }
     async function refreshLatest() {
       if (quoteRequest || document.hidden || !pair || pair.catalogOnly) return;
+      // The ticker is a trading date at UTC midnight, even on intraday charts.
+      const archiveDate = archiveTicker?.time && new Date(archiveTicker.time).toISOString().slice(0, 10);
+      if (!liveNote) {
+        watchNote(archiveDate ? "本地档案截至 " + archiveDate + " · 非实时" : "暂无本地日线报价");
+        return;
+      }
       clearTimeout(quoteTimer);
       const controller = new AbortController();
       quoteRequest = controller;
       let delay = 60000;
       const reason = {
-        unconfigured: liveNote ? "在线日线补充未配置" : "未启用在线行情（试点需在本机登录并配置密钥）",
+        unconfigured: "在线日线补充未配置",
         unsupported: "该标的不支持在线日线补充", outdated: "在线数据早于本地档案",
         restricted: "日线源未授权", limited: "日线源限流", unavailable: "在线日线暂不可用"
       };
       const fallbackNote = why => {
         if (onlineRows.length) watchNote(why + " · 本次未更新，图表保留上次在线日线 " + originalDate(onlineRows.at(-1)[0]));
+        else if (archiveDate && store.ticker === archiveTicker) watchNote(why + " · 本地档案截至 " + archiveDate);
         else watchNote(why + (store.ticker ?
-          " · 上次数据 " + originalDate(store.ticker.time) : " · 暂无历史数据"));
+          " · 上次数据 " + new Date(store.ticker.time).toISOString().slice(0, 10) : " · 暂无日线报价"));
       };
       try {
         const url = "market/tradfi/" + encodeURIComponent(symbol) + "/?part=latest&interval=" + interval.value;

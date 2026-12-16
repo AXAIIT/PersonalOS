@@ -1,10 +1,15 @@
 """Personal supplements are atomic local files, never a source of tradability."""
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
+import runpy
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest.mock import patch
 
+from django.conf import settings
 from django.test import SimpleTestCase
 
 from . import finance_tradfi as tradfi, finance_us_labels as labels
@@ -127,3 +132,60 @@ class LocalLabelTests(SimpleTestCase):
             self.assertEqual(set(local), set(rows))
             self.assertEqual(local["EXAMPLE"]["displayName"], "版本名称")
             self.assertFalse(local["SAMPLE"]["displayName"])
+
+    def test_cli_redirects_both_roots_before_loading_settings(self):
+        self.directory.mkdir()
+        self.write(self.file, label("真实目录的别名"))
+        original = self.file.read_bytes()
+        runtime = self.root / "runtime"
+        keys = ("APCA_API_KEY_ID", "APCA_API_SECRET_KEY", "ALPACA_HK_LIVE",
+                "TWELVE_DATA_API_KEY", "KOREA_DATA_SERVICE_KEY", "KOREA_ETF_DATA_SERVICE_KEY")
+        self.enterContext(patch.dict(os.environ, dict.fromkeys(keys, "not-a-live-credential"),
+                                     PERSONALOS_PROFILE="local", PERSONALOS_CHECKOUT_ROOT=str(self.root),
+                                     PERSONALOS_DATA_ROOT=str(runtime)))
+        self.enterContext(patch.object(sys, "argv", ["manage.py", "test", "portal"]))
+        captured = []
+
+        def inspect_settings(argv):
+            # Load real settings at the CLI boundary, before discovery or TestCase overrides.
+            self.assertTrue(all(key not in os.environ for key in keys))
+            cfg = runpy.run_path(str(settings.BASE_DIR / "personalos" / "settings.py"))
+            self.assertFalse(cfg["DATA_ROOT"].is_relative_to(runtime))
+            self.assertNotEqual(cfg["TRADFI_PROJECT_DATA"], self.directory)
+            with self.settings(**{k: cfg[k] for k in ("DATA_ROOT", "TRADFI_PROJECT_DATA", "PROFILE", "HTTPS_HOST")}):
+                self.assertEqual(labels.owner_labels()[0], {})
+                labels.initialize_owner_labels()
+                self.assertEqual((settings.TRADFI_PROJECT_DATA / labels.LABEL_FILE).read_bytes(), self.seed.read_bytes())
+                captured.extend((settings.TRADFI_PROJECT_DATA, settings.DATA_ROOT))
+
+        with patch("django.core.management.execute_from_command_line", side_effect=inspect_settings) as dispatch:
+            runpy.run_path(str(settings.BASE_DIR / "manage.py"), run_name="__main__")
+        dispatch.assert_called_once()
+        self.assertTrue(all(not path.exists() for path in captured))
+        self.assertFalse(runtime.exists())
+        self.assertEqual(self.file.read_bytes(), original)
+
+    def test_equal_length_owner_edit_with_unchanged_timestamps(self):
+        self.directory.mkdir()
+        self.write(self.file, label("版本名称"))
+        # Keep reads and writes real, but emulate a filesystem with coarse timestamps.
+        before = self.file.stat()
+        with patch.object(Path, "lstat", return_value=before), patch.object(os, "fstat", return_value=before):
+            self.assertEqual(labels.load_labels(self.file)["EXAMPLE"].chinese, "版本名称")
+            self.write(self.file, label("我的名称"))
+            self.assertEqual(labels.load_labels(self.file)["EXAMPLE"].chinese, "我的名称")
+
+    def test_windows_creation_time_can_differ_from_handle_change_time(self):
+        self.directory.mkdir()
+        self.write(self.file, label("我的名称"))
+        info = self.file.stat()
+        handle = SimpleNamespace(**{key: getattr(info, key) for key in (
+            "st_mode", "st_dev", "st_ino", "st_size", "st_mtime_ns", "st_ctime_ns")})
+        handle.st_ctime_ns += 100
+        with patch.object(os, "fstat", return_value=handle):
+            self.assertEqual(labels.load_labels(self.file)["EXAMPLE"].chinese, "我的名称")
+            handle.st_ino += 1
+            self.assertEqual(labels.load_labels(self.file), {})
+        handle.st_ino = info.st_ino
+        with patch.object(os, "fstat", side_effect=(info, handle)):
+            self.assertEqual(labels.load_labels(self.file), {})

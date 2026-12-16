@@ -91,14 +91,26 @@
         <button type="button" class="button finance-favorite" data-favorite aria-pressed="false" hidden>{% icon "bookmark" %}<span>自选</span></button>
       </div>
     <dl class="finance-stats finance-stats-primary" data-watch-stats hidden>
-      <div><dt>{% if market == 'tradfi' %}最新/参考价{% else %}最新价{% endif %}</dt><dd data-stat="price">—</dd></div><div><dt>{% if market == 'tradfi' %}日涨跌{% else %}24h 涨跌{% endif %}</dt><dd data-stat="change">—</dd></div>
+      <div><dt data-price-kind>{% if market == 'tradfi' %}最新/参考价{% else %}最新价{% endif %}</dt><dd data-stat="price">—</dd></div><div><dt>{% if market == 'tradfi' %}日涨跌{% else %}24h 涨跌{% endif %}</dt><dd data-stat="change">—</dd></div>
       <div><dt>{% if market == 'tradfi' %}当日最高{% else %}24h 最高{% endif %}</dt><dd data-stat="high">—</dd></div><div><dt>{% if market == 'tradfi' %}当日最低{% else %}24h 最低{% endif %}</dt><dd data-stat="low">—</dd></div>
       <div><dt>{% if market == 'tradfi' %}当日成交量{% else %}24h 成交额{% endif %}</dt><dd data-stat="value">—</dd></div>
     </dl>
       <div class="finance-watch-message">
         <p class="finance-watch-status" data-watch-status role="status">{% if symbol %}正在读取 {% firstof display_symbol symbol %} 行情…{% elif market == 'tradfi' %}选择标的查看行情。{% else %}选择交易对查看行情。{% endif %}</p>
         {% if market == 'tradfi' %}
-        {% if local_quotes %}<p class="finance-watch-status" data-live-quote hidden></p>{% endif %}
+        {% if quote_access == "ready" %}
+        <p class="finance-watch-status" data-live-quote hidden></p>
+        {% else %}
+        <p class="finance-watch-status" data-quote-access="{{ quote_access }}">
+          {% if quote_login_url %}
+          {% if quote_access == "login" %}当前未登录。{% else %}当前账号不是管理员。{% endif %}<a href="{{ quote_login_url }}" data-quote-login>登录本机管理员</a>后可检查在线行情。
+          {% elif quote_access == "profile" %}
+          当前实例不支持在线行情，请直接打开非同步的本地部署版或开发副本。
+          {% else %}
+          在线行情仅限本机直连。请在运行服务的电脑上直接打开 127.0.0.1 对应端口，不经代理或转发。
+          {% endif %}
+        </p>
+        {% endif %}
         <p class="finance-watch-status" data-original-coverage hidden></p>
         <details class="finance-daily-audit" data-daily-audit hidden>
           <summary data-daily-audit-summary>日线覆盖核对</summary>

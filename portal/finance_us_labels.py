@@ -69,20 +69,35 @@ def _revision(path):
     info = path.lstat()
     if not stat.S_ISREG(info.st_mode) or not 0 < info.st_size <= MAX_BYTES:
         return None
+    return _file_revision(info)
+
+
+def _file_revision(info):
     return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
 
 
 @lru_cache(maxsize=4)
+def _parse(content):
+    # A same-length correction can preserve all timestamps. Cache parsing,
+    # not file reads; the owner loads one snapshot per request, not per row.
+    return index_labels(json.loads(content.decode("utf-8-sig")))
+
+
 def _document(path, revision):
     # Check replacements on every request, not once for every row or only on startup.
     with path.open("rb") as stream:
         info = os.fstat(stream.fileno())
-        if (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns) != revision:
+        # Windows lstat can report creation time in ctime while fstat reports
+        # change time. Compare ctime only between calls to the same API.
+        opened = _file_revision(info)
+        if not stat.S_ISREG(info.st_mode) or opened[:4] != revision[:4]:
             raise OSError("Labels changed before reading")
         content = stream.read(MAX_BYTES + 1)
+        if _file_revision(os.fstat(stream.fileno())) != opened:
+            raise OSError("Labels changed while reading")
     if len(content) != revision[2] or _revision(path) != revision:
         raise OSError("Labels changed while reading")
-    return content, index_labels(json.loads(content.decode("utf-8-sig")))
+    return content, _parse(content)
 
 
 def _read(path):

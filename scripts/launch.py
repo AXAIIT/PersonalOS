@@ -75,7 +75,13 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("profile", choices=["test", "local", "peer-test", "peer-local"])
     parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--alpaca", action="store_true")
     args = parser.parse_args()
+    if args.alpaca:
+        if args.profile.startswith("peer-") or os.getenv("PERSONALOS_HTTPS_HOST", "").strip():
+            raise SystemExit("-Alpaca 仅限未配置 HTTPS 代理的本机正式版或测试版。")
+        if not sys.stdin or not sys.stdin.isatty():
+            raise SystemExit("-Alpaca 需要交互终端，不能重定向输入。")
     testing = "test" in args.profile
     source = ROOT if testing else local_code()
     python = runtime(source, testing)
@@ -83,6 +89,12 @@ def main():
                PYTHONUTF8="1", PYTHONNOUSERSITE="1")
     def manage(*parts):
         return subprocess.run([python, "manage.py", *parts], cwd=source, env=env, check=True)
+    if args.alpaca:
+        # The launcher is from the checkout, but the server can be an older stable tag.
+        # Check compatibility before attempting to stop an existing instance.
+        help_text = subprocess.check_output([python, "manage.py", "runlocal", "--help"], cwd=source, env=env)
+        if b"--alpaca" not in help_text:
+            raise SystemExit("所选版本不支持 -Alpaca。请先 git fetch --tags 并选用 v0.2.18 或更新版本。")
     if os.name == "nt":
         restart = subprocess.run(["powershell.exe", "-NoProfile", "-File", str(ROOT / "scripts" / "stop_local.ps1"),
                                   "-ProfileName", args.profile, "-BasePython", sys.executable,
@@ -94,7 +106,10 @@ def main():
     if args.profile == "test" and not env.get("PERSONALOS_DATA_ROOT") and not (
             APP / "data" / "test" / "personalos.sqlite3").is_file():
         subprocess.run([python, str(ROOT / "scripts" / "refresh_test_data.py")], env=env, check=True)
-    manage("runlocal", *(["--no-browser"] if args.no_browser else []))
+    options = ["--no-browser"] if args.no_browser else []
+    if args.alpaca:
+        options.append("--alpaca")
+    manage("runlocal", *options)
 
 
 if __name__ == "__main__":

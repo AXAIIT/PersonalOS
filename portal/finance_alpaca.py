@@ -24,9 +24,18 @@ _cache = {}
 _locks = [Lock() for _ in range(32)]
 _retry_lock = Lock()
 _retry_at = 0.0
+_console_credentials = None
+
+
+def set_console_credentials(pair):
+    # runlocal only: never put these credentials in os.environ (browser/child process inheritance).
+    global _console_credentials
+    _console_credentials = pair
 
 
 def _credentials():
+    if _console_credentials is not None:
+        return _console_credentials
     return os.getenv("APCA_API_KEY_ID", "").strip(), os.getenv("APCA_API_SECRET_KEY", "").strip()
 
 

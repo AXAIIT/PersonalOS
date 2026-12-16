@@ -423,12 +423,18 @@ def market_template(request, market, symbol="", *, instrument_page=False):
         aliases = {alias: code for alias, code in tradfi.ALIASES.items() if code in display}
         logos = {code: logo for code, logo in logos.items() if code in display}
         display_symbol = display.get(symbol, {}).get("displaySymbol", symbol)
+    quote_access = _finance_access(request) if original else ""
+    login_url = ""
+    if quote_access in {"login", "owner"}:
+        # Return to the current board or detail, never forward arbitrary query parameters.
+        target = request.path if instrument_page else tradfi_directory_url(region, security)
+        login_url = reverse("desk-login") + "?" + urlencode({"next": target})
     response = render(request, "portal/finance.html", {
         "active": "finance", "finance_page": "market", "market": market, "symbol": symbol,
         "display_symbol": display_symbol,
         "instrument_page": instrument_page,
         "instrument_names": instrument_names,
-        "local_quotes": original and local_finance_preview(request),
+        "quote_access": quote_access, "quote_login_url": login_url,
         "asset_logos": logos,
         "intervals": intervals, "default_period": "1d" if original else "15m",
         "default_period_label": "1日" if original else "15分",
@@ -571,20 +577,24 @@ def markets_api(request):
     return JsonResponse({"catalog": info, "ticker": prices, "favorites": FAVORITES if market == "spot" else []})
 
 
-def local_finance_preview(request):
-    if not finance_logo_store.local_profile() or not is_owner(request.user):
-        return False
-    if request.META.get("REMOTE_ADDR") not in {"127.0.0.1", "::1"}:
-        return False
-    if any(key == "HTTP_FORWARDED" or key.startswith("HTTP_X_FORWARDED_")
-           for key in request.META):
-        return False
-    if request.META.get("HTTP_SEC_FETCH_SITE") in {"cross-site", "same-site"}:
-        return False
+def _finance_access(request):
+    """One gate for the private endpoints and their explanation on the public page."""
+    if (request.META.get("REMOTE_ADDR") not in {"127.0.0.1", "::1"}
+            or any(key == "HTTP_FORWARDED" or key.startswith("HTTP_X_FORWARDED_") for key in request.META)
+            or request.META.get("HTTP_SEC_FETCH_SITE") in {"cross-site", "same-site"}):
+        return "direct"
     host = request.get_host().lower()
-    if host == "[::1]" or host.startswith("[::1]:"):
-        return True
-    return host.partition(":")[0] in {"127.0.0.1", "localhost"}
+    if not (host == "[::1]" or host.startswith("[::1]:") or host.partition(":")[0] in {"127.0.0.1", "localhost"}):
+        return "direct"
+    if not finance_logo_store.local_profile():
+        return "profile"
+    if not is_owner(request.user):
+        return "owner" if request.user.is_authenticated else "login"
+    return "ready"
+
+
+def local_finance_preview(request):
+    return _finance_access(request) == "ready"
 
 
 @require_safe

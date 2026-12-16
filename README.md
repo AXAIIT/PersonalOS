@@ -65,6 +65,8 @@ conda run -n PersonalOS --no-capture-output python -s manage.py import_papernote
 | KRX ETF 069500（KODEX 200，旧详情链接） | [韩国金融委员会 / data.go.kr 的 ETF 日线](https://www.data.go.kr/data/15094806/openapi.do)，单独申请该服务，配置 `KOREA_ETF_DATA_SERVICE_KEY` | 下一交易日韩国时间 13:00 后发布；用场内成交价，不用净值或标的指数。仅本机管理员原样查看，不聚合、不导出或再分发。 |
 | 其他受支持标的 / 备用 | [Twelve Data](https://twelvedata.com/docs/market-data/quote)，配置 `TWELVE_DATA_API_KEY` | 取决于交易所和套餐；美股部分场所，不能视为全市场。 |
 
+Windows 本机也可以在更新到 v0.2.18 后运行 `.\启动PersonalOS.cmd -Revision v0.2.18 -Alpaca` 隐藏输入密钥，详细见[正式版行情排查](./docs/finance-tradfi-live.md#正式版只有归档价时)。
+
 在同一个 PowerShell 窗口安全输入凭据和启动，示例（按需选择来源；仅当前窗口及启动的服务继承）：
 
 ```powershell
