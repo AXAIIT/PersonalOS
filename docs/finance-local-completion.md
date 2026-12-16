@@ -8,12 +8,12 @@
 
 ```powershell
 git fetch --tags
-.\启动PersonalOS.cmd -Revision v0.2.10
+.\启动PersonalOS.cmd -Revision v0.2.13
 ```
 
 ```powershell
 $env:PERSONALOS_PROFILE = 'local'
-$commit = git rev-parse 'v0.2.10^{commit}'
+$commit = git rev-parse 'v0.2.13^{commit}'
 Set-Location (Join-Path "$env:LOCALAPPDATA\PersonalOS\releases" $commit)
 ```
 
@@ -30,6 +30,12 @@ conda run --no-capture-output -n PersonalOS python manage.py import_tradfi_logos
 ```
 
 工具只读你已下载的审核原图，校验精确代码/交易所/币种、来源、实际字节类型和 SHA-256；它不会覆盖其他已核准原图。若下载地址返回网页或发行人换图，校验会拒绝，不会错图冒用。原图保存在所选配置的 `tradfi-official-logos` 目录；登录本机管理员后刷新传统金融 → 港股 → 股票，搜索 0700。未核准的标的保留占位：有些币安 ETF 行共用别的股票图片，不能当基金原图。不假定能公开下载就代表可用。参见[原图规则](./finance-original-logos.md)。
+
+## 复用已经保存的原市场行情档案
+
+- 当前实例已有的 `tradfi-original.sqlite3` 继续优先。对于缺少的标的或周期，登录本机管理员后，可以直接读项目 `PersonalOS/data/tradfi-original.sqlite3`，其次是 `%LOCALAPPDATA%/PersonalOS/data/tradfi-original.sqlite3`。只把你有权在本机复用的原市场档案放在共享根目录。只读访问、不搬动文件；没有旧档案就不会凭空生成。
+- 如果旧档案只在正式版的 `data/local`，无需复制。要在同一个 PowerShell 窗口启动的开发副本临时读取它，可先运行 `$env:PERSONALOS_TRADFI_REUSE_FORMAL_ARCHIVE = '1'`，再运行 `.\启动测试版.cmd`。不同周期可各自使用单一来源，但同一周期不拼接不同档案；只有档案已有的分钟或小时线才会显示。
+- 只给非同步的回环管理员会话提供跨实例档案读取。可选供应商补档数据库、配置和密钥仍留在各自实例；旧版同代码但不属于同一证券的行情不会挪用。
 
 ## 日线：只存核验过的独立历史序列
 

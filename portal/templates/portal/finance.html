@@ -103,6 +103,13 @@
         <p class="finance-watch-status" data-market-fallback hidden><a href="{{ official_market }}" target="_blank" rel="noopener noreferrer">在币安查看{{ market_title }} {% icon "external-link" %}</a></p>
         {% endif %}
       </div>
+    {% if instrument_names %}
+    <dl class="finance-stats finance-instrument-names" aria-label="证券名称" data-instrument-names>
+      <div><dt>原始全名</dt><dd>{{ instrument_names.fullName|default:"暂无可靠来源" }}</dd></div>
+      <div><dt>简称</dt><dd>{{ instrument_names.shortName|default:"暂无可靠来源" }}</dd></div>
+      <div><dt>中文名</dt><dd>{{ instrument_names.chineseName|default:"暂无可靠来源" }}</dd></div>
+    </dl>
+    {% endif %}
     <dl class="finance-stats finance-stats-extra" data-extra hidden></dl>
     </section>
     <section class="finance-watch" aria-labelledby="finance-pair-title" data-watch-body hidden>

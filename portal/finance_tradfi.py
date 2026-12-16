@@ -2,11 +2,13 @@
 
 import json
 import os
+import re
 import sqlite3
 from collections import defaultdict
 from contextlib import closing
 from datetime import UTC, datetime
 from decimal import Decimal
+from hashlib import sha256
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -14,7 +16,7 @@ from django.conf import settings
 from django.http import Http404
 
 from .finance_admission import admitted_instruments, load_evidence
-from . import finance_hk_roster, finance_us_roster
+from . import finance_hk_roster, finance_us_names, finance_us_roster
 from .finance_history import DAY, bucket_start
 
 
@@ -65,6 +67,20 @@ ARCHIVE = "tradfi-original.sqlite3"
 DAILY_PERIODS = {"1d", "1w", "1M", "3M"}
 INTRADAY_PERIODS = {"1m", "5m", "15m", "30m", "1h"}
 PERIODS = DAILY_PERIODS | INTRADAY_PERIODS
+STORED_PERIODS = INTRADAY_PERIODS | {"1d"}
+ARCHIVE_ID_FIELDS = ("venue", "group", "currency", "timezone")
+# Exchange announcements / SEC filings verify the beginning of the current
+# security (or current classification), not the first use of the ticker.
+IDENTITY_TRANSITIONS = {
+    "AACI": ("NASDAQ", "stock", r"armada acquisition corp\.?\s*iii\b", "2026-03-27",
+             "https://www.sec.gov/Archives/edgar/data/2092897/000119312526108609/d109662dex991.htm"),
+    "AVRX": ("NASDAQ", "stock", r"\bavere therapeutics\b", "2026-12-14",
+             "https://www.nasdaqtrader.com/TraderNews.aspx?id=eca2026-933"),
+    "DXR": ("NASDAQ", "stock", r"\bdaxor\b", "2026-12-01",
+            "https://www.sec.gov/files/rules/icdereg/2026/ic-36416.pdf"),
+    "TBIT": ("Cboe BZX", "etf", r"21shares", "2026-12-15",
+             "https://www.sec.gov/Archives/edgar/data/1869699/000121390026129288/ea0315308-8k_21shares.htm"),
+}
 TABLES = (
     """CREATE TABLE series (
         symbol TEXT NOT NULL, period TEXT NOT NULL, metadata TEXT NOT NULL,
@@ -94,6 +110,41 @@ def asset_type(instrument):
     if instrument["group"] in STOCK_GROUPS:
         return "stock"
     return finance_hk_roster.HK_ASSET_TYPES.get(instrument["group"])
+
+
+def transition_floor(symbol, entry):
+    spec = IDENTITY_TRANSITIONS.get(symbol)
+    if spec and ((entry["venue"], asset_type(entry), entry["currency"], entry["timezone"])
+                 == (*spec[:2], "USD", "America/New_York") and re.search(spec[2], entry["name"], re.I)):
+        return {"since": spec[3], "url": spec[4]}
+    return None
+
+
+def archive_identity(symbol):
+    entry = INSTRUMENTS[symbol]
+    old = BASE_INSTRUMENTS.get(symbol)
+    # UI translations are not alternate ticker identities. Prefer the
+    # compiled identity of the original listing where it is still compatible.
+    source = old if old and all(old.get(key) == entry.get(key) for key in ARCHIVE_ID_FIELDS) else entry
+    return {"symbol": symbol, "name": source["name"], **{field: source[field] for field in ARCHIVE_ID_FIELDS}}
+
+
+def accepts_archive_identity(symbol, coverage, *, reused=False):
+    entry = INSTRUMENTS[symbol]
+    stored = coverage.get("archiveIdentity")
+    if stored is not None and stored != archive_identity(symbol):
+        return False
+    if stored is None:
+        original = BASE_INSTRUMENTS.get(symbol)
+        floor = transition_floor(symbol, entry)
+        # Old archives predate the identity field. Accept exact compiled
+        # originals, or exact URLs for known current corporate transitions.
+        if not original or any(original.get(key) != entry.get(key) for key in ARCHIVE_ID_FIELDS):
+            url = urlsplit(coverage.get("url", ""))
+            exact = url.hostname in {"finance.yahoo.com", "www.nasdaq.com"}
+            if not exact or (not floor and (reused or symbol in IDENTITY_TRANSITIONS)):
+                return False
+    return True
 
 
 def accepts_series(symbol, coverage):
@@ -128,22 +179,98 @@ def read_connection(path):
     return sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
 
 
-def series_rows(symbol=None):
-    if symbol in finance_us_roster.QUALIFIED_COLLISIONS:
+def archive_revision(path):
+    stat = path.stat()
+    return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns
+
+
+def _archive_rows(path, symbol=None, *, reused=False):
+    if symbol in finance_us_roster.QUALIFIED_COLLISIONS or not path.is_file():
         return {}
-    path = archive_path()
-    if not path.is_file():
+    if reused and (path.is_symlink() or path.parent.is_symlink() or path.parent.is_junction()):
         return {}
     clause, values = (" WHERE symbol=?", (symbol,)) if symbol else ("", ())
-    with closing(read_connection(path)) as db:
-        rows = {}
-        for code, period, metadata in db.execute("SELECT symbol, period, metadata FROM series" + clause, values):
-            if code not in INSTRUMENTS or code in finance_us_roster.QUALIFIED_COLLISIONS:
-                continue
-            data = json.loads(metadata)
-            if accepts_series(code, data.get("coverage", {})):
-                rows[code, period] = data
-        return rows
+    rows = {}
+    try:
+        generation = archive_revision(path)
+        with closing(read_connection(path)) as db:
+            # A provider-licensed supplement must not become shared by
+            # renaming the file. The original archive uses SQLite app ID zero.
+            if db.execute("PRAGMA application_id").fetchone() != (0,):
+                return {}
+            for code, period, metadata in db.execute("SELECT symbol, period, metadata FROM series" + clause, values):
+                if (code not in INSTRUMENTS or period not in STORED_PERIODS
+                        or code in finance_us_roster.QUALIFIED_COLLISIONS):
+                    continue
+                try:
+                    data = json.loads(metadata)
+                    coverage, ticker = data["coverage"], data["ticker"]
+                    if not accepts_series(code, coverage) or not accepts_archive_identity(code, coverage, reused=reused):
+                        continue
+                    first, last = coverage["first"], coverage["last"]
+                    if (type(first) is not int or type(last) is not int or first > last
+                            or type(coverage["rows"]) is not int or coverage["rows"] <= 0
+                            or ticker["time"] != last or not isinstance(coverage["basis"], str)):
+                        continue
+                    entry = INSTRUMENTS[code]
+                    cutoff = transition_floor(code, entry)
+                    if code in IDENTITY_TRANSITIONS and cutoff is None:
+                        continue
+                    floors = [v for v in (entry.get("listed"), cutoff and cutoff["since"]) if v]
+                    if reused or floors:
+                        filters = (code, period)
+                        lower = db.execute("SELECT opened FROM bars WHERE symbol=? AND period=? ORDER BY opened LIMIT 1",
+                                           filters).fetchone()
+                        upper = db.execute("SELECT opened, close FROM bars WHERE symbol=? AND period=? ORDER BY opened DESC LIMIT 1",
+                                           filters).fetchone()
+                        if (lower != (first,) or not upper or upper[0] != last
+                                or Decimal(upper[1]) != Decimal(ticker["price"])):
+                            continue
+                    if floors and first < int(datetime.fromisoformat(max(floors)).replace(tzinfo=UTC).timestamp() * 1000):
+                        continue
+                    if reused:
+                        data = {**data, "coverage": {**coverage, "reusedArchive": True}, "_archive": path}
+                    rows[code, period] = {**data, "_revision": generation}
+                except (ValueError, TypeError, AttributeError, KeyError, ArithmeticError, OverflowError):
+                    # One broken row must not hide other valid series.
+                    continue
+    except (OSError, sqlite3.Error):
+        return {}
+    try:
+        return rows if archive_revision(path) == generation else {}
+    except OSError:
+        return {}
+
+
+def series_rows(symbol=None):
+    return _archive_rows(archive_path(), symbol)
+
+
+def reuse_roots():
+    if settings.PROFILE not in {"local", "test"} or settings.HTTPS_HOST:
+        return []
+    profile = settings.DATA_ROOT
+    roots = [settings.TRADFI_PROJECT_DATA]
+    if profile.name == settings.PROFILE:
+        roots.append(profile.parent)
+        if settings.PROFILE == "test" and os.getenv("PERSONALOS_TRADFI_REUSE_FORMAL_ARCHIVE") == "1":
+            roots.append(profile.parent / "local")
+    return list(dict.fromkeys(root for root in roots if root != profile))
+
+
+def original_preview_series(symbol=None, *, local_preview=False, available=None, periods=None):
+    result = dict(series_rows(symbol) if available is None else available)
+    if local_preview:
+        for root in reuse_roots():
+            if symbol and periods and all((symbol, period) in result for period in periods):
+                break
+            for key, row in _archive_rows(root / ARCHIVE, symbol, reused=True).items():
+                result.setdefault(key, row)
+    return result
+
+
+def instrument_names(symbol, entry):
+    return finance_us_names.metadata(symbol, entry, bundled=BASE_INSTRUMENTS.get(symbol), roster=_US_INPUT)
 
 
 def instrument(symbol, available, *, stored_periods=None):
@@ -153,7 +280,7 @@ def instrument(symbol, available, *, stored_periods=None):
                [period for code, period in available if code == symbol])
     if daily:
         periods += ["1w", "1M", "3M"]
-    return {key: value for key, value in entry.items() if key != "legacy"} | {
+    return {key: value for key, value in entry.items() if key != "legacy"} | instrument_names(symbol, entry) | {
         "symbol": symbol, "base": entry.get("displaySymbol", symbol), "periods": periods,
         "coverage": daily.get("coverage"),
         "assetType": asset_type(entry),
@@ -174,7 +301,7 @@ def visible_catalog():
 
 
 def preview_series(symbol=None, *, local_preview=False, visible=None, include_bars=False):
-    available = series_rows(symbol)
+    available = original_preview_series(symbol, local_preview=local_preview)
     if local_preview and (not symbol or (symbol, "1d") not in available):
         from . import finance_tradfi_supplement as supplement
         for key, row in supplement.series_rows(symbol, visible=visible, include_bars=include_bars).items():
@@ -228,13 +355,13 @@ def aggregate(rows, interval):
     return result
 
 
-def bars(symbol, interval, *, before=None, limit=301):
+def bars(symbol, interval, *, before=None, limit=301, archive=None):
     if symbol in finance_us_roster.QUALIFIED_COLLISIONS:
         return []
     period = actual_period(interval)
     bounds = " AND opened < ?" if before is not None else ""
     filters = (symbol, period, before) if before is not None else (symbol, period)
-    with closing(read_connection(archive_path())) as db:
+    with closing(read_connection(archive or archive_path())) as db:
         sql = ("SELECT opened, open, high, low, close, volume FROM bars "
                "WHERE symbol=? AND period=?" + bounds)
         if period == interval:
@@ -244,12 +371,28 @@ def bars(symbol, interval, *, before=None, limit=301):
     return aggregate(rows, interval)[-limit:]
 
 
+def history_series_token(symbol, interval, current):
+    # A chart and its older pages must come from one whole original series,
+    # even if the operator changes archive precedence while it is open.
+    path = current.get("_archive", archive_path())
+    descriptor = [symbol, actual_period(interval), str(path), current.get("_revision"),
+                  current.get("storedAt"), current["coverage"]]
+    return sha256(json.dumps(descriptor, sort_keys=True).encode()).hexdigest()
+
+
 def chart_rows(symbol, interval, current, *, before=None, limit=301):
     if "_bars" not in current:
-        return bars(symbol, interval, before=before, limit=limit)
+        path = current.get("_archive", archive_path())
+        generation = current.get("_revision")
+        try:
+            if archive_revision(path) != generation:
+                return None
+            rows = bars(symbol, interval, before=before, limit=limit, archive=path)
+            return rows if archive_revision(path) == generation else None
+        except (OSError, sqlite3.Error):
+            return None
     rows = [row for row in current["_bars"] if before is None or row[0] < before]
     return (rows if interval == "1d" else aggregate(rows, interval))[-limit:]
-
 
 def chart_data(symbol, interval, *, local_preview=False):
     available = preview_series(symbol, local_preview=local_preview, include_bars=True)
@@ -257,21 +400,24 @@ def chart_data(symbol, interval, *, local_preview=False):
     daily = available.get((symbol, "1d"), {})
     current = available.get((symbol, actual_period(interval)))
     result = {"pair": pair, "interval": interval, "ticker": {"state": "ok", "data": daily.get("ticker")}}
-    if not current:
+    rows = chart_rows(symbol, interval, current) if current else None
+    if not rows:
         result["candles"] = {"state": "unavailable", "data": None}
     else:
-        rows = chart_rows(symbol, interval, current)
         result["candles"] = {**current["coverage"], "state": "ok", "cache": "local",
+                             "historySeries": history_series_token(symbol, interval, current),
                              "data": rows[-300:], "more": len(rows) > 300}
     return result
 
 
-def history_data(symbol, interval, before, *, local_preview=False):
+def history_data(symbol, interval, before, *, local_preview=False, history_series=None):
     available = preview_series(symbol, local_preview=local_preview, include_bars=True)
     current = available.get((symbol, actual_period(interval)))
-    if not current:
+    if not current or history_series is not None and history_series != history_series_token(symbol, interval, current):
         return None
     rows = chart_rows(symbol, interval, current, before=before, limit=901)
+    if rows is None:
+        return None
     more = len(rows) > 900
     rows = rows[-900:]
     return {"state": "ok", "cache": "local", "earliest": current["coverage"]["first"],

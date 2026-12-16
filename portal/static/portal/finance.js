@@ -52,7 +52,7 @@
     return name && name.toUpperCase() !== code.toUpperCase() ? code + "（" + name + "）" : code;
   }
 
-  const pairLabel = pair => assetLabel(pair.base, pair.name) + (original ? "" : "/" + pair.quote);
+  const pairLabel = pair => assetLabel(pair.base, pair.displayName ?? pair.name) + (original ? "" : "/" + pair.quote);
   // Some bundled SVGs have absolute dimensions and no viewBox. Scaling the
   // intrinsic image, not its SVG viewport, keeps the whole wordmark visible.
   const logoSizes = new ResizeObserver(entries => {
@@ -314,7 +314,8 @@
       const position = reset ? 0 : scroller.scrollTop;
       const limit = reset ? size : Math.max(size, rows.size);
       const term = searchKey(search.value);
-      matches = pairs.filter(pair => [pair.symbol, pair.exchangeCode, pair.binanceSymbol, pair.name, pair.quote_name, pair.venue, pairLabel(pair)].some(value =>
+      matches = pairs.filter(pair => [pair.symbol, pair.exchangeCode, pair.binanceSymbol, pair.name, pair.fullName,
+        pair.shortName, pair.chineseName, pair.quote_name, pair.venue, pairLabel(pair)].some(value =>
         value && searchKey(value).includes(term)) &&
         (!quote?.value || pair.quote === quote.value) &&
         (!only.checked || favorites.has(pair.symbol)));
@@ -366,7 +367,12 @@
         const label = document.createElement("span");
         label.textContent = original ? pair.base : pair.base + "/" + pair.quote;
         link.title = pairLabel(pair);
-        if (pair.name && link.title !== label.textContent) {
+        if (Object.hasOwn(pair, "displayName")) {
+          label.className = "finance-pair-compact";
+          if (link.title !== label.textContent) {
+            label.append(document.createElement("wbr"), link.title.slice(label.textContent.length));
+          }
+        } else if (pair.name && link.title !== label.textContent) {
           const name = document.createElement("span");
           name.className = "finance-pair-name";
           name.textContent = pair.name;
@@ -588,7 +594,7 @@
     const historyStatus = find("[data-history-status]");
     const store = {trades: [], depth: null, ticker: null, candles: new Map()};
     let chart, candleSeries, lineSeries, volumeSeries, pair, connected = false, last, loading = false, revision = 0, request;
-    let historyState;
+    let historyState, historySeries;
     let olderRequest, historyCursor, earliest, historyEnded = false, historyError = "", fromCache = "";
     let historyTimer, historyFailures = 0, latestTime = 0, liveCandle;
     let quoteTimer, quoteRequest;
@@ -1043,7 +1049,7 @@
       quoteRequest?.abort();
       quoteRequest = undefined;
       olderRequest?.abort();
-      olderRequest = historyCursor = earliest = liveCandle = undefined;
+      olderRequest = historyCursor = historySeries = earliest = liveCandle = undefined;
       clearTimeout(historyTimer);
       historyTimer = null;
       historyFailures = 0;
@@ -1101,7 +1107,8 @@
       let prepended = 0, changed = false;
       try {
         const before = historyCursor ?? store.candles.keys().next().value;
-        const data = await read(url + "&before=" + before, controller.signal);
+        const series = original && historySeries ? "&series=" + encodeURIComponent(historySeries) : "";
+        const data = await read(url + "&before=" + before + series, controller.signal);
         if (controller.signal.aborted) return;
         if (data.state !== "ok" || (data.nextBefore != null && data.nextBefore >= before)) {
           throw new Error("无法验证历史数据，请重试");
@@ -1120,10 +1127,15 @@
         }
         if (changed) store.candles = new Map([...store.candles].sort(([a], [b]) => a - b));
         historyFailures = 0;
-      } catch {
+      } catch (error) {
         if (!controller.signal.aborted) {
-          historyFailures++;
-          historyError = "历史暂不可用，将自动重试";
+          if (original && error.message === "本地档案已切换，请刷新看盘") {
+            historyEnded = true;
+            historyError = error.message;
+          } else {
+            historyFailures++;
+            historyError = "历史暂不可用，将自动重试";
+          }
         }
       } finally {
         if (olderRequest === controller) {
@@ -1189,6 +1201,7 @@
       }
       originalCoverage.textContent = details.filter(Boolean).join(" · ");
       originalCoverage.hidden = false;
+      if (candles.reusedArchive) originalCoverage.textContent += " · 复用原市场档案（未拼接）";
       watchNote(pair.catalogOnly ? "已收录证券目录，暂无核验行情，不使用同代码商品价格。" :
         candles.supplement ? "本机补充日线 · 非实时" : hasData ? "" : "暂无可用的原市场行情");
     }
@@ -1395,6 +1408,12 @@
         }
         showPanelState("candles", data.candles);
         if (original) {
+          if (historySeries && historySeries !== data.candles.historySeries) {
+            resetHistory();
+            store.candles.clear();
+            drawCandles(false);
+          }
+          historySeries = data.candles.historySeries;
           showOriginalCoverage(data.candles);
           refreshLatest();
         }

@@ -401,10 +401,12 @@ def market_template(request, market, symbol="", *, instrument_page=False):
     aliases, regions, security_types = {}, (), ()
     region, security, directory_back = "", "", reverse("finance") + "?market=" + market
     display_symbol = symbol
+    instrument_names = {}
     if original:
         visible = tradfi.visible_catalog()
         if instrument_page:
             identity = tradfi.INSTRUMENTS[symbol]
+            instrument_names = tradfi.instrument_names(symbol, identity)
             back_region = tradfi_directory_region(identity) or "us"
             back_type = tradfi.asset_type(identity)
             directory_back = tradfi_directory_url(back_region, back_type if back_type in TRADFI_SECURITY_TYPES else "stock")
@@ -426,6 +428,7 @@ def market_template(request, market, symbol="", *, instrument_page=False):
         "active": "finance", "finance_page": "market", "market": market, "symbol": symbol,
         "display_symbol": display_symbol,
         "instrument_page": instrument_page,
+        "instrument_names": instrument_names,
         "asset_logos": logos,
         "intervals": intervals, "default_period": "1d" if original else "15m",
         "default_period_label": "1日" if original else "15分",
@@ -654,9 +657,15 @@ def history_api(request, market, symbol):
         return JsonResponse({"error": "历史游标无效"}, status=400)
     before = int(raw)
     if market == "tradfi":
-        result = tradfi.history_data(tradfi.resolve(symbol), interval, before, local_preview=local_finance_preview(request))
-        response = JsonResponse(result if result else {"state": "unavailable", "error": "该周期暂无本地原市场历史"},
-                                status=200 if result else 404)
+        series = request.GET.get("series")
+        result = tradfi.history_data(tradfi.resolve(symbol), interval, before,
+                                     local_preview=local_finance_preview(request), history_series=series)
+        if result is not None:
+            response = JsonResponse(result)
+        elif series:
+            response = JsonResponse({"state": "archive-changed", "error": "本地档案已切换，请刷新看盘"}, status=409)
+        else:
+            response = JsonResponse({"state": "unavailable", "error": "该周期暂无本地原市场历史"}, status=404)
         response["Cache-Control"] = "private, no-store"
         return response
     base = DERIVED.get(interval, interval)

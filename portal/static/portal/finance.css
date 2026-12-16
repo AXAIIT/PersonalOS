@@ -172,9 +172,25 @@
 .finance[data-market="tradfi"] .finance-col-pair { width: 35%; }
 .finance[data-market="tradfi"] .finance-col-price { width: 21%; }
 .finance[data-market="tradfi"] .finance-col-change { width: 18%; }
+.finance[data-directory-region="us"] .finance-col-pair { width: 48%; }
+.finance[data-directory-region="us"] .finance-col-price { width: 18%; }
+.finance[data-directory-region="us"] .finance-col-change { width: 15%; }
 .finance-table a { display: block; color: var(--link); font-weight: 650; text-overflow: ellipsis; overflow: hidden; }
 .finance-table .finance-asset-link, .finance-pair h2 { display: flex; align-items: center; gap: .35rem; }
 .finance-asset-link > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.finance-asset-link .finance-pair-compact {
+  display: block; white-space: normal; overflow-wrap: anywhere; line-height: 1.2;
+  text-overflow: clip;
+}
+.finance-instrument-names {
+  grid-column: 1 / -1; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--line); padding-top: .5rem;
+}
+@media (max-width: 36rem) {
+  .finance-instrument-names { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .finance-instrument-names > :first-child { grid-column: 1 / -1; }
+}
+
 .finance-asset-logo {
   position: relative; flex: none; display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem;
   border-radius: 50%; overflow: hidden; background: var(--primary); color: var(--muted);
@@ -277,6 +293,7 @@
     grid-template-areas: "summary summary" "markets watch";
   }
   .finance[data-market="tradfi"] { --finance-list-min: 20.5rem; }
+  .finance[data-directory-region="us"] { --finance-list-min: 24rem; }
   .finance-summary { grid-template-columns: minmax(12.5rem, 30%) minmax(0, 1fr); }
   .finance-stats-primary > div { border-inline-start: 1px solid var(--line); padding-inline-start: .75rem; }
   .finance-market-list, .finance-chart-panel { height: var(--finance-board-height); }

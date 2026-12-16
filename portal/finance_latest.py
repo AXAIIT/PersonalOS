@@ -223,6 +223,8 @@ def _selected_history(symbol, instrument, feed):
             if feed == "sip":
                 from . import finance_tradfi_supplement as supplement
                 floor = supplement.verified_floor(symbol, instrument)
+                if symbol in tradfi.IDENTITY_TRANSITIONS and not floor:
+                    return {"state": "unsupported"}
                 result = finance_alpaca.historical_daily(
                     symbol, instrument, **({"floor": date.fromisoformat(floor["since"])} if floor else {}))
             else:
@@ -272,7 +274,22 @@ def latest_data(symbol, interval, *, local_preview=False):
         return {"state": "unsupported"}
     if local_preview:
         from . import finance_tradfi_supplement as supplement
-        if supplement.path().is_file() and not tradfi.series_rows(symbol).get((symbol, "1d")) and supplement.series_rows(symbol):
+        period = tradfi.actual_period(interval)
+        original = tradfi.original_preview_series(symbol, local_preview=True, periods={"1d", period})
+        if any(original.get((symbol, key), {}).get("_archive") for key in {"1d", period}):
+            if (symbol not in tradfi.BASE_INSTRUMENTS or tradfi.asset_type(instrument) not in {"stock", "etf"}
+                    or instrument["venue"] not in MICS):
+                return {"historyOnly": True, "state": "archive"}
+            # Quotes keep their own source and timestamp. Shared history is
+            # one entire prior archive, never a base for online extensions.
+            result = dict(provider_snapshot(symbol, instrument, local_preview))
+            result.pop("rows", None)
+            archived_day = original.get((symbol, "1d"))
+            if (archived_day and result.get("ticker")
+                    and result["ticker"]["time"] < archived_day["coverage"]["last"]):
+                return {"state": "outdated", "source": result["source"]}
+            return {**result, "chart": "archive"}
+        if supplement.path().is_file() and (symbol, "1d") not in original and supplement.series_rows(symbol):
             return {"historyOnly": True, "state": "archive"}
     if symbol not in tradfi.BASE_INSTRUMENTS:
         return _imported_daily(symbol, instrument, interval, local_preview)

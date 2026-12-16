@@ -43,7 +43,11 @@ class Importer:
                       "kind": kind, "priceType": price_type}
         if not tradfi.accepts_series(symbol, provenance):
             raise ValueError(f"Invalid exchange trading series for {symbol}: {source}")
-        listing = dated(identity["listed"]) if identity.get("listed") else 0
+        cutoff = tradfi.transition_floor(symbol, identity)
+        if symbol in tradfi.IDENTITY_TRANSITIONS and cutoff is None:
+            raise ValueError(f"Unverified current security identity for {symbol}")
+        dates = [value for value in (identity.get("listed"), cutoff and cutoff["since"]) if value]
+        listing = dated(max(dates)) if dates else 0
         checked = []
         previous = -1
         for stamp, opening, high, low, close, volume in rows:
@@ -67,7 +71,7 @@ class Importer:
         prior = Decimal(checked[-2][4]) if len(checked) > 1 else None
         change = (Decimal(last[4]) / prior - 1) * 100 if prior is not None and prior > 0 else None
         num_gaps = len(gaps) if gaps is not None else None
-        cover = {**provenance, "basis": basis,
+        cover = {**provenance, "archiveIdentity": tradfi.archive_identity(symbol), "basis": basis,
                  "first": first[0], "last": last[0], "rows": len(checked), "gaps": num_gaps,
                  "missingVolume": sum(row[5] is None for row in checked) if kind == "ohlcv" else None}
         if hashes:

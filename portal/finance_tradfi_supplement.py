@@ -65,17 +65,10 @@ def identity(symbol, entry):
 
 
 def verified_floor(symbol, entry, reviewed=None):
-    known = {
-        "AVRX": ("NASDAQ", "stock", r"\bavere therapeutics\b", "2026-12-14", "https://www.nasdaqtrader.com/TraderNews.aspx?id=eca2026-933"),
-        "DXR": ("NASDAQ", "stock", r"\bdaxor\b", "2026-12-01", "https://www.sec.gov/files/rules/icdereg/2026/ic-36416.pdf"),
-        "TBIT": ("Cboe BZX", "etf", r"21shares", "2026-12-15", "https://www.sec.gov/Archives/edgar/data/1869699/000121390026129288/ea0315308-8k_21shares.htm"),
-    }
-    spec = known.get(symbol)
-    official = None
-    if spec and ((entry["venue"], tradfi.asset_type(entry), entry["currency"], region(entry))
-                 == (*spec[:2], "USD", "us") and re.search(spec[2], entry["name"], re.I)):
-        official = {"since": spec[3], "url": spec[4]}
-    elif entry.get("listed"):
+    official = tradfi.transition_floor(symbol, entry)
+    if symbol in tradfi.IDENTITY_TRANSITIONS and official is None:
+        return None
+    if not official and entry.get("listed"):
         official = {"since": entry["listed"], "url": "registry"}
     if reviewed:
         if reviewed.get("name") != entry["name"] or reviewed.get("venue") != entry["venue"]:

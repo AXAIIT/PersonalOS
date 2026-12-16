@@ -144,7 +144,7 @@ class Command(BaseCommand):
             and (not requested or code in requested))}
         for code in sorted(requested - scoped.keys()):
             self.stdout.write(f"未入本次目录范围：{code}")
-        original = tradfi.series_rows()
+        original = tradfi.original_preview_series(local_preview=True)
         existing, attempts = {}, {}
         if supplement.path().exists() or supplement.path().is_symlink():
             with closing(connect(create=False)) as db:
@@ -225,7 +225,7 @@ class Command(BaseCommand):
                     stats["数据校验失败"] += 1
                     self.stdout.write(f"{symbol} · 数据校验失败")
                     continue
-                if (symbol, "1d") in tradfi.series_rows(symbol):
+                if (symbol, "1d") in tradfi.original_preview_series(symbol, local_preview=True, periods={"1d"}):
                     stats["已有原归档"] += 1
                     continue
                 with db:
