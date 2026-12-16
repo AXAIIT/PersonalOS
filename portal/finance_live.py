@@ -1,4 +1,4 @@
-"""Latest *trades* for a local owner's current viewport; never a candle or a closing price."""
+"""Latest *trades* for a direct local viewer's current viewport; never a candle or a closing price."""
 
 import os
 import re
@@ -83,7 +83,7 @@ def _fetch(feed, symbols, visible, credentials):
     return state, {}
 
 
-def latest(codes):
+def latest(codes, *, iex_only=False):
     """Only authorized local callers; the browser cannot specify a host, feed or credentials."""
     unavailable = {"state": "unsupported", "data": {}}
     if not 1 <= len(codes) <= MAX_SYMBOLS or len(set(codes)) != len(codes):
@@ -96,7 +96,7 @@ def latest(codes):
     if len(feeds) != 1:
         return unavailable
     feed = feeds.pop()
-    if feed == "xhkg" and os.getenv("ALPACA_HK_LIVE") != "1":
+    if feed == "xhkg" and (iex_only or os.getenv("ALPACA_HK_LIVE") != "1"):
         return {"state": "disabled", "feed": feed, "data": {}}
     credentials = alpaca._credentials()
     if not all(credentials):

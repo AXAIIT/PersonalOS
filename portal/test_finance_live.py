@@ -97,7 +97,7 @@ class LatestTradesTest(SimpleTestCase):
                     self.assertEqual(self.get("0700")["data"], {})
         self.assertEqual(self.get("0700")["state"], "disabled")
 
-    def test_loopback_owner_only_and_input_bounded_to_exact_directory(self):
+    def test_loopback_header_or_owner_and_input_bounded_to_exact_directory(self):
         for meta in ({"REMOTE_ADDR": "192.0.2.1"}, {"HTTP_FORWARDED": "for=example"},
                      {"HTTP_SEC_FETCH_SITE": "cross-site"}, {"HTTP_X_FORWARDED_FOR": "192.0.2.1"}):
             self.get("AAPL", 404, **meta)
@@ -117,6 +117,23 @@ class LatestTradesTest(SimpleTestCase):
             self.assertEqual(self.get("0700")["state"], "unsupported")
         with patch.dict(os.environ, APCA_API_SECRET_KEY=""):
             self.assertEqual(self.get("AAPL")["state"], "unconfigured")
+        self.network.assert_not_called()
+
+    def test_guest_read_only_local_iex_does_not_open_hk_credentials(self):
+        self.owner.return_value = False
+        self.response({"AAPL": self.us, "QQQ": self.us})
+        meta = {"HTTP_X_REQUESTED_WITH": "XMLHttpRequest"}
+        with patch.dict(os.environ, ALPACA_HK_LIVE="1"):
+            self.assertEqual(self.get("0700", **meta)["state"], "disabled")
+        self.network.assert_not_called()
+        self.assertEqual(set(self.get("AAPL,QQQ", **meta)["data"]), {"AAPL", "QQQ"})
+        self.network.assert_called_once()
+
+    def test_shared_budget_blocks_the_next_request_before_network_access(self):
+        self.response({"AAPL": self.us})
+        with patch.object(alpaca, "_request_times", deque([alpaca.monotonic()] * alpaca.REQUESTS_PER_MINUTE)):
+            self.assertEqual(self.get("AAPL")["state"], "limited")
+            self.assertEqual(alpaca.historical_daily("AAPL", self.rows["AAPL"])["state"], "limited")
         self.network.assert_not_called()
 
     def test_only_requested_and_valid_prints_survive(self):

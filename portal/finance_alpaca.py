@@ -2,6 +2,7 @@
 
 import os
 import re
+from collections import deque
 from datetime import UTC, datetime, time as wall_time, timedelta
 from decimal import Decimal, DecimalException
 from threading import Lock
@@ -24,6 +25,8 @@ _cache = {}
 _locks = [Lock() for _ in range(32)]
 _retry_lock = Lock()
 _retry_at = 0.0
+_request_times = deque()
+REQUESTS_PER_MINUTE = 90  # Shared by bars, paginated days and trades per process.
 _console_credentials = None
 
 
@@ -63,8 +66,12 @@ def _now():
 def _request(url, credentials, params):
     global _retry_at
     with _retry_lock:
-        if monotonic() < _retry_at:
+        now = monotonic()
+        while _request_times and _request_times[0] <= now - 60:
+            _request_times.popleft()
+        if now < _retry_at or len(_request_times) >= REQUESTS_PER_MINUTE:
             return "limited", None
+        _request_times.append(now)
     key, secret = credentials
     response = requests.get(url, params=params,
                             headers={"APCA-API-KEY-ID": key, "APCA-API-SECRET-KEY": secret},

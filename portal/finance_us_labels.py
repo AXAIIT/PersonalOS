@@ -159,6 +159,11 @@ def initialize_owner_labels():
         return False
 
 
+def release_labels():
+    """Bundled labels only; never touches the personal filename."""
+    return ({}, load_labels(SEED_FILE)) if _local_directory() is not None else ({}, {})
+
+
 def owner_labels():
     """One snapshot for this owner request; personal and release sources stay separate."""
     directory = _local_directory()
@@ -176,8 +181,8 @@ def lookup(code, entry, full, *, local_labels=None):
     if local == released:
         local = None  # The automatic copy is not a hand-entered correction.
     reviewed = REVIEWED.get(code)
-    # An explicit Chinese name outranks a translation. Neither private labels
-    # nor the separate release supplement are used outside owner requests.
+    # An explicit Chinese name outranks a translation. Callers choose whether
+    # to supply the private, version-only or neither set.
     candidates = ((local, "本机补录"), (released, "版本补录"), (reviewed, "项目收录"))
     for kind in ("中文名", "译名"):
         for label, origin in candidates:

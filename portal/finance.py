@@ -24,7 +24,7 @@ from urllib3.util import Retry
 
 from .access import is_owner
 from .catalog import enabled
-from . import finance_latest, finance_live, finance_logo_store, finance_tradfi as tradfi
+from . import finance_alpaca, finance_intraday, finance_latest, finance_live, finance_logo_store, finance_tradfi as tradfi
 from .finance_history import (DAY, DERIVED, PERIODS, WINDOW_BARS, archived_daily, bucket_start, candle_rows,
                               daily_boundary, display_rows, history_window, load_daily_catalog, save_daily_archive,
                               supported, window_start)
@@ -36,7 +36,7 @@ SPOT = "https://data-api.binance.vision"
 BINANCE = "https://www.binance.com/zh-CN"
 FAVORITES = ("BTCUSDT", "ETHUSDT", "BNBUSDT")
 MARKETS = {
-    "spot": ("现货", SPOT, "/api/v3/"),
+    "spot": ("加密货币（现货）", SPOT, "/api/v3/"),
     "tradfi": ("传统金融", "https://www.binance.com", "/fapi/v1/"),
 }
 DEFAULT_SYMBOLS = {"spot": FAVORITES[0], "tradfi": ""}
@@ -405,7 +405,8 @@ def market_template(request, market, symbol="", *, instrument_page=False):
         visible = tradfi.visible_catalog()
         if instrument_page:
             identity = tradfi.INSTRUMENTS[symbol]
-            instrument_names = tradfi.instrument_names(symbol, identity, local_preview=local_finance_preview(request))
+            instrument_names = tradfi.instrument_names(symbol, identity, local_preview=local_finance_preview(request),
+                                                       release_preview=_finance_access(request) == "ready")
             back_region = tradfi_directory_region(identity) or "us"
             back_type = tradfi.asset_type(identity)
             directory_back = tradfi_directory_url(back_region, back_type if back_type in TRADFI_SECURITY_TYPES else "stock")
@@ -424,20 +425,14 @@ def market_template(request, market, symbol="", *, instrument_page=False):
         logos = {code: logo for code, logo in logos.items() if code in display}
         display_symbol = display.get(symbol, {}).get("displaySymbol", symbol)
     quote_access = _finance_access(request) if original else ""
-    login_url = ""
-    if quote_access in {"login", "owner"}:
-        # Return to the current board or detail, never forward arbitrary query parameters.
-        target = request.path if instrument_page else tradfi_directory_url(region, security)
-        login_url = reverse("desk-login") + "?" + urlencode({"next": target})
     response = render(request, "portal/finance.html", {
         "active": "finance", "finance_page": "market", "market": market, "symbol": symbol,
         "display_symbol": display_symbol,
         "instrument_page": instrument_page,
         "instrument_names": instrument_names,
-        "quote_access": quote_access, "quote_login_url": login_url,
+        "quote_access": quote_access, "alpaca_only": quote_access == "ready" and not is_owner(request.user),
         "asset_logos": logos,
-        "intervals": intervals, "default_period": "1d" if original else "15m",
-        "default_period_label": "1日" if original else "15分",
+        "intervals": intervals, "default_period": "1d", "default_period_label": "1日",
         "official_market": BINANCE + "/markets/overview" if not original else "",
         "market_title": MARKETS[market][0],
         "market_source": "原市场行情" if original else "币安现货",
@@ -539,16 +534,18 @@ def markets_api(request):
     if market not in MARKETS:
         raise Http404
     if "quotes" in request.GET:
-        if market != "tradfi" or not local_finance_preview(request):
+        owner = local_finance_preview(request)
+        if market != "tradfi" or not (owner or _alpaca_browser(request)):
             raise Http404
         if request.method != "GET" or len(request.GET.getlist("quotes")) != 1:
             raise Http404
-        result = finance_live.latest(request.GET["quotes"].split(","))
+        result = finance_live.latest(request.GET["quotes"].split(","), iex_only=not owner)
         response = JsonResponse(result)
         response["Cache-Control"] = "private, no-store"
         return response
     if market == "tradfi":
-        result = tradfi.market_data(request.GET.get("catalog") == "1", local_preview=local_finance_preview(request))
+        result = tradfi.market_data(request.GET.get("catalog") == "1", local_preview=local_finance_preview(request),
+                                    release_preview=_finance_access(request) == "ready")
         if "region" in request.GET or "type" in request.GET:
             region, security = tradfi_directory_scope(request)
             catalog_rows = result["catalog"]["data"]
@@ -578,23 +575,34 @@ def markets_api(request):
 
 
 def _finance_access(request):
-    """One gate for the private endpoints and their explanation on the public page."""
+    """Network boundary for local-only features; this does not imply ownership."""
     if (request.META.get("REMOTE_ADDR") not in {"127.0.0.1", "::1"}
-            or any(key == "HTTP_FORWARDED" or key.startswith("HTTP_X_FORWARDED_") for key in request.META)
-            or request.META.get("HTTP_SEC_FETCH_SITE") in {"cross-site", "same-site"}):
+            or any(key in {"HTTP_FORWARDED", "HTTP_X_REAL_IP", "HTTP_VIA", "HTTP_X_FORWARDED"}
+                   or key.startswith("HTTP_X_FORWARDED_") for key in request.META)
+            or request.META.get("HTTP_SEC_FETCH_SITE", "none") not in {"same-origin", "none"}):
         return "direct"
     host = request.get_host().lower()
     if not (host == "[::1]" or host.startswith("[::1]:") or host.partition(":")[0] in {"127.0.0.1", "localhost"}):
         return "direct"
     if not finance_logo_store.local_profile():
         return "profile"
-    if not is_owner(request.user):
-        return "owner" if request.user.is_authenticated else "login"
+    if "HTTP_ORIGIN" in request.META and request.META["HTTP_ORIGIN"] != f"{request.scheme}://{host}":
+        return "direct"
     return "ready"
 
 
 def local_finance_preview(request):
-    return _finance_access(request) == "ready"
+    # Local files and non-Alpaca sources retain their separate owner gate.
+    return _finance_access(request) == "ready" and is_owner(request.user)
+
+
+def _alpaca_browser(request):
+    # Only the local board can initiate anonymous requests. Reject navigations,
+    # embedded resources and cross-port/cross-origin browser requests. A custom
+    # header also protects browsers without Fetch Metadata via CORS preflight.
+    return (request.method == "GET" and _finance_access(request) == "ready"
+            and request.META.get("HTTP_SEC_FETCH_SITE", "same-origin") == "same-origin"
+            and request.META.get("HTTP_X_REQUESTED_WITH") == "XMLHttpRequest")
 
 
 @require_safe
@@ -622,15 +630,25 @@ def detail_api(request, market, symbol):
         if interval not in tradfi.PERIODS or part not in {"", "chart", "latest"}:
             return JsonResponse({"error": "原市场暂未提供该行情类型或周期"}, status=400)
         code = tradfi.resolve(symbol)
+        owner = local_finance_preview(request)
+        board = _alpaca_browser(request)
         if part == "latest":
-            response = JsonResponse(finance_latest.latest_data(
-                code, interval, local_preview=local_finance_preview(request)))
-            response["Cache-Control"] = "private, no-store"
-            return response
-        response = JsonResponse(tradfi.chart_data(code, interval, local_preview=local_finance_preview(request)))
+            if request.method != "GET":
+                raise Http404
+            if board and interval in tradfi.INTRADAY_PERIODS and finance_intraday.eligible(code):
+                result = finance_intraday.latest(code, interval)
+            else:
+                result = finance_latest.latest_data(code, interval, local_preview=owner,
+                                                    alpaca_only=board and not owner)
+        else:
+            result = tradfi.chart_data(code, interval, local_preview=owner,
+                                       release_preview=_finance_access(request) == "ready")
+            if board and finance_intraday.eligible(code) and finance_alpaca.configured():
+                result["pair"]["intradayPeriods"] = sorted(tradfi.INTRADAY_PERIODS)
+        response = JsonResponse(result)
         response["Cache-Control"] = "private, no-store"
         return response
-    interval = request.GET.get("interval", "15m")
+    interval = request.GET.get("interval", "1d")
     if not supported(market, interval):
         return JsonResponse({"error": "不支持的 K 线周期"}, status=400)
     part = request.GET.get("part", "")

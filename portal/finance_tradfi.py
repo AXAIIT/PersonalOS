@@ -272,21 +272,26 @@ def original_preview_series(symbol=None, *, local_preview=False, available=None,
     return result
 
 
-def instrument_names(symbol, entry, *, local_preview=False, local_labels=None):
-    if local_preview and local_labels is None:
-        local_labels = finance_us_labels.owner_labels()
+def instrument_names(symbol, entry, *, local_preview=False, release_preview=False, local_labels=None):
+    if local_labels is None:
+        if local_preview:
+            local_labels = finance_us_labels.owner_labels()
+        elif release_preview:
+            local_labels = finance_us_labels.release_labels()
     return finance_us_names.metadata(symbol, entry, bundled=BASE_INSTRUMENTS.get(symbol),
-                                     roster=_US_INPUT, local_labels=local_labels if local_preview else None)
+                                     roster=_US_INPUT, local_labels=local_labels if (local_preview or release_preview) else None)
 
 
-def instrument(symbol, available, *, stored_periods=None, local_preview=False, local_labels=None):
+def instrument(symbol, available, *, stored_periods=None, local_preview=False, release_preview=False,
+               local_labels=None):
     entry = INSTRUMENTS[symbol]
     daily = available.get((symbol, "1d"), {})
     periods = (list(stored_periods) if stored_periods is not None else
                [period for code, period in available if code == symbol])
     if daily:
         periods += ["1w", "1M", "3M"]
-    names = instrument_names(symbol, entry, local_preview=local_preview, local_labels=local_labels)
+    names = instrument_names(symbol, entry, local_preview=local_preview, release_preview=release_preview,
+                             local_labels=local_labels)
     return {key: value for key, value in entry.items() if key != "legacy"} | names | {
         "symbol": symbol, "base": entry.get("displaySymbol", symbol), "periods": periods,
         "coverage": daily.get("coverage"),
@@ -320,7 +325,7 @@ def preview_series(symbol=None, *, local_preview=False, visible=None, include_ba
     return available
 
 
-def market_data(catalog_only=False, *, local_preview=False):
+def market_data(catalog_only=False, *, local_preview=False, release_preview=False):
     visible = visible_catalog()
     available = preview_series(local_preview=local_preview, visible=visible)
     # Index once: a large roster must not scan all historical series per row.
@@ -329,9 +334,11 @@ def market_data(catalog_only=False, *, local_preview=False):
         periods[code].append(period)
     # Integer-like HK keys are re-enumerated by browsers; JSON object order
     # alone cannot express the public directory's presentation order.
-    local_labels = finance_us_labels.owner_labels() if local_preview else None
+    local_labels = (finance_us_labels.owner_labels() if local_preview else
+                    finance_us_labels.release_labels() if release_preview else None)
     pairs = {symbol: instrument(symbol, available, stored_periods=periods.get(symbol, ()),
-                                local_preview=local_preview, local_labels=local_labels) | order
+                                local_preview=local_preview, release_preview=release_preview,
+                                local_labels=local_labels) | order
              for symbol, order in directory_order(visible).items()}
     prices = {code: row["ticker"] for (code, period), row in available.items() if period == "1d" and code in pairs}
     if HK_ROSTER:
@@ -409,9 +416,9 @@ def chart_rows(symbol, interval, current, *, before=None, limit=301):
     rows = [row for row in current["_bars"] if before is None or row[0] < before]
     return (rows if interval == "1d" else aggregate(rows, interval))[-limit:]
 
-def chart_data(symbol, interval, *, local_preview=False):
+def chart_data(symbol, interval, *, local_preview=False, release_preview=False):
     available = preview_series(symbol, local_preview=local_preview, include_bars=True)
-    pair = instrument(symbol, available, local_preview=local_preview)
+    pair = instrument(symbol, available, local_preview=local_preview, release_preview=release_preview)
     daily = available.get((symbol, "1d"), {})
     current = available.get((symbol, actual_period(interval)))
     result = {"pair": pair, "interval": interval, "ticker": {"state": "ok", "data": daily.get("ticker")}}

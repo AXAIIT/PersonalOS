@@ -37,6 +37,7 @@ class FinanceTest(SimpleTestCase):
             status_code=200, json=Mock(return_value=payloads[url.split("/api/v3/")[1].split("?")[0]]))
         response = self.client.get("/finance/api/v1/market/spot/BTCUSDT/")
         self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["interval"], "1d")
         self.assertEqual(response.json()["pair"]["name"], "比特币")
         self.assertEqual(response.json()["pair"]["quote_name"], "泰达币")
         self.assertEqual(response.json()["ticker"]["data"]["price"], "0.00000010")
@@ -158,6 +159,13 @@ class FinanceTest(SimpleTestCase):
         self.assertEqual(chart.headers["Content-Encoding"], "gzip")
         self.assertIn(b'"candles"', gzip.decompress(chart.content))
         self.assertEqual({call.args[0] for call in snapshot.call_args_list}, {"ticker/24hr", "klines"})
+        self.assertEqual(next(call.args[1]["interval"] for call in snapshot.call_args_list
+                              if call.args[0] == "klines"), "1d")
+        snapshot.reset_mock()
+        explicit = self.client.get(url, {"part": "chart", "interval": "15m"}).json()
+        self.assertEqual(explicit["interval"], "15m")
+        self.assertEqual(next(call.args[1]["interval"] for call in snapshot.call_args_list
+                              if call.args[0] == "klines"), "15m")
         snapshot.reset_mock()
         activity = self.client.get(url, {"part": "activity"}).json()
         self.assertEqual(set(activity), {"pair", "interval", "depth", "trades"})

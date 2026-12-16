@@ -268,8 +268,16 @@ def _imported_daily(symbol, instrument, interval, local_preview):
             "data": rows if interval == "1d" else tradfi.aggregate(rows, interval), "chartThrough": day}
 
 
-def latest_data(symbol, interval, *, local_preview=False):
+def latest_data(symbol, interval, *, local_preview=False, alpaca_only=False):
     instrument = tradfi.INSTRUMENTS[symbol]
+    if alpaca_only:
+        # A direct local reader may request US Alpaca data, not owner-only
+        # archives, other providers or symbols outside the current directory.
+        from . import finance_live
+        if (interval not in tradfi.DAILY_PERIODS or symbol not in tradfi.visible_catalog()
+                or finance_live._identity(symbol, instrument) != ("iex", symbol)):
+            return {"state": "unsupported"}
+        local_preview = False
     if instrument.get("catalogOnly"):
         return {"state": "unsupported"}
     if local_preview:
@@ -292,11 +300,14 @@ def latest_data(symbol, interval, *, local_preview=False):
         if supplement.path().is_file() and (symbol, "1d") not in original and supplement.series_rows(symbol):
             return {"historyOnly": True, "state": "archive"}
     if symbol not in tradfi.BASE_INSTRUMENTS:
-        return _imported_daily(symbol, instrument, interval, local_preview)
+        return _imported_daily(symbol, instrument, interval, local_preview or alpaca_only)
     if tradfi.asset_type(instrument) not in {"stock", "etf"} or instrument["venue"] not in MICS:
         return {"state": "unsupported"}
-    result = provider_snapshot(symbol, instrument, local_preview).copy()
-    if local_preview and symbol in finance_daily.PILOT_FEEDS and interval in tradfi.DAILY_PERIODS:
+    if alpaca_only:
+        result = {"source": finance_alpaca.SOURCE, **finance_alpaca.snapshot(symbol, instrument)}
+    else:
+        result = provider_snapshot(symbol, instrument, local_preview).copy()
+    if (local_preview or alpaca_only) and symbol in finance_daily.PILOT_FEEDS and interval in tradfi.DAILY_PERIODS:
         archive = tradfi.series_rows(symbol).get((symbol, "1d"))
         audit, extra, through = finance_daily.overlay(symbol, instrument, result, archive, interval)
         separate = finance_daily.independent_daily(symbol, result, audit, archive, interval)

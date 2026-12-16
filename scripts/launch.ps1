@@ -2,7 +2,8 @@ param(
     [ValidateSet('local','test','peer-test','peer-local')][string]$ProfileName = 'local',
     [switch]$NoBrowser,
     [string]$Revision,
-    [switch]$Alpaca
+    [switch]$Alpaca,
+    [switch]$SaveAlpaca
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
@@ -29,5 +30,6 @@ if (-not $envPath) {
 $argsForLauncher = @((Join-Path $repo 'scripts\launch.py'), $ProfileName)
 if ($NoBrowser) { $argsForLauncher += '--no-browser' }
 if ($Alpaca) { $argsForLauncher += '--alpaca' }
+if ($SaveAlpaca) { $argsForLauncher += '--save-alpaca' }
 & $condaExe run --no-capture-output -n PersonalOS python -I @argsForLauncher
 exit $LASTEXITCODE

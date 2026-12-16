@@ -133,6 +133,27 @@ class LocalLabelTests(SimpleTestCase):
             self.assertEqual(local["EXAMPLE"]["displayName"], "版本名称")
             self.assertFalse(local["SAMPLE"]["displayName"])
 
+    def test_direct_guest_gets_release_names_without_opening_personal_file(self):
+        self.directory.mkdir()
+        self.write(self.file, label("私人名称"))
+        rows = {"EXAMPLE": self.stock}
+        with (patch.object(tradfi, "visible_catalog", return_value=rows),
+              patch.object(tradfi, "INSTRUMENTS", rows),
+              patch.object(tradfi, "preview_series", return_value={}),
+              patch.object(labels, "owner_labels", side_effect=AssertionError),
+              patch.object(labels, "load_labels", wraps=labels.load_labels) as read):
+            market = tradfi.market_data(release_preview=True)["catalog"]["data"]
+            self.assertEqual(market["EXAMPLE"]["displayName"], "版本名称")
+            read.assert_called_once_with(self.seed)
+            chart = tradfi.chart_data("EXAMPLE", "1d", release_preview=True)
+            self.assertEqual(chart["pair"]["displayName"], "版本名称")
+            self.assertNotIn("私人名称", str(chart))
+            with self.settings(PROFILE="peer-test"):
+                read.reset_mock()
+                chart = tradfi.chart_data("EXAMPLE", "1d", release_preview=True)
+                self.assertEqual(chart["pair"]["displayName"], "")
+                read.assert_not_called()
+
     def test_cli_redirects_both_roots_before_loading_settings(self):
         self.directory.mkdir()
         self.write(self.file, label("真实目录的别名"))

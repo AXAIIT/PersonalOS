@@ -41,7 +41,10 @@
 
   async function read(url, signal) {
     const timeout = AbortSignal.timeout(20000);
-    const res = await fetch(api + url, {signal: signal ? AbortSignal.any([timeout, signal]) : timeout});
+    const res = await fetch(api + url, {
+      headers: {"X-Requested-With": "XMLHttpRequest"},
+      signal: signal ? AbortSignal.any([timeout, signal]) : timeout
+    });
     const result = await res.json().catch(() => ({}));
     if (!res.ok) {
       const error = new Error(result.error || (res.status === 404 ? "该交易对不可用" : "行情请求失败"));
@@ -260,6 +263,7 @@
   // Latest exchange prints are a price-only overlay. Neither historical candles
   // nor their daily change, volume or range are derived from these trades.
   const liveNote = find("[data-live-quote]");
+  const localAlpacaOnly = liveNote?.hasAttribute("data-local-alpaca-only");
   const prints = new Map();
   let printTimer, printRequest, printStatus = "";
   function latestPrint(symbol, ticker) {
@@ -301,6 +305,7 @@
   }
   async function refreshPrints() {
     if (document.hidden || !navigator.onLine || !selectedSymbol) return;
+    if (localAlpacaOnly && /^\d+$/.test(selectedSymbol)) return;
     const codes = [...new Set([selectedSymbol, ...(marketList?.visibleCodes() || [])])].slice(0, 30);
     const controller = new AbortController();
     printRequest = controller;
@@ -313,9 +318,9 @@
     if (controller.signal.aborted) return;
     const hk = result.feed === "xhkg";
     const messages = {
-      access: "本机行情接口不可用，请刷新页面并确认管理员登录状态。",
+      access: "行情请求被拒绝，请从本机 127.0.0.1 直连并刷新页面。",
       restricted: "Alpaca 拒绝了成交查询，请核对密钥和 " + (hk ? "XHKG" : "IEX") + " 行情权限。",
-      unconfigured: "本实例未读到完整的 Alpaca 密钥。请在启动命令后加 -Alpaca，按提示输入密钥并重启本实例。",
+      unconfigured: "未读到完整的 Alpaca 密钥。Windows 可用 .\\启动PersonalOS.cmd -SaveAlpaca 保存后重启。",
       disabled: "港股在线成交未启用。确认已订阅 XHKG 后，设置 ALPACA_HK_LIVE=1 并重启。",
       limited: "最新成交查询受限流，稍后自动重试。", unavailable: "暂未取得有效成交，稍后自动重试。",
       unsupported: "当前标的不支持批量成交查询。"
@@ -727,13 +732,6 @@
           if (push) history.pushState(null, "", url.href);
           root.dataset.directoryRegion = region;
           root.dataset.directoryType = type;
-          const login = find("[data-quote-login]");
-          if (login) {
-            const target = location.pathname + "?" + new URLSearchParams({market, region, type});
-            const href = new URL(login.href);
-            href.searchParams.set("next", target);
-            login.href = href.href;
-          }
           search.value = "";
           sortKey = direction = "";
           clearTimeout(selectionTimer);
@@ -819,7 +817,7 @@
     const depthInfo = find("[data-depth-info]");
     const sourceLink = find("[data-original-source]");
     const onlineSource = find("[data-online-source]");
-    let onlineRows = [], archiveTicker;
+    let onlineRows = [], archiveTicker, intradaySeries, hasOnlineDaily = false;
     const originalCoverage = find("[data-original-coverage]");
     const dailyAudit = find("[data-daily-audit]");
     const dailySourceToggle = find("[data-daily-source-toggle]");
@@ -863,6 +861,7 @@
       store.trades = [];
       store.candles.clear();
       if (original) {
+        hasOnlineDaily = false;
         interval.value = "1d";
         updatePeriod();
         originalCoverage.hidden = true;
@@ -1173,6 +1172,7 @@
       }
     }
     function candleRows() {
+      if (intradaySeries) return intradaySeries.data;
       if (useSeparateDaily && separateDaily) return separateDaily.data;
       if (!onlineRows.length) return [...store.candles.values()];
       const combined = new Map(store.candles);
@@ -1262,6 +1262,7 @@
     }
     function resetHistory() {
       onlineRows = [];
+      intradaySeries = undefined;
       if (onlineSource) onlineSource.hidden = true;
       if (dailyAudit) {
         dailyAudit.hidden = true;
@@ -1281,6 +1282,13 @@
       showHistory();
     }
     function showHistory() {
+      if (intradaySeries) {
+        const {data, chartThrough, partial} = intradaySeries;
+        historyStatus.textContent = "Alpaca IEX · 单一场所，未复权 · " + originalDate(data[0][0]) +
+          " 至 " + originalDate(chartThrough) + "（纽约时间，K 线起点）" +
+          (partial ? " · 末根未收线" : "");
+        return;
+      }
       const text = [];
       const start = useSeparateDaily ? separateDaily?.data[0]?.[0] :
         store.candles.keys().next().value ?? onlineRows[0]?.[0];
@@ -1308,7 +1316,7 @@
       historyStatus.textContent = text.join(" · ");
     }
     function queueHistory() {
-      if (useSeparateDaily || !pair || !store.candles.size || olderRequest || historyTimer || historyEnded || document.hidden) return;
+      if (intradaySeries || useSeparateDaily || !pair || !store.candles.size || olderRequest || historyTimer || historyEnded || document.hidden) return;
       const delay = historyFailures ? Math.min(60000, 3000 * 2 ** historyFailures) : 200;
       historyTimer = setTimeout(() => {
         historyTimer = null;
@@ -1396,6 +1404,12 @@
     }
     function setAvailablePeriods(periods) {
       const valid = new Set(periods);
+      if (liveNote && pair.intradayPeriods?.length) {
+        for (const period of pair.intradayPeriods) valid.add(period);
+        // Keep the daily route available even for listings without an archive.
+        valid.add("1d");
+        if (hasOnlineDaily) for (const period of ["1w", "1M", "3M"]) valid.add(period);
+      }
       for (const option of interval.options) option.disabled = !valid.has(option.value);
       for (const button of periodMenu.querySelectorAll("[data-period]")) {
         button.disabled = !valid.has(button.dataset.period);
@@ -1405,6 +1419,7 @@
     }
     function showOriginalCoverage(candles) {
       const hasData = candles.state === "ok";
+      sourceLink.removeAttribute("href");
       setAvailablePeriods(pair.periods);
       const priceType = {stock: "股票成交价", etf: "ETF 份额成交价", reit: "REIT 份额成交价",
         leveraged_inverse_etp: "杠杆与反向 ETP 成交价", investment_company: "投资公司股份成交价",
@@ -1480,13 +1495,50 @@
         pending.length ? "尚未到发布时间：" + pending.join("、") : ""].filter(Boolean).join("；");
       dates.hidden = !dates.textContent;
     }
+    // A rolling IEX window is independent of local history and the header's
+    // latest trade. Never splice raw IEX volume into another venue or price basis.
+    function renderIntraday(result) {
+      const rows = result.data;
+      const valid = result.intraday && result.interval === interval.value && result.symbol === symbol &&
+        result.feed === "iex" && result.source === "Alpaca" && result.adjustment === "raw" &&
+        Array.isArray(rows) && rows.length && rows.at(-1)[0] === result.chartThrough &&
+        (!intradaySeries || result.chartThrough >= intradaySeries.chartThrough);
+      const state = result.state === "ok" && !valid ? "unavailable" : result.state;
+      const disabled = ["unconfigured", "restricted", "unsupported", "access"].includes(state);
+      const showing = Boolean(intradaySeries);
+      if (state === "ok") {
+        clearTimeout(historyTimer);
+        historyTimer = null;
+        olderRequest?.abort();
+        olderRequest = undefined;
+        intradaySeries = result;
+      } else if (disabled) {
+        intradaySeries = undefined;
+      }
+      if (state === "ok" || (showing && !intradaySeries)) drawCandles(!showing || !intradaySeries);
+      originalCoverage.hidden = Boolean(intradaySeries);
+      fallback.hidden = Boolean(intradaySeries) || !sourceLink.hasAttribute("href");
+      const reason = {
+        access: "仅支持本机直连", unconfigured: "未配置密钥", restricted: "未获授权",
+        unsupported: "暂不支持该标的", limited: "请求限流", unavailable: "暂未取得有效数据"
+      };
+      const kept = intradaySeries ? "保留上次结果" : store.candles.size ? "仅显示本地档案" : "暂无可显示的 K 线";
+      watchNote(state === "ok" ? "" : "IEX 分钟 / 小时线：" + (reason[state] || reason.unavailable) + " · " + kept);
+      find('[data-state="candles"]').textContent = "";
+      showHistory();
+      return disabled ? 0 : state === "ok" ? 30000 : 60000;
+    }
     async function refreshLatest() {
       if (quoteRequest || document.hidden || !pair || pair.catalogOnly) return;
       // The ticker is a trading date at UTC midnight, even on intraday charts.
       const archiveDate = archiveTicker?.time && new Date(archiveTicker.time).toISOString().slice(0, 10);
-      if (!liveNote) {
+      if (!liveNote || (localAlpacaOnly && pair.timezone !== "America/New_York")) {
         watchNote(archiveDate ? "本地档案截至 " + archiveDate + " · 非实时" : "暂无本地日线报价");
         return;
+      }
+      const intraday = pair.intradayPeriods?.includes(interval.value);
+      if (intraday && !intradaySeries && !store.candles.size) {
+        find('[data-state="candles"]').textContent = "正在读取 Alpaca IEX K 线…";
       }
       clearTimeout(quoteTimer);
       const controller = new AbortController();
@@ -1507,6 +1559,10 @@
         const url = "market/tradfi/" + encodeURIComponent(symbol) + "/?part=latest&interval=" + interval.value;
         const latest = await read(url, controller.signal);
         if (controller.signal.aborted) return;
+        if (intraday || latest.intraday) {
+          delay = renderIntraday(latest);
+          return;
+        }
         if (latest.historyOnly) {
           // The independent trade poll does not require online chart history.
           delay = 0;
@@ -1517,6 +1573,7 @@
             store.ticker = {...latest.ticker, source: latest.source, feed: latest.feed};
             drawTicker();
             historyEnded = true;
+            hasOnlineDaily = true;
             setAvailablePeriods([...pair.periods, "1d", "1w", "1M", "3M"]);
             setOnlineRows(latest.data);
             find('[data-state="candles"]').textContent = "";
@@ -1525,6 +1582,7 @@
           } else {
             if (onlineRows.length && ["unconfigured", "unsupported", "restricted"].includes(latest.state)) {
               setOnlineRows([]);
+              hasOnlineDaily = false;
               setAvailablePeriods(pair.periods);
               store.ticker = archiveTicker || null;
               drawTicker();
@@ -1593,6 +1651,7 @@
         if (latest.chart === "extended") {
           if (!store.candles.size) {
             historyEnded = true;
+            hasOnlineDaily = latest.historyFeed !== "krx-eod";
             setAvailablePeriods([...pair.periods, "1d",
               ...(latest.historyFeed === "krx-eod" ? [] : ["1w", "1M", "3M"])]);
           }
@@ -1609,8 +1668,10 @@
           else if (latest.historyState && latest.historyState !== "ok") notes.push("在线日线暂不可用");
         }
         watchNote(notes.join(" · "));
-      } catch {
-        if (!controller.signal.aborted) fallbackNote(reason.unavailable);
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        if (intraday) delay = renderIntraday({state: [401, 403, 404].includes(error.status) ? "access" : "unavailable"});
+        else fallbackNote(reason.unavailable);
       } finally {
         if (quoteRequest === controller) {
           quoteRequest = undefined;

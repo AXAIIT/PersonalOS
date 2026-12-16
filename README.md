@@ -49,23 +49,23 @@ conda run -n PersonalOS --no-capture-output python -s manage.py import_papernote
 
 ### 金融：原市场历史与在线报价
 
-金融的「币安」保留原有看盘入口和地址；「市场」是独立的空白子页。
+金融的「币安」保留原有看盘入口和地址。「加密货币（现货）」默认打开 1 日 K 线，可以手动切换到小时或分钟；「市场」是独立的空白子页。
 
 在「金融 → 币安 → 传统金融」可先选「美股 / 港股」，再选「股票 / ETF」。美股股票和 ETF 的列表及右侧预览显示「代码（中文名）」，不以英文全称或简称补位。已核对的中文名优先；可明确翻译的名称作为中文参考译名，详情注明，并保留完整英文名称。无法可靠命名时保留代码；搜索仍支持代码、全称、简称和当前中文名。 [中文名称来源与覆盖说明](./docs/finance-us-chinese-names.md)。港股、现货、投资策略、模拟交易入口不变。
 
 行情列表在表头直接切换名称、最新价格、涨跌幅和成交额排序，不再占用筛选行。一个可用表头连续点击可切换两个方向和默认排序。传统金融的档案仅提供股数时，仍标明「股」，不把它作为成交额排序。[币安默认顺序的核对范围](./docs/finance-binance-default-order.md)。
 
-选中标的后，先读 `tradfi-original.sqlite3`。它是导入时的历史快照，不会自动更新。在线成交默认不开启。开启后仅为当前选中及屏幕可见的传统金融标的批量查询，切到后台时暂停；日线仍按所选标的独立读取。请勿把凭据写进代码、启动脚本、浏览器或 Git。
+选中标的后，先读 `tradfi-original.sqlite3`。它是导入时的历史快照，不会自动更新。本机配置 Alpaca 后，直连回环地址看盘无需登录后台。上笔成交按当前选中及可见标的批量查询，日内 K 线只读取当前标的和周期；切到后台时暂停。请勿把凭据写进代码、启动脚本、浏览器或 Git。
 
 | 市场 | 可选来源 | 时效与限制 |
 |---|---|---|
-| 美股原股、ETF | [Alpaca Basic](https://docs.alpaca.markets/us/docs/about-market-data-api)，配置 `APCA_API_KEY_ID`、`APCA_API_SECRET_KEY` | IEX 的上笔成交，不是全市场实时成交；图表用已完成交易日的 SIP 拆股调整日线，不把 IEX 成交拼成日 K。 |
+| 美股原股、ETF | [Alpaca Basic](https://docs.alpaca.markets/us/docs/about-market-data-api)，配置 `APCA_API_KEY_ID`、`APCA_API_SECRET_KEY` | IEX 的上笔成交和原始分钟／小时 K 线，不是全市场行情；日线继续使用归档或已完成交易日的 SIP 拆股调整日线，两种口径不拼接。 |
 | 港股原股、ETF | [Alpaca HKEX](https://docs.alpaca.markets/us/reference/stockv3latesttrades)，同一组密钥有对应订阅后设置 `ALPACA_HK_LIVE=1` | 原市场上笔成交；美股 Basic 不保证港股权限。无权限时不改用推算价，原日终和本地档案不变。 |
 | 已归档的 KOSPI 股票（旧详情链接） | [韩国金融委员会 / data.go.kr 的股票日线](https://www.data.go.kr/data/15094808/openapi.do)，申请对应服务后配置 `KOREA_DATA_SERVICE_KEY`（未 URL 编码的原始值） | 下一交易日韩国时间 13:00 后发布，仅原始日线，非实时。显示时注明来源，仅限本机个人非商业用途；不对外服务、不再分发。 |
 | KRX ETF 069500（KODEX 200，旧详情链接） | [韩国金融委员会 / data.go.kr 的 ETF 日线](https://www.data.go.kr/data/15094806/openapi.do)，单独申请该服务，配置 `KOREA_ETF_DATA_SERVICE_KEY` | 下一交易日韩国时间 13:00 后发布；用场内成交价，不用净值或标的指数。仅本机管理员原样查看，不聚合、不导出或再分发。 |
 | 其他受支持标的 / 备用 | [Twelve Data](https://twelvedata.com/docs/market-data/quote)，配置 `TWELVE_DATA_API_KEY` | 取决于交易所和套餐；美股部分场所，不能视为全市场。 |
 
-Windows 本机也可以在更新到 v0.2.18 后运行 `.\启动PersonalOS.cmd -Revision v0.2.18 -Alpaca` 隐藏输入密钥，详细见[正式版行情排查](./docs/finance-tradfi-live.md#正式版只有归档价时)。
+Windows 本机可用 `.\启动PersonalOS.cmd -SaveAlpaca` 隐藏输入一次，将密钥存入当前 Windows 用户的凭据管理器。之后正常双击正式版或测试版启动器即可，同一 Windows 用户的配置不随标签变更。只想临时用则加 `-Alpaca`，不保存。详见[配置与排查](./docs/finance-tradfi-live.md#正式版只有归档价时)。
 
 在同一个 PowerShell 窗口安全输入凭据和启动，示例（按需选择来源；仅当前窗口及启动的服务继承）：
 
@@ -81,21 +81,21 @@ $env:APCA_API_SECRET_KEY = Read-Host 'Alpaca API secret key' -MaskInput
 .\启动测试版.cmd
 ```
 
-若 Windows PowerShell 不支持 `-MaskInput`，使用 PowerShell 7 运行上面的命令。先在本机 `http://127.0.0.1:8781/admin/` 登录管理员。试点仅接受非同步的本机回环请求并拒绝常见代理头，但无法识别不带代理头的转发；不要代理、映射或公开启用了密钥的实例，也不要导出行情给第三方。打开 `http://127.0.0.1:8781/finance/?market=tradfi`，选择标的。
+若 Windows PowerShell 不支持 `-MaskInput`，使用 PowerShell 7 运行上面的命令。Alpaca 看盘不需要后台登录；后台管理仍需登录。只在非同步本机实例直接访问回环地址，拒绝常见代理头，但无法识别去掉全部代理标识的转发。不要代理、映射或公开启用了密钥的实例，也不要导出行情给第三方。打开 `http://127.0.0.1:8781/finance/?market=tradfi`，选择标的。
 
 **日线覆盖与补缺试点（AAPL、QQQ，以及可从旧详情链接打开的 005930、069500）：** 展开「日线覆盖」可看来源、截至哪天、连续覆盖到哪天、待核日期，以及已收盘但未到发布时间的日期。只核对经复核日历内最近 90 个自然日；试点日历覆盖 Nasdaq 2025–2027、KRX 2026 至 2027-01-04。超出明确显示「日历待核」，不按周一到周五猜缺口。未核实的个券停牌保留待核，不补虚假 K 线。
 
-本地归档与在线原市场、币种和复权口径相容，且不少于 5 个重叠交易日的开高低收均吻合，才在图上补中间缺口和最新日线。口径未知或不一致时，点「查看独立在线日线」单独看数据，不与归档拼接。最多只查所选标的；原始 SQLite 不改写，在线日线仅用于本机展示和内存缓存，不写成永久档案。无授权或不可用时保留历史；分时仍沿用本地档案。
+本地归档与在线原市场、币种和复权口径相容，且不少于 5 个重叠交易日的开高低收均吻合，才在图上补中间缺口和最新日线。口径未知或不一致时，点「查看独立在线日线」单独看数据，不与归档拼接。最多只查所选标的；原始 SQLite 不改写，在线日线仅用于本机展示和内存缓存，不写成永久档案。无授权或不可用时保留历史。美股选分钟或小时会单独看 IEX 数据；缺档或休市时不制造 K 线。
 
 ### 本机正式版和开发副本：传统金融目录文件
 
-解压目录中的两份 JSON 到项目根目录下的 `PersonalOS\data`，或 Windows 的 `%LOCALAPPDATA%\PersonalOS\data` 根目录。正式本机版和本地开发副本启动时都会读取，项目内目录优先；不必移到 `test`，不需要额外环境变量或 API Key。数据库、已核验图标和密钥仍按实例隔离。文件不随 Git 或 Release，也不进入同步。开发副本：http://127.0.0.1:8781/finance/?market=tradfi，正式实例：http://127.0.0.1:8780/finance/?market=tradfi。
+解压目录中的两份 JSON 到项目根目录下的 `PersonalOS\data`，或 Windows 的 `%LOCALAPPDATA%\PersonalOS\data` 根目录。正式本机版和本地开发副本启动时都会读取，项目内目录优先；不必移到 `test`，不需要额外环境变量或 API Key。数据库与已核验图标仍按实例隔离。目录文件不随 Git 或 Release，也不进入同步。保存到 Windows 凭据管理器的 Alpaca 密钥可由同一用户的两个本机实例独立读取。开发副本：http://127.0.0.1:8781/finance/?market=tradfi，正式实例：http://127.0.0.1:8780/finance/?market=tradfi。
 
 从已有快照升级时，只替换新版本单独提供的同名市场文件，不需要重装其他市场或清空数据库。
 
 目录只说明币安匿名公开页面有这个代码，不代表中国大陆、美国或任何账号能交易。港股以币安市场的两组选项为准，包括其 ETF 栏中列出的部分杠杆或反向产品；单个标的可能停牌或无报价。美股以币安代码与可确认原市场身份的股票/ETF 交集为准。见[币安美股条款](https://www.binance.com/en/about-legal/terms-securities-trading)及[港股条款](https://www.binance.com/en/about-legal/terms-securities-trading-hk)。
 
-新加入且没有本地历史的股票/ETF，已登录的本机管理员可按需读取有授权来源的最近最多 300 根已完成日 K 线。美股用已配置的 Alpaca SIP 历史，港股用已配置且覆盖标的的 Twelve Data。周、月、季从日线聚合；没有授权、没有结果或代码/市场/币种不符，不补假数据。不会下载全市场、不写回本地档案；上笔成交与分钟线、日线分开。港股 ETF 等品种是否有行情由套餐和提供方决定。
+新加入且没有本地历史的股票/ETF，可按需读取有授权来源的最近最多 300 根已完成日 K 线。美股直连本机的访客可用已配置的 Alpaca SIP 历史；港股已配置且覆盖标的的 Twelve Data 仍仅本机管理员可用。周、月、季从日线聚合；没有授权、没有结果或代码/市场/币种不符，不补假数据。不会下载全市场、不写回本地档案；上笔成交与分钟线、日线分开。港股 ETF 等品种是否有行情由套餐和提供方决定。
 
 ### 传统金融原版图标与本机日线补档
 

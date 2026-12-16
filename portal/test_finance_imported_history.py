@@ -80,6 +80,16 @@ class ImportedHistoryTest(SimpleTestCase):
         self.assertLess(datetime.fromisoformat(params["end"]), datetime(2026, 12, 17, 5, tzinfo=UTC))
         self.assertFalse(tradfi.archive_path().exists())
 
+    def test_guest_browser_gets_completed_us_days_not_hk_or_unlisted_data(self):
+        self.owner.return_value = False
+        self.network.return_value = self.response(self.us_series)
+        meta = {"HTTP_X_REQUESTED_WITH": "XMLHttpRequest"}
+        with patch.object(tradfi, "visible_catalog", return_value={"POSX": self.us, **self.hk_roster}):
+            self.assertEqual(self.get("POSX", **meta)["feed"], "sip")
+            self.assertEqual(self.get("8881", **meta)["state"], "unsupported")
+            self.assertEqual(self.get("POSY", **meta)["state"], "unsupported")
+        self.network.assert_called_once()
+
     def test_only_reviewed_stocks_and_etfs_for_the_loopback_owner(self):
         for options in ({"host": "testserver"}, {"REMOTE_ADDR": "192.0.2.20"},
                         {"HTTP_FORWARDED": "for=192.0.2.20"}, {"HTTP_X_FORWARDED_FOR": "192.0.2.20"},

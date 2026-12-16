@@ -193,6 +193,19 @@ class LocalWebsiteTest(TestCase):
         self.assertEqual(self.visitor.post("/admin/new/documents/", {"title": "公开写入"}).status_code, 302)
         self.assertFalse(Record.objects.exists())
 
+    def test_binance_market_boards_and_details_start_on_daily_candles(self):
+        for path in ("/finance/", "/finance/?market=spot", "/finance/market/spot/ETHUSDT/",
+                     "/finance/?market=tradfi", "/finance/market/tradfi/SPCX/"):
+            with self.subTest(path=path):
+                page = self.visitor.get(path)
+                self.assertContains(page, '<span data-period-label>1日</span>')
+                self.assertContains(page, 'data-period="1d" aria-pressed="true"')
+                self.assertContains(page, '<option value="1d" data-native="1d" selected>1日</option>')
+                if "/market/" not in path:
+                    self.assertContains(page, ">加密货币（现货）</a>")
+                if "tradfi" not in path:
+                    self.assertContains(page, 'data-period="15m" aria-pressed="false">15分</button>')
+
     def test_strategy_directory_and_standalone_article(self):
         directory = "/finance/strategy/"
         article = directory + "dollar-cost-averaging/"

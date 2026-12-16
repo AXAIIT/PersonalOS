@@ -16,7 +16,7 @@ from django.db import transaction
 from waitress.server import create_server
 
 from personalos.wsgi import application
-from portal import finance_alpaca, finance_logo_store
+from portal import finance_alpaca, finance_credential_store as vault, finance_logo_store
 from portal.finance_us_labels import initialize_owner_labels
 from portal.seed import seed_demo
 from portal.paper_seed import seed_papers
@@ -46,7 +46,7 @@ def read_alpaca_credentials():
                          for field in ("API Key ID", "Secret Key"))
         except (getpass.GetPassWarning, OSError, EOFError, KeyboardInterrupt):
             raise CommandError("无法安全读取 Alpaca 凭据，已取消启动。请在交互终端重试。") from None
-    if any(not value or not value.isascii() or not value.isprintable() or " " in value for value in pair):
+    if not vault.valid(pair):
         raise CommandError("Alpaca ID 和 Secret 均不能为空或包含空白及非 ASCII 字符。")
     return pair
 
@@ -58,11 +58,39 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--no-browser", action="store_true")
         parser.add_argument("--port", type=int)
-        parser.add_argument("--alpaca", action="store_true", help="在本机终端为本次服务隐藏输入 Alpaca 密钥。")
+        credentials = parser.add_mutually_exclusive_group()
+        credentials.add_argument("--alpaca", action="store_true", help="为本次服务隐藏输入 Alpaca 密钥。")
+        credentials.add_argument("--save-alpaca", action="store_true", help="更新当前用户的 Windows 凭据，正式版与测试版共用。")
+
+    def alpaca_credentials(self, prompt, save):
+        if not finance_logo_store.local_profile():
+            return None
+        # Either environment variable selects environment-only configuration; never mix pairs.
+        override = "APCA_API_KEY_ID" in os.environ or "APCA_API_SECRET_KEY" in os.environ
+        if prompt or save:
+            pair = read_alpaca_credentials()
+            if save:
+                try:
+                    vault.save(pair)
+                except (OSError, ValueError):
+                    raise CommandError("无法保存 Alpaca 凭据，请检查 Windows 凭据管理器，或用 -Alpaca 仅本次输入。") from None
+                self.stdout.write("Alpaca：已保存到 Windows 凭据管理器，当前账户的测试版和正式版共用。")
+                if override:
+                    self.stdout.write("注意：下次启动时 APCA 环境变量优先于已保存凭据。")
+            return pair
+        if not override and vault.enabled():
+            try:
+                return vault.load()
+            except (OSError, ValueError):
+                self.stderr.write("无法读取 Windows 中的 Alpaca 凭据，可用 -SaveAlpaca 重新保存。")
+        return None
 
     def handle(self, *args, **options):
-        if options["alpaca"] and not finance_logo_store.local_profile():
-            raise CommandError("仅未配置 HTTPS 代理的本机正式版和测试版可使用 --alpaca。")
+        prompt, save = options["alpaca"], options["save_alpaca"]
+        if (prompt or save) and not finance_logo_store.local_profile():
+            raise CommandError("仅未配置 HTTPS 代理的本机正式版和测试版可使用 Alpaca 密钥选项。")
+        if save and not vault.enabled():
+            raise CommandError("保存 Alpaca 密钥需要启用 Windows 凭据管理器。")
         port = options["port"] or settings.PORT
         url = f"http://127.0.0.1:{port}/"
         opener = build_opener(ProxyHandler({}))
@@ -78,8 +106,8 @@ class Command(BaseCommand):
                     f"{settings.PROFILE_LABEL}仍在运行 {active_release}，"
                     f"请在原启动窗口停止服务后再启动 {settings.RELEASE}。"
                 )
-            if options["alpaca"]:
-                raise CommandError("该实例已在运行，请先停止旧服务再配置本次密钥。")
+            if prompt or save:
+                raise CommandError("该实例已在运行，请先停止旧服务再配置密钥。")
             self.stdout.write(f"{settings.PROFILE_LABEL} 已在运行：{url}")
             if not options["no_browser"]:
                 webbrowser.open(url)
@@ -97,8 +125,7 @@ class Command(BaseCommand):
         stop = threading.Event()
         restart_handle = restart_watcher = sync_worker = None
         try:
-            if options["alpaca"]:
-                finance_alpaca.set_console_credentials(read_alpaca_credentials())
+            finance_alpaca.set_console_credentials(self.alpaca_credentials(prompt, save))
             call_command("check")
             call_command("migrate", interactive=False, verbosity=0)
             call_command("collectstatic", interactive=False, verbosity=0)
@@ -126,10 +153,11 @@ class Command(BaseCommand):
                               "在此窗口按 Ctrl+C 可停止服务。")
             if finance_logo_store.local_profile():
                 if finance_alpaca.configured():
-                    self.stdout.write("Alpaca：已读取凭据，尚未验证授权。请在本站登录管理员后查看行情。")
+                    self.stdout.write("Alpaca：已读取凭据，尚未验证授权。本机可直接在前台查看行情。")
                 else:
                     script = "启动PersonalOS.cmd" if settings.PROFILE == "local" else "启动测试版.cmd"
-                    self.stdout.write(f"Alpaca：未读取到完整凭据。需要时请在项目目录运行 .\\{script} -Alpaca。")
+                    flag = "-SaveAlpaca" if vault.enabled() else "-Alpaca"
+                    self.stdout.write(f"Alpaca：未读取到完整凭据。需要时请在项目目录运行 .\\{script} {flag}。")
             self.stdout.flush()
             if not options["no_browser"]:
                 threading.Timer(0.7, lambda: webbrowser.open(url)).start()
@@ -137,8 +165,7 @@ class Command(BaseCommand):
         except KeyboardInterrupt:
             pass
         finally:
-            if options["alpaca"]:
-                finance_alpaca.set_console_credentials(None)
+            finance_alpaca.set_console_credentials(None)
             stop.set()
             server.close()
             if restart_watcher is not None:
