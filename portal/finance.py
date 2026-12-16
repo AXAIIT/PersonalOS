@@ -39,7 +39,7 @@ MARKETS = {
     "spot": ("现货", SPOT, "/api/v3/"),
     "tradfi": ("传统金融", "https://www.binance.com", "/fapi/v1/"),
 }
-DEFAULT_SYMBOLS = {"spot": FAVORITES[0], "tradfi": "SPCX"}
+DEFAULT_SYMBOLS = {"spot": FAVORITES[0], "tradfi": ""}
 ASSET_LOGOS = json.loads(Path(__file__).with_name("finance_asset_logos.json").read_text(encoding="utf-8"))
 # Verified and legacy logos are kept in separate maps. A legacy image is
 # display-only compatibility and never evidence of issuer approval.
@@ -384,9 +384,8 @@ def tradfi_asset_logos(request):
 
 
 def tradfi_scope_metadata(request, subset):
-    preferred = DEFAULT_SYMBOLS["tradfi"]
     return {
-        "symbol": preferred if preferred in subset else next(iter(subset), ""),
+        "symbol": next(iter(subset), ""),
         "logos": {code: logo for code, logo in tradfi_asset_logos(request).items() if code in subset},
         "aliases": {alias: code for alias, code in tradfi.ALIASES.items() if code in subset},
     }
@@ -416,7 +415,7 @@ def market_template(request, market, symbol="", *, instrument_page=False):
             display = {code: entry for code, entry in visible.items()
                        if tradfi_directory_region(entry) == region and tradfi.asset_type(entry) == security}
             if symbol not in display:
-                symbol = next(iter(display), "")
+                symbol = next(iter(tradfi.directory_order(display)), "")
             regions = [(label, tradfi_directory_url(code, security), region == code)
                        for code, label in TRADFI_REGIONS.items()]
             security_types = [(label, tradfi_directory_url(region, code), security == code)

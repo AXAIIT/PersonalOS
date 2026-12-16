@@ -68,6 +68,36 @@ def _target(name):
     return _TARGET.get(name) or (name if re.fullmatch("[A-Z]{1,5}", name) else "")
 
 
+# The fund names do not spell out the multiple. Only the combinations in
+# the issuer's daily geared product guide may imply it. VIX products, for
+# instance, have different goals despite carrying the same Ultra/Short prefix.
+# https://www.proshares.com/globalassets/proshares/documents/resources/download-pdf.pdf
+_PRO_BROAD = {"S&P500", "S&P 500", "QQQ", "Dow30", "MidCap400", "Russell2000"}
+_PRO_INDEX = _PRO_BROAD | {"SmallCap600", "MSCI EAFE", "MSCI Emerging Markets", "FTSE China 50",
+                          "Financials", "Real Estate", "7-10 Year Treasury", "20+ Year Treasury"}
+_PRO_SECTORS = _PRO_INDEX | {
+    "Nasdaq Biotechnology", "Technology", "Health Care", "Industrials", "Semiconductors",
+    "Utilities", "FTSE Europe", "MSCI Brazil Capped", "MSCI Japan", "Bloomberg Crude Oil", "Bloomberg Natural Gas",
+}
+_PRO_DAILY = {
+    "UltraPro Short": ("3倍做空", _PRO_BROAD | {"20+ Year Treasury"}),
+    "UltraPro": ("3倍做多", _PRO_BROAD),
+    "UltraShort": ("2倍做空", _PRO_SECTORS),
+    "Ultra": ("2倍做多", _PRO_SECTORS),
+    "Short": ("1倍做空", _PRO_INDEX),
+}
+_PRO_NAMES = {
+    "S&P500": "标普500", "S&P 500": "标普500", "QQQ": "纳斯达克100", "Dow30": "道琼斯30",
+    "MidCap400": "标普中盘400", "Russell2000": "罗素2000", "SmallCap600": "标普小盘600",
+    "MSCI EAFE": "MSCI欧澳远东", "MSCI Emerging Markets": "MSCI新兴市场", "FTSE China 50": "富时中国50",
+    "Financials": "金融", "Real Estate": "房地产", "7-10 Year Treasury": "7至10年期美债",
+    "20+ Year Treasury": "20年以上美债", "Nasdaq Biotechnology": "纳斯达克生物科技",
+    "Technology": "科技", "Health Care": "医疗保健", "Industrials": "工业", "Semiconductors": "半导体",
+    "Utilities": "公用事业", "FTSE Europe": "富时欧洲", "MSCI Brazil Capped": "MSCI巴西权重上限",
+    "MSCI Japan": "MSCI日本", "Bloomberg Crude Oil": "彭博原油", "Bloomberg Natural Gas": "彭博天然气",
+}
+
+
 # Translate whole, explicitly recognised phrases only. A longest-match scan
 # keeps qualifiers such as ex-US, hedged, sector, strategy and date intact.
 _TERMS = {
@@ -212,6 +242,24 @@ def translated_etf_name(full):
         # ABEQ dropped “Value” in its 2026 prospectus. Don't import a stale
         # mandate into a new alias: SEC 0001580642-26-004640.
         return ""
+    if match := re.fullmatch(r"ProShares (UltraPro Short|UltraPro|UltraShort|Ultra|Short) (.+?)(?: ETF)?", name):
+        goal, targets = _PRO_DAILY[match[1]]
+        if match[2] in targets:
+            return f"{_PRO_NAMES[match[2]]}每日{goal}ETF·ProShares"
+        # Let conventional bond funds such as "Ultra Short Duration" use
+        # the ordinary full-word rules, never infer gearing from these words.
+    if match := re.fullmatch(
+        r"BondBloxx Bloomberg (Six Month|(?:One|Two|Three|Five|Seven|Ten|Twenty) Year) Target Duration US Treasury ETF",
+        name,
+    ):
+        period = {"One Year": "1年", "Two Year": "2年", "Three Year": "3年", "Five Year": "5年",
+                  "Seven Year": "7年", "Ten Year": "10年", "Twenty Year": "20年", "Six Month": "6个月"}
+        return f"BondBloxx彭博{period[match[1]]}目标久期美国国债ETF"
+    if match := re.fullmatch(
+        r"iShares iBonds 1-5 Year (Corporate|Treasury|TIPS) Ladder ETF", name,
+    ):
+        asset = {"Corporate": "公司债", "Treasury": "国债", "TIPS": "通胀保值国债"}
+        return f"安硕iBonds 1-5年期{asset[match[1]]}阶梯ETF"
     for pattern in _DAILY:
         if match := pattern.fullmatch(name):
             target = _target(match["target"])

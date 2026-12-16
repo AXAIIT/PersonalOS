@@ -71,3 +71,21 @@ class ETFReferenceNamesTests(TestCase):
         ):
             with self.subTest(source=source):
                 self.assertEqual(translate(source), "")
+
+    def test_daily_multipliers_only_for_documented_proshares_benchmarks(self):
+        for full, name in {
+            "ProShares Ultra QQQ": "纳斯达克100每日2倍做多ETF·ProShares",
+            "ProShares Short S&P500": "标普500每日1倍做空ETF·ProShares",
+            "ProShares UltraPro Short Russell2000": "罗素2000每日3倍做空ETF·ProShares",
+            "ProShares UltraShort Semiconductors": "半导体每日2倍做空ETF·ProShares",
+            "ProShares UltraPro S&P 500": "标普500每日3倍做多ETF·ProShares",
+            "ProShares Short 20+ Year Treasury": "20年以上美债每日1倍做空ETF·ProShares",
+            "ProShares Ultra Short Duration Bond ETF": "ProShares超短久期债券ETF",
+            "BondBloxx Bloomberg Six Month Target Duration US Treasury ETF": "BondBloxx彭博6个月目标久期美国国债ETF",
+            "iShares iBonds 1-5 Year Corporate Ladder ETF": "安硕iBonds 1-5年期公司债阶梯ETF",
+        }.items():
+            self.assertEqual(translate(full), name, full)
+        for full in ("ProShares Ultra 20 Year Treasury", "ProShares Short 7 10 Year Treasury",
+                     "ProShares Ultra VIX Short-Term Futures ETF", "ProShares Short VIX Short Term Futures ETF",
+                     "ProShares UltraPro Semiconductors", "ProShares UltraShort QQQ Monthly ETF"):
+            self.assertEqual(translate(full), "", full)

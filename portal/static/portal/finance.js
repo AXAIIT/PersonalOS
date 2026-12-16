@@ -21,7 +21,6 @@
   const changeText = value => value == null ? empty : (Number(value) > 0 ? "+" : "") + Number(value).toFixed(2) + "%";
   const decimalDisplay = value => value == null ? empty : String(value).replace(/(\.\d*?[1-9])0+$|\.0+$/, "$1");
   const compactVolume = new Intl.NumberFormat("zh-CN", {notation: "compact", maximumFractionDigits: 1});
-  const wholeVolume = new Intl.NumberFormat("zh-CN", {notation: "compact", maximumFractionDigits: 0});
   const compactPrice = new Intl.NumberFormat("zh-CN", {maximumSignificantDigits: 6, useGrouping: false});
   const tinyPrice = new Intl.NumberFormat("zh-CN", {notation: "scientific", maximumSignificantDigits: 3});
   const quotedPrice = new Intl.NumberFormat("zh-CN", {maximumSignificantDigits: 7, useGrouping: false});
@@ -258,7 +257,9 @@
     const body = find("[data-markets]");
     const search = find("[data-search]");
     const quote = find("[data-quote]");
-    const sort = find("[data-sort]");
+    const sortButtons = [...root.querySelectorAll("[data-sort-key]")];
+    const sortStatus = find("[data-sort-status]");
+    let sortKey = "", direction = "";
     const only = find("[data-only-favorites]");
     const scroller = body.closest(".finance-table-scroll");
     const count = find("[data-list-count]");
@@ -289,6 +290,75 @@
         item.button.setAttribute("aria-pressed", favorites.has(item.symbol));
       }
     }
+    function numeric(value) {
+      if (value == null || String(value).trim() === "") return null;
+      return Number.isFinite(Number(value)) ? Number(value) : null;
+    }
+    function metric(ticker, key) {
+      // The original archive's value is share volume, not monetary turnover.
+      if (key === "turnover") return numeric(original ? ticker?.turnover : ticker?.value);
+      return numeric(ticker?.[key]);
+    }
+    function compare(a, b) {
+      if (!sortKey && original) return 0; // The directory already carries the source order.
+      if (sortKey === "name") {
+        const order = (original ? a.base.localeCompare(b.base) : 0) || a.symbol.localeCompare(b.symbol);
+        return direction === "ascending" ? order : -order;
+      }
+      const key = sortKey || "turnover";
+      const left = metric(prices[a.symbol], key), right = metric(prices[b.symbol], key);
+      // Spot prices and turnover are comparable only within a quote currency.
+      if (!original && key !== "change" && a.quote !== b.quote) return a.quote.localeCompare(b.quote);
+      if (left == null || right == null) return Number(left == null) - Number(right == null);
+      return direction === "ascending" ? left - right : right - left;
+    }
+    function nextDirection(key) {
+      if (key !== sortKey) return "descending";
+      return direction === "descending" ? "ascending" : "";
+    }
+    const sortLabels = {ascending: "升序", descending: "降序"};
+    const noTurnover = "当前目录暂无成交额数据";
+    function showSort() {
+      const hasAmount = !original || pairs.some(pair => metric(prices[pair.symbol], "turnover") != null);
+      if (!hasAmount && sortKey === "turnover") sortKey = direction = "";
+      let status = "默认排序";
+      scroller.querySelector("th[aria-sort]")?.removeAttribute("aria-sort");
+      for (const button of sortButtons) {
+        const key = button.dataset.sortKey;
+        const label = button.textContent.trim();
+        const header = button.closest("th");
+        const disabled = key === "turnover" && !hasAmount;
+        button.setAttribute("aria-disabled", disabled);
+        if (sortKey === key) {
+          header.setAttribute("aria-sort", direction);
+          button.dataset.direction = direction;
+          status = label + sortLabels[direction];
+        } else delete button.dataset.direction;
+        const next = sortLabels[nextDirection(key)];
+        const action = next ? "按" + label + next : "恢复默认排序";
+        let context = "";
+        if (original && key === "price") context = "所选标的自动更新，其余为本地收盘价或参考价。";
+        if (key === "change" || key === "turnover") context = (original ? "当日" : "24 小时") + label + "。";
+        if (!original && (key === "price" || key === "turnover")) context += "同一计价币内排序。";
+        button.title = disabled ? noTurnover + "，成交量不等于成交额" : context + action;
+        button.setAttribute("aria-label", label + "，" + button.title);
+      }
+      sortStatus.classList.add("sr-only");
+      if (sortStatus.textContent !== status) sortStatus.textContent = status;
+    }
+    for (const button of sortButtons) {
+      button.append(find("[data-sort-arrows]").content.cloneNode(true));
+      button.addEventListener("click", () => {
+        if (button.getAttribute("aria-disabled") === "true") {
+          sortStatus.textContent = noTurnover;
+          sortStatus.classList.remove("sr-only");
+          return;
+        }
+        direction = nextDirection(button.dataset.sortKey);
+        sortKey = direction ? button.dataset.sortKey : "";
+        draw(true);
+      });
+    }
     function updateRow(item) {
       const value = prices[item.symbol];
       const price = decimalDisplay(value?.price);
@@ -301,12 +371,17 @@
         item.price.append(unit);
       }
       item.change.textContent = changeText(value?.change);
-      item.change.className = value ? up(value.change) : "";
-      const volume = value?.value != null ? compactVolume.format(value.value) : empty;
-      item.value.textContent = volume.length > 6 ? wholeVolume.format(value.value) : volume;
+      item.change.className = value?.change != null ? up(value.change) : "";
+      const amount = metric(value, "turnover");
+      const volumeOnly = original && amount == null;
+      const quantity = volumeOnly ? numeric(value?.value) : amount;
+      const unit = volumeOnly ? "股" : (original ? item.currency : item.quote);
+      item.value.textContent = quantity == null ? "" :
+        (volumeOnly ? "量 " : "") + compactVolume.format(quantity) + " " + unit;
       item.price.title = value?.price ?? "";
       item.change.title = value?.change != null ? value.change + "%" : "";
-      item.value.title = value?.value != null ? decimalDisplay(value.value) + (original ? "" : " " + item.quote) : "";
+      item.value.title = quantity == null ? "" :
+        (volumeOnly ? "成交量 " : "成交额 ") + decimalDisplay(quantity) + " " + unit;
       if (original) item.price.title = [value?.price, item.coverage?.unit || item.currency, item.venue,
         value?.time && new Date(value.time).toISOString().slice(0, 10), value?.source || "本地档案"].filter(Boolean).join(" · ");
     }
@@ -325,24 +400,16 @@
         [pair.base, pair.symbol, pair.binanceSymbol].some(value => value && searchKey(value) === term)) : []);
       matches.sort((a, b) => {
         const exactFirst = Number(exact.has(b)) - Number(exact.has(a));
-        if (exactFirst) return exactFirst;
-        const metric = field => Number(prices[b.symbol]?.[field] ?? 0) - Number(prices[a.symbol]?.[field] ?? 0);
-        if (sort.value === "gain") return metric("change");
-        if (sort.value === "loss") return -metric("change");
-        if (sort.value === "value") {
-          // Quote volumes are only comparable within the same quote currency.
-          if (a.quote !== b.quote) return a.quote.localeCompare(b.quote);
-          return metric("value");
-        }
-        return (original ? a.base.localeCompare(b.base) : a.symbol.localeCompare(b.symbol)) || a.symbol.localeCompare(b.symbol);
+        return exactFirst || compare(a, b);
       });
+      showSort();
       rows.clear();
       body.replaceChildren();
       appendRows(limit);
       if (!matches.length) {
         const noFavorites = original && only.checked && !term;
         const message = noFavorites ? "当前目录中暂无自选标的" : "没有符合条件的" + entity;
-        cell(body.insertRow(), pairs.length ? message : emptyDirectory).colSpan = 5;
+        cell(body.insertRow(), pairs.length ? message : emptyDirectory).colSpan = 4;
       }
       scroller.scrollTop = position;
       count.textContent = original || matches.length ? matches.length + " 个" + entity : "";
@@ -406,8 +473,10 @@
           }
           chooseSymbol(pair.symbol, pair.base);
         });
-        row.insertCell().append(link);
-        const item = {...pair, link, button, price: cell(row, empty), change: cell(row, empty), value: cell(row, empty)};
+        const value = document.createElement("span");
+        value.className = "finance-row-value";
+        row.insertCell().append(link, value);
+        const item = {...pair, link, button, value, price: cell(row, empty), change: cell(row, empty)};
         rows.set(pair.symbol, item);
         updateRow(item);
       }
@@ -466,6 +535,12 @@
         }
         if (result.catalog.data) {
           pairs = Object.values(result.catalog.data);
+          if (original) {
+            // Numeric-looking HK object keys may be reordered by JSON.parse.
+            const rank = pair => Number.isSafeInteger(pair.defaultRank) && pair.defaultRank > 0
+              ? pair.defaultRank : Number.MAX_SAFE_INTEGER;
+            pairs.sort((a, b) => rank(a) - rank(b));
+          }
           if (quote) {
             const currentQuote = quote.value;
             const quotes = [...new Set(pairs.map(pair => pair.quote))].sort();
@@ -531,6 +606,7 @@
           root.dataset.directoryRegion = region;
           root.dataset.directoryType = type;
           search.value = "";
+          sortKey = direction = "";
           clearTimeout(selectionTimer);
           summary.style.height = summary.style.overflow = "";
           const values = {region, type};
@@ -557,7 +633,7 @@
       }
       window.addEventListener("popstate", () => showDirectory(new URL(location.href)));
     }
-    for (const input of [search, quote, sort, only].filter(Boolean)) {
+    for (const input of [search, quote, only].filter(Boolean)) {
       input.addEventListener(input === search ? "input" : "change", () => draw(true));
     }
     scroller.addEventListener("scroll", () => {

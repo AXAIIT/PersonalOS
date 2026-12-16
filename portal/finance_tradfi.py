@@ -18,6 +18,7 @@ from django.http import Http404
 from .finance_admission import admitted_instruments, load_evidence
 from . import finance_hk_roster, finance_us_names, finance_us_roster
 from .finance_history import DAY, bucket_start
+from .finance_tradfi_order import ranked_symbols
 
 
 BASE_INSTRUMENTS = json.loads(Path(__file__).with_name("finance_tradfi_instruments.json").read_text(encoding="utf-8"))
@@ -302,6 +303,10 @@ def visible_catalog():
     return direct
 
 
+def directory_order(visible):
+    return ranked_symbols(visible, _US_INPUT)
+
+
 def preview_series(symbol=None, *, local_preview=False, visible=None, include_bars=False):
     available = original_preview_series(symbol, local_preview=local_preview)
     if local_preview and (not symbol or (symbol, "1d") not in available):
@@ -318,8 +323,11 @@ def market_data(catalog_only=False, *, local_preview=False):
     periods = defaultdict(list)
     for code, period in available:
         periods[code].append(period)
-    pairs = {symbol: instrument(symbol, available, stored_periods=periods.get(symbol, ()), local_preview=local_preview)
-             for symbol in visible}
+    # Integer-like HK keys are re-enumerated by browsers; JSON object order
+    # alone cannot express the public directory's presentation order.
+    pairs = {symbol: instrument(symbol, available, stored_periods=periods.get(symbol, ()),
+                                local_preview=local_preview) | order
+             for symbol, order in directory_order(visible).items()}
     prices = {code: row["ticker"] for (code, period), row in available.items() if period == "1d" and code in pairs}
     if HK_ROSTER:
         coverage = "reviewed_us_and_hk_parameters" if US_ROSTER_CODES is not None else "hk_parameters"

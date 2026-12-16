@@ -147,6 +147,13 @@ class USSecurityNameUnitTests(SimpleTestCase):
 
 
 class USSecurityNameIntegrationTests(TestCase):
+    def assert_same_instrument(self, row, pair):
+        # Default order ranks belong to the directory, not the instrument.
+        listing = dict(row)
+        self.assertGreater(listing.pop("defaultRank"), 0)
+        self.assertIn(listing.pop("defaultRankSource"), ("binance_snapshot", "local_catalog"))
+        self.assertEqual(listing, pair)
+
     def setUp(self):
         self.enterContext(self.settings(DEBUG=True))
         self.enterContext(patch.object(finance, "enabled", return_value=True))
@@ -179,7 +186,7 @@ class USSecurityNameIntegrationTests(TestCase):
                     {"market": "tradfi", "region": "us", "type": security, "catalog": "1"}).json()
                 row = listing["catalog"]["data"][code]
                 pair = self.client.get(f"/finance/api/v1/market/tradfi/{code}/?part=chart").json()["pair"]
-                self.assertEqual(row, pair)
+                self.assert_same_instrument(row, pair)
                 self.assertEqual(row["symbol"], code)
                 self.assertEqual(row["base"], code)
                 self.assertEqual(row["name"], tradfi.INSTRUMENTS[code]["name"])
@@ -208,7 +215,7 @@ class USSecurityNameIntegrationTests(TestCase):
         def check(allowed, **kwargs):
             listing, chart, page = [self.client.get(path, HTTP_HOST="localhost", **kwargs) for path in paths]
             row = listing.json()["catalog"]["data"]["AACI"]
-            self.assertEqual(chart.json()["pair"], row)
+            self.assert_same_instrument(row, chart.json()["pair"])
             self.assertEqual(row["displayName"], "本机测试别名" if allowed else "阿马达收购三期A类")
             self.assertEqual(row["chineseNameSource"], "本机补录" if allowed else "项目收录")
             self.assertContains(page, row["displayName"])
