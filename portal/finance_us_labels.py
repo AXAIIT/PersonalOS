@@ -1,9 +1,12 @@
 """Offline display labels, keyed by listing *and* exact security identity."""
 import json
+import os
 import re
+import stat
 from functools import lru_cache
 from hashlib import sha256
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import NamedTuple
 from urllib.parse import urlsplit
 
@@ -13,6 +16,7 @@ from .finance_us_roster import QUALIFIED_COLLISIONS, VENUES
 
 HAN = re.compile(r"[\u3400-\u9fff]")
 LABEL_FILE = "finance_us_labels.json"
+SEED_FILE = Path(__file__).with_name("finance_us_labels_seed.json")
 MAX_BYTES = 8 * 1024 * 1024
 
 
@@ -59,14 +63,40 @@ def index_labels(rows):
     return labels
 
 
-def load_labels(path):
+def _revision(path):
+    if path.parent.is_symlink() or path.parent.is_junction():
+        return None
+    info = path.lstat()
+    if not stat.S_ISREG(info.st_mode) or not 0 < info.st_size <= MAX_BYTES:
+        return None
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
+
+@lru_cache(maxsize=4)
+def _document(path, revision):
+    # Check replacements on every request, not once for every row or only on startup.
+    with path.open("rb") as stream:
+        info = os.fstat(stream.fileno())
+        if (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns) != revision:
+            raise OSError("Labels changed before reading")
+        content = stream.read(MAX_BYTES + 1)
+    if len(content) != revision[2] or _revision(path) != revision:
+        raise OSError("Labels changed while reading")
+    return content, index_labels(json.loads(content.decode("utf-8-sig")))
+
+
+def _read(path):
     try:
-        if (not path.is_file() or path.is_symlink() or path.parent.is_symlink() or path.parent.is_junction()
-                or path.stat().st_size > MAX_BYTES):
-            return {}
-        return index_labels(json.loads(path.read_text(encoding="utf-8-sig")))
+        revision = _revision(path)
+        if revision:
+            return _document(path, revision)
     except (OSError, ValueError, RecursionError):
-        return {}
+        pass
+    return b"", {}
+
+
+def load_labels(path):
+    return _read(path)[1]
 
 
 REVIEWED = load_labels(Path(__file__).with_name(LABEL_FILE))
@@ -83,28 +113,57 @@ def recycled_ticker(code, full, original):
     return not HAN.search(original) and normalized_name(full) != normalized_name(original)
 
 
-@lru_cache(maxsize=2)
-def _owner_labels(project_data):
-    # Same refresh policy as the reviewed roster: restart after changing files.
-    return load_labels(project_data / LABEL_FILE)
+def _local_directory():
+    from django.conf import settings
+    if settings.PROFILE in {"local", "test"} and not settings.HTTPS_HOST:
+        return settings.TRADFI_PROJECT_DATA
+
+
+def initialize_owner_labels():
+    """Publish a complete copy once; never modify a pre-existing personal file."""
+    directory = _local_directory()
+    if directory is None:
+        return
+    content, seed = _read(SEED_FILE)
+    if not seed:
+        return
+    target = directory / LABEL_FILE
+    try:
+        if directory.is_symlink() or directory.is_junction() or os.path.lexists(target):
+            return
+        directory.mkdir(exist_ok=True)
+        with NamedTemporaryFile(dir=directory, prefix=".labels-", delete_on_close=False) as temp:
+            temp.write(content)
+            temp.close()
+            # Link an already complete file, never clobbering a concurrent start or user edit.
+            os.link(temp.name, target)
+    except FileExistsError:
+        pass
+    except OSError:
+        # A read-only checkout must not block startup or release-provided labels.
+        return False
 
 
 def owner_labels():
-    from django.conf import settings
-    if settings.PROFILE not in {"local", "test"} or settings.HTTPS_HOST:
-        return {}
-    return _owner_labels(settings.TRADFI_PROJECT_DATA)
+    """One snapshot for this owner request; personal and release sources stay separate."""
+    directory = _local_directory()
+    if directory is None:
+        return {}, {}
+    return load_labels(directory / LABEL_FILE), load_labels(SEED_FILE)
 
 
-def lookup(code, entry, full, *, local_preview=False):
+def lookup(code, entry, full, *, local_labels=None):
     if not full:
         return None, ""
     identity = (entry["venue"], entry["group"], normalized_name(full))
-    local = owner_labels().get(code) if local_preview else None
+    personal, seed = local_labels or ({}, {})
+    local, released = personal.get(code), seed.get(code)
+    if local == released:
+        local = None  # The automatic copy is not a hand-entered correction.
     reviewed = REVIEWED.get(code)
-    # An explicit Chinese name outranks a translation. Owner-only names never
-    # enter the shared index or the public metadata returned on other requests.
-    candidates = ((local, "本机补录"), (reviewed, "项目收录"))
+    # An explicit Chinese name outranks a translation. Neither private labels
+    # nor the separate release supplement are used outside owner requests.
+    candidates = ((local, "本机补录"), (released, "版本补录"), (reviewed, "项目收录"))
     for kind in ("中文名", "译名"):
         for label, origin in candidates:
             if label and label.kind == kind and label[:3] == identity:

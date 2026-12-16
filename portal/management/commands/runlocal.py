@@ -13,6 +13,7 @@ from django.db import transaction
 from waitress.server import create_server
 
 from personalos.wsgi import application
+from portal.finance_us_labels import initialize_owner_labels
 from portal.seed import seed_demo
 from portal.paper_seed import seed_papers
 from portal.sync import worker
@@ -81,6 +82,8 @@ class Command(BaseCommand):
                     user_model.objects.create_superuser("admin", password=password)
                     credentials = settings.DATA_ROOT / "首次登录.txt"
                     credentials.write_text(f"管理员：admin\n初始密码：{password}\n登录后可修改密码。\n", encoding="utf-8")
+            if initialize_owner_labels() is False:
+                self.stderr.write("未能创建美股中文名文件，现有文件未更改，仍可读取版本补录。")
             if settings.PROFILE == "test":
                 seed_demo()
                 seed_papers()

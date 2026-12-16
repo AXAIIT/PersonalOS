@@ -30,12 +30,15 @@ class USNameAuditTests(SimpleTestCase):
         }
 
     def run_audit(self, *args, roster=True):
-        def names(symbol, entry, *, local_preview):
+        def names(symbol, entry, *, local_preview, local_labels):
             self.assertTrue(local_preview)
+            self.assertIs(local_labels, snapshot)
             return self.names[symbol]
 
         out = StringIO()
-        with (patch.object(tradfi, "visible_catalog", return_value=self.catalog),
+        snapshot = ({}, {})
+        with (patch("portal.finance_us_labels.owner_labels", return_value=snapshot),
+              patch.object(tradfi, "visible_catalog", return_value=self.catalog),
               patch.object(tradfi, "US_ROSTER_CODES", set(self.catalog) if roster else None),
               patch.object(tradfi, "instrument_names", side_effect=names),
               patch.object(tradfi, "preview_series", side_effect=AssertionError("unexpected price lookup")),

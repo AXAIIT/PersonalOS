@@ -7,6 +7,7 @@ register = template.Library()
 
 MODULE_ICONS = {
     "home": "layout-grid",
+    "knowledge": "file-text",
     "recipes": "cooking-pot",
     "skills": "terminal",
     "project-plans": "folder-open",

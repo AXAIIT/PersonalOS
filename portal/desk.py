@@ -29,6 +29,7 @@ from .recipe_data import validate_recipe
 from .recipe_text import EXAMPLE as RECIPE_TEXT_EXAMPLE
 
 CREATION_DESCRIPTIONS = {
+    "knowledge": "整理概念、方法和知识条目",
     "recipes": "记录食材、用量和做法",
     "skills": "整理使用方法和示例",
     "project-plans": "记录目标、阶段和下一步",

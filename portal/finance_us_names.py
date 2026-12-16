@@ -58,7 +58,7 @@ def short_name(full, is_etf):
     return LEGAL_FORM.sub("", issuer).strip(" ,.-") or normalized
 
 
-def metadata(symbol, entry, *, bundled=None, roster=None, local_preview=False):
+def metadata(symbol, entry, *, bundled=None, roster=None, local_labels=None):
     if not is_us_security(entry):
         return {}
     original = entry["name"]
@@ -93,7 +93,7 @@ def metadata(symbol, entry, *, bundled=None, roster=None, local_preview=False):
             if len(brand) < len(short):
                 short = brand
     if not chinese:
-        label, origin = labels.lookup(code, entry, full, local_preview=local_preview)
+        label, origin = labels.lookup(code, entry, full, local_labels=local_labels)
         if label:
             chinese = label.chinese
             extra.update(chineseNameType=label.kind, chineseNameSource=origin, chineseNameSourceUrl=label.source)

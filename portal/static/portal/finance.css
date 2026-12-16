@@ -70,7 +70,7 @@
 .finance-favorite { min-height: 2rem; padding: .25rem .5rem; gap: .25rem; color: var(--muted); border-color: var(--line); background: var(--surface); }
 .finance-favorite[aria-pressed="true"] { color: var(--link); background: var(--primary); border-color: var(--control); }
 .finance-watch-message { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .8rem; }
-.finance-watch-message:not(:has([data-watch-status]:not(:empty), [data-market-fallback]:not([hidden]))) { display: none; }
+.finance-watch-message:not(:has([data-watch-status]:not(:empty), [data-market-fallback]:not([hidden]), [data-live-quote]:not([hidden]))) { display: none; }
 .finance-watch-status { color: var(--muted); font-size: .82rem; }
 .finance-watch-status:empty, .finance-panel-state:empty { display: none; }
 .finance-watch-status a { color: var(--link); }

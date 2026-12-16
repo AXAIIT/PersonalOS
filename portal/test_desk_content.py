@@ -57,7 +57,7 @@ class DeskContentTest(TestCase):
         self.assertNotContains(self.client.get(list_url), document.title)
         self.assertContains(self.client.get("/admin/content/skills/"), skill.title)
 
-    def test_sidebar_keeps_old_skill_route_and_adds_two_internal_modules(self):
+    def test_sidebar_keeps_old_skill_route_and_adds_internal_modules(self):
         from .catalog import module_id
 
         public = Client()
@@ -72,7 +72,7 @@ class DeskContentTest(TestCase):
         self.assertEqual((current.position, current.url), (71, "/skills/"))
         legacy.refresh_from_db()
         self.assertEqual(legacy.draft["title"], "Skill")
-        for kind, title in (("project-plans", "项目计划"), ("second-brain", "第二大脑")):
+        for kind, title in (("knowledge", "知识"), ("project-plans", "项目计划"), ("second-brain", "第二大脑")):
             with self.subTest(kind=kind):
                 self.assertContains(home, f'href="/{kind}/"')
                 detail = public.get(f"/{kind}/")
@@ -81,6 +81,21 @@ class DeskContentTest(TestCase):
                 self.assertNotContains(detail, f'/admin/new/{kind}/')
                 self.assertEqual(public.get(f"/admin/new/{kind}/").status_code, 302)
 
+    def test_knowledge_has_its_own_home_card_and_respects_navigation_visibility(self):
+        from .catalog import module_id
+
+        home = self.client.get("/")
+        self.assertContains(home, 'href="/knowledge/"', count=2)
+        self.assertContains(home, 'theme-knowledge')
+        self.assertContains(self.client.get("/knowledge/"), "暂无已发布的知识条目")
+        self.assertContains(self.client.get("/knowledge/?q=概念"), "没有找到匹配的内容")
+        write(module_id("knowledge"), "navigation",
+              {"key": "knowledge", "title": "知识", "enabled": False,
+               "position": 5, "external_url": ""}, None, False, 0, "settings")
+        self.assertNotContains(self.client.get("/"), 'href="/knowledge/"')
+        self.assertEqual(self.client.get("/knowledge/").status_code, 404)
+        self.assertContains(self.client.get("/second-brain/"), "<h1>第二大脑</h1>", html=True)
+
     def test_new_sections_keep_drafts_private_and_publish_into_only_the_chosen_section(self):
         from .models import Record
 
@@ -88,6 +103,7 @@ class DeskContentTest(TestCase):
         public = Client()
         self.assertContains(self.client.get("/admin/content/skills/"), "<h1>Skills管理</h1>", html=True)
         for kind, other, title, action in (
+                ("knowledge", "second-brain", "测试知识条目", "新建知识条目"),
                 ("project-plans", "second-brain", "测试项目计划", "新建计划"),
                 ("second-brain", "project-plans", "测试知识笔记", "新建笔记")):
             with self.subTest(kind=kind):

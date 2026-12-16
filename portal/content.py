@@ -182,7 +182,8 @@ def ensure_files(data):
 
 @transaction.atomic
 def write(key, kind, draft, live, deleted, expected, action, *, queue=True, remote_version=None):
-    if kind in {"recipes", "skills", "bookmarks", "documents", "papers", "strategies", "project-plans", "second-brain"}:
+    if kind in {"knowledge", "recipes", "skills", "bookmarks", "documents", "papers", "strategies",
+                "project-plans", "second-brain"}:
         draft, live = version_rich_body(draft), version_rich_body(live)
     rec = Record.objects.filter(pk=key).first()
     if rec is None:

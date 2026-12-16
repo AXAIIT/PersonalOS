@@ -5,7 +5,7 @@ from pathlib import Path
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
-from portal import finance_tradfi as tradfi
+from portal import finance_tradfi as tradfi, finance_us_labels
 from portal.finance_us_names import HAN, is_us_security
 
 
@@ -15,11 +15,12 @@ GROUPS = {"stock": "美股股票", "etf": "美股 ETF"}
 def audit():
     counts = {kind: dict(total=0, curated=0, translated=0, missing=0) for kind in GROUPS}
     missing = []
+    local_labels = finance_us_labels.owner_labels()
     for symbol, entry in sorted(tradfi.visible_catalog().items()):
         if not is_us_security(entry):
             continue
         kind = tradfi.asset_type(entry)
-        names = tradfi.instrument_names(symbol, entry, local_preview=True)
+        names = tradfi.instrument_names(symbol, entry, local_preview=True, local_labels=local_labels)
         row = counts[kind]
         row["total"] += 1
         label = names.get("chineseName", "").strip()

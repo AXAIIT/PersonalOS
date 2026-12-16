@@ -1,0 +1,152 @@
+import os
+from collections import OrderedDict, deque
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import Mock, patch
+
+import requests
+from django.test import SimpleTestCase
+
+from . import finance, finance_alpaca as alpaca, finance_live as live, finance_tradfi as tradfi
+
+
+class LatestTradesTest(SimpleTestCase):
+    url = "/finance/api/v1/markets/"
+    us = {"x": "V", "p": "193.25000001", "s": 100, "t": "2026-12-16T15:59:59.123456789Z"}
+    hk = {"m": "XHKG", "p": "27.38", "s": "500", "t": "2026-12-16T06:30:29.345678901Z"}
+
+    def setUp(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        self.enterContext(self.settings(DATA_ROOT=root, PROFILE="test", HTTPS_HOST=""))
+        self.enterContext(patch.object(finance, "enabled", return_value=True))
+        self.owner = self.enterContext(patch.object(finance, "is_owner", return_value=True))
+        self.enterContext(patch.dict(os.environ, APCA_API_KEY_ID="dummy-id", APCA_API_SECRET_KEY="dummy-secret",
+                                    ALPACA_HK_LIVE=""))
+        self.enterContext(patch.object(live, "_cache", OrderedDict()))
+        self.enterContext(patch.object(live, "_requests", deque()))
+        self.enterContext(patch.object(live, "_retry", {}))
+        self.enterContext(patch.object(alpaca, "_retry_at", 0))
+        self.clock = datetime(2026, 12, 16, 16, 0, tzinfo=UTC)
+        self.enterContext(patch.object(alpaca, "_now", side_effect=lambda: self.clock))
+        self.network = self.enterContext(patch.object(alpaca.requests, "get"))
+        self.rows = {code: dict(tradfi.BASE_INSTRUMENTS[code]) for code in ("AAPL", "QQQ", "0700", "2800")}
+        self.rows["0700"]["exchangeCode"] = "00700"
+        self.rows["POSX"] = dict(self.rows["AAPL"], name="Synthetic", binanceSymbol="POSX")
+        self.rows["AACI"] = dict(self.rows["POSX"], name="Armada Acquisition Corp. III", binanceSymbol="AACI")
+        self.enterContext(patch.object(tradfi, "INSTRUMENTS", self.rows))
+        self.enterContext(patch.object(tradfi, "visible_catalog", return_value=self.rows))
+
+    def response(self, trades=None, status=200):
+        self.network.return_value = Mock(status_code=status, headers={"Retry-After": "130"},
+                                         json=Mock(return_value={"trades": trades}))
+
+    def get(self, codes, status=200, **meta):
+        response = self.client.get(self.url, {"market": "tradfi", "quotes": codes},
+                                   HTTP_HOST="127.0.0.1", **meta)
+        self.assertEqual(response.status_code, status)
+        self.assertNotIn(b"dummy-id", response.content)
+        self.assertNotIn(b"dummy-secret", response.content)
+        if status == 200:
+            self.assertEqual(response["Cache-Control"], "private, no-store")
+            return response.json()
+
+    def test_iex_batch_newly_imported_and_bundled_stock_and_etf_no_archive_write(self):
+        self.response({"POSX": self.us, "QQQ": self.us, "AAPL": self.us})
+        result = self.get("POSX,QQQ,AAPL")
+        self.assertEqual((result["state"], result["feed"]), ("ok", "iex"))
+        self.assertEqual(set(result["data"]), {"POSX", "QQQ", "AAPL"})
+        self.assertEqual(result["data"]["POSX"], {"price": "193.25000001", "source": "Alpaca", "feed": "iex",
+                         "time": 1797379200000, "quotedAt": 1797436799123, "session": "recent"})
+        self.network.assert_called_once_with(
+            "https://data.alpaca.markets/v2/stocks/trades/latest",
+            params={"symbols": "POSX,QQQ,AAPL", "currency": "USD", "feed": "iex"},
+            headers={"APCA-API-KEY-ID": "dummy-id", "APCA-API-SECRET-KEY": "dummy-secret"},
+            timeout=(2, 3), allow_redirects=False)
+        self.assertFalse(tradfi.archive_path().exists())
+        self.clock += timedelta(seconds=60)
+        self.assertEqual(self.get("QQQ")["data"]["QQQ"]["session"], "delayed")
+        self.network.assert_called_once()
+
+    def test_pcg_does_not_request_parent_price_for_subsidiary_name(self):
+        self.rows["PCG"] = dict(self.rows["AAPL"], venue="NYSE", name="Pacific Gas & Electric Co. Common Stock")
+        self.assertEqual(self.get("PCG")["state"], "unsupported")
+        self.network.assert_not_called()
+        self.rows["PCG"] = dict(self.rows["PCG"], name="PG&E Corporation Common Stock")
+        self.response({"PCG": self.us})
+        self.assertIn("PCG", self.get("PCG")["data"])
+
+    def test_hk_stock_and_etf_require_opt_in_native_currency_and_exact_mic(self):
+        self.assertEqual(self.get("0700,2800")["state"], "disabled")
+        self.network.assert_not_called()
+        self.clock = datetime(2026, 12, 16, 6, 30, 30, tzinfo=UTC)
+        with patch.dict(os.environ, ALPACA_HK_LIVE="1"):
+            self.response({"700:XHKG": self.hk, "2800:XHKG": self.hk})
+            result = self.get("0700,2800")
+            self.assertEqual(set(result["data"]), {"0700", "2800"})
+            self.assertEqual((result["feed"], result["data"]["0700"]["session"]), ("xhkg", "recent"))
+            self.network.assert_called_once_with(
+                "https://data.alpaca.markets/v3/stocks/xhkg/latest/trades",
+                params={"symbols": "700:XHKG,2800:XHKG"},
+                headers={"APCA-API-KEY-ID": "dummy-id", "APCA-API-SECRET-KEY": "dummy-secret"},
+                timeout=(2, 3), allow_redirects=False)
+            for key, overrides in (("0700:XHKG", {}), ("700:XNAS", {}), ("700:XHKG", {"m": "XNAS"}),
+                                   ("700:XHKG", {"currency": "CNY"}), ("700:XHKG", {"p": False})):
+                with self.subTest(key=key, overrides=overrides), patch.object(live, "_cache", OrderedDict()):
+                    self.response({key: self.hk | overrides})
+                    self.assertEqual(self.get("0700")["data"], {})
+        self.assertEqual(self.get("0700")["state"], "disabled")
+
+    def test_loopback_owner_only_and_input_bounded_to_exact_directory(self):
+        for meta in ({"REMOTE_ADDR": "192.0.2.1"}, {"HTTP_FORWARDED": "for=example"},
+                     {"HTTP_SEC_FETCH_SITE": "cross-site"}, {"HTTP_X_FORWARDED_FOR": "192.0.2.1"}):
+            self.get("AAPL", 404, **meta)
+        self.get(["AAPL", "QQQ"], 404)
+        with self.settings(HTTPS_HOST="example.test"):
+            self.get("QQQ", 404)
+        self.owner.return_value = False
+        self.get("AAPL", 404)
+        self.owner.return_value = True
+        for codes in ("", "posx", "../", "AAPL,0700", "AAPL,AAPL", "AAPL,UNKNOWN", "700:XHKG",
+                      ",".join(f"SYM{i}" for i in range(31))):
+            self.assertEqual(self.get(codes)["state"], "unsupported")
+        for changes in ({"catalogOnly": True}, {"currency": "EUR"}, {"group": "商品"}, {"venue": "KRX"}):
+            with patch.dict(self.rows["POSX"], changes):
+                self.assertEqual(self.get("POSX")["state"], "unsupported")
+        with patch.dict(self.rows["0700"], exchangeCode="02800"):
+            self.assertEqual(self.get("0700")["state"], "unsupported")
+        with patch.dict(os.environ, APCA_API_SECRET_KEY=""):
+            self.assertEqual(self.get("AAPL")["state"], "unconfigured")
+        self.network.assert_not_called()
+
+    def test_only_requested_and_valid_prints_survive(self):
+        for overrides in ({"x": "Q"}, {"p": "NaN"}, {"p": "0"}, {"s": -2}, {"t": "yesterday"},
+                          {"t": "2026-12-16T16:00:01Z"}, {"t": "2026-03-26T16:00:01Z"}):
+            with self.subTest(overrides=overrides), patch.object(live, "_cache", OrderedDict()):
+                self.response({"AACI": self.us | overrides, "POSX": self.us})
+                self.assertEqual(set(self.get("AACI,QQQ,POSX")["data"]), {"POSX"})
+        self.response({"AAPL": self.us, "QQQ": self.us})
+        self.assertEqual(self.get("AAPL")["state"], "unavailable")
+
+    def test_no_permission_does_not_spill_to_another_exchange_or_fetch_bars(self):
+        for status in (401, 403):
+            with patch.dict(os.environ, ALPACA_HK_LIVE="1"), patch.object(live, "_retry", {}):
+                self.response(status=status)
+                self.assertEqual(self.get("0700")["state"], "restricted")
+                self.assertEqual(self.get("2800")["state"], "restricted")
+                self.network.assert_called_once()
+                self.network.reset_mock()
+        self.network.side_effect = requests.Timeout("dummy-secret")
+        self.assertEqual(self.get("AAPL")["state"], "unavailable")
+
+    def test_global_throttle_and_shared_alpaca_retry_after(self):
+        self.response(status=429)
+        self.assertEqual(self.get("AAPL")["state"], "limited")
+        self.assertEqual(self.get("QQQ")["state"], "limited")
+        with patch.dict(os.environ, ALPACA_HK_LIVE="1"):
+            self.assertEqual(self.get("0700")["state"], "limited")
+        self.network.assert_called_once()
+        with patch.object(live, "_requests", deque([live.monotonic()] * 60)), patch.object(live, "_retry", {}), \
+                patch.object(alpaca, "_retry_at", 0):
+            self.assertEqual(self.get("POSX")["state"], "limited")
+        self.network.assert_called_once()

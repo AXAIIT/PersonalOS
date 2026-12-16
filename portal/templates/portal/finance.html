@@ -98,6 +98,7 @@
       <div class="finance-watch-message">
         <p class="finance-watch-status" data-watch-status role="status">{% if symbol %}正在读取 {% firstof display_symbol symbol %} 行情…{% elif market == 'tradfi' %}选择标的查看行情。{% else %}选择交易对查看行情。{% endif %}</p>
         {% if market == 'tradfi' %}
+        {% if local_quotes %}<p class="finance-watch-status" data-live-quote hidden></p>{% endif %}
         <p class="finance-watch-status" data-original-coverage hidden></p>
         <details class="finance-daily-audit" data-daily-audit hidden>
           <summary data-daily-audit-summary>日线覆盖核对</summary>

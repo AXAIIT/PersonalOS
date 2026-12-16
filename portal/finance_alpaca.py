@@ -1,4 +1,4 @@
-"""Read-only US market data for Alpaca Basic; no trading API calls."""
+"""Read-only Alpaca market data; no trading API calls."""
 
 import os
 import re
@@ -35,6 +35,12 @@ def configured():
 
 
 def supports(symbol, instrument):
+    # PCG is the parent PG&E Corporation, not its similarly named utility
+    # subsidiary. An older local directory identifies it as the subsidiary.
+    # https://www.sec.gov/Archives/edgar/data/1004980/000100498026000048/pcg-20260630.htm
+    if symbol == "PCG" and (not isinstance(instrument, dict) or not re.match(
+            r"^PG&E Corporation\b", instrument.get("name", ""), re.I)):
+        return False
     return (isinstance(instrument, dict) and tradfi.INSTRUMENTS.get(symbol) == instrument and bool(SAFE_SYMBOL.fullmatch(symbol))
             and not instrument.get("catalogOnly")
             and bool(tradfi.asset_type(instrument)) and instrument["venue"] in VENUES
@@ -45,13 +51,13 @@ def _now():
     return datetime.now(UTC)
 
 
-def _get(symbol, path, credentials, params):
+def _request(url, credentials, params):
     global _retry_at
     with _retry_lock:
         if monotonic() < _retry_at:
             return "limited", None
     key, secret = credentials
-    response = requests.get(BASE + symbol + "/" + path, params={"currency": "USD", **params},
+    response = requests.get(url, params=params,
                             headers={"APCA-API-KEY-ID": key, "APCA-API-SECRET-KEY": secret},
                             timeout=(2, 3), allow_redirects=False)
     if response.status_code == 429:
@@ -65,7 +71,13 @@ def _get(symbol, path, credentials, params):
     if response.status_code != 200:
         return "unavailable", None
     # Parse JSON decimals directly; do not round a market price through binary floats.
-    result = response.json(parse_float=Decimal)
+    return "ok", response.json(parse_float=Decimal)
+
+
+def _get(symbol, path, credentials, params):
+    state, result = _request(BASE + symbol + "/" + path, credentials, {"currency": "USD", **params})
+    if state != "ok":
+        return state, None
     if result["symbol"] != symbol:
         raise ValueError("Alpaca returned another symbol")
     return "ok", result
@@ -107,7 +119,7 @@ def _latest_trade(symbol, instrument, credentials, now, ny):
         "state": "ok", "source": SOURCE, "feed": "iex",
         "quotedAt": int(stamp.timestamp() * 1000), "sourceTimestamp": trade["t"],
         # Fresh IEX print, not a claim about consolidated or market-open status.
-        "session": "recent" if now - stamp < timedelta(minutes=3) else "delayed",
+        "session": "recent" if now - stamp < timedelta(minutes=1) else "delayed",
         "ticker": {"price": str(price), "time": _day_stamp(day), "high": None,
                    "low": None, "value": None, "change": None},
     }
@@ -208,7 +220,7 @@ def snapshot(symbol, instrument, *, include_history=True):
                    if include_history else {})
         rows = history.get("rows", [])
         quoted_at = trade.get("quotedAt")
-        if quoted_at is not None and (now.timestamp() * 1000 - quoted_at) >= 180000:
+        if quoted_at is not None and (now.timestamp() * 1000 - quoted_at) >= 60000:
             trade = {**trade, "session": "delayed"}
         if trade["state"] == "ok" and (not rows or trade["session"] == "recent" or trade["ticker"]["time"] > rows[-1][0]):
             quote = trade

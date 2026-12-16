@@ -24,7 +24,7 @@ from urllib3.util import Retry
 
 from .access import is_owner
 from .catalog import enabled
-from . import finance_latest, finance_logo_store, finance_tradfi as tradfi
+from . import finance_latest, finance_live, finance_logo_store, finance_tradfi as tradfi
 from .finance_history import (DAY, DERIVED, PERIODS, WINDOW_BARS, archived_daily, bucket_start, candle_rows,
                               daily_boundary, display_rows, history_window, load_daily_catalog, save_daily_archive,
                               supported, window_start)
@@ -428,6 +428,7 @@ def market_template(request, market, symbol="", *, instrument_page=False):
         "display_symbol": display_symbol,
         "instrument_page": instrument_page,
         "instrument_names": instrument_names,
+        "local_quotes": original and local_finance_preview(request),
         "asset_logos": logos,
         "intervals": intervals, "default_period": "1d" if original else "15m",
         "default_period_label": "1日" if original else "15分",
@@ -531,6 +532,15 @@ def markets_api(request):
     market = request.GET.get("market", "spot")
     if market not in MARKETS:
         raise Http404
+    if "quotes" in request.GET:
+        if market != "tradfi" or not local_finance_preview(request):
+            raise Http404
+        if request.method != "GET" or len(request.GET.getlist("quotes")) != 1:
+            raise Http404
+        result = finance_live.latest(request.GET["quotes"].split(","))
+        response = JsonResponse(result)
+        response["Cache-Control"] = "private, no-store"
+        return response
     if market == "tradfi":
         result = tradfi.market_data(request.GET.get("catalog") == "1", local_preview=local_finance_preview(request))
         if "region" in request.GET or "type" in request.GET:

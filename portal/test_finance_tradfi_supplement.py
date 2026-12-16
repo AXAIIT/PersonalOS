@@ -110,6 +110,7 @@ class TradfiSupplementTests(SimpleTestCase):
             ("AVRX", "Avere Therapeutics, Inc. Common Stock", "NASDAQ", "2026-12-14"),
             ("TBIT", "21Shares Bitcoin ETF Shares", "Cboe BZX", "2026-12-15"),
             ("DXR", "Daxor Corporation Common Stock", "NASDAQ", "2026-12-01"),
+            ("BIP", "Brookfield Infrastructure Partners Inc. Class A Subordinate Voting Shares", "NYSE", "2026-11-23"),
         ):
             entry = us | {"name": issuer, "venue": venue, "group": "ETF" if symbol == "TBIT" else "美股"}
             manual = {"name": issuer, "venue": venue, "since": "2020-01-01", "url": "https://www.sec.gov/a"}

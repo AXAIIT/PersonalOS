@@ -43,6 +43,10 @@ conda run -n PersonalOS --no-capture-output python -s manage.py import_papernote
 
 可在 PersonalOS 环境中运行 `./scripts/watch_papernotes.ps1`。脚本每 3 分钟从数据库核对有效、缺失及结构异常的解读数，补录进程退出且仍有缺项时会尝试恢复。状态和日志位于 `%LOCALAPPDATA%\PersonalOS\papernotes-audit\watch-local-2026`。使用 `-CheckOnly` 可单独检查覆盖率和 SQLite 完整性。全部入库后脚本再次检查数据库并写入完成状态，连续多次恢复无进展则记录待复核。
 
+### 知识
+
+「知识」在侧栏与「工作台」同级，与「第二大脑」分开。打开 `/knowledge/` 浏览和搜索发布内容；登录后台可新建知识条目、分类、保存草稿、预览与发布。开始使用新类别同步前，先把参与同步的两个实例升级到同一版本。
+
 ### 金融：原市场历史与在线报价
 
 金融的「币安」保留原有看盘入口和地址；「市场」是独立的空白子页。
@@ -51,11 +55,12 @@ conda run -n PersonalOS --no-capture-output python -s manage.py import_papernote
 
 行情列表在表头直接切换名称、最新价格、涨跌幅和成交额排序，不再占用筛选行。一个可用表头连续点击可切换两个方向和默认排序。传统金融的档案仅提供股数时，仍标明「股」，不把它作为成交额排序。[币安默认顺序的核对范围](./docs/finance-binance-default-order.md)。
 
-选中标的后，先读 `tradfi-original.sqlite3`。它是导入时的历史快照，不会自动更新。在线源只为当前标的读取，默认不开启；请勿把凭据写进代码、启动脚本、浏览器或 Git。
+选中标的后，先读 `tradfi-original.sqlite3`。它是导入时的历史快照，不会自动更新。在线成交默认不开启。开启后仅为当前选中及屏幕可见的传统金融标的批量查询，切到后台时暂停；日线仍按所选标的独立读取。请勿把凭据写进代码、启动脚本、浏览器或 Git。
 
 | 市场 | 可选来源 | 时效与限制 |
 |---|---|---|
 | 美股原股、ETF | [Alpaca Basic](https://docs.alpaca.markets/us/docs/about-market-data-api)，配置 `APCA_API_KEY_ID`、`APCA_API_SECRET_KEY` | IEX 的上笔成交，不是全市场实时成交；图表用已完成交易日的 SIP 拆股调整日线，不把 IEX 成交拼成日 K。 |
+| 港股原股、ETF | [Alpaca HKEX](https://docs.alpaca.markets/us/reference/stockv3latesttrades)，同一组密钥有对应订阅后设置 `ALPACA_HK_LIVE=1` | 原市场上笔成交；美股 Basic 不保证港股权限。无权限时不改用推算价，原日终和本地档案不变。 |
 | 已归档的 KOSPI 股票（旧详情链接） | [韩国金融委员会 / data.go.kr 的股票日线](https://www.data.go.kr/data/15094808/openapi.do)，申请对应服务后配置 `KOREA_DATA_SERVICE_KEY`（未 URL 编码的原始值） | 下一交易日韩国时间 13:00 后发布，仅原始日线，非实时。显示时注明来源，仅限本机个人非商业用途；不对外服务、不再分发。 |
 | KRX ETF 069500（KODEX 200，旧详情链接） | [韩国金融委员会 / data.go.kr 的 ETF 日线](https://www.data.go.kr/data/15094806/openapi.do)，单独申请该服务，配置 `KOREA_ETF_DATA_SERVICE_KEY` | 下一交易日韩国时间 13:00 后发布；用场内成交价，不用净值或标的指数。仅本机管理员原样查看，不聚合、不导出或再分发。 |
 | 其他受支持标的 / 备用 | [Twelve Data](https://twelvedata.com/docs/market-data/quote)，配置 `TWELVE_DATA_API_KEY` | 取决于交易所和套餐；美股部分场所，不能视为全市场。 |
@@ -65,6 +70,8 @@ conda run -n PersonalOS --no-capture-output python -s manage.py import_papernote
 ```powershell
 $env:APCA_API_KEY_ID = Read-Host 'Alpaca API key ID'
 $env:APCA_API_SECRET_KEY = Read-Host 'Alpaca API secret key' -MaskInput
+# 仅当此账户有 Alpaca HKEX 对应订阅时取消注释：
+# $env:ALPACA_HK_LIVE = '1'
 # 若已开通韩国官方股票日线，在此窗口单独设置：
 # $env:KOREA_DATA_SERVICE_KEY = Read-Host 'Korea data.go.kr stock service key' -MaskInput
 # 069500 需要另行开通 ETF 服务（填未 URL 编码的原始密钥）：
@@ -86,7 +93,7 @@ $env:APCA_API_SECRET_KEY = Read-Host 'Alpaca API secret key' -MaskInput
 
 目录只说明币安匿名公开页面有这个代码，不代表中国大陆、美国或任何账号能交易。港股以币安市场的两组选项为准，包括其 ETF 栏中列出的部分杠杆或反向产品；单个标的可能停牌或无报价。美股以币安代码与可确认原市场身份的股票/ETF 交集为准。见[币安美股条款](https://www.binance.com/en/about-legal/terms-securities-trading)及[港股条款](https://www.binance.com/en/about-legal/terms-securities-trading-hk)。
 
-新加入且没有本地历史的股票/ETF，已登录的本机管理员可按需读取有授权来源的最近最多 300 根已完成日 K 线。美股用已配置的 Alpaca SIP 历史，港股用已配置且覆盖标的的 Twelve Data。周、月、季从日线聚合；没有授权、没有结果或代码/市场/币种不符，不补假数据。不会下载全市场、不写回本地档案、不新增实时或分钟线。港股 ETF 等品种是否有行情由套餐和提供方决定。
+新加入且没有本地历史的股票/ETF，已登录的本机管理员可按需读取有授权来源的最近最多 300 根已完成日 K 线。美股用已配置的 Alpaca SIP 历史，港股用已配置且覆盖标的的 Twelve Data。周、月、季从日线聚合；没有授权、没有结果或代码/市场/币种不符，不补假数据。不会下载全市场、不写回本地档案；上笔成交与分钟线、日线分开。港股 ETF 等品种是否有行情由套餐和提供方决定。
 
 ### 传统金融原版图标与本机日线补档
 

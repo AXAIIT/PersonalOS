@@ -16,7 +16,7 @@ from django.conf import settings
 from django.http import Http404
 
 from .finance_admission import admitted_instruments, load_evidence
-from . import finance_hk_roster, finance_us_names, finance_us_roster
+from . import finance_hk_roster, finance_us_labels, finance_us_names, finance_us_roster
 from .finance_history import DAY, bucket_start
 from .finance_tradfi_order import ranked_symbols
 
@@ -77,6 +77,8 @@ IDENTITY_TRANSITIONS = {
              "https://www.sec.gov/Archives/edgar/data/2092897/000119312526108609/d109662dex991.htm"),
     "AVRX": ("NASDAQ", "stock", r"\bavere therapeutics\b", "2026-12-14",
              "https://www.nasdaqtrader.com/TraderNews.aspx?id=eca2026-933"),
+    "BIP": ("NYSE", "stock", r"\bbrookfield infrastructure partners inc\.?\s+class a\b", "2026-11-23",
+            "https://www.sec.gov/Archives/edgar/data/2155396/000117184326007581/exh_991.htm"),
     "DXR": ("NASDAQ", "stock", r"\bdaxor\b", "2026-12-01",
             "https://www.sec.gov/files/rules/icdereg/2026/ic-36416.pdf"),
     "TBIT": ("Cboe BZX", "etf", r"21shares", "2026-12-15",
@@ -270,19 +272,21 @@ def original_preview_series(symbol=None, *, local_preview=False, available=None,
     return result
 
 
-def instrument_names(symbol, entry, *, local_preview=False):
+def instrument_names(symbol, entry, *, local_preview=False, local_labels=None):
+    if local_preview and local_labels is None:
+        local_labels = finance_us_labels.owner_labels()
     return finance_us_names.metadata(symbol, entry, bundled=BASE_INSTRUMENTS.get(symbol),
-                                     roster=_US_INPUT, local_preview=local_preview)
+                                     roster=_US_INPUT, local_labels=local_labels if local_preview else None)
 
 
-def instrument(symbol, available, *, stored_periods=None, local_preview=False):
+def instrument(symbol, available, *, stored_periods=None, local_preview=False, local_labels=None):
     entry = INSTRUMENTS[symbol]
     daily = available.get((symbol, "1d"), {})
     periods = (list(stored_periods) if stored_periods is not None else
                [period for code, period in available if code == symbol])
     if daily:
         periods += ["1w", "1M", "3M"]
-    names = instrument_names(symbol, entry, local_preview=local_preview)
+    names = instrument_names(symbol, entry, local_preview=local_preview, local_labels=local_labels)
     return {key: value for key, value in entry.items() if key != "legacy"} | names | {
         "symbol": symbol, "base": entry.get("displaySymbol", symbol), "periods": periods,
         "coverage": daily.get("coverage"),
@@ -325,8 +329,9 @@ def market_data(catalog_only=False, *, local_preview=False):
         periods[code].append(period)
     # Integer-like HK keys are re-enumerated by browsers; JSON object order
     # alone cannot express the public directory's presentation order.
+    local_labels = finance_us_labels.owner_labels() if local_preview else None
     pairs = {symbol: instrument(symbol, available, stored_periods=periods.get(symbol, ()),
-                                local_preview=local_preview) | order
+                                local_preview=local_preview, local_labels=local_labels) | order
              for symbol, order in directory_order(visible).items()}
     prices = {code: row["ticker"] for (code, period), row in available.items() if period == "1d" and code in pairs}
     if HK_ROSTER:

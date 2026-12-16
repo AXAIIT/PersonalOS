@@ -253,6 +253,96 @@
     };
   }
 
+  // Latest exchange prints are a price-only overlay. Neither historical candles
+  // nor their daily change, volume or range are derived from these trades.
+  const liveNote = find("[data-live-quote]");
+  const prints = new Map();
+  let printTimer, printRequest, printStatus = "";
+  function latestPrint(symbol, ticker) {
+    const trade = prints.get(symbol);
+    if (!trade || ticker?.time > trade.time || ticker?.quotedAt > trade.quotedAt) return;
+    // Prefer a completed close to a stale print from the same trading day.
+    if (ticker?.time === trade.time && !ticker.quotedAt && !freshPrint(trade)) return;
+    return trade;
+  }
+  function freshPrint(trade) {
+    const age = Date.now() - trade.quotedAt;
+    return trade.session === "recent" && age >= 0 && age < 60000;
+  }
+  function printLabel(trade) {
+    const hk = trade.feed === "xhkg";
+    const stamp = new Date(trade.quotedAt).toLocaleString("zh-CN", {
+      timeZone: hk ? "Asia/Hong_Kong" : "America/New_York", hour12: false
+    });
+    return ["Alpaca " + (hk ? "XHKG" : "IEX 单一场所"), freshPrint(trade) ? "最近成交" : "上次成交（非实时）",
+      stamp + (hk ? "（香港时间）" : "（纽约时间）")].join(" · ");
+  }
+  function stopPrints() {
+    clearTimeout(printTimer);
+    printRequest?.abort();
+  }
+  function queuePrints(delay = 300) {
+    if (!liveNote) return;
+    stopPrints();
+    if (!document.hidden && navigator.onLine) printTimer = setTimeout(refreshPrints, delay);
+  }
+  function acceptPrint(code, trade) {
+    if (trade?.feed !== (/^[0-9]+$/.test(code) ? "xhkg" : "iex") || trade.source !== "Alpaca" ||
+        !Number.isFinite(trade.quotedAt) || trade.quotedAt <= 0 || !Number.isFinite(trade.time) ||
+        !Number.isFinite(Number(trade.price)) || Number(trade.price) <= 0 ||
+        !["recent", "delayed"].includes(trade.session)) return false;
+    if (prints.get(code)?.quotedAt > trade.quotedAt) return false;
+    prints.set(code, trade);
+    return true;
+  }
+  async function refreshPrints() {
+    if (document.hidden || !navigator.onLine || !selectedSymbol) return;
+    const codes = [...new Set([selectedSymbol, ...(marketList?.visibleCodes() || [])])].slice(0, 30);
+    const controller = new AbortController();
+    printRequest = controller;
+    let result;
+    try {
+      result = await read("markets/?" + new URLSearchParams({market, quotes: codes.join(",")}), controller.signal);
+    } catch { result = {state: "unavailable"}; }
+    if (controller.signal.aborted) return;
+    const hk = result.feed === "xhkg";
+    const messages = {
+      restricted: hk ? "Alpaca 港股行情未授权，需单独订阅 XHKG" : "Alpaca IEX 行情未授权",
+      unconfigured: "Alpaca 最新成交未配置", disabled: "港股最新成交未启用，需单独授权 XHKG",
+      limited: "最新成交限流，稍后重试", unavailable: "最新成交暂不可用", unsupported: ""
+    };
+    const disabled = ["restricted", "unconfigured", "disabled"].includes(result.state);
+    printStatus = result.state === "ok" ? "" : messages[result.state] ?? messages.unavailable;
+    for (const code of codes) {
+      const trade = result.data?.[code];
+      const previous = prints.get(code);
+      if (disabled) prints.delete(code);
+      else if (result.state !== "ok" || trade?.feed !== result.feed || !acceptPrint(code, trade)) {
+        if (previous) prints.set(code, {...previous, session: "delayed"});
+        if (code === selectedSymbol && result.state === "ok") printStatus = "本次未取得更新的成交";
+      }
+      marketList?.redrawPrice(code);
+    }
+    watch.redrawPrice();
+    if (!disabled && result.state !== "unsupported") queuePrints(result.state === "ok" ? 15000 : 60000);
+  }
+  if (liveNote) {
+    document.addEventListener("visibilitychange", () => queuePrints(0));
+    window.addEventListener("offline", () => {
+      stopPrints();
+      printStatus = "网络离线，暂停更新";
+      for (const [code, trade] of prints) {
+        trade.session = "delayed";
+        marketList?.redrawPrice(code);
+      }
+      watch.redrawPrice();
+    });
+    window.addEventListener("online", () => queuePrints(0));
+    window.addEventListener("pagehide", stopPrints);
+    window.addEventListener("pageshow", event => { if (event.persisted) queuePrints(0); });
+    window.addEventListener("resize", () => queuePrints());
+  }
+
   function overview() {
     const body = find("[data-markets]");
     const search = find("[data-search]");
@@ -306,7 +396,8 @@
         return direction === "ascending" ? order : -order;
       }
       const key = sortKey || "turnover";
-      const left = metric(prices[a.symbol], key), right = metric(prices[b.symbol], key);
+      const value = code => key === "price" ? latestPrint(code, prices[code]) || prices[code] : prices[code];
+      const left = metric(value(a.symbol), key), right = metric(value(b.symbol), key);
       // Spot prices and turnover are comparable only within a quote currency.
       if (!original && key !== "change" && a.quote !== b.quote) return a.quote.localeCompare(b.quote);
       if (left == null || right == null) return Number(left == null) - Number(right == null);
@@ -337,7 +428,8 @@
         const next = sortLabels[nextDirection(key)];
         const action = next ? "按" + label + next : "恢复默认排序";
         let context = "";
-        if (original && key === "price") context = "所选标的自动更新，其余为本地收盘价或参考价。";
+        if (original && key === "price") context = liveNote ?
+          "已授权时更新可见行和所选标的，其他为上次成交、收盘价或参考价。" : "所选标的自动更新，其余为本地收盘价或参考价。";
         if (key === "change" || key === "turnover") context = (original ? "当日" : "24 小时") + label + "。";
         if (!original && (key === "price" || key === "turnover")) context += "同一计价币内排序。";
         button.title = disabled ? noTurnover + "，成交量不等于成交额" : context + action;
@@ -361,13 +453,15 @@
     }
     function updateRow(item) {
       const value = prices[item.symbol];
-      const price = decimalDisplay(value?.price);
+      const trade = latestPrint(item.symbol, value);
+      const current = trade?.price ?? value?.price;
+      const price = decimalDisplay(current);
       item.price.textContent = price.length <= 8 ? price :
-        (Number(value.price) < .0001 ? tinyPrice : compactPrice).format(value.price);
-      if (original && item.currency && value?.price != null) {
+        (Number(current) < .0001 ? tinyPrice : compactPrice).format(current);
+      if (original && item.currency && current != null) {
         const unit = document.createElement("span");
         unit.className = "finance-pair-name";
-        unit.textContent = item.currency;
+        unit.textContent = item.currency + (trade ? " · " + (freshPrint(trade) ? trade.feed.toUpperCase() : "上次") : "");
         item.price.append(unit);
       }
       item.change.textContent = changeText(value?.change);
@@ -384,6 +478,7 @@
         (volumeOnly ? "成交量 " : "成交额 ") + decimalDisplay(quantity) + " " + unit;
       if (original) item.price.title = [value?.price, item.coverage?.unit || item.currency, item.venue,
         value?.time && new Date(value.time).toISOString().slice(0, 10), value?.source || "本地档案"].filter(Boolean).join(" · ");
+      if (trade) item.price.title = trade.price + " " + item.currency + " · " + printLabel(trade);
     }
     function draw(reset = false) {
       const position = reset ? 0 : scroller.scrollTop;
@@ -482,7 +577,25 @@
       }
       syncSelection();
     }
+    function visibleCodes() {
+      // Variable row heights make scrollTop / firstRowHeight inaccurate.
+      const {top, bottom} = scroller.getBoundingClientRect();
+      const items = body.rows;
+      let lo = 0, hi = rows.size;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (items[mid].getBoundingClientRect().bottom > top) hi = mid;
+        else lo = mid + 1;
+      }
+      const codes = [];
+      for (let i = lo; i < rows.size && codes.length < 30; i++) {
+        if (items[i].getBoundingClientRect().top >= bottom) break;
+        if (!matches[i].catalogOnly) codes.push(matches[i].symbol);
+      }
+      return codes;
+    }
     function syncVisibleTickers() {
+      if (original) return queuePrints();
       if (market !== "spot") return;
       const rowHeight = body.rows[0]?.offsetHeight || 30;
       const start = Math.max(0, Math.floor(scroller.scrollTop / rowHeight) - 2);
@@ -648,7 +761,8 @@
       else delete prices[code];
       if (rows.has(code)) updateRow(rows.get(code));
     }
-    return {refresh, onEvent, onState, syncSelection, refreshFavorites, updateQuote,
+    return {refresh, onEvent, onState, syncSelection, refreshFavorites, updateQuote, visibleCodes,
+      redrawPrice(code) { if (rows.has(code)) updateRow(rows.get(code)); },
       missingSnapshot: () => !priceState || priceState.state === "unavailable"};
   }
 
@@ -689,7 +803,7 @@
     const depthInfo = find("[data-depth-info]");
     const sourceLink = find("[data-original-source]");
     const onlineSource = find("[data-online-source]");
-    let onlineRows = [], archiveTicker, historyOnlySelected = false;
+    let onlineRows = [], archiveTicker;
     const originalCoverage = find("[data-original-coverage]");
     const dailyAudit = find("[data-daily-audit]");
     const dailySourceToggle = find("[data-daily-source-toggle]");
@@ -806,10 +920,19 @@
         color: close >= open ? "#16805b80" : "#c3475180"}];
     }
     function drawTicker() {
+      const trade = latestPrint(symbol, store.ticker);
+      if (liveNote) {
+        const info = [trade && printLabel(trade), printStatus];
+        if (trade && store.ticker?.time && !store.ticker.quotedAt) {
+          info.push("其余统计按 " + new Date(store.ticker.time).toISOString().slice(0, 10) + " 日线");
+        }
+        liveNote.textContent = info.filter(Boolean).join(" · ");
+        liveNote.hidden = !liveNote.textContent;
+      }
       for (const field of ["price", "high", "low", "value", "change"]) {
         const el = find('[data-stat="' + field + '"]');
-        const value = store.ticker?.[field];
-        const price = original && pair.coverage?.source === "Yahoo Finance" && value != null
+        const value = field === "price" && trade ? trade.price : store.ticker?.[field];
+        const price = original && !(field === "price" && trade) && pair.coverage?.source === "Yahoo Finance" && value != null
           ? quotedPrice.format(value) : decimalDisplay(value);
         el.textContent = field === "change" ? changeText(value) : field === "value" && value != null
           ? compactVolume.format(value) + (original ? "" : " " + (pair?.quote || ""))
@@ -1115,7 +1238,6 @@
     }
     function resetHistory() {
       onlineRows = [];
-      historyOnlySelected = false;
       if (onlineSource) onlineSource.hidden = true;
       if (dailyAudit) {
         dailyAudit.hidden = true;
@@ -1341,23 +1463,21 @@
       quoteRequest = controller;
       let delay = 60000;
       const reason = {
-        unconfigured: "未启用在线行情（试点需在本机登录并配置密钥）", unsupported: "该类资产仅提供原市场档案",
-        outdated: "在线数据早于本地档案", restricted: "行情源未授权", limited: "行情源限流",
-        unavailable: "在线行情暂不可用"
+        unconfigured: liveNote ? "在线日线补充未配置" : "未启用在线行情（试点需在本机登录并配置密钥）",
+        unsupported: "该标的不支持在线日线补充", outdated: "在线数据早于本地档案",
+        restricted: "日线源未授权", limited: "日线源限流", unavailable: "在线日线暂不可用"
       };
       const fallbackNote = why => {
         if (onlineRows.length) watchNote(why + " · 本次未更新，图表保留上次在线日线 " + originalDate(onlineRows.at(-1)[0]));
         else watchNote(why + (store.ticker ?
-          " · 显示上次报价 " + originalDate(store.ticker.time) : " · 暂无行情"));
+          " · 上次数据 " + originalDate(store.ticker.time) : " · 暂无历史数据"));
       };
       try {
         const url = "market/tradfi/" + encodeURIComponent(symbol) + "/?part=latest&interval=" + interval.value;
         const latest = await read(url, controller.signal);
         if (controller.signal.aborted) return;
-        if (latest.historyOnly || historyOnlySelected) {
-          historyOnlySelected = true;
-          // A newly reviewed listing is not a live quote entitlement. Do
-          // not start a quote timer or overwrite the market list's prices.
+        if (latest.historyOnly) {
+          // The independent trade poll does not require online chart history.
           delay = 0;
           if (latest.state === "archive") {
             watchNote(nativePeriod() === "1d" ? (pair.coverage?.supplement ? "本机补充日线 · 非实时" : "本地原市场档案 · 非实时") :
@@ -1414,7 +1534,15 @@
         else if (latest.feed === "sip") notes.push("SIP 全市场日线，非实时");
         else if (latest.feed === "krx-eod") notes.push("下一交易日 13:00 韩国时间后更新，非实时");
         else if (pair.timezone === "America/New_York") notes.push("部分场所行情，成交量非全市场");
-        if (latest.ticker && !older) {
+        if (liveNote && latest.feed === "iex" && latest.ticker && !older) {
+          // The pre-existing single-symbol route may also return a trade
+          // alongside SIP bars. Do not let it erase the other daily fields.
+          acceptPrint(symbol, {...latest.ticker, source: latest.source, feed: "iex",
+            quotedAt: latest.quotedAt, session: latest.session});
+          marketList?.redrawPrice(symbol);
+          drawTicker();
+          notes.length = 0;
+        } else if (latest.ticker && !older) {
           store.ticker = {...latest.ticker, source: latest.source, feed: latest.feed, quotedAt: latest.quotedAt};
           marketList?.updateQuote(symbol, store.ticker);
           drawTicker();
@@ -1636,6 +1764,7 @@
       });
     }
     return {refresh, onEvent: onMarketEvent, onState, setSymbol, syncFavorite, showMarketStatus,
+      redrawPrice() { if (pair) drawTicker(); },
       missingSnapshot: () => Boolean(symbol && (!historyState || historyState === "unavailable")), periodicSnapshot};
   }
 
@@ -1662,6 +1791,11 @@
       selectedSymbol = symbol;
       document.title = (symbol ? (original && display ? display : symbol) + " · " : "") + "币安 · 金融 · PersonalOS";
       marketList?.syncSelection();
+      if (liveNote) {
+        printStatus = "";
+        liveNote.hidden = true;
+        queuePrints(0);
+      }
       watch.setSymbol(symbol, original ? display : symbol);
     }
   }
