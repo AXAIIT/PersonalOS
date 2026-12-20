@@ -41,6 +41,7 @@ MARKETS = {
 }
 DEFAULT_SYMBOLS = {"spot": FAVORITES[0], "tradfi": ""}
 ASSET_LOGOS = json.loads(Path(__file__).with_name("finance_asset_logos.json").read_text(encoding="utf-8"))
+CATALOG_LOGOS = json.loads(Path(__file__).with_name("finance_catalog_logos.json").read_text(encoding="utf-8"))
 # Verified and legacy logos are kept in separate maps. A legacy image is
 # display-only compatibility and never evidence of issuer approval.
 TRADFI_OFFICIAL_LOGOS = {
@@ -371,6 +372,11 @@ def tradfi_legacy_logos():
 
 def tradfi_asset_logos(request):
     images = {code: {"file": filename, "legacy": True} for code, filename in tradfi_legacy_logos().items()}
+    for code, logo in CATALOG_LOGOS.items():
+        row = tradfi.INSTRUMENTS.get(code)
+        if (row and all(row.get(field) == logo[field] for field in ("venue", "group", "currency"))
+                and tradfi.instrument_names(code, row).get("fullName") == logo["fullName"]):
+            images.setdefault(code, {"file": logo["file"], "issuer": True})
     images.update(TRADFI_OFFICIAL_LOGOS)
     if not local_finance_preview(request):
         return images

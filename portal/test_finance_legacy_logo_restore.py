@@ -34,6 +34,21 @@ class TradfiLegacyLogoRestoreTests(SimpleTestCase):
         self.assertNotIn("BTCUSDT", logos)
         self.assertTrue(all(asset.startswith("tradfi-") for asset in logos.values()))
 
+    def test_catalog_logo_is_bound_to_instrument_identity_and_full_name(self):
+        original = {"venue": "NYSE", "group": "美股", "currency": "USD"}
+        logo = {**original, "fullName": "Example Incorporated Common Stock", "file": "example.svg"}
+        request = self.request()
+        with (patch.object(finance, "CATALOG_LOGOS", {"EXAMPLE": logo}),
+              patch.dict(tradfi.INSTRUMENTS, {"EXAMPLE": original}),
+              patch.object(tradfi, "instrument_names", return_value={"fullName": logo["fullName"]}) as names):
+            self.assertEqual(finance.tradfi_asset_logos(request)["EXAMPLE"],
+                             {"file": "example.svg", "issuer": True})
+            names.return_value = {"fullName": "A different company"}
+            self.assertNotIn("EXAMPLE", finance.tradfi_asset_logos(request))
+            names.return_value = {"fullName": logo["fullName"]}
+            with patch.dict(original, {"currency": "HKD"}):
+                self.assertNotIn("EXAMPLE", finance.tradfi_asset_logos(request))
+
     def test_each_original_identity_field_must_match_the_base_security(self):
         original = tradfi.BASE_INSTRUMENTS["AAPL"]
         for key, invalid in (("venue", "NYSE"), ("group", "ETF"), ("currency", "HKD")):

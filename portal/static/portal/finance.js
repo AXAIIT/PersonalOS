@@ -83,6 +83,7 @@
       image.alt = "";
       const filename = typeof asset === "string" ? asset : asset.file;
       if (asset.legacy) logo.title = "旧图标映射（未核验原图）";
+      if (asset.issuer) logo.title = "第三方发行人标志";
       if (filename ? filename.endsWith(".svg") : asset.svg) {
         image.className = "finance-vector-logo";
         if (asset.inset) logo.classList.add("finance-asset-logo-inset");

@@ -1,0 +1,5105 @@
+{
+  "AAAU": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs Physical Gold ETF Shares",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "AAXJ": {
+    "currency": "USD",
+    "file": "company-c5566bdb42b5f0b478ae.svg",
+    "fullName": "iShares MSCI All Country Asia ex Japan ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "ABNB": {
+    "currency": "USD",
+    "file": "company-3389ed1a725cf9bbbb28.svg",
+    "fullName": "Airbnb, Inc. - Class A Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "ACWI": {
+    "currency": "USD",
+    "file": "company-feebd7c6b348af8e57d2.svg",
+    "fullName": "iShares MSCI ACWI ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "ACWV": {
+    "currency": "USD",
+    "file": "company-0c1919da3dda1e8659ba.svg",
+    "fullName": "iShares MSCI Global Min Vol Factor ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "ACWX": {
+    "currency": "USD",
+    "file": "company-67247eeacf6801c5565e.svg",
+    "fullName": "iShares MSCI ACWI ex U.S. ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "AEP": {
+    "currency": "USD",
+    "file": "company-d87246f913d819f4c1de.svg",
+    "fullName": "American Electric Power Company, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "AGG": {
+    "currency": "USD",
+    "file": "company-c702305890389220f2a8.svg",
+    "fullName": "iShares Core U.S. Aggregate Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "AGZ": {
+    "currency": "USD",
+    "file": "company-82b53c3ae918590a2989.svg",
+    "fullName": "iShares  Agency Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "AIA": {
+    "currency": "USD",
+    "file": "company-55d6360fb9709e740328.svg",
+    "fullName": "iShares Asia 50 ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "AIZ": {
+    "currency": "USD",
+    "file": "company-a6d8d52b1a6149c6e7b9.svg",
+    "fullName": "Assurant, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "ALB": {
+    "currency": "USD",
+    "file": "company-6550526837bf24bca502.svg",
+    "fullName": "Albemarle Corporation Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "ALNY": {
+    "currency": "USD",
+    "file": "company-57a5ae2979527c47babd.svg",
+    "fullName": "Alnylam Pharmaceuticals, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "AMPL": {
+    "currency": "USD",
+    "file": "company-f15358a4401c610379b9.svg",
+    "fullName": "Amplitude, Inc. - Class A Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "AOA": {
+    "currency": "USD",
+    "file": "company-3321c7ad65041939e77d.svg",
+    "fullName": "iShares Core 80/20 Aggressive Allocation ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "AOK": {
+    "currency": "USD",
+    "file": "company-1a87bdb25cddccf0a9e1.svg",
+    "fullName": "iShares Core 30/70 Conservative Allocation ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "AOM": {
+    "currency": "USD",
+    "file": "company-57fd6785db885637a370.svg",
+    "fullName": "iShares Core 40/60 Moderate Allocation ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "AOR": {
+    "currency": "USD",
+    "file": "company-29d42af7e4da0d3ed8ff.svg",
+    "fullName": "iShares Core 60/40 Balanced Allocation ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "APPF": {
+    "currency": "USD",
+    "file": "company-827bfbfbfaa850e3f16b.svg",
+    "fullName": "AppFolio, Inc. - Class A Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "APPN": {
+    "currency": "USD",
+    "file": "company-20cce42c467577d4b1d5.svg",
+    "fullName": "Appian Corporation - Class A Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "AQLT": {
+    "currency": "USD",
+    "file": "company-8a16d67798084426384b.svg",
+    "fullName": "iShares MSCI Global Quality Factor ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "ASAN": {
+    "currency": "USD",
+    "file": "company-a4b3913ebc5b16a47ae8.svg",
+    "fullName": "Asana, Inc. Class A Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "AZO": {
+    "currency": "USD",
+    "file": "company-facf91f72862e79f3564.svg",
+    "fullName": "AutoZone, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "BAB": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Taxable Municipal Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "BAI": {
+    "currency": "USD",
+    "file": "company-91587936e67b7a8bd486.svg",
+    "fullName": "iShares A.I. Innovation and Tech Active ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "BALI": {
+    "currency": "USD",
+    "file": "company-caa12d7a83b2b2368b8d.svg",
+    "fullName": "iShares U.S. Large Cap Premium Income Active ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "BALL": {
+    "currency": "USD",
+    "file": "company-d93042c62ae12b1e7cc3.svg",
+    "fullName": "Ball Corporation Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "BCS": {
+    "currency": "USD",
+    "file": "company-f334bff42016f81226db.svg",
+    "fullName": "Barclays PLC Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "BDVL": {
+    "currency": "USD",
+    "file": "company-daeea1e708a72df8c6a8.svg",
+    "fullName": "iShares Disciplined Volatility Equity Active ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BDYN": {
+    "currency": "USD",
+    "file": "company-ffd5225340ad0d09c258.svg",
+    "fullName": "iShares Dynamic Equity Active ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BGRN": {
+    "currency": "USD",
+    "file": "company-39a281911000b268c6ef.svg",
+    "fullName": "iShares USD Green Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BIDD": {
+    "currency": "USD",
+    "file": "company-5b358a79f860d0312d0f.svg",
+    "fullName": "iShares International Dividend Active ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "BIDU": {
+    "currency": "USD",
+    "file": "company-59c4b7ee0048919a05c5.svg",
+    "fullName": "Baidu, Inc. - American Depositary Shares, each representing 8 ordinary share",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "BIIB": {
+    "currency": "USD",
+    "file": "company-ae9b1dedb109629c639f.svg",
+    "fullName": "Biogen Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "BILI": {
+    "currency": "USD",
+    "file": "company-14790e9b41ac078147bf.svg",
+    "fullName": "Bilibili Inc. - American Depositary Shares",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "BINC": {
+    "currency": "USD",
+    "file": "company-062c5939a9ca868844da.svg",
+    "fullName": "iShares Flexible Income Active ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "BKF": {
+    "currency": "USD",
+    "file": "company-1a1eefb0d149ea0b3857.svg",
+    "fullName": "iShares MSCI BIC ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "BKLN": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Senior Loan ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "BKNG": {
+    "currency": "USD",
+    "file": "company-704c5a26c6e22d6d278d.svg",
+    "fullName": "Booking Holdings Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "BLCR": {
+    "currency": "USD",
+    "file": "company-8398b811598d0f572cf6.svg",
+    "fullName": "iShares Large Cap Core Active ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BLCV": {
+    "currency": "USD",
+    "file": "company-8ca272a042732d27d4d1.svg",
+    "fullName": "iShares Large Cap Value Active ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "BLK": {
+    "currency": "USD",
+    "file": "company-cafc3e16d91e6d9562bb.svg",
+    "fullName": "BlackRock, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "BLZE": {
+    "currency": "USD",
+    "file": "company-e0fbe87b53e4f6fcc3e4.svg",
+    "fullName": "Backblaze, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "BR": {
+    "currency": "USD",
+    "file": "company-114ba06be352abbac8d5.svg",
+    "fullName": "Broadridge Financial Solutions, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "BRTR": {
+    "currency": "USD",
+    "file": "company-5e921f35a85c6bfbb45c.svg",
+    "fullName": "iShares Total Return Active ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BRZE": {
+    "currency": "USD",
+    "file": "company-d791f9482526db2b591a.svg",
+    "fullName": "Braze, Inc. - Class A Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "BSCQ": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco BulletShares 2026 Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BSCR": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco BulletShares 2027 Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BSCS": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco BulletShares 2028 Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BSCT": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco BulletShares 2029 Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BSCU": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco BulletShares 2030 Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BSCV": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco BulletShares 2031 Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BSCW": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco BulletShares 2032 Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BSCX": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco BulletShares 2033 Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BSCY": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco BulletShares 2034 Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BSCZ": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco BulletShares 2035 Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BSJQ": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco BulletShares 2026 High Yield Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BSJR": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco BulletShares 2027 High Yield Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BSJS": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco BulletShares 2028 High Yield Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BSJT": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco BulletShares 2029 High Yield Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BSJU": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco BulletShares 2030 High Yield Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BSJV": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco BulletShares 2031 High Yield Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BSMQ": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco BulletShares 2026 Municipal Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BSMR": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco BulletShares 2027 Municipal Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BSMS": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco BulletShares 2028 Municipal Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BSMT": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco BulletShares 2029 Municipal Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BSMU": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco BulletShares 2030 Municipal Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BSMV": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco BulletShares 2031 Municipal Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BSMW": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco BulletShares 2032 Municipal Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BSMY": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco BulletShares 2034 Municipal Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BSMZ": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco BulletShares 2035 Municipal Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BSSX": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco BulletShares 2033 Municipal Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "BSX": {
+    "currency": "USD",
+    "file": "company-6779364490f92d1c3c22.svg",
+    "fullName": "Boston Scientific Corporation Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "BTCC": {
+    "currency": "USD",
+    "file": "company-d7b1271b7ff5031b9dc2.svg",
+    "fullName": "Grayscale Bitcoin High Income ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "BTCO": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Galaxy Bitcoin ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "BYLD": {
+    "currency": "USD",
+    "file": "company-bc5b3249cd4a27f21ddf.svg",
+    "fullName": "iShares Yield Optimized Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "CALI": {
+    "currency": "USD",
+    "file": "company-d1ae62a4154050b73b08.svg",
+    "fullName": "iShares Short-Term California Muni Active ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "CCI": {
+    "currency": "USD",
+    "file": "company-b2f772bd0500d95a0a00.svg",
+    "fullName": "Crown Castle Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "CELH": {
+    "currency": "USD",
+    "file": "company-7bbbadcf7368c2f4c780.svg",
+    "fullName": "Celsius Holdings, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "CEMB": {
+    "currency": "USD",
+    "file": "company-00b74bf51130b8968b99.svg",
+    "fullName": "iShares J.P. Morgan EM Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "CGW": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P Global Water Index ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "CLOA": {
+    "currency": "USD",
+    "file": "company-c21fc27414327ad67dad.svg",
+    "fullName": "iShares AAA CLO Active ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "CLS": {
+    "currency": "USD",
+    "file": "company-7983435bc2004398babd.svg",
+    "fullName": "Celestica, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "CLVT": {
+    "currency": "USD",
+    "file": "company-b74a0be90117607f81e8.svg",
+    "fullName": "Clarivate Plc Ordinary Shares",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "CMBS": {
+    "currency": "USD",
+    "file": "company-cf88eb8288f161e2f2d3.svg",
+    "fullName": "iShares CMBS Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "CMDY": {
+    "currency": "USD",
+    "file": "company-db1d82952920a111ddf8.svg",
+    "fullName": "iShares Bloomberg Roll Select Commodity Strategy ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "CMF": {
+    "currency": "USD",
+    "file": "company-29106e81012962bc7f81.svg",
+    "fullName": "iShares California Muni Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "CNYA": {
+    "currency": "USD",
+    "file": "company-2b50b9914a3c6675f831.svg",
+    "fullName": "iShares MSCI China A ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "COMP": {
+    "currency": "USD",
+    "file": "company-624c4694d86c907be4f2.svg",
+    "fullName": "Compass, Inc. Class A Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "COMT": {
+    "currency": "USD",
+    "file": "company-08ec6f5b480a60be130e.svg",
+    "fullName": "iShares GSCI Commodity Dynamic Roll Strategy ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "COP": {
+    "currency": "USD",
+    "file": "company-655a16b4f5403a893253.svg",
+    "fullName": "ConocoPhillips Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "CORO": {
+    "currency": "USD",
+    "file": "company-07c5ac314db29c908799.svg",
+    "fullName": "iShares International Country Rotation Active ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "COUR": {
+    "currency": "USD",
+    "file": "company-64612ab5e1e17ba1edd5.svg",
+    "fullName": "Coursera, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "CQQQ": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco China Technology ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "CRBN": {
+    "currency": "USD",
+    "file": "company-99d2e6f114febd4a4cf5.svg",
+    "fullName": "iShares Low Carbon Optimized MSCI ACWI ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "CRNT": {
+    "currency": "USD",
+    "file": "company-12fb47242e7f6a13e9d3.svg",
+    "fullName": "Ceragon Networks Ltd. - Ordinary Shares",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "CSD": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P Spin-Off ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "CVX": {
+    "currency": "USD",
+    "file": "company-4747397c97b023208458.svg",
+    "fullName": "Chevron Corporation Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "D": {
+    "currency": "USD",
+    "file": "company-d5561891c08f408911c8.svg",
+    "fullName": "Dominion Energy, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "DASH": {
+    "currency": "USD",
+    "file": "company-6c13a3921f56ac2c37e6.svg",
+    "fullName": "DoorDash, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "DB": {
+    "currency": "USD",
+    "file": "company-0ea7241decd053df9b71.svg",
+    "fullName": "Deutsche Bank AG Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "DBX": {
+    "currency": "USD",
+    "file": "company-61bc10f910e703bf1682.svg",
+    "fullName": "Dropbox, Inc. - Class A Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "DGRO": {
+    "currency": "USD",
+    "file": "company-565aae9b635884fa28e7.svg",
+    "fullName": "iShares Core Dividend Growth ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "DIVB": {
+    "currency": "USD",
+    "file": "company-1099a10792a3f2bed286.svg",
+    "fullName": "iShares Core Dividend ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "DJD": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Dow Jones Industrial Average Dividend ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "DLB": {
+    "currency": "USD",
+    "file": "company-fa9bdabdfa4582ef63a1.svg",
+    "fullName": "Dolby Laboratories Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "DMAX": {
+    "currency": "USD",
+    "file": "company-e568bc4a1d0aefadfdd8.svg",
+    "fullName": "iShares Large Cap Max Buffer Dec ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "DMXF": {
+    "currency": "USD",
+    "file": "company-c946ede9d4a227b538eb.svg",
+    "fullName": "iShares ESG Advanced MSCI EAFE ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "DOCN": {
+    "currency": "USD",
+    "file": "company-26c3570dec2a87c1ac91.svg",
+    "fullName": "DigitalOcean Holdings, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "DOCU": {
+    "currency": "USD",
+    "file": "company-35f649b2e63f4f500fb4.svg",
+    "fullName": "DocuSign, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "DRI": {
+    "currency": "USD",
+    "file": "company-c4fa1f11b3030ed89807.svg",
+    "fullName": "Darden Restaurants, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "DSI": {
+    "currency": "USD",
+    "file": "company-c9d6cf8b2a00679d5b1c.svg",
+    "fullName": "iShares ESG MSCI KLD 400 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "DT": {
+    "currency": "USD",
+    "file": "company-a66f72e43b37a712fce1.svg",
+    "fullName": "Dynatrace, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "DVA": {
+    "currency": "USD",
+    "file": "company-428ea19bbc770a6f253d.svg",
+    "fullName": "DaVita Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "DVY": {
+    "currency": "USD",
+    "file": "company-1c98c501efe7b82da67d.svg",
+    "fullName": "iShares Select Dividend ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "DVYA": {
+    "currency": "USD",
+    "file": "company-58737e342f99498b03b4.svg",
+    "fullName": "iShares Asia / Pacific Dividend 30 Index Fund Exchange Traded Fund",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "DVYE": {
+    "currency": "USD",
+    "file": "company-93c2d16c945c0fca8baa.svg",
+    "fullName": "iShares Emerging Markets Dividend Index Fund Exchange Traded Fund",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "DWAS": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Dorsey Wright SmallCap Momentum ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "DYNF": {
+    "currency": "USD",
+    "file": "company-9b384a84aed4e402bb92.svg",
+    "fullName": "iShares U.S. Equity Factor Rotation Active ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EAGG": {
+    "currency": "USD",
+    "file": "company-551ab2c6b17ab1c22280.svg",
+    "fullName": "iShares ESG Aware U.S. Aggregate Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "ECH": {
+    "currency": "USD",
+    "file": "company-51c3ff3d3841539bdab3.svg",
+    "fullName": "iShares MSCI Chile ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "ECHO": {
+    "currency": "USD",
+    "file": "company-a9c6e717c6b39a54f626.svg",
+    "fullName": "EchoStar Corporation - Common stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "ECNS": {
+    "currency": "USD",
+    "file": "company-f2c1bc1a81141f820a3d.svg",
+    "fullName": "iShares MSCI China Small-Cap ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EELV": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P Emerging Markets Low Volatility ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EEM": {
+    "currency": "USD",
+    "file": "company-899ce0475d44bc5aced3.svg",
+    "fullName": "iShares MSCI Emerging Index Fund",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EEMA": {
+    "currency": "USD",
+    "file": "company-88b90660b1937130766a.svg",
+    "fullName": "iShares MSCI Emerging Markets Asia ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "EEMS": {
+    "currency": "USD",
+    "file": "company-46a1d9ab479dc7fdb5ac.svg",
+    "fullName": "iShares MSCI Emerging Markets Small Cap ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EEMV": {
+    "currency": "USD",
+    "file": "company-2c8bd0bc0442017ab41e.svg",
+    "fullName": "iShares MSCI Emerging Markets Min Vol Factor ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "EFA": {
+    "currency": "USD",
+    "file": "company-6288455df574435eaa7d.svg",
+    "fullName": "iShares MSCI EAFE ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EFAA": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco MSCI EAFE Income Advantage ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EFAV": {
+    "currency": "USD",
+    "file": "company-c70290a4883ee25d4ba3.svg",
+    "fullName": "iShares MSCI EAFE Min Vol Factor ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "EFG": {
+    "currency": "USD",
+    "file": "company-223f74e6b6046b6e8988.svg",
+    "fullName": "iShares MSCI EAFE Growth ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "EFV": {
+    "currency": "USD",
+    "file": "company-73248a71e8dee0b9518b.svg",
+    "fullName": "iShares MSCI EAFE Value ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "EIS": {
+    "currency": "USD",
+    "file": "company-97c496a3ecaca56603e6.svg",
+    "fullName": "iShares MSCI Israel ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "ELF": {
+    "currency": "USD",
+    "file": "company-44adfeca0c7fe50e0443.svg",
+    "fullName": "e.l.f. Beauty, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "EMB": {
+    "currency": "USD",
+    "file": "company-263ff1a2468812e94fe0.svg",
+    "fullName": "iShares J.P. Morgan USD Emerging Markets Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "EMGF": {
+    "currency": "USD",
+    "file": "company-4f12ef8dd2c6b8b11d03.svg",
+    "fullName": "iShares Emerging Markets Equity Factor ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "EMHY": {
+    "currency": "USD",
+    "file": "company-a220d4edf9e89f16389a.svg",
+    "fullName": "iShares J.P. Morgan EM High Yield Bond ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "EMXC": {
+    "currency": "USD",
+    "file": "company-e862e1f2fc1729b4d23a.svg",
+    "fullName": "iShares MSCI Emerging Markets ex China ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "ENOR": {
+    "currency": "USD",
+    "file": "company-f4bef4143a3f17cdc97a.svg",
+    "fullName": "iShares MSCI Norway ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "ENZL": {
+    "currency": "USD",
+    "file": "company-de7f33c8d4aeee96743a.svg",
+    "fullName": "iShares MSCI New Zealand ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "EPHE": {
+    "currency": "USD",
+    "file": "company-2e2dc7750ba0b52d5c47.svg",
+    "fullName": "iShares MSCI Philippines ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EPOL": {
+    "currency": "USD",
+    "file": "company-27c6ca23817f2052f9a3.svg",
+    "fullName": "iShares MSCI Poland ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EPP": {
+    "currency": "USD",
+    "file": "company-99aaab78c43183963831.svg",
+    "fullName": "iShares MSCI Pacific Ex-Japan Index Fund",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EPU": {
+    "currency": "USD",
+    "file": "company-e55534aa9ec47d5d952c.svg",
+    "fullName": "iShares MSCI Peru and Global Exposure ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EQAL": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Russell 1000 Equal Weight ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EQWL": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P 100 Equal Weight ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "ERIC": {
+    "currency": "USD",
+    "file": "company-6898639b94a9b7f3082a.svg",
+    "fullName": "Ericsson - American Depositary Shares each representing 1 underlying Class B share",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "ESGD": {
+    "currency": "USD",
+    "file": "company-47f446a012aa44acee81.svg",
+    "fullName": "iShares ESG Aware MSCI EAFE ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "ESGE": {
+    "currency": "USD",
+    "file": "company-bf795aeec5eab8414bf0.svg",
+    "fullName": "iShares ESG Aware MSCI EM ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "ESGU": {
+    "currency": "USD",
+    "file": "company-890bb10eb446cf4f0d9b.svg",
+    "fullName": "iShares ESG Aware MSCI USA ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "ESML": {
+    "currency": "USD",
+    "file": "company-e8a8caf42ff9dccdfc10.svg",
+    "fullName": "iShares ESG Aware MSCI USA Small-Cap ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "ESTC": {
+    "currency": "USD",
+    "file": "company-d0a304f9eab7a57900c1.svg",
+    "fullName": "Elastic N.V. Ordinary Shares",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "ETHA": {
+    "currency": "USD",
+    "file": "company-904155870e2b4cf65504.svg",
+    "fullName": "iShares Ethereum Trust ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "ETHB": {
+    "currency": "USD",
+    "file": "company-4654fdd20299803b78f5.svg",
+    "fullName": "iShares Staked Ethereum Trust ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "ETOR": {
+    "currency": "USD",
+    "file": "company-c02406321b7b4e6e057c.svg",
+    "fullName": "eToro Group Ltd. - Class A Common Shares",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "EUFN": {
+    "currency": "USD",
+    "file": "company-267c2df161e91e48f522.svg",
+    "fullName": "iShares MSCI Europe Financials ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "EUHY": {
+    "currency": "USD",
+    "file": "company-db021eb5f71c7f7d020b.svg",
+    "fullName": "iShares Euro High Yield Corporate Bond USD Hedged ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "EUSA": {
+    "currency": "USD",
+    "file": "company-f1ab171664dc8e4ddc54.svg",
+    "fullName": "iShares MSCI USA Equal Weighted ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EUSB": {
+    "currency": "USD",
+    "file": "company-111a6aacffa353f55c1f.svg",
+    "fullName": "iShares ESG Advanced Universal USD Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EVUS": {
+    "currency": "USD",
+    "file": "company-37a6ceedf79bcda51654.svg",
+    "fullName": "iShares ESG Aware MSCI USA Value ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "EWA": {
+    "currency": "USD",
+    "file": "company-831a38b599cdb1273a20.svg",
+    "fullName": "iShares MSCI Australia Index Fund",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EWC": {
+    "currency": "USD",
+    "file": "company-e740dfae7a2ba0c8c741.svg",
+    "fullName": "iShares MSCI Canada Index Fund",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EWD": {
+    "currency": "USD",
+    "file": "company-7b63c308c6ccba6f66c0.svg",
+    "fullName": "iShares MSCI Sweden ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EWG": {
+    "currency": "USD",
+    "file": "company-ea4efcc65f30d1b7f956.svg",
+    "fullName": "iShares MSCI Germany Index Fund",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EWH": {
+    "currency": "USD",
+    "file": "company-64ca5407a498ae5876f6.svg",
+    "fullName": "iShares MSCI Hong Kong Index Fund",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EWI": {
+    "currency": "USD",
+    "file": "company-e8834ea52719a513edce.svg",
+    "fullName": "iShares MSCI Italy ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EWJV": {
+    "currency": "USD",
+    "file": "company-ec1d741405048854886e.svg",
+    "fullName": "iShares MSCI Japan Value ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "EWK": {
+    "currency": "USD",
+    "file": "company-b4790c1b124f4d31f7ff.svg",
+    "fullName": "iShares MSCI Belgium ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EWL": {
+    "currency": "USD",
+    "file": "company-769e89598e31027cb437.svg",
+    "fullName": "iShares MSCI Switzerland ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EWM": {
+    "currency": "USD",
+    "file": "company-a2c15ba1aff1e018297b.svg",
+    "fullName": "iShares MSCI Malaysia Index Fund",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EWN": {
+    "currency": "USD",
+    "file": "company-062f09b17ecf51ce39e7.svg",
+    "fullName": "iShares MSCI Netherlands Index Fund",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EWO": {
+    "currency": "USD",
+    "file": "company-c46b70dcc98f08793f93.svg",
+    "fullName": "iShares MSCI Austria ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EWP": {
+    "currency": "USD",
+    "file": "company-8f3865bc1d86992ba573.svg",
+    "fullName": "iShares MSCI Spain ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EWQ": {
+    "currency": "USD",
+    "file": "company-892b51ca938f1f5f75eb.svg",
+    "fullName": "iShares MSCI France Index Fund",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EWS": {
+    "currency": "USD",
+    "file": "company-8b1e7598a0c90eeced34.svg",
+    "fullName": "iShares MSCI Singapore ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EWU": {
+    "currency": "USD",
+    "file": "company-b1cb67028e81f9e67859.svg",
+    "fullName": "iShares MSCI United Kingdom ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EWW": {
+    "currency": "USD",
+    "file": "company-a7d0111d482f807fb12d.svg",
+    "fullName": "iShares MSCI Mexico ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EXI": {
+    "currency": "USD",
+    "file": "company-f73d30a1e5e26d2ab296.svg",
+    "fullName": "iShares Global Industrials ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EZA": {
+    "currency": "USD",
+    "file": "company-65d1cd21472423c5f319.svg",
+    "fullName": "iShares MSCI South Africa Index Fund",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EZU": {
+    "currency": "USD",
+    "file": "company-0611304a630973c68474.svg",
+    "fullName": "iShares MSCI Eurozone ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "FALN": {
+    "currency": "USD",
+    "file": "company-47b13891ec2ccc4ee840.svg",
+    "fullName": "iShares Fallen Angels USD Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "FIG": {
+    "currency": "USD",
+    "file": "company-0096198cd65b777be1f4.svg",
+    "fullName": "Figma, Inc. Class A Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "FISV": {
+    "currency": "USD",
+    "file": "company-435a64277b805eb2a24c.svg",
+    "fullName": "Fiserv, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "FLOT": {
+    "currency": "USD",
+    "file": "company-dc53d755976b25c4d2c1.svg",
+    "fullName": "iShares Floating Rate Bond ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "FROG": {
+    "currency": "USD",
+    "file": "company-1404d38bb5c3c6ba3272.svg",
+    "fullName": "JFrog Ltd. - Ordinary shares",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "FSLY": {
+    "currency": "USD",
+    "file": "company-009bf3a414d926bebe8e.svg",
+    "fullName": "Fastly, Inc. - Class A Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "FTNT": {
+    "currency": "USD",
+    "file": "company-85ff901de34906d60ee2.svg",
+    "fullName": "Fortinet, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "FXI": {
+    "currency": "USD",
+    "file": "company-c3ab05d1c27c34353cc8.svg",
+    "fullName": "iShares China Large-Cap ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "GARP": {
+    "currency": "USD",
+    "file": "company-43a1dd532446f53d5c73.svg",
+    "fullName": "iShares MSCI USA Quality GARP ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "GBIL": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs Access Treasury 0-1 Year ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "GBND": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs Core Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "GBTC": {
+    "currency": "USD",
+    "file": "company-d7b1271b7ff5031b9dc2.svg",
+    "fullName": "Grayscale Bitcoin Trust (BTC)",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "GCAL": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs Dynamic California Municipal Income ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "GCOR": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs Access U.S. Aggregate Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "GDRX": {
+    "currency": "USD",
+    "file": "company-e0146525374daf513eb6.svg",
+    "fullName": "GoodRx Holdings, Inc. - Class A Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "GEM": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs ActiveBeta Emerging Markets Equity ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "GGOV": {
+    "currency": "USD",
+    "file": "company-d93b9b070144919cb98a.svg",
+    "fullName": "iShares Global Government Bond USD Hedged Active ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "GGUS": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs MarketBeta Russell 1000 Growth Equity ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "GHYG": {
+    "currency": "USD",
+    "file": "company-fdddc302974b652da042.svg",
+    "fullName": "iShares US & Intl High Yield Corp Bond ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "GIGB": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs Access Investment Grade Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "GIGL": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "GILD": {
+    "currency": "USD",
+    "file": "company-f59b6c988e304fb702ed.svg",
+    "fullName": "Gilead Sciences, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "GILT": {
+    "currency": "USD",
+    "file": "company-aa5c133dc8e90d800a1f.svg",
+    "fullName": "Gilat Satellite Networks Ltd. - Ordinary Shares",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "GIND": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs India Equity ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "GLOF": {
+    "currency": "USD",
+    "file": "company-406bbcd0338920be4e43.svg",
+    "fullName": "iShares Global Equity Factor ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "GM": {
+    "currency": "USD",
+    "file": "company-3f2515754a63c322e79f.svg",
+    "fullName": "General Motors Company - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "GMMF": {
+    "currency": "USD",
+    "file": "company-35739a73e4bb613ae1fe.svg",
+    "fullName": "iShares Government Money Market ETF",
+    "group": "ETF",
+    "venue": "NYSE"
+  },
+  "GMNY": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs Dynamic New York Municipal Income ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "GMUB": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs Municipal Income ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "GNMA": {
+    "currency": "USD",
+    "file": "company-2be1112c8f8d56cde85a.svg",
+    "fullName": "iShares GNMA Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "GOVI": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Equal Weight 0-30 Year Treasury ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "GOVT": {
+    "currency": "USD",
+    "file": "company-9d990ee0ed093da215f8.svg",
+    "fullName": "iShares U.S. Treasury Bond ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "GOVZ": {
+    "currency": "USD",
+    "file": "company-0a22d37dbb1351434a97.svg",
+    "fullName": "iShares 25  Year Treasury STRIPS Bond ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "GPIQ": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs Nasdaq-100 Premium Income ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "GPIX": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs S&P 500 Premium Income ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "GPRF": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs Access U.S. Preferred Stock and Hybrid Securities ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "GRPM": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P MidCap 400 GARP ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "GRPN": {
+    "currency": "USD",
+    "file": "company-f3770b7ca71f87570365.svg",
+    "fullName": "Groupon, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "GSC": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs Small Cap Equity ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "GSEU": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs ActiveBeta Europe Equity ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "GSEW": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs Equal Weight U.S. Large Cap Equity ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "GSGO": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs Growth Opportunities ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "GSID": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs MarketBeta International Equity ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "GSIE": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs ActiveBeta International Equity ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "GSLC": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs ActiveBeta U.S. Large Cap Equity ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "GSST": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs Ultra Short Bond ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "GSUS": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs MarketBeta U.S. Equity ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "GSWO": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs ActiveBeta World Equity ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "GSY": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Ultra Short Duration ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "GTEK": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs Future Tech Leaders Equity ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "GTIP": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs Access Inflation Protected USD Bond ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "GTO": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Total Return Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "GTOC": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Core Fixed Income ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "GTOP": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs Technology Opportunities ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "GUMI": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs Ultra Short Municipal Income ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "GVI": {
+    "currency": "USD",
+    "file": "company-34d7e8b784e9b6716118.svg",
+    "fullName": "iShares Intermediate Government/Credit Bond ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "GVIP": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs Hedge Industry VIP ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "GVUS": {
+    "currency": "USD",
+    "file": "company-35bbee11182b440e7ef2.svg",
+    "fullName": "Goldman Sachs MarketBeta Russell 1000 Value Equity ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "HAWX": {
+    "currency": "USD",
+    "file": "company-12dfbbefa6ecf1e826e6.svg",
+    "fullName": "iShares Currency Hedged MSCI ACWI ex U.S. ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "HDB": {
+    "currency": "USD",
+    "file": "company-ac54e916a0b7a8fd2036.svg",
+    "fullName": "HDFC Bank Limited Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "HDV": {
+    "currency": "USD",
+    "file": "company-6b04fc2048dcc6f82d06.svg",
+    "fullName": "iShares Core High Dividend ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "HEEM": {
+    "currency": "USD",
+    "file": "company-aaace21382f5c7177700.svg",
+    "fullName": "iShares Currency Hedged MSCI Emerging Markets ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "HEFA": {
+    "currency": "USD",
+    "file": "company-e39ed8a89e8bb7c2bcd6.svg",
+    "fullName": "iShares Currency Hedged MSCI EAFE ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "HEWJ": {
+    "currency": "USD",
+    "file": "company-bc1930f670001fc585f3.svg",
+    "fullName": "iShares Currency Hedged MSCI Japan ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "HEZU": {
+    "currency": "USD",
+    "file": "company-99802371f8b90cdd2699.svg",
+    "fullName": "iShares Currency Hedged MSCI Eurozone ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "HIMU": {
+    "currency": "USD",
+    "file": "company-4cb78e721ecf705454ba.svg",
+    "fullName": "iShares High Yield Muni Active ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "HON": {
+    "currency": "USD",
+    "file": "company-f9409c7d41c10670ae46.svg",
+    "fullName": "Honeywell International Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "HSCZ": {
+    "currency": "USD",
+    "file": "company-24d7241b829301bbd5f9.svg",
+    "fullName": "iShares Currency Hedged MSCI EAFE Small-Cap ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "HUBS": {
+    "currency": "USD",
+    "file": "company-23026b18bf400bac2663.svg",
+    "fullName": "HubSpot, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "HYBB": {
+    "currency": "USD",
+    "file": "company-f61f84f849968c936832.svg",
+    "fullName": "iShares BB Rated Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "HYDB": {
+    "currency": "USD",
+    "file": "company-257f36013cc5de9641f2.svg",
+    "fullName": "iShares High Yield Systematic Bond ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "HYG": {
+    "currency": "USD",
+    "file": "company-bf91fd0f53c21254b08d.svg",
+    "fullName": "iShares iBoxx $ High Yield Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "HYGH": {
+    "currency": "USD",
+    "file": "company-da08e24a2077e9400c2d.svg",
+    "fullName": "iShares Interest Rate Hedged High Yield Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "HYGW": {
+    "currency": "USD",
+    "file": "company-35b019d14684e0a083a6.svg",
+    "fullName": "iShares HYG Premium Income+ ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "HYXF": {
+    "currency": "USD",
+    "file": "company-3763ab66e38d94daa5ca.svg",
+    "fullName": "iShares ESG Advanced High Yield Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IAGG": {
+    "currency": "USD",
+    "file": "company-93d0810cd18712018ba7.svg",
+    "fullName": "iShares International Aggregate Bond Fund",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "IAI": {
+    "currency": "USD",
+    "file": "company-c467405d9ea743eb3e57.svg",
+    "fullName": "iShares U.S. Broker-Dealers & Securities Exchanges ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IAK": {
+    "currency": "USD",
+    "file": "company-348c30b3bcbf957d67fa.svg",
+    "fullName": "iShares U.S. Insurance ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IALT": {
+    "currency": "USD",
+    "file": "company-d315b35afa6dc36934e6.svg",
+    "fullName": "iShares Systematic Alternatives Active ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IAT": {
+    "currency": "USD",
+    "file": "company-74e048da357f331490b4.svg",
+    "fullName": "iShares U.S. Regional Banks ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IAU": {
+    "currency": "USD",
+    "file": "company-081216d4e1b41d72cdfa.svg",
+    "fullName": "iShares Gold Trust Shares",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IAUM": {
+    "currency": "USD",
+    "file": "company-571df9600b31af8cdc9f.svg",
+    "fullName": "iShares Gold Trust Micro Shares",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IBAT": {
+    "currency": "USD",
+    "file": "company-b0ed542cc3d963123ba3.svg",
+    "fullName": "iShares Energy Storage & Materials ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IBB": {
+    "currency": "USD",
+    "file": "company-8d6bbae3bf2c8006d190.svg",
+    "fullName": "iShares Biotechnology ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IBBQ": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Nasdaq Biotechnology ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IBCA": {
+    "currency": "USD",
+    "file": "company-b412d9f8fde1b72f40dd.svg",
+    "fullName": "iShares iBonds Dec 2035 Term Corporate ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IBCB": {
+    "currency": "USD",
+    "file": "company-16f08de29870678bacb6.svg",
+    "fullName": "iShares iBonds Dec 2036 Term Corporate ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IBDR": {
+    "currency": "USD",
+    "file": "company-4d54d9fbe9ea26f600db.svg",
+    "fullName": "iShares iBonds Dec 2026 Term Corporate ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IBDS": {
+    "currency": "USD",
+    "file": "company-77604c6949a7fbd3f600.svg",
+    "fullName": "iShares iBonds Dec 2027 Term Corporate ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IBDT": {
+    "currency": "USD",
+    "file": "company-0bc250d7fcce60598bf8.svg",
+    "fullName": "iShares iBonds Dec 2028 Term Corporate ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IBDU": {
+    "currency": "USD",
+    "file": "company-7ce3b84d90602f687d70.svg",
+    "fullName": "iShares iBonds Dec 2029 Term Corporate ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IBDV": {
+    "currency": "USD",
+    "file": "company-f98f31ffaf043fa73572.svg",
+    "fullName": "iShares iBonds Dec 2030 Term Corporate ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IBDW": {
+    "currency": "USD",
+    "file": "company-74900293cfa26d9538b1.svg",
+    "fullName": "iShares iBonds Dec 2031 Term Corporate ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IBDX": {
+    "currency": "USD",
+    "file": "company-dd27a0c3a720bafc0a55.svg",
+    "fullName": "iShares iBonds Dec 2032 Term Corporate ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IBDY": {
+    "currency": "USD",
+    "file": "company-e2634ecc377458f6be64.svg",
+    "fullName": "iShares iBonds Dec 2033 Term Corporate ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IBDZ": {
+    "currency": "USD",
+    "file": "company-3fe6f79bda9d136f5219.svg",
+    "fullName": "iShares iBonds Dec 2034 Term Corporate ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IBHF": {
+    "currency": "USD",
+    "file": "company-d8694aa3a04aad01b4ac.svg",
+    "fullName": "iShares iBonds 2026 Term High Yield and Income ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "IBHG": {
+    "currency": "USD",
+    "file": "company-0bb33c0e1fac3b9da97d.svg",
+    "fullName": "iShares iBonds 2027 Term High Yield and Income ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "IBHH": {
+    "currency": "USD",
+    "file": "company-d6db3cc6650076bf7623.svg",
+    "fullName": "iShares iBonds 2028 Term High Yield and Income ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "IBHI": {
+    "currency": "USD",
+    "file": "company-bf7621d28a294c671fc6.svg",
+    "fullName": "iShares iBonds 2029 Term High Yield and Income ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "IBHJ": {
+    "currency": "USD",
+    "file": "company-75d2672997035a6b4d5a.svg",
+    "fullName": "iShares iBonds 2030 Term High Yield and Income ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "IBHK": {
+    "currency": "USD",
+    "file": "company-89e6f926bfa62249dc39.svg",
+    "fullName": "iShares iBonds 2031 Term High Yield and Income ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "IBID": {
+    "currency": "USD",
+    "file": "company-aedf350cb75896292c24.svg",
+    "fullName": "iShares iBonds Oct 2027 Term TIPS ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IBIE": {
+    "currency": "USD",
+    "file": "company-842d881470b8b2a25d8a.svg",
+    "fullName": "iShares iBonds Oct 2028 Term TIPS ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IBIF": {
+    "currency": "USD",
+    "file": "company-b968ad777a0136ecf8e6.svg",
+    "fullName": "iShares iBonds Oct 2029 Term TIPS ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IBIG": {
+    "currency": "USD",
+    "file": "company-562f829b3b342b96bf48.svg",
+    "fullName": "iShares iBonds Oct 2030 Term TIPS ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IBIH": {
+    "currency": "USD",
+    "file": "company-bc49c5360b756d07ef89.svg",
+    "fullName": "iShares iBonds Oct 2031 Term TIPS ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IBII": {
+    "currency": "USD",
+    "file": "company-155085b6507665dab92e.svg",
+    "fullName": "iShares iBonds Oct 2032 Term TIPS ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IBIK": {
+    "currency": "USD",
+    "file": "company-60346be701283b2ee89a.svg",
+    "fullName": "iShares iBonds Oct 2034 Term TIPS ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IBIL": {
+    "currency": "USD",
+    "file": "company-6e5028fcdffae5838586.svg",
+    "fullName": "iShares iBonds Oct 2035 Term TIPS ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IBLC": {
+    "currency": "USD",
+    "file": "company-481e59006c140c910350.svg",
+    "fullName": "iShares Blockchain and Tech ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IBMP": {
+    "currency": "USD",
+    "file": "company-4f0f490ed73fa0249389.svg",
+    "fullName": "iShares iBonds Dec 2027 Term Muni Bond ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "IBMQ": {
+    "currency": "USD",
+    "file": "company-2fa79ee72b09b3828d3e.svg",
+    "fullName": "iShares iBonds Dec 2028 Term Muni Bond ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "IBMR": {
+    "currency": "USD",
+    "file": "company-39f13e3e3d5c873adac4.svg",
+    "fullName": "iShares iBonds Dec 2029 Term Muni Bond ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "IBMS": {
+    "currency": "USD",
+    "file": "company-1918333c8d2c6bb84d80.svg",
+    "fullName": "iShares iBonds Dec 2030 Term Muni Bond ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "IBMT": {
+    "currency": "USD",
+    "file": "company-cd89b7ef0361e17bff0c.svg",
+    "fullName": "iShares iBonds Dec 2031 Term Muni Bond ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "IBN": {
+    "currency": "USD",
+    "file": "company-de90d13191077cdaff3a.svg",
+    "fullName": "ICICI Bank Limited Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "IBTG": {
+    "currency": "USD",
+    "file": "company-998630ab218c1b1d89be.svg",
+    "fullName": "iShares iBonds Dec 2026 Term Treasury ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IBTH": {
+    "currency": "USD",
+    "file": "company-183e2550570b821acc65.svg",
+    "fullName": "iShares iBonds Dec 2027 Term Treasury ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IBTI": {
+    "currency": "USD",
+    "file": "company-aaaf34b305a1967d56ab.svg",
+    "fullName": "iShares iBonds Dec 2028 Term Treasury ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IBTJ": {
+    "currency": "USD",
+    "file": "company-d732bb5435eac54b5d65.svg",
+    "fullName": "iShares iBonds Dec 2029 Term Treasury ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IBTK": {
+    "currency": "USD",
+    "file": "company-98119fef57fc8e836e2e.svg",
+    "fullName": "iShares iBonds Dec 2030 Term Treasury ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IBTL": {
+    "currency": "USD",
+    "file": "company-97e7541d45ebf743c439.svg",
+    "fullName": "iShares iBonds Dec 2031 Term Treasury ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IBTM": {
+    "currency": "USD",
+    "file": "company-85a636fc5bc69d8da702.svg",
+    "fullName": "iShares iBonds Dec 2032 Term Treasury ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IBTO": {
+    "currency": "USD",
+    "file": "company-0a3d9c4c54955e4fde7e.svg",
+    "fullName": "iShares iBonds Dec 2033 Term Treasury ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IBTP": {
+    "currency": "USD",
+    "file": "company-91faa463e95d85ef9a14.svg",
+    "fullName": "iShares iBonds Dec 2034 Term Treasury ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IBTQ": {
+    "currency": "USD",
+    "file": "company-f83237142b95be5107df.svg",
+    "fullName": "iShares iBonds Dec 2035 Term Treasury ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "ICF": {
+    "currency": "USD",
+    "file": "company-8feaf7bbeee62ad5a2a0.svg",
+    "fullName": "iShares Select U.S. REIT ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "ICLN": {
+    "currency": "USD",
+    "file": "company-c66ec5ecb2a97485e5a1.svg",
+    "fullName": "iShares Global Clean Energy ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "ICLO": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco AAA CLO Floating Rate Note ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "ICOP": {
+    "currency": "USD",
+    "file": "company-2a6d73c87a6941e354ee.svg",
+    "fullName": "iShares Copper and Metals Mining ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "ICSH": {
+    "currency": "USD",
+    "file": "company-76172f8787c272bcf822.svg",
+    "fullName": "iShares Ultra Short Duration Bond Active ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "ICVT": {
+    "currency": "USD",
+    "file": "company-068fcd9e84b0b38f10c4.svg",
+    "fullName": "iShares Convertible Bond ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "IDEF": {
+    "currency": "USD",
+    "file": "company-9eeb2c465dd55949136c.svg",
+    "fullName": "iShares Defense Industrials and Tech Active ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IDEV": {
+    "currency": "USD",
+    "file": "company-cd014457096293ed42a4.svg",
+    "fullName": "iShares Core MSCI International Developed Markets ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IDGT": {
+    "currency": "USD",
+    "file": "company-4a558a561395e98142e4.svg",
+    "fullName": "iShares U.S. Digital Infrastructure and Real Estate ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IDHQ": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P International Developed Quality ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IDLV": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P International Developed Low Volatility ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IDMO": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P International Developed Momentum ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IDNA": {
+    "currency": "USD",
+    "file": "company-76e8cd2366868b114e71.svg",
+    "fullName": "iShares Genomics Immunology and Healthcare ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IDRV": {
+    "currency": "USD",
+    "file": "company-36b8a60cdd1fa527ff88.svg",
+    "fullName": "iShares Self-Driving EV and Tech ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IDU": {
+    "currency": "USD",
+    "file": "company-22c732aed7d8aef16a3d.svg",
+    "fullName": "iShares U.S. Utilities ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IDV": {
+    "currency": "USD",
+    "file": "company-d6176d5f11d7dd3bef78.svg",
+    "fullName": "iShares International Select Dividend ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "IEF": {
+    "currency": "USD",
+    "file": "company-a4452cbe4ef915897b2c.svg",
+    "fullName": "iShares 7-10 Year Treasury Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IEFA": {
+    "currency": "USD",
+    "file": "company-58b02bcca32468498e3f.svg",
+    "fullName": "iShares Core MSCI EAFE ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "IEI": {
+    "currency": "USD",
+    "file": "company-6915d536bf1bd34ea53d.svg",
+    "fullName": "iShares 3-7 Year Treasury Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IEMG": {
+    "currency": "USD",
+    "file": "company-1077a76de3aebb2d5630.svg",
+    "fullName": "iShares Core MSCI Emerging Markets ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IEO": {
+    "currency": "USD",
+    "file": "company-68ec2a2fc8979fd9ab8b.svg",
+    "fullName": "iShares U.S. Oil & Gas Exploration & Production ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "IETC": {
+    "currency": "USD",
+    "file": "company-e8fdde7b853f96261d2c.svg",
+    "fullName": "iShares U.S. Tech Independence Focused ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "IEUR": {
+    "currency": "USD",
+    "file": "company-98037b81bf73691f5217.svg",
+    "fullName": "iShares Core MSCI Europe ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IEUS": {
+    "currency": "USD",
+    "file": "company-e6c5356abb136828293b.svg",
+    "fullName": "iShares MSCI Europe Small-Cap ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IEV": {
+    "currency": "USD",
+    "file": "company-4eee2ce66da9bcdf3ae1.svg",
+    "fullName": "iShares Europe ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IEZ": {
+    "currency": "USD",
+    "file": "company-df66e1076fd69fef6721.svg",
+    "fullName": "iShares U.S. Oil Equipment & Services ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IFGL": {
+    "currency": "USD",
+    "file": "company-4093a5b8f0b2f3089b2b.svg",
+    "fullName": "iShares International Developed Real Estate ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IFLN": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Bloomberg Enhanced Fallen Angels ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IFRA": {
+    "currency": "USD",
+    "file": "company-2e9f4694dda1d848b467.svg",
+    "fullName": "iShares U.S. Infrastructure ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "IGBH": {
+    "currency": "USD",
+    "file": "company-4fb4a8afffad92c602ec.svg",
+    "fullName": "iShares Interest Rate Hedged Long-Term Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IGE": {
+    "currency": "USD",
+    "file": "company-c067ce3d3d039a74e300.svg",
+    "fullName": "iShares North American Natural Resources ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "IGEB": {
+    "currency": "USD",
+    "file": "company-9b2a3186e94aeeb1d629.svg",
+    "fullName": "iShares Investment Grade Systematic Bond ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "IGF": {
+    "currency": "USD",
+    "file": "company-127a2882802acb389245.svg",
+    "fullName": "iShares Global Infrastructure ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IGIB": {
+    "currency": "USD",
+    "file": "company-9a7b902c163dc8079876.svg",
+    "fullName": "iShares 5-10 Year Investment Grade Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IGLB": {
+    "currency": "USD",
+    "file": "company-6b372e57d934c2c58fe6.svg",
+    "fullName": "iShares 10  Year Investment Grade Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IGM": {
+    "currency": "USD",
+    "file": "company-5f1f76aee84cf3bd6287.svg",
+    "fullName": "iShares Expanded Tech Sector ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IGOV": {
+    "currency": "USD",
+    "file": "company-21c756b474b7fd096ba3.svg",
+    "fullName": "iShares International Treasury Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IGPT": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco AI and Next Gen Software ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IGRO": {
+    "currency": "USD",
+    "file": "company-4511d718e7c4dd16ef19.svg",
+    "fullName": "iShares International Dividend Growth ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "IGSB": {
+    "currency": "USD",
+    "file": "company-b30cd9bf2cf37b800194.svg",
+    "fullName": "iShares 1-5 Year Investment Grade Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IHAK": {
+    "currency": "USD",
+    "file": "company-1fd7f58d45a2bc270e16.svg",
+    "fullName": "iShares Cybersecurity and Tech ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IHE": {
+    "currency": "USD",
+    "file": "company-31fbde5ea93f9f4758e1.svg",
+    "fullName": "iShares U.S. Pharmaceutical ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IHF": {
+    "currency": "USD",
+    "file": "company-b9bf7a0b4af522a0f1f5.svg",
+    "fullName": "iShares U.S. Health Care Providers ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IHI": {
+    "currency": "USD",
+    "file": "company-1600c485aa4f13927fc3.svg",
+    "fullName": "iShares U.S. Medical Devices ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IJH": {
+    "currency": "USD",
+    "file": "company-518c0f0846793a21214c.svg",
+    "fullName": "iShares Core S&P Mid-Cap ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IJJ": {
+    "currency": "USD",
+    "file": "company-405f1eea1b36868286b6.svg",
+    "fullName": "iShares S&P Mid-Cap 400 Value ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IJK": {
+    "currency": "USD",
+    "file": "company-c6e4e6b19c2b7d54dc2a.svg",
+    "fullName": "iShares S&P Mid-Cap 400 Growth ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IJR": {
+    "currency": "USD",
+    "file": "company-6050ddd61184e4c97702.svg",
+    "fullName": "iShares Core S&P Small-Cap ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IJS": {
+    "currency": "USD",
+    "file": "company-1591fc3a3c68970b38ed.svg",
+    "fullName": "iShares S&P SmallCap 600 Value ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IJT": {
+    "currency": "USD",
+    "file": "company-9cee4b6db507da9f1d2c.svg",
+    "fullName": "iShares S&P SmallCap 600 Growth ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "ILCG": {
+    "currency": "USD",
+    "file": "company-13f6d957b8829bf2c038.svg",
+    "fullName": "iShares Morningstar Large-Cap Growth ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "ILCV": {
+    "currency": "USD",
+    "file": "company-924f445c6fd92f9c0967.svg",
+    "fullName": "iShares Morningstar Large-Cap  Value ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "ILF": {
+    "currency": "USD",
+    "file": "company-c67c6e2e658eb3c35e59.svg",
+    "fullName": "iShares Latin America 40 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "ILIT": {
+    "currency": "USD",
+    "file": "company-6c46af062983f8dced60.svg",
+    "fullName": "iShares Lithium Miners and Producers ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "ILTB": {
+    "currency": "USD",
+    "file": "company-659c0fa48961d603d1fa.svg",
+    "fullName": "iShares Core 10  Year USD Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IMCB": {
+    "currency": "USD",
+    "file": "company-feff74b53f784573a0c5.svg",
+    "fullName": "iShares Morningstar Mid-Cap ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IMCG": {
+    "currency": "USD",
+    "file": "company-09cb62a1f09a7af7b277.svg",
+    "fullName": "iShares Morningstar Mid-Cap Growth ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IMCV": {
+    "currency": "USD",
+    "file": "company-329ef4f29d37cda9df62.svg",
+    "fullName": "iShares Morningstar Mid-Cap Value ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IMF": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Managed Futures Strategy ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "IMFL": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco International Developed Dynamic Multifactor ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "IMTB": {
+    "currency": "USD",
+    "file": "company-8780b3bd0ad24d374f98.svg",
+    "fullName": "iShares Core 5-10 Year USD Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IMTM": {
+    "currency": "USD",
+    "file": "company-095554158c91f6625673.svg",
+    "fullName": "iShares MSCI Intl Momentum Factor ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IMVP": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco India ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "INDA": {
+    "currency": "USD",
+    "file": "company-7c5d5b1cdbe35b3e908d.svg",
+    "fullName": "iShares MSCI India ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "INDY": {
+    "currency": "USD",
+    "file": "company-8a8730330a2d3f403d6f.svg",
+    "fullName": "iShares India 50 ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "INFY": {
+    "currency": "USD",
+    "file": "company-87391da80656db22d339.svg",
+    "fullName": "Infosys Limited American Depositary Shares",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "INMU": {
+    "currency": "USD",
+    "file": "company-9598b0b0713f9249c96a.svg",
+    "fullName": "iShares Intermediate Muni Income Active ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "INTF": {
+    "currency": "USD",
+    "file": "company-6fcbf9f7a7ac0e9404e0.svg",
+    "fullName": "iShares International Equity Factor ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "INTU": {
+    "currency": "USD",
+    "file": "company-eb37da03b7a638556d59.svg",
+    "fullName": "Intuit Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "IOO": {
+    "currency": "USD",
+    "file": "company-8915d62695d5813c7848.svg",
+    "fullName": "iShares Global 100 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IP": {
+    "currency": "USD",
+    "file": "company-8523069ae3e494ab0a2f.svg",
+    "fullName": "International Paper Company Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "IPAC": {
+    "currency": "USD",
+    "file": "company-3d9be1c41d957a44c5af.svg",
+    "fullName": "iShares Core MSCI Pacific ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IPKW": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco International BuyBack Achievers ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IQLT": {
+    "currency": "USD",
+    "file": "company-f47aef6768fc9a7cccff.svg",
+    "fullName": "iShares MSCI Intl Quality Factor ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IQQ": {
+    "currency": "USD",
+    "file": "company-f91759384a804dcada95.svg",
+    "fullName": "iShares Nasdaq 100 ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IQV": {
+    "currency": "USD",
+    "file": "company-bdf97019e0dc6aae61a2.svg",
+    "fullName": "IQVIA Holdings, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "IRTR": {
+    "currency": "USD",
+    "file": "company-95223862b921d5376330.svg",
+    "fullName": "iShares LifePath Retirement ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "ISCF": {
+    "currency": "USD",
+    "file": "company-e754544fc19c47d86e6b.svg",
+    "fullName": "iShares International Small-Cap Equity Factor ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "ISCG": {
+    "currency": "USD",
+    "file": "company-01b0628230fbe3570565.svg",
+    "fullName": "iShares Morningstar Small-Cap Growth ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "ISCV": {
+    "currency": "USD",
+    "file": "company-ca0c40cc4af8ba9b66b0.svg",
+    "fullName": "iShares Morningstar Small-Cap Value ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "ISHG": {
+    "currency": "USD",
+    "file": "company-9084f8d8cfac486aea33.svg",
+    "fullName": "iShares 1-3 Year International Treasury Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "ISMF": {
+    "currency": "USD",
+    "file": "company-2127b3c7e1c1492f261a.svg",
+    "fullName": "iShares Managed Futures Active ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "ISTB": {
+    "currency": "USD",
+    "file": "company-73813177af6241f608f2.svg",
+    "fullName": "iShares Core 1-5 Year USD Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "ISVL": {
+    "currency": "USD",
+    "file": "company-f834fed9b3b5b4ecc697.svg",
+    "fullName": "iShares International Developed Small Cap Value Factor ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "ITA": {
+    "currency": "USD",
+    "file": "company-ed8cbbf2bf060691eb84.svg",
+    "fullName": "iShares U.S. Aerospace & Defense ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "ITB": {
+    "currency": "USD",
+    "file": "company-7922831b9a0203068cb8.svg",
+    "fullName": "iShares U.S. Home Construction ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "ITDB": {
+    "currency": "USD",
+    "file": "company-28745d491b648c9469e0.svg",
+    "fullName": "iShares LifePath Target Date 2030 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "ITDC": {
+    "currency": "USD",
+    "file": "company-5795ef3c2af7d785300b.svg",
+    "fullName": "iShares LifePath Target Date 2035 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "ITDD": {
+    "currency": "USD",
+    "file": "company-7449eafecba6b31131f5.svg",
+    "fullName": "iShares LifePath Target Date 2040 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "ITDE": {
+    "currency": "USD",
+    "file": "company-e8d1e358c768c8322919.svg",
+    "fullName": "iShares LifePath Target Date 2045 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "ITDF": {
+    "currency": "USD",
+    "file": "company-1c8c0e050ebc4462ec42.svg",
+    "fullName": "iShares LifePath Target Date 2050 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "ITDG": {
+    "currency": "USD",
+    "file": "company-80222e801cb25dd4c487.svg",
+    "fullName": "iShares LifePath Target Date 2055 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "ITOT": {
+    "currency": "USD",
+    "file": "company-198d9391ca2da18269ad.svg",
+    "fullName": "iShares Core S&P Total U.S. Stock Market ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IUS": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco RAFI Strategic US ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IUSB": {
+    "currency": "USD",
+    "file": "company-06cbcb8922e15110c6c3.svg",
+    "fullName": "iShares Core Universal USD Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IUSG": {
+    "currency": "USD",
+    "file": "company-e47dfe2d305e661db186.svg",
+    "fullName": "iShares Core S&P U.S. Growth ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IUSV": {
+    "currency": "USD",
+    "file": "company-f695f11f011503aceece.svg",
+    "fullName": "iShares Core S&P U.S. Value ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IVE": {
+    "currency": "USD",
+    "file": "company-1c81435970d2abbff3c9.svg",
+    "fullName": "iShares S&P 500 Value ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IVLU": {
+    "currency": "USD",
+    "file": "company-ac36acba0f8e319ad600.svg",
+    "fullName": "iShares MSCI Intl Value Factor ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IVV": {
+    "currency": "USD",
+    "file": "company-a1a554dbc5183d254dc3.svg",
+    "fullName": "iShares Core S&P 500 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IVVB": {
+    "currency": "USD",
+    "file": "company-47393770b88db15f9519.svg",
+    "fullName": "iShares Large Cap Deep Quarterly Laddered ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "IVVM": {
+    "currency": "USD",
+    "file": "company-edbff10ebb777519a41e.svg",
+    "fullName": "iShares Large Cap Moderate Quarterly Laddered ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "IVVW": {
+    "currency": "USD",
+    "file": "company-76de8d0082f578f8ce28.svg",
+    "fullName": "iShares IVV Premium Income+ ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "IVW": {
+    "currency": "USD",
+    "file": "company-63629c05d35ffa190a59.svg",
+    "fullName": "iShares S&P 500 Growth ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IVZ": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Ltd Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "IWB": {
+    "currency": "USD",
+    "file": "company-72894a3697ce6e492d28.svg",
+    "fullName": "iShares Russell 1000 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IWC": {
+    "currency": "USD",
+    "file": "company-4c8d691fb68a72173cf7.svg",
+    "fullName": "iShares Microcap ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IWD": {
+    "currency": "USD",
+    "file": "company-4d7ac62b72f5b69ff36c.svg",
+    "fullName": "iShares Russell 1000 Value Index Fund",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IWF": {
+    "currency": "USD",
+    "file": "company-1f2a61ba57ceff57ce7b.svg",
+    "fullName": "iShares Russell 1000 Growth Fund",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IWL": {
+    "currency": "USD",
+    "file": "company-232a75ab31e57e4f1b5a.svg",
+    "fullName": "iShares Russell Top 200 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IWN": {
+    "currency": "USD",
+    "file": "company-5ad9c353268684e02dc4.svg",
+    "fullName": "iShares Russell 2000 Value ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IWO": {
+    "currency": "USD",
+    "file": "company-fe85702a949880aa3ef2.svg",
+    "fullName": "iShares Russell 2000 Growth Fund",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IWP": {
+    "currency": "USD",
+    "file": "company-6f076052ea5957d7e195.svg",
+    "fullName": "iShares Russell Midcap Growth ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IWR": {
+    "currency": "USD",
+    "file": "company-a7034a7bf9aadbd42fe7.svg",
+    "fullName": "iShares Russell Mid-Cap ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IWS": {
+    "currency": "USD",
+    "file": "company-4c676803c7413ca47f4c.svg",
+    "fullName": "iShares Russell Mid-Cap Value ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IWV": {
+    "currency": "USD",
+    "file": "company-e03c480c3b1bfdc6bb33.svg",
+    "fullName": "iShares Russell 3000 Fund",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IWX": {
+    "currency": "USD",
+    "file": "company-e1eb4d4192134d276874.svg",
+    "fullName": "iShares Russell Top 200 Value ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IWY": {
+    "currency": "USD",
+    "file": "company-11d6f393a35a94350d26.svg",
+    "fullName": "iShares Russell Top 200 Growth ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IXC": {
+    "currency": "USD",
+    "file": "company-9d0181250300a13870a4.svg",
+    "fullName": "iShares Global Energy ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IXG": {
+    "currency": "USD",
+    "file": "company-ca7a84867adc2d00d121.svg",
+    "fullName": "iShares Global Financial ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IXJ": {
+    "currency": "USD",
+    "file": "company-c8cbd1f4aa475cd91f46.svg",
+    "fullName": "iShares Global Healthcare ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IXN": {
+    "currency": "USD",
+    "file": "company-d702a161822fdeb74fa7.svg",
+    "fullName": "iShares Global Tech ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IXP": {
+    "currency": "USD",
+    "file": "company-b162dd770e09df5fc5be.svg",
+    "fullName": "iShares Global Comm Services ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IXUS": {
+    "currency": "USD",
+    "file": "company-fcd353c0a00bd2f1c2b8.svg",
+    "fullName": "iShares Core MSCI Total International Stock ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "IYC": {
+    "currency": "USD",
+    "file": "company-db0dc702fa2a5a52d431.svg",
+    "fullName": "iShares U.S. Consumer Discretionary ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IYE": {
+    "currency": "USD",
+    "file": "company-dd188fc100adbb93512a.svg",
+    "fullName": "iShares U.S. Energy ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IYF": {
+    "currency": "USD",
+    "file": "company-d8a7b0c538ce3d640149.svg",
+    "fullName": "iShares U.S. Financial ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IYG": {
+    "currency": "USD",
+    "file": "company-1430f2d2f17715694dbe.svg",
+    "fullName": "iShares U.S. Financial Services ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IYH": {
+    "currency": "USD",
+    "file": "company-768d8e8505bcb5ab5824.svg",
+    "fullName": "iShares U.S. Healthcare ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IYJ": {
+    "currency": "USD",
+    "file": "company-cb50800dbec07019e4c6.svg",
+    "fullName": "iShares U.S. Industrials ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "IYK": {
+    "currency": "USD",
+    "file": "company-b1bc1b4dcac8ef872b1b.svg",
+    "fullName": "iShares U.S. Consumer Staples ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IYLD": {
+    "currency": "USD",
+    "file": "company-169c68462fd4f843ec56.svg",
+    "fullName": "iShares Morningstar Multi-Asset Income ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "IYM": {
+    "currency": "USD",
+    "file": "company-d72a4563b908ec0a1474.svg",
+    "fullName": "iShares U.S. Basic Materials ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IYR": {
+    "currency": "USD",
+    "file": "company-8622a2ea421027b5d282.svg",
+    "fullName": "iShares U.S. Real Estate ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IYT": {
+    "currency": "USD",
+    "file": "company-4d94e31c1b87f8c70ea8.svg",
+    "fullName": "iShares U.S. Transportation ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "IYW": {
+    "currency": "USD",
+    "file": "company-94320fa9eefbd8a9e7bb.svg",
+    "fullName": "iShares Dow Jones U.S. Technology Sector Index Fund",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IYY": {
+    "currency": "USD",
+    "file": "company-271689e2e74b2717ba70.svg",
+    "fullName": "iShares Dow Jones U.S. ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "IYZ": {
+    "currency": "USD",
+    "file": "company-0908d348c17f7fb56c62.svg",
+    "fullName": "iShares U.S. Telecommunications ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "J": {
+    "currency": "USD",
+    "file": "company-984916884715fa711532.svg",
+    "fullName": "Jacobs Solutions Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "JBLU": {
+    "currency": "USD",
+    "file": "company-1e94d8a70317bd25d7ff.svg",
+    "fullName": "JetBlue Airways Corporation - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "JPXN": {
+    "currency": "USD",
+    "file": "company-463274728e80c36b8136.svg",
+    "fullName": "iShares JPX-Nikkei 400 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "JXI": {
+    "currency": "USD",
+    "file": "company-6fc137eb858f07ca1e65.svg",
+    "fullName": "iShares Global Utilities ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "KBWB": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco KBW Bank ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "KBWD": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco KBW High Dividend Yield Financial ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "KBWP": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco KBW Property & Casualty Insurance ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "KBWY": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco KBW Premium Yield Equity REIT ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "KLMN": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco MSCI North America Climate ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "KLTR": {
+    "currency": "USD",
+    "file": "company-8d644c5d0e4ae968ea88.svg",
+    "fullName": "Kaltura, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "KRNT": {
+    "currency": "USD",
+    "file": "company-84daf18d5d37cf628ba3.svg",
+    "fullName": "Kornit Digital Ltd. - Ordinary Shares",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "KSA": {
+    "currency": "USD",
+    "file": "company-f61dba8ae636dc70580a.svg",
+    "fullName": "iShares MSCI Saudi Arabia ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "KTOS": {
+    "currency": "USD",
+    "file": "company-256b47ff82df629621cf.svg",
+    "fullName": "Kratos Defense & Security Solutions, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "KXI": {
+    "currency": "USD",
+    "file": "company-92b31e8b435c75ddb26c.svg",
+    "fullName": "iShares Global Consumer Staples ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "LCTU": {
+    "currency": "USD",
+    "file": "company-25c7a6634c47a65f6666.svg",
+    "fullName": "iShares U.S. Carbon Transition Readiness Aware Active ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "LCTX": {
+    "currency": "USD",
+    "file": "company-f76f45911e6bb618d535.svg",
+    "fullName": "Lineage Cell Therapeutics, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE American"
+  },
+  "LDRC": {
+    "currency": "USD",
+    "file": "company-8b528b8bb828a764df3e.svg",
+    "fullName": "iShares iBonds 1-5 Year Corporate Ladder ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "LDRI": {
+    "currency": "USD",
+    "file": "company-2b7e05577cef2e7aa50d.svg",
+    "fullName": "iShares iBonds 1-5 Year TIPS Ladder ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "LDRT": {
+    "currency": "USD",
+    "file": "company-1e3614f509ca08387b25.svg",
+    "fullName": "iShares iBonds 1-5 Year Treasury Ladder ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "LEMB": {
+    "currency": "USD",
+    "file": "company-42c9bd1a33a89dffe3af.svg",
+    "fullName": "iShares J.P. Morgan EM Local Currency Bond",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "LIF": {
+    "currency": "USD",
+    "file": "company-5abec373da5c72814d13.svg",
+    "fullName": "Life360, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "LMT": {
+    "currency": "USD",
+    "file": "company-1a374f1582a156aae0fe.svg",
+    "fullName": "Lockheed Martin Corporation Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "LMUB": {
+    "currency": "USD",
+    "file": "company-74526c4473304e4a0d8e.svg",
+    "fullName": "iShares Long-Term National Muni Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "LQD": {
+    "currency": "USD",
+    "file": "company-168eb4faa304d0cd1eb8.svg",
+    "fullName": "iShares iBoxx $ Investment Grade Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "LQDH": {
+    "currency": "USD",
+    "file": "company-0afd4e3daa9c2eb68b4f.svg",
+    "fullName": "iShares Interest Rate Hedged Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "LQDW": {
+    "currency": "USD",
+    "file": "company-6b467c2c82ca48808830.svg",
+    "fullName": "iShares LQD Premium Income+ ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "LRGF": {
+    "currency": "USD",
+    "file": "company-57c7c0f3b71371522fee.svg",
+    "fullName": "iShares U.S. Equity Factor ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "LUV": {
+    "currency": "USD",
+    "file": "company-4d9091207bb74ecc84b6.svg",
+    "fullName": "Southwest Airlines Company Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "M": {
+    "currency": "USD",
+    "file": "company-189d514162349997d85c.svg",
+    "fullName": "Macy's Inc Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "MA": {
+    "currency": "USD",
+    "file": "company-8b69a7d12d324bde6642.svg",
+    "fullName": "Mastercard Incorporated Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "MADE": {
+    "currency": "USD",
+    "file": "company-a3752c6f65556efcc522.svg",
+    "fullName": "iShares U.S. Manufacturing ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "MAR": {
+    "currency": "USD",
+    "file": "company-7047ca5b7006c9140f48.svg",
+    "fullName": "Marriott International - Class A Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "MAXJ": {
+    "currency": "USD",
+    "file": "company-46f17c1fdb15148d3bb2.svg",
+    "fullName": "iShares Large Cap Max Buffer Jun ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "MBB": {
+    "currency": "USD",
+    "file": "company-0ea0ea45baabfc5bcb02.svg",
+    "fullName": "iShares MBS ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "MBLY": {
+    "currency": "USD",
+    "file": "company-f55be8ea824f1474015d.svg",
+    "fullName": "Mobileye Global Inc. - Class A Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "MCHI": {
+    "currency": "USD",
+    "file": "company-0e9ae092d28496b5eaac.svg",
+    "fullName": "iShares MSCI China ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "MCK": {
+    "currency": "USD",
+    "file": "company-32d295afb01c0cb9670b.svg",
+    "fullName": "McKesson Corporation Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "MDWD": {
+    "currency": "USD",
+    "file": "company-3fce4633fec48fbce4f1.svg",
+    "fullName": "MediWound Ltd. - Ordinary Shares",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "MEAR": {
+    "currency": "USD",
+    "file": "company-b4fe848bb1f3f490db85.svg",
+    "fullName": "iShares Short Maturity Municipal Bond Active ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "MLM": {
+    "currency": "USD",
+    "file": "company-1c95688af78c2e8ae61d.svg",
+    "fullName": "Martin Marietta Materials, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "MLRG": {
+    "currency": "USD",
+    "file": "company-af1049aac80a11d3b424.svg",
+    "fullName": "iShares MSCI USA ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "MMAX": {
+    "currency": "USD",
+    "file": "company-17b0b1fe5a9a443f3fca.svg",
+    "fullName": "iShares Large Cap Max Buffer Mar ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "MNDY": {
+    "currency": "USD",
+    "file": "company-025c9b504eb2175de463.svg",
+    "fullName": "monday.com Ltd. - Ordinary Shares",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "MTUM": {
+    "currency": "USD",
+    "file": "company-895fb23d9aaacd8b6491.svg",
+    "fullName": "iShares MSCI USA Momentum Factor ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "MUB": {
+    "currency": "USD",
+    "file": "company-8698312c40877ed72ed1.svg",
+    "fullName": "iShares National Muni Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "MXI": {
+    "currency": "USD",
+    "file": "company-014e4dee1045d835534b.svg",
+    "fullName": "iShares Global Materials ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "MXL": {
+    "currency": "USD",
+    "file": "company-cf02833e53ff93fb5904.svg",
+    "fullName": "MaxLinear, Inc - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "NEAR": {
+    "currency": "USD",
+    "file": "company-36a679bfc98bbccd0aef.svg",
+    "fullName": "iShares Short Duration Bond Active ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "NEE": {
+    "currency": "USD",
+    "file": "company-4c2034e2fca10f0dfd80.svg",
+    "fullName": "NextEra Energy, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "NEGG": {
+    "currency": "USD",
+    "file": "company-48e63657b672f8cc64b9.svg",
+    "fullName": "Newegg Commerce, Inc. - Common Shares",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "NGG": {
+    "currency": "USD",
+    "file": "company-9d004e4817a933d87ed5.svg",
+    "fullName": "National Grid Transco, PLC National Grid PLC (NEW) American Depositary Shares",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "NNDM": {
+    "currency": "USD",
+    "file": "company-280127e00733e1895054.svg",
+    "fullName": "Nano Dimension Ltd. - American Depositary Shares",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "NNOX": {
+    "currency": "USD",
+    "file": "company-e8b068eb42fa093b1547.svg",
+    "fullName": "NANO-X IMAGING LTD - Ordinary Shares",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "NOK": {
+    "currency": "USD",
+    "file": "company-069351e9697fd020e28c.svg",
+    "fullName": "Nokia Corporation Sponsored American Depositary Shares",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "NSC": {
+    "currency": "USD",
+    "file": "company-52d1f79f952dbf042348.svg",
+    "fullName": "Norfolk Southern Corporation Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "NTAP": {
+    "currency": "USD",
+    "file": "company-f948cd4735ef6fb74024.svg",
+    "fullName": "NetApp, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "NTNX": {
+    "currency": "USD",
+    "file": "company-c770c36f1f03f20b75b2.svg",
+    "fullName": "Nutanix, Inc. - Class A Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "NVS": {
+    "currency": "USD",
+    "file": "company-9e73e9428bae1577a36a.svg",
+    "fullName": "Novartis AG Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "NXDR": {
+    "currency": "USD",
+    "file": "company-cd6c2861f855588d3843.svg",
+    "fullName": "Nextdoor Holdings, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "NXPI": {
+    "currency": "USD",
+    "file": "company-0e3a2f9a296fe58bc3aa.svg",
+    "fullName": "NXP Semiconductors N.V. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "NYF": {
+    "currency": "USD",
+    "file": "company-fb2ef4c72bc88ebe655d.svg",
+    "fullName": "iShares New York Muni Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "NYT": {
+    "currency": "USD",
+    "file": "company-7579c13319cd6d2df690.svg",
+    "fullName": "New York Times Company (The) Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "OEF": {
+    "currency": "USD",
+    "file": "company-f6c0ecf7ba5cb5ce4f50.svg",
+    "fullName": "iShares S&P 100 Fund",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "OMFL": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Russell 1000 Dynamic Multifactor ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "OPRA": {
+    "currency": "USD",
+    "file": "company-a308689b3fe0aa972460.svg",
+    "fullName": "Opera Limited - Ordinary Shares",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "ORMP": {
+    "currency": "USD",
+    "file": "company-dbdb6612bcaa227a11f1.svg",
+    "fullName": "Oramed Pharmaceuticals Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "OSK": {
+    "currency": "USD",
+    "file": "company-77d552256f35e1d57e15.svg",
+    "fullName": "Oshkosh Corporation (Holding Company)Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "PABU": {
+    "currency": "USD",
+    "file": "company-c57eddaa639bad560a9b.svg",
+    "fullName": "iShares Paris-Aligned Climate Optimized MSCI USA ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "PAYX": {
+    "currency": "USD",
+    "file": "company-9c51e8f0864f1b353969.svg",
+    "fullName": "Paychex, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "PBD": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Global Clean Energy ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "PBJ": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Food & Beverage ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "PBP": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P 500 BuyWrite ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "PBTP": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco 0-5 Yr US TIPS ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "PBUS": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco MSCI USA ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "PBW": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco WilderHill Clean Energy ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "PCEF": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco CEF Income Composite ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "PCY": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Emerging Markets Sovereign Debt ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "PD": {
+    "currency": "USD",
+    "file": "company-161f4365910debddff34.svg",
+    "fullName": "PagerDuty, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "PDBA": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Agriculture Commodity Strategy No K-1 ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "PDBC": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Optimum Yield Diversified Commodity Strategy No K-1 ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "PDN": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco RAFI Developed Markets ex-U.S. Small-Mid ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "PDP": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Dorsey Wright Momentum ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "PEJ": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Leisure and Entertainment ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "PERI": {
+    "currency": "USD",
+    "file": "company-b2997752ffd1ee2f3e3c.svg",
+    "fullName": "Perion Network Ltd - Ordinary Shares",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "PEY": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco High Yield Equity Dividend Achievers ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "PFF": {
+    "currency": "USD",
+    "file": "company-5251475d2c65f3554181.svg",
+    "fullName": "iShares Preferred and Income Securities ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "PFIG": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Fundamental Investment Grade Corporate Bond  ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "PFM": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Dividend Achievers ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "PGF": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Financial Preferred ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "PGHY": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Global ex-US High Yield Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "PGJ": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Golden Dragon China ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "PGX": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Preferred ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "PGY": {
+    "currency": "USD",
+    "file": "company-d9142c7e4356ac0b25d2.svg",
+    "fullName": "Pagaya Technologies Ltd. - Class A Ordinary Shares",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "PHO": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Water Resources ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "PICB": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco International Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "PICK": {
+    "currency": "USD",
+    "file": "company-3effa911b8b24a40a112.svg",
+    "fullName": "iShares MSCI Global Select Metals & Mining Producers Fund",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "PID": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco International Dividend Achievers ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "PIE": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Dorsey Wright Emerging Markets Momentum ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "PINS": {
+    "currency": "USD",
+    "file": "company-ea2adc4938438dc33f19.svg",
+    "fullName": "Pinterest, Inc. Class A Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "PIZ": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Dorsey Wright Developed Markets Momentum ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "PJP": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Pharmaceuticals ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "PKB": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Building & Construction ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "PKW": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco BuyBack Achievers ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "PL": {
+    "currency": "USD",
+    "file": "company-76cb41db11557712b0a5.svg",
+    "fullName": "Planet Labs PBC Class A Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "PM": {
+    "currency": "USD",
+    "file": "company-beb23db4897410e983b9.svg",
+    "fullName": "Philip Morris International Inc Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "PMMF": {
+    "currency": "USD",
+    "file": "company-108a51c995d01a5a0448.svg",
+    "fullName": "iShares Prime Money Market ETF",
+    "group": "ETF",
+    "venue": "NYSE"
+  },
+  "PNQI": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Nasdaq Internet ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "POET": {
+    "currency": "USD",
+    "file": "company-32b645ee651cd3aa7db7.svg",
+    "fullName": "POET Technologies Inc. - Common Shares",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "POWR": {
+    "currency": "USD",
+    "file": "company-21558b1bad373265c4b1.svg",
+    "fullName": "iShares U.S. Power Infrastructure ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "PPA": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Aerospace & Defense ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "PRF": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco RAFI US 1000 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "PRFZ": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco RAFI US 1500 Small-Mid ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "PRGS": {
+    "currency": "USD",
+    "file": "company-04b1f8016559fe71478d.svg",
+    "fullName": "Progress Software Corporation - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "PRN": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Dorsey Wright Industrials Momentum ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "PSCE": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P SmallCap Energy ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "PSCH": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P SmallCap Health Care ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "PSCT": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P SmallCap Information Technology ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "PSCU": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P SmallCap Utilities & Communication Services ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "PSI": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Semiconductors ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "PSO": {
+    "currency": "USD",
+    "file": "company-9a1191b84ff36aa6b1d3.svg",
+    "fullName": "Pearson, Plc Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "PSP": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Global Listed Private Equity ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "PSX": {
+    "currency": "USD",
+    "file": "company-48db25fece32c55ede13.svg",
+    "fullName": "Phillips 66 Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "PTF": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Dorsey Wright Technology Momentum ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "PUI": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Dorsey Wright Utilities Momentum ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "PWB": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Large Cap Growth ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "PWV": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Large Cap Value ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "PWZ": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco California AMT-Free Municipal Bond Portfolio",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "PXE": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Energy Exploration & Production ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "PXF": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco RAFI Developed Markets ex-U.S. ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "PXH": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco RAFI Emerging Markets ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "PXI": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Dorsey Wright Energy Momentum ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "PXJ": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Oil & Gas Services ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "PZA": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco National AMT-Free Municipal Bond ETFo",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "PZT": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco New York AMT-Free Municipal Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "QAT": {
+    "currency": "USD",
+    "file": "company-937baf878fdb67e057ce.svg",
+    "fullName": "iShares MSCI Qatar ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "QETH": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Galaxy Ethereum ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "QEW": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco QQQ Equal Weight ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "QLTA": {
+    "currency": "USD",
+    "file": "company-828bdd76443c1882f223.svg",
+    "fullName": "iShares Aaa A Rated Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "QLYS": {
+    "currency": "USD",
+    "file": "company-d36ae7471e3137400f72.svg",
+    "fullName": "Qualys, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "QQA": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco QQQ Income Advantage ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "QQMG": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco ESG NASDAQ 100 ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "QQQJ": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco NASDAQ Next Gen 100 ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "QQQM": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco NASDAQ 100 ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "QSOL": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Galaxy Solana ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "QTOP": {
+    "currency": "USD",
+    "file": "company-f48d85be9d5e867845db.svg",
+    "fullName": "iShares Nasdaq Top 30 Stocks ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "QUAL": {
+    "currency": "USD",
+    "file": "company-13fe2ff8d9c2ef9ffc1c.svg",
+    "fullName": "iShares MSCI USA Quality Factor ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "RBLX": {
+    "currency": "USD",
+    "file": "company-114b4fb560d6c00950f8.svg",
+    "fullName": "Roblox Corporation Class A Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "RDIV": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P Ultra Dividend Revenue ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "RDWR": {
+    "currency": "USD",
+    "file": "company-c8c6cea0421049a12db8.svg",
+    "fullName": "Radware Ltd. - Ordinary Shares",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "REET": {
+    "currency": "USD",
+    "file": "company-394845ed7b914ae55ce2.svg",
+    "fullName": "iShares Global REIT ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "REG": {
+    "currency": "USD",
+    "file": "company-8ad699a6aa7bbc748b34.svg",
+    "fullName": "Regency Centers Corporation - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "REM": {
+    "currency": "USD",
+    "file": "company-1d85118a8d5e0099dee5.svg",
+    "fullName": "iShares Mortgage Real Estate ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "REZ": {
+    "currency": "USD",
+    "file": "company-eb7666fecf81406d0227.svg",
+    "fullName": "iShares Residential and Multisector Real Estate ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "RFG": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P MidCap 400 Pure Growth ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "RING": {
+    "currency": "USD",
+    "file": "company-01533e5ee6a0dd5c7797.svg",
+    "fullName": "iShares MSCI Global Gold Miners ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "RIO": {
+    "currency": "USD",
+    "file": "company-f97820a9f29f31d4f008.svg",
+    "fullName": "Rio Tinto Plc Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "ROK": {
+    "currency": "USD",
+    "file": "company-645a216aa84396ccd5e0.svg",
+    "fullName": "Rockwell Automation, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "RPG": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P 500 Pure Growth ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "RPV": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P 500 Pure Value ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "RSKD": {
+    "currency": "USD",
+    "file": "company-b3b79cbf9c04597a5016.svg",
+    "fullName": "Riskified Ltd. Class A Ordinary Shares",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "RSP": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P 500 Equal Weight ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "RSPA": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P 500 Equal Weight Income Advantage ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "RSPD": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P 500 Equal Weight Consumer Discretionary ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "RSPE": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco ESG S&P 500 Equal Weight ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "RSPF": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P 500 Equal Weight Financial ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "RSPG": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P 500 Equal Weight Energy ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "RSPH": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P 500 Equal Weight Health Care ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "RSPM": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P 500 Equal Weight Materials ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "RSPN": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P 500 Equal Weight Industrials Portfolio",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "RSPS": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P 500 Equal Weight Consumer Staples ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "RSPT": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P 500 Equal Weight Technology ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "RSPU": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P 500 Equal Weight Utilities ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "RVSN": {
+    "currency": "USD",
+    "file": "company-d3f47d7f800104286103.svg",
+    "fullName": "Rail Vision Ltd. - Ordinary Shares",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "RWJ": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P SmallCap 600 Revenue ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "RWK": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P MidCap 400 Revenue ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "RWL": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P 500 Revenue ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "RXT": {
+    "currency": "USD",
+    "file": "company-5e79bf3d68718f6430e2.svg",
+    "fullName": "Rackspace Technology, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "SBUX": {
+    "currency": "USD",
+    "file": "company-c0239905f7801820689f.svg",
+    "fullName": "Starbucks Corporation - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "SCJ": {
+    "currency": "USD",
+    "file": "company-19fffde7e255bfd4ec67.svg",
+    "fullName": "iShares MSCI Japan Sm Cap",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SCZ": {
+    "currency": "USD",
+    "file": "company-7eb6a1391081a7603035.svg",
+    "fullName": "iShares MSCI EAFE Small-Cap ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "SECU": {
+    "currency": "USD",
+    "file": "company-2f0508036e7c97de68b6.svg",
+    "fullName": "iShares Securitized Income Active ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "SGOV": {
+    "currency": "USD",
+    "file": "company-a551ed2e4d464e65e8ad.svg",
+    "fullName": "iShares 0-3 Month Treasury Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE"
+  },
+  "SHEL": {
+    "currency": "USD",
+    "file": "company-37a2ee867835cca51403.svg",
+    "fullName": "Shell PLC American Depositary Shares (each representing two (2) Ordinary Shares)",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "SHV": {
+    "currency": "USD",
+    "file": "company-3f94098c14194ad14d03.svg",
+    "fullName": "iShares 0-1 Year Treasury Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE"
+  },
+  "SHY": {
+    "currency": "USD",
+    "file": "company-4aae4e888ccc74681d7f.svg",
+    "fullName": "iShares 1-3 Year Treasury Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "SHYG": {
+    "currency": "USD",
+    "file": "company-8197f0fe550646dba308.svg",
+    "fullName": "iShares 0-5 Year High Yield Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SHYM": {
+    "currency": "USD",
+    "file": "company-4cfc916246b5cf63b6d5.svg",
+    "fullName": "iShares Short Duration High Yield Muni Active ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "SLQD": {
+    "currency": "USD",
+    "file": "company-736c21e1334c2c1f4d52.svg",
+    "fullName": "iShares 0-5 Year Investment Grade Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "SLV": {
+    "currency": "USD",
+    "file": "company-439069686ebbd6a59374.svg",
+    "fullName": "iShares Silver Trust",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SLVP": {
+    "currency": "USD",
+    "file": "company-ee65a747a9b173e6564e.svg",
+    "fullName": "iShares MSCI Global Silver and Metals Miners ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "SMAX": {
+    "currency": "USD",
+    "file": "company-237571d8a369c75b9deb.svg",
+    "fullName": "iShares Large Cap Max Buffer Sep ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "SMIN": {
+    "currency": "USD",
+    "file": "company-b2967c924fa142a48e87.svg",
+    "fullName": "Ishares MSCI India Small Cap ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "SMLF": {
+    "currency": "USD",
+    "file": "company-171fe70fa8f2ffecb811.svg",
+    "fullName": "iShares U.S. Small-Cap Equity Factor ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SMMD": {
+    "currency": "USD",
+    "file": "company-e095e38ab8c8ac13d71d.svg",
+    "fullName": "iShares Russell 2500 ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "SMMV": {
+    "currency": "USD",
+    "file": "company-9b25c758a883c5f53b27.svg",
+    "fullName": "iShares MSCI USA Small-Cap Min Vol Factor ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "SMWB": {
+    "currency": "USD",
+    "file": "company-9cd05204199dfcb7fa5a.svg",
+    "fullName": "Similarweb Ltd. Ordinary Shares",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "SONO": {
+    "currency": "USD",
+    "file": "company-6bc1d011aa0ad4e2d1bc.svg",
+    "fullName": "Sonos, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "SOXQ": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco PHLX Semiconductor ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "SPGP": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P 500 GARP ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SPHB": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P 500 High Beta ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SPHD": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P 500 High Dividend Low Volatility ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SPHQ": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P 500 Quality ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SPLV": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P 500 Low Volatility ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SPMO": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P 500 Momentum ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SPT": {
+    "currency": "USD",
+    "file": "company-7119a67dcf8bfa4cd4d6.svg",
+    "fullName": "Sprout Social, Inc - Class A Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "SPVM": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P 500 Value with Momentum ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SSYS": {
+    "currency": "USD",
+    "file": "company-662d77f7201a2a5873b8.svg",
+    "fullName": "Stratasys, Ltd. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "STIP": {
+    "currency": "USD",
+    "file": "company-16afab938c506b15ea6e.svg",
+    "fullName": "iShares 0-5 Year TIPS Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "STX": {
+    "currency": "USD",
+    "file": "company-ac368ca7e80e12e0b960.svg",
+    "fullName": "Seagate Technology Holdings PLC - Ordinary Shares (Ireland)",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "SUB": {
+    "currency": "USD",
+    "file": "company-596ddbf492be0db2fe75.svg",
+    "fullName": "iShares Short-Term National Muni Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SUSA": {
+    "currency": "USD",
+    "file": "company-e6faf558bb18d310cfd4.svg",
+    "fullName": "iShares ESG Optimized MSCI USA ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SUSB": {
+    "currency": "USD",
+    "file": "company-b3e9cbd67bff2b052ba1.svg",
+    "fullName": "iShares ESG Aware 1-5 Year USD Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "SUSC": {
+    "currency": "USD",
+    "file": "company-c7c320b7c28240ac6225.svg",
+    "fullName": "iShares ESG Aware USD Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "SUSL": {
+    "currency": "USD",
+    "file": "company-3a00713187329810438f.svg",
+    "fullName": "iShares ESG MSCI USA Leaders ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "SVAL": {
+    "currency": "USD",
+    "file": "company-9f3515ceddef86ea5836.svg",
+    "fullName": "iShares US Small Cap Value Factor ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "SWK": {
+    "currency": "USD",
+    "file": "company-dd05acb734ff23f57ae0.svg",
+    "fullName": "Stanley Black & Decker, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "SYSB": {
+    "currency": "USD",
+    "file": "company-8cc00074946756aab9a4.svg",
+    "fullName": "iShares Systematic Bond ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "TAN": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Solar ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "TBLA": {
+    "currency": "USD",
+    "file": "company-045393ae5688bce3dd96.svg",
+    "fullName": "Taboola.com Ltd. - Ordinary Shares",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "TBLL": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Short Term Treasury ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "TCHI": {
+    "currency": "USD",
+    "file": "company-ce067267dd9355e222d0.svg",
+    "fullName": "iShares MSCI China Multisector Tech ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "TDAY": {
+    "currency": "USD",
+    "file": "company-8feda70f55659125a848.svg",
+    "fullName": "USA TODAY Co., Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "TECB": {
+    "currency": "USD",
+    "file": "company-8e0c06a0d4d39e84dfc1.svg",
+    "fullName": "iShares U.S. Tech Breakthrough Multisector ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "TEND": {
+    "currency": "USD",
+    "file": "company-73a65f8d7243622b89b1.svg",
+    "fullName": "iShares Large Cap 10% Target Buffer Dec ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "TENM": {
+    "currency": "USD",
+    "file": "company-dbf5c5ac91ac21d82db8.svg",
+    "fullName": "iShares Large Cap 10% Target Buffer Mar ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "TFC": {
+    "currency": "USD",
+    "file": "company-11dbdbd806fe672de2a2.svg",
+    "fullName": "Truist Financial Corporation Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "TFLO": {
+    "currency": "USD",
+    "file": "company-13bbab89f4a4b2a408e1.svg",
+    "fullName": "iShares Treasury Floating Rate Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "TGT": {
+    "currency": "USD",
+    "file": "company-2b653eff3d0f18ef8c8d.svg",
+    "fullName": "Target Corporation Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "THD": {
+    "currency": "USD",
+    "file": "company-991b2b2ceb543e89545b.svg",
+    "fullName": "iShares MSCI Thailand ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "THRO": {
+    "currency": "USD",
+    "file": "company-20efbd91cbfac6737dc4.svg",
+    "fullName": "iShares U.S. Thematic Rotation Active ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "TIP": {
+    "currency": "USD",
+    "file": "company-ddcdf2e2f3e82dada607.svg",
+    "fullName": "iShares TIPS Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "TLH": {
+    "currency": "USD",
+    "file": "company-64345c5e8dddb3b42c66.svg",
+    "fullName": "iShares 10-20 Year Treasury Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "TLT": {
+    "currency": "USD",
+    "file": "company-1628aab853f1ad991bed.svg",
+    "fullName": "iShares 20+ Year Treasury Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "TLTW": {
+    "currency": "USD",
+    "file": "company-2400657b5a4bd9f268d5.svg",
+    "fullName": "iShares TLT Premium Income+ ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "TM": {
+    "currency": "USD",
+    "file": "company-6f3339aa86b062145825.svg",
+    "fullName": "Toyota Motor Corporation Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "TOPT": {
+    "currency": "USD",
+    "file": "company-e462d450aded85efd0c2.svg",
+    "fullName": "iShares Top 20 U.S. Stocks ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "TRIP": {
+    "currency": "USD",
+    "file": "company-d4d0f7dfa814a8839917.svg",
+    "fullName": "TripAdvisor, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "TRMB": {
+    "currency": "USD",
+    "file": "company-c5f84c195c27de0a3990.svg",
+    "fullName": "Trimble Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "TTE": {
+    "currency": "USD",
+    "file": "company-1f63392b9866dd2c7fa5.svg",
+    "fullName": "TotalEnergies SE Ordinary Shares",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "TUR": {
+    "currency": "USD",
+    "file": "company-7a582ae144b39e29c4e0.svg",
+    "fullName": "iShares MSCI Turkey ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "TWLO": {
+    "currency": "USD",
+    "file": "company-679e2d2f14d0d7a1fa33.svg",
+    "fullName": "Twilio Inc. Class A Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "UA": {
+    "currency": "USD",
+    "file": "company-438a997354f92793cf0e.svg",
+    "fullName": "Under Armour, Inc. Class C Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "UAE": {
+    "currency": "USD",
+    "file": "company-bf8a7c103a88056991a3.svg",
+    "fullName": "iShares MSCI UAE ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "UAL": {
+    "currency": "USD",
+    "file": "company-4fda51d4bedf79ec84eb.svg",
+    "fullName": "United Airlines Holdings, Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "UI": {
+    "currency": "USD",
+    "file": "company-6a67315647177739f897.svg",
+    "fullName": "Ubiquiti Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "UL": {
+    "currency": "USD",
+    "file": "company-cda80c776af16d678443.svg",
+    "fullName": "Unilever PLC American Depositary Shares (each representing One Ordinary Share)",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "UPWK": {
+    "currency": "USD",
+    "file": "company-f9f230ce75e9341cf097.svg",
+    "fullName": "Upwork Inc. - Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "URTH": {
+    "currency": "USD",
+    "file": "company-5bf559ed16a2164fbe1f.svg",
+    "fullName": "iShares MSCI World ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "USHY": {
+    "currency": "USD",
+    "file": "company-2abea14182b95fd5d49e.svg",
+    "fullName": "iShares Broad USD High Yield Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "USIG": {
+    "currency": "USD",
+    "file": "company-9de681d4c174ca86ed5f.svg",
+    "fullName": "iShares Broad USD Investment Grade Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "USMV": {
+    "currency": "USD",
+    "file": "company-be00a309fe9302dcc1a7.svg",
+    "fullName": "iShares MSCI USA Min Vol Factor ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "USRT": {
+    "currency": "USD",
+    "file": "company-07dd74c65a778343cc00.svg",
+    "fullName": "iShares Core U.S. REIT ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "USXF": {
+    "currency": "USD",
+    "file": "company-423217fbf0434409abaa.svg",
+    "fullName": "iShares ESG Advanced MSCI USA ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "VEGI": {
+    "currency": "USD",
+    "file": "company-aad121b7be4365e05036.svg",
+    "fullName": "iShares MSCI Agriculture Producers ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "VLN": {
+    "currency": "USD",
+    "file": "company-016dae88d3ba20cd1e28.svg",
+    "fullName": "Valens Semiconductor Ltd. Ordinary Shares",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "VLUE": {
+    "currency": "USD",
+    "file": "company-a6f137970da0c5da7e06.svg",
+    "fullName": "iShares MSCI USA Value Factor ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "VRIG": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Variable Rate Investment Grade ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "VRP": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco Variable Rate Preferred ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "VTR": {
+    "currency": "USD",
+    "file": "company-51fe59ad98d9a2cff7ae.svg",
+    "fullName": "Ventas, Inc. Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "WDAY": {
+    "currency": "USD",
+    "file": "company-e20c653be2d62fc0cf71.svg",
+    "fullName": "Workday, Inc. - Class A Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "WFC": {
+    "currency": "USD",
+    "file": "company-301a52d8b1f55641c6ba.svg",
+    "fullName": "Wells Fargo & Company Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "WIT": {
+    "currency": "USD",
+    "file": "company-38525c27f81116cdd1d0.svg",
+    "fullName": "Wipro Limited Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "WOOD": {
+    "currency": "USD",
+    "file": "company-c79f36377725b4ec2cb3.svg",
+    "fullName": "iShares Global Timber & Forestry ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "WSM": {
+    "currency": "USD",
+    "file": "company-8af07a4825e3a360f618.svg",
+    "fullName": "Williams-Sonoma, Inc. Common Stock (DE)",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "WSML": {
+    "currency": "USD",
+    "file": "company-fc1df24e4d645e3f5b10.svg",
+    "fullName": "iShares MSCI World Small-Cap ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "WU": {
+    "currency": "USD",
+    "file": "company-63dc503516a4e5f60fe4.svg",
+    "fullName": "Western Union Company (The) Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "WY": {
+    "currency": "USD",
+    "file": "company-0ceae9e0572de533e0da.svg",
+    "fullName": "Weyerhaeuser Company Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "XJH": {
+    "currency": "USD",
+    "file": "company-94440e8aaf6642d4a395.svg",
+    "fullName": "iShares ESG Select Screened S&P Mid-Cap ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "XLG": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P 500 Top 50 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "XMHQ": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P MidCap Quality ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "XMLV": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P MidCap Low Volatility ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "XMMO": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P MidCap Momentum ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "XMVM": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P MidCap Value with Momentum ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "XSHD": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P SmallCap High Dividend Low Volatility ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "XSHQ": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P SmallCap Quality ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "XSMO": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P SmallCap Momentum ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "XSVM": {
+    "currency": "USD",
+    "file": "company-6990ef6401b6329e8f0b.svg",
+    "fullName": "Invesco S&P SmallCap Value with Momentum ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "XT": {
+    "currency": "USD",
+    "file": "company-7b2012248b6aa1c960a0.svg",
+    "fullName": "iShares Future Exponential Technologies ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "XVV": {
+    "currency": "USD",
+    "file": "company-e48b2155c3dbcc3510f3.svg",
+    "fullName": "iShares ESG Select Screened S&P 500 ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "Z": {
+    "currency": "USD",
+    "file": "company-03cf2aac3bdd342f6d90.svg",
+    "fullName": "Zillow Group, Inc. - Class C Capital Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "ZBRA": {
+    "currency": "USD",
+    "file": "company-87f15c7af608758fe52e.svg",
+    "fullName": "Zebra Technologies Corporation - Class A Common Stock",
+    "group": "美股",
+    "venue": "NASDAQ"
+  },
+  "ZH": {
+    "currency": "USD",
+    "file": "company-fb614d83da8c3c83e8a3.svg",
+    "fullName": "Zhihu Inc. American Depositary Shares, each representing three (3) Class A Ordinary Shares",
+    "group": "美股",
+    "venue": "NYSE"
+  },
+  "ZTS": {
+    "currency": "USD",
+    "file": "company-071b5baf06e41ab74e81.svg",
+    "fullName": "Zoetis Inc. Class A Common Stock",
+    "group": "美股",
+    "venue": "NYSE"
+  }
+}
