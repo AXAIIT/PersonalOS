@@ -270,7 +270,7 @@
     const trade = prints.get(symbol);
     if (!trade || ticker?.time > trade.time || ticker?.quotedAt > trade.quotedAt) return;
     // Prefer a completed close to a stale print from the same trading day.
-    if (ticker?.time === trade.time && !ticker.quotedAt && !freshPrint(trade) && trade.feed !== "yahoo_hk") return;
+    if (ticker?.time === trade.time && !ticker.quotedAt && !freshPrint(trade) && trade.feed === "iex") return;
     return trade;
   }
   function freshPrint(trade) {
@@ -282,7 +282,8 @@
     const stamp = new Date(trade.quotedAt).toLocaleString("zh-CN", {
       timeZone: hk ? "Asia/Hong_Kong" : "America/New_York", hour12: false
     });
-    const source = trade.feed === "yahoo_hk" ? "Yahoo Finance 港股延迟行情" : "Alpaca " + (hk ? "XHKG" : "IEX 单一场所");
+    const source = trade.feed === "yahoo_hk" ? "Yahoo Finance 港股延迟行情" :
+      trade.feed === "delayed_sip" ? "Alpaca 美股综合延迟成交" : "Alpaca " + (hk ? "XHKG" : "IEX 单一场所");
     return [source, freshPrint(trade) ? "最近成交" : "上次价格（非实时）",
       stamp + (hk ? "（香港时间）" : "（纽约时间）")].join(" · ");
   }
@@ -299,7 +300,7 @@
     const validSource = /^\d+$/.test(code) ?
       (trade?.feed === "xhkg" && trade.source === "Alpaca") ||
         (trade?.feed === "yahoo_hk" && trade.source === "Yahoo Finance") :
-      trade?.feed === "iex" && trade.source === "Alpaca";
+      ["iex", "delayed_sip"].includes(trade?.feed) && trade.source === "Alpaca";
     if (!validSource ||
         !Number.isFinite(trade.quotedAt) || trade.quotedAt <= 0 || !Number.isFinite(trade.time) ||
         !Number.isFinite(Number(trade.price)) || Number(trade.price) <= 0 ||
@@ -335,7 +336,8 @@
       const trade = result.data?.[code];
       const previous = prints.get(code);
       if (disabled) prints.delete(code);
-      else if (result.state !== "ok" || trade?.feed !== result.feed || !acceptPrint(code, trade)) {
+      else if (result.state !== "ok" || (trade?.feed !== result.feed &&
+          !(result.feed === "iex" && trade?.feed === "delayed_sip")) || !acceptPrint(code, trade)) {
         if (previous) prints.set(code, {...previous, session: "delayed"});
         if (code === selectedSymbol && result.state === "ok") printStatus = "本次未取得更新的成交";
       }
@@ -480,7 +482,7 @@
         const unit = document.createElement("span");
         unit.className = "finance-pair-name";
         unit.textContent = item.currency + (trade ? " · " +
-          (trade.feed === "yahoo_hk" ? "延迟" : freshPrint(trade) ? trade.feed.toUpperCase() : "上次") : "");
+          (["yahoo_hk", "delayed_sip"].includes(trade.feed) ? "延迟" : freshPrint(trade) ? trade.feed.toUpperCase() : "上次") : "");
         item.price.append(unit);
       }
       item.change.textContent = changeText(value?.change);

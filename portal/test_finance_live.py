@@ -26,6 +26,7 @@ class LatestTradesTest(SimpleTestCase):
         self.enterContext(patch.object(live, "_cache", OrderedDict()))
         self.enterContext(patch.object(live, "_requests", deque()))
         self.enterContext(patch.object(live, "_retry", {}))
+        self.delayed_us = self.enterContext(patch.object(live, "_delayed_us", return_value={}))
         self.hk_fallback = self.enterContext(patch.object(
             finance_hk_quotes, "latest", return_value={"state": "unavailable", "feed": "yahoo_hk", "data": {}}))
         self.enterContext(patch.object(alpaca, "_retry_at", 0))
@@ -163,6 +164,24 @@ class LatestTradesTest(SimpleTestCase):
                 self.assertEqual(set(self.get("AACI,QQQ,POSX")["data"]), {"POSX"})
         self.response({"AAPL": self.us, "QQQ": self.us})
         self.assertEqual(self.get("AAPL")["state"], "unavailable")
+
+    def test_older_iex_price_uses_more_recent_delayed_sip(self):
+        old = self.us | {"t": "2026-12-16T15:00:00Z"}
+        self.response({"AAPL": old})
+        delayed = {"price": "194.25", "source": "Alpaca", "feed": "delayed_sip",
+                   "time": 1797379200000, "quotedAt": 1797435600000}
+        self.delayed_us.return_value = {"AAPL": delayed}
+        result = self.get("AAPL")
+        self.assertEqual(result["data"]["AAPL"], {**delayed, "session": "delayed"})
+        self.delayed_us.assert_called_once()
+
+    def test_delayed_sip_validates_fifteen_minute_delay(self):
+        trade = self.us | {"x": "Q", "t": (self.clock - timedelta(minutes=16)).isoformat()}
+        self.assertEqual(live._trade("AAPL", self.rows["AAPL"], "delayed_sip", trade, self.clock)["feed"],
+                         "delayed_sip")
+        trade["t"] = (self.clock - timedelta(minutes=2)).isoformat()
+        with self.assertRaises(ValueError):
+            live._trade("AAPL", self.rows["AAPL"], "delayed_sip", trade, self.clock)
 
     def test_no_permission_does_not_spill_to_another_exchange_or_fetch_bars(self):
         for status in (401, 403):

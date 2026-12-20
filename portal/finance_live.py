@@ -35,14 +35,17 @@ def _identity(code, row):
 def _trade(code, row, feed, trade, now):
     # XHKG v3 has native-currency strings, MIC m and venue-qualified keys.
     # v2 always requests USD and only an IEX print (exchange V) is accepted.
-    venue = (trade.get("m") == "XHKG") if feed == "xhkg" else (trade.get("x") == "V")
+    venue = ((trade.get("m") == "XHKG") if feed == "xhkg" else
+             (isinstance(trade.get("x"), str) and bool(trade["x"])) if feed == "delayed_sip" else
+             (trade.get("x") == "V"))
     if not venue or trade.get("currency", row["currency"]) != row["currency"]:
         raise ValueError("Unexpected venue or currency")
     stamp = alpaca._timestamp(trade["t"])
     day = stamp.astimezone(ZoneInfo(row["timezone"])).date()
     floor = tradfi.transition_floor(code, row) or {}
     price = alpaca._number(trade["p"])
-    if (stamp > now or day.isoformat() < max(row.get("listed", ""), floor.get("since", ""))
+    if (stamp > now or (feed == "delayed_sip" and (now - stamp).total_seconds() < 900)
+            or day.isoformat() < max(row.get("listed", ""), floor.get("since", ""))
             or price <= 0 or price.adjusted() < -20 or alpaca._number(trade["s"]) <= 0):
         raise ValueError("Invalid trade")
     return {"price": str(price), "time": alpaca._day_stamp(day), "quotedAt": int(stamp.timestamp() * 1000),
@@ -83,6 +86,27 @@ def _fetch(feed, symbols, visible, credentials):
     return state, {}
 
 
+def _delayed_us(symbols, visible, credentials):
+    try:
+        state, result = alpaca._request(
+            URLS["iex"], credentials, {"symbols": ",".join(symbols), "feed": "delayed_sip", "currency": "USD"})
+        if state != "ok":
+            return {}
+        trades = result["trades"]
+        if not isinstance(trades, dict) or not trades.keys() <= set(symbols):
+            return {}
+        now = alpaca._now()
+        data = {}
+        for code in symbols:
+            try:
+                data[code] = _trade(code, visible[code], "delayed_sip", trades[code], now)
+            except alpaca._failures:
+                continue
+        return data
+    except alpaca._failures:
+        return {}
+
+
 def latest(codes, *, iex_only=False):
     """Only authorized local callers; the browser cannot specify a host, feed or credentials."""
     unavailable = {"state": "unsupported", "data": {}}
@@ -118,6 +142,13 @@ def latest(codes, *, iex_only=False):
         if pending:
             state, data = _fetch(feed, pending, visible, credentials)
             if state == "ok":
+                if feed == "iex":
+                    now = alpaca._now().timestamp() * 1000
+                    stale = [code for code in pending if code not in data or now - data[code]["quotedAt"] >= 900000]
+                    if stale:
+                        for code, trade in _delayed_us(stale, visible, credentials).items():
+                            if code not in data or data[code]["quotedAt"] < trade["quotedAt"]:
+                                data[code] = trade
                 for code in pending:
                     _cache[feed, code] = (monotonic() + 12, data.get(code))
                     _cache.move_to_end((feed, code))
@@ -131,7 +162,8 @@ def latest(codes, *, iex_only=False):
                 # This is trade age, not an inference that a market is open.
                 age = now.timestamp() * 1000 - trade["quotedAt"]
                 if age >= 0:
-                    result[code] = {**trade, "session": "recent" if age < 60000 else "delayed"}
+                    result[code] = {**trade, "session": (
+                        "recent" if trade["feed"] != "delayed_sip" and age < 60000 else "delayed")}
         if not result and state == "ok":
             state = "unavailable"
         if feed == "xhkg" and state in {"restricted", "unconfigured"}:
