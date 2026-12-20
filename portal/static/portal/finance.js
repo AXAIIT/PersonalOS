@@ -270,7 +270,7 @@
     const trade = prints.get(symbol);
     if (!trade || ticker?.time > trade.time || ticker?.quotedAt > trade.quotedAt) return;
     // Prefer a completed close to a stale print from the same trading day.
-    if (ticker?.time === trade.time && !ticker.quotedAt && !freshPrint(trade)) return;
+    if (ticker?.time === trade.time && !ticker.quotedAt && !freshPrint(trade) && trade.feed !== "yahoo_hk") return;
     return trade;
   }
   function freshPrint(trade) {
@@ -278,11 +278,12 @@
     return trade.session === "recent" && age >= 0 && age < 60000;
   }
   function printLabel(trade) {
-    const hk = trade.feed === "xhkg";
+    const hk = ["xhkg", "yahoo_hk"].includes(trade.feed);
     const stamp = new Date(trade.quotedAt).toLocaleString("zh-CN", {
       timeZone: hk ? "Asia/Hong_Kong" : "America/New_York", hour12: false
     });
-    return ["Alpaca " + (hk ? "XHKG" : "IEX 单一场所"), freshPrint(trade) ? "最近成交" : "上次成交（非实时）",
+    const source = trade.feed === "yahoo_hk" ? "Yahoo Finance 港股延迟行情" : "Alpaca " + (hk ? "XHKG" : "IEX 单一场所");
+    return [source, freshPrint(trade) ? "最近成交" : "上次价格（非实时）",
       stamp + (hk ? "（香港时间）" : "（纽约时间）")].join(" · ");
   }
   function stopPrints() {
@@ -295,7 +296,11 @@
     if (!document.hidden && navigator.onLine) printTimer = setTimeout(refreshPrints, delay);
   }
   function acceptPrint(code, trade) {
-    if (trade?.feed !== (/^[0-9]+$/.test(code) ? "xhkg" : "iex") || trade.source !== "Alpaca" ||
+    const validSource = /^\d+$/.test(code) ?
+      (trade?.feed === "xhkg" && trade.source === "Alpaca") ||
+        (trade?.feed === "yahoo_hk" && trade.source === "Yahoo Finance") :
+      trade?.feed === "iex" && trade.source === "Alpaca";
+    if (!validSource ||
         !Number.isFinite(trade.quotedAt) || trade.quotedAt <= 0 || !Number.isFinite(trade.time) ||
         !Number.isFinite(Number(trade.price)) || Number(trade.price) <= 0 ||
         !["recent", "delayed"].includes(trade.session)) return false;
@@ -305,7 +310,6 @@
   }
   async function refreshPrints() {
     if (document.hidden || !navigator.onLine || !selectedSymbol) return;
-    if (localAlpacaOnly && /^\d+$/.test(selectedSymbol)) return;
     const codes = [...new Set([selectedSymbol, ...(marketList?.visibleCodes() || [])])].slice(0, 30);
     const controller = new AbortController();
     printRequest = controller;
@@ -475,7 +479,8 @@
       if (original && item.currency && current != null) {
         const unit = document.createElement("span");
         unit.className = "finance-pair-name";
-        unit.textContent = item.currency + (trade ? " · " + (freshPrint(trade) ? trade.feed.toUpperCase() : "上次") : "");
+        unit.textContent = item.currency + (trade ? " · " +
+          (trade.feed === "yahoo_hk" ? "延迟" : freshPrint(trade) ? trade.feed.toUpperCase() : "上次") : "");
         item.price.append(unit);
       }
       item.change.textContent = changeText(value?.change);

@@ -8,7 +8,7 @@ from unittest.mock import Mock, patch
 import requests
 from django.test import SimpleTestCase
 
-from . import finance, finance_alpaca as alpaca, finance_live as live, finance_tradfi as tradfi
+from . import finance, finance_alpaca as alpaca, finance_hk_quotes, finance_live as live, finance_tradfi as tradfi
 
 
 class LatestTradesTest(SimpleTestCase):
@@ -26,6 +26,8 @@ class LatestTradesTest(SimpleTestCase):
         self.enterContext(patch.object(live, "_cache", OrderedDict()))
         self.enterContext(patch.object(live, "_requests", deque()))
         self.enterContext(patch.object(live, "_retry", {}))
+        self.hk_fallback = self.enterContext(patch.object(
+            finance_hk_quotes, "latest", return_value={"state": "unavailable", "feed": "yahoo_hk", "data": {}}))
         self.enterContext(patch.object(alpaca, "_retry_at", 0))
         self.clock = datetime(2026, 12, 16, 16, 0, tzinfo=UTC)
         self.enterContext(patch.object(alpaca, "_now", side_effect=lambda: self.clock))
@@ -77,7 +79,8 @@ class LatestTradesTest(SimpleTestCase):
         self.assertIn("PCG", self.get("PCG")["data"])
 
     def test_hk_stock_and_etf_require_opt_in_native_currency_and_exact_mic(self):
-        self.assertEqual(self.get("0700,2800")["state"], "disabled")
+        self.assertEqual(self.get("0700,2800")["state"], "unavailable")
+        self.hk_fallback.assert_called_once()
         self.network.assert_not_called()
         self.clock = datetime(2026, 12, 16, 6, 30, 30, tzinfo=UTC)
         with patch.dict(os.environ, ALPACA_HK_LIVE="1"):
@@ -95,7 +98,7 @@ class LatestTradesTest(SimpleTestCase):
                 with self.subTest(key=key, overrides=overrides), patch.object(live, "_cache", OrderedDict()):
                     self.response({key: self.hk | overrides})
                     self.assertEqual(self.get("0700")["data"], {})
-        self.assertEqual(self.get("0700")["state"], "disabled")
+        self.assertEqual(self.get("0700")["state"], "unavailable")
 
     def test_loopback_header_or_owner_and_input_bounded_to_exact_directory(self):
         for meta in ({"REMOTE_ADDR": "192.0.2.1"}, {"HTTP_FORWARDED": "for=example"},
@@ -124,7 +127,7 @@ class LatestTradesTest(SimpleTestCase):
         self.response({"AAPL": self.us, "QQQ": self.us})
         meta = {"HTTP_X_REQUESTED_WITH": "XMLHttpRequest"}
         with patch.dict(os.environ, ALPACA_HK_LIVE="1"):
-            self.assertEqual(self.get("0700", **meta)["state"], "disabled")
+            self.assertEqual(self.get("0700", **meta)["state"], "unavailable")
         self.network.assert_not_called()
         self.assertEqual(set(self.get("AAPL,QQQ", **meta)["data"]), {"AAPL", "QQQ"})
         self.network.assert_called_once()
@@ -135,6 +138,22 @@ class LatestTradesTest(SimpleTestCase):
             self.assertEqual(self.get("AAPL")["state"], "limited")
             self.assertEqual(alpaca.historical_daily("AAPL", self.rows["AAPL"])["state"], "limited")
         self.network.assert_not_called()
+
+    def test_hk_delayed_quote_checks_identity_and_marks_source(self):
+        response = Mock()
+        response.json.return_value = {"chart": {"result": [{"meta": {
+            "symbol": "0700.HK", "currency": "HKD", "exchangeName": "HKG",
+            "exchangeTimezoneName": "Asia/Hong_Kong", "instrumentType": "EQUITY",
+            "regularMarketPrice": "341.00", "regularMarketTime": 1797436799,
+        }}]}}
+        with patch.object(finance_hk_quotes.requests, "get", return_value=response), \
+                patch.object(finance_hk_quotes, "time", return_value=1797436800):
+            quote = finance_hk_quotes._read("0700", self.rows["0700"])
+            self.assertEqual((quote["price"], quote["source"], quote["feed"], quote["session"]),
+                             ("341.00", "Yahoo Finance", "yahoo_hk", "delayed"))
+            response.json.return_value["chart"]["result"][0]["meta"]["symbol"] = "9988.HK"
+            with self.assertRaises(ValueError):
+                finance_hk_quotes._read("0700", self.rows["0700"])
 
     def test_only_requested_and_valid_prints_survive(self):
         for overrides in ({"x": "Q"}, {"p": "NaN"}, {"p": "0"}, {"s": -2}, {"t": "yesterday"},
@@ -149,8 +168,8 @@ class LatestTradesTest(SimpleTestCase):
         for status in (401, 403):
             with patch.dict(os.environ, ALPACA_HK_LIVE="1"), patch.object(live, "_retry", {}):
                 self.response(status=status)
-                self.assertEqual(self.get("0700")["state"], "restricted")
-                self.assertEqual(self.get("2800")["state"], "restricted")
+                self.assertEqual(self.get("0700")["state"], "unavailable")
+                self.assertEqual(self.get("2800")["state"], "unavailable")
                 self.network.assert_called_once()
                 self.network.reset_mock()
         self.network.side_effect = requests.Timeout("dummy-secret")

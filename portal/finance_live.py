@@ -7,7 +7,7 @@ from threading import Lock
 from time import monotonic
 from zoneinfo import ZoneInfo
 
-from . import finance_alpaca as alpaca, finance_tradfi as tradfi
+from . import finance_alpaca as alpaca, finance_hk_quotes, finance_tradfi as tradfi
 
 MAX_SYMBOLS = 30
 URLS = {"iex": alpaca.BASE + "trades/latest", "xhkg": "https://data.alpaca.markets/v3/stocks/xhkg/latest/trades"}
@@ -97,8 +97,10 @@ def latest(codes, *, iex_only=False):
         return unavailable
     feed = feeds.pop()
     if feed == "xhkg" and (iex_only or os.getenv("ALPACA_HK_LIVE") != "1"):
-        return {"state": "disabled", "feed": feed, "data": {}}
+        return finance_hk_quotes.latest(eligible, visible)
     credentials = alpaca._credentials()
+    if not all(credentials) and feed == "xhkg":
+        return finance_hk_quotes.latest(eligible, visible)
     if not all(credentials):
         return {"state": "unconfigured", "feed": feed, "data": {}}
 
@@ -106,6 +108,8 @@ def latest(codes, *, iex_only=False):
     # persist entitlements, credentials, quotes or synthetic bars to the archive.
     with _lock:
         retry, failure = _retry.get(feed, (0, None))
+        if monotonic() < retry and failure == "restricted" and feed == "xhkg":
+            return finance_hk_quotes.latest(eligible, visible)
         if monotonic() < retry and failure == "restricted":
             return {"state": "restricted", "feed": feed, "data": {}}
         pending = {code: key for code, (_, key) in eligible.items()
@@ -130,4 +134,6 @@ def latest(codes, *, iex_only=False):
                     result[code] = {**trade, "session": "recent" if age < 60000 else "delayed"}
         if not result and state == "ok":
             state = "unavailable"
+        if feed == "xhkg" and state in {"restricted", "unconfigured"}:
+            return finance_hk_quotes.latest(eligible, visible)
         return {"state": state, "feed": feed, "data": result}
