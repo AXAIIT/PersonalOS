@@ -2540,6 +2540,13 @@
     "group": "美股",
     "venue": "NYSE"
   },
+  "ALLW": {
+    "currency": "USD",
+    "file": "company-781d3507a47c76513a40.svg",
+    "fullName": "State Street Bridgewater All Weather ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
   "ALNY": {
     "currency": "USD",
     "file": "company-57a5ae2979527c47babd.svg",
@@ -2603,6 +2610,48 @@
     "group": "ETF",
     "venue": "Cboe BZX"
   },
+  "ARKF": {
+    "currency": "USD",
+    "file": "company-b4ca889013cdcebfe1b8.svg",
+    "fullName": "ARK Blockchain & Fintech Innovation ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "ARKG": {
+    "currency": "USD",
+    "file": "company-b4ca889013cdcebfe1b8.svg",
+    "fullName": "ARK Genomic Revolution ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "ARKK": {
+    "currency": "USD",
+    "file": "company-b4ca889013cdcebfe1b8.svg",
+    "fullName": "ARK Innovation ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "ARKQ": {
+    "currency": "USD",
+    "file": "company-b4ca889013cdcebfe1b8.svg",
+    "fullName": "ARK Autonomous Technology & Robotics ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "ARKW": {
+    "currency": "USD",
+    "file": "company-b4ca889013cdcebfe1b8.svg",
+    "fullName": "ARK Next Generation Internet ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "ARKX": {
+    "currency": "USD",
+    "file": "company-b4ca889013cdcebfe1b8.svg",
+    "fullName": "ARK Space & Defense Innovation ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
   "ASAN": {
     "currency": "USD",
     "file": "company-a4b3913ebc5b16a47ae8.svg",
@@ -2644,6 +2693,97 @@
     "fullName": "Ball Corporation Common Stock",
     "group": "美股",
     "venue": "NYSE"
+  },
+  "BBAG": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan BetaBuilders U.S. Aggregate Bond ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "BBAX": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan BetaBuilders Developed Asia Pacific-ex Japan ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "BBCA": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan BetaBuilders Canada ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "BBEM": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan BetaBuilders Emerging Markets Equity ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "BBEU": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan BetaBuilders Europe ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "BBHY": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan BetaBuilders USD High Yield Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "BBIN": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan BetaBuilders International Equity ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "BBJP": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan BetaBuilders Japan ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "BBLB": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan BetaBuilders U.S. Treasury Bond 20+ Year ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "BBMC": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan BetaBuilders U.S. Mid Cap Equity ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "BBRE": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan BetaBuilders MSCI U.S. REIT ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "BBSC": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan BetaBuilders U.S. Small Cap Equity ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "BBUS": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan BetaBuilders U.S. Equity ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
   },
   "BCS": {
     "currency": "USD",
@@ -2694,12 +2834,26 @@
     "group": "美股",
     "venue": "NASDAQ"
   },
+  "BIL": {
+    "currency": "USD",
+    "file": "company-6ccf654758f36d71d8e4.svg",
+    "fullName": "State Street SPDR Bloomberg 1-3 Month T-Bill ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "BILI": {
     "currency": "USD",
     "file": "company-14790e9b41ac078147bf.svg",
     "fullName": "Bilibili Inc. - American Depositary Shares",
     "group": "美股",
     "venue": "NASDAQ"
+  },
+  "BILS": {
+    "currency": "USD",
+    "file": "company-d8b04fb1e3c59d909054.svg",
+    "fullName": "State Street SPDR Bloomberg 3-12 Month T-Bill ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
   },
   "BINC": {
     "currency": "USD",
@@ -2981,6 +3135,20 @@
     "group": "ETF",
     "venue": "Cboe BZX"
   },
+  "BWX": {
+    "currency": "USD",
+    "file": "company-f67837e9e0c6521a17c8.svg",
+    "fullName": "State Street SPDR Bloomberg International Treasury Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "BWZ": {
+    "currency": "USD",
+    "file": "company-385ae9f270113231e4ac.svg",
+    "fullName": "State Street SPDR Bloomberg Short Term International Treasury Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "BYLD": {
     "currency": "USD",
     "file": "company-bc5b3249cd4a27f21ddf.svg",
@@ -3015,6 +3183,13 @@
     "fullName": "iShares J.P. Morgan EM Corporate Bond ETF",
     "group": "ETF",
     "venue": "Cboe BZX"
+  },
+  "CERY": {
+    "currency": "USD",
+    "file": "company-a6363d7cbe370baca1c7.svg",
+    "fullName": "State Street SPDR Bloomberg Enhanced Roll Yield Commodity Strategy No K-1 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
   },
   "CGW": {
     "currency": "USD",
@@ -3142,6 +3317,20 @@
     "group": "美股",
     "venue": "NYSE"
   },
+  "CWB": {
+    "currency": "USD",
+    "file": "company-7defd8d026d448a1c6a0.svg",
+    "fullName": "State Street SPDR Bloomberg Convertible Securities ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "CWI": {
+    "currency": "USD",
+    "file": "company-587d42091e0e3c9164c7.svg",
+    "fullName": "State Street SPDR MSCI ACWI ex-US ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "D": {
     "currency": "USD",
     "file": "company-d5561891c08f408911c8.svg",
@@ -3174,6 +3363,20 @@
     "currency": "USD",
     "file": "company-565aae9b635884fa28e7.svg",
     "fullName": "iShares Core Dividend Growth ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "DGT": {
+    "currency": "USD",
+    "file": "company-4b032cb0b022bcab4285.svg",
+    "fullName": "State Street SPDR Global Dow ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "DIA": {
+    "currency": "USD",
+    "file": "company-a6378c8855f0bcde0126.svg",
+    "fullName": "State Street SPDR Dow Jones Industrial Average ETF Trust",
     "group": "ETF",
     "venue": "NYSE Arca"
   },
@@ -3282,6 +3485,13 @@
     "group": "ETF",
     "venue": "NASDAQ"
   },
+  "DWX": {
+    "currency": "USD",
+    "file": "company-e8174131757981fd218c.svg",
+    "fullName": "State Street SPDR S&P International Dividend ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "DYNF": {
     "currency": "USD",
     "file": "company-9b384a84aed4e402bb92.svg",
@@ -3293,6 +3503,13 @@
     "currency": "USD",
     "file": "company-551ab2c6b17ab1c22280.svg",
     "fullName": "iShares ESG Aware U.S. Aggregate Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EBND": {
+    "currency": "USD",
+    "file": "company-81e05ef567659e846a57.svg",
+    "fullName": "State Street SPDR Bloomberg Emerging Markets Local Bond ETF",
     "group": "ETF",
     "venue": "NYSE Arca"
   },
@@ -3314,6 +3531,13 @@
     "currency": "USD",
     "file": "company-f2c1bc1a81141f820a3d.svg",
     "fullName": "iShares MSCI China Small-Cap ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "EDIV": {
+    "currency": "USD",
+    "file": "company-c4d377dbccacbba64daa.svg",
+    "fullName": "State Street SPDR S&P Emerging Markets Dividend ETF",
     "group": "ETF",
     "venue": "NYSE Arca"
   },
@@ -3373,12 +3597,26 @@
     "group": "ETF",
     "venue": "Cboe BZX"
   },
+  "EFAX": {
+    "currency": "USD",
+    "file": "company-814b2b856a9b4bbda70f.svg",
+    "fullName": "State Street SPDR MSCI EAFE Fossil Fuel Reserves Free ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "EFG": {
     "currency": "USD",
     "file": "company-223f74e6b6046b6e8988.svg",
     "fullName": "iShares MSCI EAFE Growth ETF",
     "group": "ETF",
     "venue": "Cboe BZX"
+  },
+  "EFIV": {
+    "currency": "USD",
+    "file": "company-2e75329a081cb13171c3.svg",
+    "fullName": "State Street SPDR S&P 500 Scored and Screened ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
   },
   "EFV": {
     "currency": "USD",
@@ -3414,6 +3652,13 @@
     "fullName": "iShares Emerging Markets Equity Factor ETF",
     "group": "ETF",
     "venue": "Cboe BZX"
+  },
+  "EMHC": {
+    "currency": "USD",
+    "file": "company-d722a7f980f3f2b3a0eb.svg",
+    "fullName": "State Street SPDR Bloomberg Emerging Markets USD Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
   },
   "EMHY": {
     "currency": "USD",
@@ -3702,6 +3947,13 @@
     "group": "ETF",
     "venue": "NYSE Arca"
   },
+  "EWX": {
+    "currency": "USD",
+    "file": "company-6859528d574d268c2f5b.svg",
+    "fullName": "State Street SPDR S&P Emerging Markets Small Cap ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "EXI": {
     "currency": "USD",
     "file": "company-f73d30a1e5e26d2ab296.svg",
@@ -3730,12 +3982,26 @@
     "group": "ETF",
     "venue": "NASDAQ"
   },
+  "FEZ": {
+    "currency": "USD",
+    "file": "company-fd2527430a420545f034.svg",
+    "fullName": "State Street SPDR EURO STOXX 50 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "FIG": {
     "currency": "USD",
     "file": "company-0096198cd65b777be1f4.svg",
     "fullName": "Figma, Inc. Class A Common Stock",
     "group": "美股",
     "venue": "NYSE"
+  },
+  "FISR": {
+    "currency": "USD",
+    "file": "company-617cdba005dd3111da5a.svg",
+    "fullName": "State Street Fixed Income Sector Rotation ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
   },
   "FISV": {
     "currency": "USD",
@@ -3744,12 +4010,68 @@
     "group": "美股",
     "venue": "NASDAQ"
   },
+  "FITE": {
+    "currency": "USD",
+    "file": "company-8178ba30ea37849fbca1.svg",
+    "fullName": "State Street SPDR S&P Kensho Future Security ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "FLOT": {
     "currency": "USD",
     "file": "company-dc53d755976b25c4d2c1.svg",
     "fullName": "iShares Floating Rate Bond ETF",
     "group": "ETF",
     "venue": "Cboe BZX"
+  },
+  "FLRN": {
+    "currency": "USD",
+    "file": "company-debc220e9b78fa0da661.svg",
+    "fullName": "State Street SPDR Bloomberg Investment Grade Floating Rate ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "FNDA": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab Fundamental U.S. Small Company ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "FNDB": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab Fundamental U.S. Broad Market ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "FNDC": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab Fundamental International Small Equity ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "FNDE": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab Fundamental Emerging Markets Equity ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "FNDF": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab Fundamental International Equity ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "FNDX": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab Fundamental U.S. Large Company ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
   },
   "FROG": {
     "currency": "USD",
@@ -3776,6 +4098,13 @@
     "currency": "USD",
     "file": "company-c3ab05d1c27c34353cc8.svg",
     "fullName": "iShares China Large-Cap ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "GAL": {
+    "currency": "USD",
+    "file": "company-b872be8575bc1204a9ac.svg",
+    "fullName": "State Street Global Allocation ETF",
     "group": "ETF",
     "venue": "NYSE Arca"
   },
@@ -3870,6 +4199,13 @@
     "group": "ETF",
     "venue": "NYSE Arca"
   },
+  "GII": {
+    "currency": "USD",
+    "file": "company-571194032f107a4e096f.svg",
+    "fullName": "State Street SPDR S&P Global Infrastructure ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "GILD": {
     "currency": "USD",
     "file": "company-f59b6c988e304fb702ed.svg",
@@ -3932,6 +4268,13 @@
     "fullName": "iShares GNMA Bond ETF",
     "group": "ETF",
     "venue": "NASDAQ"
+  },
+  "GNR": {
+    "currency": "USD",
+    "file": "company-2d734b910c9012ba5d00.svg",
+    "fullName": "State Street SPDR S&P Global Natural Resources ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
   },
   "GOVI": {
     "currency": "USD",
@@ -4129,6 +4472,20 @@
     "group": "ETF",
     "venue": "NYSE Arca"
   },
+  "GWX": {
+    "currency": "USD",
+    "file": "company-ba7ded4c26b83d7065ce.svg",
+    "fullName": "State Street SPDR S&P International Small Cap ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "GXC": {
+    "currency": "USD",
+    "file": "company-10f70cb8bbbff73d17d8.svg",
+    "fullName": "State Street SPDR S&P China ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "HAWX": {
     "currency": "USD",
     "file": "company-12dfbbefa6ecf1e826e6.svg",
@@ -4164,6 +4521,13 @@
     "group": "ETF",
     "venue": "Cboe BZX"
   },
+  "HELO": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Hedged Equity Laddered Overlay ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "HEWJ": {
     "currency": "USD",
     "file": "company-bc1930f670001fc585f3.svg",
@@ -4184,6 +4548,13 @@
     "fullName": "iShares High Yield Muni Active ETF",
     "group": "ETF",
     "venue": "Cboe BZX"
+  },
+  "HOLA": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan International Hedged Equity Laddered Overlay ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
   },
   "HON": {
     "currency": "USD",
@@ -4213,6 +4584,13 @@
     "group": "ETF",
     "venue": "NYSE Arca"
   },
+  "HYBL": {
+    "currency": "USD",
+    "file": "company-0ab469acc0133919562d.svg",
+    "fullName": "State Street Blackstone High Income ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
   "HYDB": {
     "currency": "USD",
     "file": "company-257f36013cc5de9641f2.svg",
@@ -4240,6 +4618,13 @@
     "fullName": "iShares HYG Premium Income+ ETF",
     "group": "ETF",
     "venue": "Cboe BZX"
+  },
+  "HYMB": {
+    "currency": "USD",
+    "file": "company-5e0acfe0363636ca1469.svg",
+    "fullName": "State Street SPDR Nuveen ICE High Yield Municipal Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
   },
   "HYXF": {
     "currency": "USD",
@@ -4541,6 +4926,13 @@
     "fullName": "ICICI Bank Limited Common Stock",
     "group": "美股",
     "venue": "NYSE"
+  },
+  "IBND": {
+    "currency": "USD",
+    "file": "company-e89579475202cb6142e9.svg",
+    "fullName": "State Street SPDR Bloomberg International Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
   },
   "IBTG": {
     "currency": "USD",
@@ -5074,6 +5466,13 @@
     "group": "美股",
     "venue": "NYSE"
   },
+  "INKM": {
+    "currency": "USD",
+    "file": "company-ddd73403844ab1ccfe43.svg",
+    "fullName": "State Street Income Allocation ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "INMU": {
     "currency": "USD",
     "file": "company-9598b0b0713f9249c96a.svg",
@@ -5578,12 +5977,26 @@
     "group": "ETF",
     "venue": "Cboe BZX"
   },
+  "IZRL": {
+    "currency": "USD",
+    "file": "company-b4ca889013cdcebfe1b8.svg",
+    "fullName": "ARK Israel Innovative Technology ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
   "J": {
     "currency": "USD",
     "file": "company-984916884715fa711532.svg",
     "fullName": "Jacobs Solutions Inc. Common Stock",
     "group": "美股",
     "venue": "NYSE"
+  },
+  "JAVA": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Active Value ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
   },
   "JBLU": {
     "currency": "USD",
@@ -5592,6 +6005,244 @@
     "group": "美股",
     "venue": "NASDAQ"
   },
+  "JBND": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Active Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE"
+  },
+  "JCPB": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Core Plus Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "JCPI": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Inflation Managed Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "JEMA": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan ActiveBuilders Emerging Markets Equity ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "JEPI": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Equity Premium Income ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "JEPQ": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Nasdaq Equity Premium Income ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "JFLX": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Flexible Debt ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "JGLO": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Global Select Equity ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "JGRO": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Active Growth ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "JIG": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan International Growth ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "JIRE": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan International Research Enhanced Equity ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "JIVE": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan International Value ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "JMEE": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Small & Mid Cap Enhanced Equity ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "JMHI": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan High Yield Municipal ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "JMOM": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan U.S. Momentum Factor ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "JMSI": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Sustainable Municipal Income ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "JMST": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Ultra-Short Municipal Income ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "JMTG": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Mortgage-Backed Securities ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "JMUB": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Municipal ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "JNK": {
+    "currency": "USD",
+    "file": "company-fd5f10708011c63e59af.svg",
+    "fullName": "State Street SPDR Bloomberg High Yield Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "JOYT": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Equity and Options Total Return ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "JPEF": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Equity Focus ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "JPEM": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Diversified Return Emerging Markets Equity ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "JPHY": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Active High Yield ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "JPIB": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan International Bond Opportunities ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "JPIE": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Income ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "JPIN": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Diversified Return International Equity ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "JPLD": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Limited Duration Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "JPMB": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Active USD Emerging Markets Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "JPME": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Diversified Return U.S. Mid Cap Equity ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "JPRE": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Realty Income ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "JPSE": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Diversified Return U.S. Small Cap Equity ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "JPST": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Ultra-Short Income ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "JPUS": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Diversified Return U.S. Equity ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "JPXN": {
     "currency": "USD",
     "file": "company-463274728e80c36b8136.svg",
@@ -5599,10 +6250,45 @@
     "group": "ETF",
     "venue": "NYSE Arca"
   },
+  "JQUA": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan U.S. Quality Factor ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "JSCP": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Short Duration Core Plus ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "JTEK": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan U.S. Tech Leaders ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "JVAL": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan U.S. Value Factor ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "JXI": {
     "currency": "USD",
     "file": "company-6fc137eb858f07ca1e65.svg",
     "fullName": "iShares Global Utilities ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "KBE": {
+    "currency": "USD",
+    "file": "company-1e13202c52884b7bbdf2.svg",
+    "fullName": "State Street SPDR S&P Bank ETF",
     "group": "ETF",
     "venue": "NYSE Arca"
   },
@@ -5634,6 +6320,20 @@
     "group": "ETF",
     "venue": "NASDAQ"
   },
+  "KCE": {
+    "currency": "USD",
+    "file": "company-ee76684e2c1e7b0e920e.svg",
+    "fullName": "State Street SPDR S&P Capital Markets ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "KIE": {
+    "currency": "USD",
+    "file": "company-3e64c8a76e75bb6f7dee.svg",
+    "fullName": "State Street SPDR S&P Insurance ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "KLMN": {
     "currency": "USD",
     "file": "company-6990ef6401b6329e8f0b.svg",
@@ -5647,6 +6347,20 @@
     "fullName": "Kaltura, Inc. - Common Stock",
     "group": "美股",
     "venue": "NASDAQ"
+  },
+  "KOMP": {
+    "currency": "USD",
+    "file": "company-1a01bba67ebb72a204c8.svg",
+    "fullName": "State Street SPDR S&P Kensho New Economies Composite ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "KRE": {
+    "currency": "USD",
+    "file": "company-ab3eab2e4aecc1aed35c.svg",
+    "fullName": "State Street SPDR S&P Regional Banking ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
   },
   "KRNT": {
     "currency": "USD",
@@ -5715,6 +6429,13 @@
     "currency": "USD",
     "file": "company-42c9bd1a33a89dffe3af.svg",
     "fullName": "iShares J.P. Morgan EM Local Currency Bond",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "LGLV": {
+    "currency": "USD",
+    "file": "company-3ea7f9db2303c6705305.svg",
+    "fullName": "State Street SPDR US Large Cap Low Volatility Index ETF",
     "group": "ETF",
     "venue": "NYSE Arca"
   },
@@ -5844,6 +6565,27 @@
     "group": "美股",
     "venue": "NASDAQ"
   },
+  "MDY": {
+    "currency": "USD",
+    "file": "company-9e839530a1fe3375df7a.svg",
+    "fullName": "State Street SPDR S&P MIDCAP 400 ETF Trust",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "MDYG": {
+    "currency": "USD",
+    "file": "company-ce5b8ed043a7f8b1d85f.svg",
+    "fullName": "State Street SPDR S&P 400 Mid Cap Growth ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "MDYV": {
+    "currency": "USD",
+    "file": "company-4a6d1729d186f702087d.svg",
+    "fullName": "State Street SPDR S&P 400 Mid Cap Value ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "MEAR": {
     "currency": "USD",
     "file": "company-b4fe848bb1f3f490db85.svg",
@@ -5906,6 +6648,20 @@
     "fullName": "MaxLinear, Inc - Common Stock",
     "group": "美股",
     "venue": "NASDAQ"
+  },
+  "MYCH": {
+    "currency": "USD",
+    "file": "company-4d62952127f1144a5b35.svg",
+    "fullName": "State Street My2028 Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "NANR": {
+    "currency": "USD",
+    "file": "company-cfb13444e90af2dc9f69.svg",
+    "fullName": "State Street SPDR S&P North American Natural Resources ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
   },
   "NEAR": {
     "currency": "USD",
@@ -6012,6 +6768,13 @@
     "group": "美股",
     "venue": "NYSE"
   },
+  "NZAC": {
+    "currency": "USD",
+    "file": "company-11675095a112232bde68.svg",
+    "fullName": "State Street SPDR MSCI ACWI Climate Paris Aligned ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
   "OEF": {
     "currency": "USD",
     "file": "company-f6c0ecf7ba5cb5ce4f50.svg",
@@ -6025,6 +6788,20 @@
     "fullName": "Invesco Russell 1000 Dynamic Multifactor ETF",
     "group": "ETF",
     "venue": "Cboe BZX"
+  },
+  "ONEV": {
+    "currency": "USD",
+    "file": "company-9bddcba86c03bfdd3fed.svg",
+    "fullName": "State Street SPDR Russell 1000 Low Volatility Focus ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "ONEY": {
+    "currency": "USD",
+    "file": "company-9a4f9e005936acd46789.svg",
+    "fullName": "State Street SPDR Russell 1000 Yield Focus ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
   },
   "OPRA": {
     "currency": "USD",
@@ -6369,12 +7146,26 @@
     "group": "美股",
     "venue": "NASDAQ"
   },
+  "PRIV": {
+    "currency": "USD",
+    "file": "company-7fc8e705e1725d01ec2d.svg",
+    "fullName": "State Street IG Public & Private Credit ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "PRN": {
     "currency": "USD",
     "file": "company-6990ef6401b6329e8f0b.svg",
     "fullName": "Invesco Dorsey Wright Industrials Momentum ETF",
     "group": "ETF",
     "venue": "NASDAQ"
+  },
+  "PRSD": {
+    "currency": "USD",
+    "file": "company-8cd129bdd0f4bd807186.svg",
+    "fullName": "State Street Short Duration IG Public & Private Credit ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
   },
   "PSCE": {
     "currency": "USD",
@@ -6408,6 +7199,13 @@
     "currency": "USD",
     "file": "company-6990ef6401b6329e8f0b.svg",
     "fullName": "Invesco Semiconductors ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "PSK": {
+    "currency": "USD",
+    "file": "company-ab7408d6f0f643e43025.svg",
+    "fullName": "State Street SPDR ICE Preferred Securities ETF",
     "group": "ETF",
     "venue": "NYSE Arca"
   },
@@ -6523,6 +7321,13 @@
     "group": "ETF",
     "venue": "NASDAQ"
   },
+  "QEFA": {
+    "currency": "USD",
+    "file": "company-568edebaa03720ee2c5a.svg",
+    "fullName": "State Street SPDR MSCI EAFE StrategicFactors ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "QETH": {
     "currency": "USD",
     "file": "company-6990ef6401b6329e8f0b.svg",
@@ -6600,6 +7405,13 @@
     "group": "ETF",
     "venue": "Cboe BZX"
   },
+  "QUS": {
+    "currency": "USD",
+    "file": "company-4545eb551985c8f2174a.svg",
+    "fullName": "State Street SPDR MSCI USA StrategicFactors ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "RBLX": {
     "currency": "USD",
     "file": "company-114b4fb560d6c00950f8.svg",
@@ -6670,12 +7482,40 @@
     "group": "美股",
     "venue": "NYSE"
   },
+  "RLY": {
+    "currency": "USD",
+    "file": "company-8319ff9a8c9f568448e8.svg",
+    "fullName": "State Street Multi-Asset Real Return ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "ROCQ": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Nasdaq Equity Premium Yield ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
+  "ROCY": {
+    "currency": "USD",
+    "file": "tradfi-jpm.svg",
+    "fullName": "JPMorgan Equity Premium Yield ETF",
+    "group": "ETF",
+    "venue": "NASDAQ"
+  },
   "ROK": {
     "currency": "USD",
     "file": "company-645a216aa84396ccd5e0.svg",
     "fullName": "Rockwell Automation, Inc. Common Stock",
     "group": "美股",
     "venue": "NYSE"
+  },
+  "ROKT": {
+    "currency": "USD",
+    "file": "company-9f5c5717af78933e6964.svg",
+    "fullName": "State Street SPDR S&P Kensho Final Frontiers ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
   },
   "RPG": {
     "currency": "USD",
@@ -6810,6 +7650,27 @@
     "group": "ETF",
     "venue": "NYSE Arca"
   },
+  "RWO": {
+    "currency": "USD",
+    "file": "company-8452d8b500d071f06911.svg",
+    "fullName": "State Street SPDR Dow Jones Global Real Estate ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "RWR": {
+    "currency": "USD",
+    "file": "company-2e34b359d921292e7039.svg",
+    "fullName": "State Street SPDR Dow Jones REIT ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "RWX": {
+    "currency": "USD",
+    "file": "company-d06b32607642dc1378b4.svg",
+    "fullName": "State Street SPDR Dow Jones International Real Estate ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "RXT": {
     "currency": "USD",
     "file": "company-5e79bf3d68718f6430e2.svg",
@@ -6824,10 +7685,178 @@
     "group": "美股",
     "venue": "NASDAQ"
   },
+  "SCCR": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab Core Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SCHA": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab U.S. Small-Cap ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SCHB": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab U.S. Broad Market ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SCHC": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab International Small-Cap Equity ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SCHD": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab US Dividend Equity ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SCHE": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab Emerging Markets Equity ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SCHF": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab International Equity ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SCHG": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab U.S. Large-Cap Growth ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SCHH": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab U.S. REIT ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SCHI": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab 5-10 Year Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SCHJ": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab 1-5 Year Corporate Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SCHK": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab 1000 Index ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SCHM": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab U.S. Mid Cap ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SCHO": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab Short-Term U.S. Treasury ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SCHP": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab U.S. TIPS ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SCHQ": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab Long-Term U.S. Treasury ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SCHR": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab Intermediate-Term U.S. Treasury ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SCHV": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab U.S. Large-Cap Value ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SCHX": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab U.S. Large-Cap ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SCHY": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab International Dividend Equity ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SCHZ": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab US Aggregate Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "SCJ": {
     "currency": "USD",
     "file": "company-19fffde7e255bfd4ec67.svg",
     "fullName": "iShares MSCI Japan Sm Cap",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SCMB": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab Municipal Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SCUS": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab Ultra-Short Income ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SCYB": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab High Yield Bond ETF",
     "group": "ETF",
     "venue": "NYSE Arca"
   },
@@ -6837,6 +7866,13 @@
     "fullName": "iShares MSCI EAFE Small-Cap ETF",
     "group": "ETF",
     "venue": "NASDAQ"
+  },
+  "SDY": {
+    "currency": "USD",
+    "file": "company-b5a41dbacff3ddb52473.svg",
+    "fullName": "State Street SPDR S&P Dividend ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
   },
   "SECU": {
     "currency": "USD",
@@ -6852,12 +7888,26 @@
     "group": "ETF",
     "venue": "NYSE"
   },
+  "SGVT": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab Government Money Market ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "SHEL": {
     "currency": "USD",
     "file": "company-37a2ee867835cca51403.svg",
     "fullName": "Shell PLC American Depositary Shares (each representing two (2) Ordinary Shares)",
     "group": "美股",
     "venue": "NYSE"
+  },
+  "SHM": {
+    "currency": "USD",
+    "file": "company-bcb338bf19ce0954be70.svg",
+    "fullName": "State Street SPDR Nuveen ICE Short Term Municipal Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
   },
   "SHV": {
     "currency": "USD",
@@ -6887,6 +7937,13 @@
     "group": "ETF",
     "venue": "Cboe BZX"
   },
+  "SJNK": {
+    "currency": "USD",
+    "file": "company-38df5582ceb3fa18e1c6.svg",
+    "fullName": "State Street SPDR Bloomberg Short Term High Yield Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "SLQD": {
     "currency": "USD",
     "file": "company-736c21e1334c2c1f4d52.svg",
@@ -6908,12 +7965,33 @@
     "group": "ETF",
     "venue": "Cboe BZX"
   },
+  "SLYG": {
+    "currency": "USD",
+    "file": "company-fed90f69d60dee130b96.svg",
+    "fullName": "State Street SPDR S&P 600 Small Cap Growth ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SLYV": {
+    "currency": "USD",
+    "file": "company-67409f9034c9609fd334.svg",
+    "fullName": "State Street SPDR S&P 600 Small Cap Value ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "SMAX": {
     "currency": "USD",
     "file": "company-237571d8a369c75b9deb.svg",
     "fullName": "iShares Large Cap Max Buffer Sep ETF",
     "group": "ETF",
     "venue": "Cboe BZX"
+  },
+  "SMBS": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab Mortgage-Backed Securities ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
   },
   "SMIN": {
     "currency": "USD",
@@ -6964,6 +8042,48 @@
     "group": "ETF",
     "venue": "NASDAQ"
   },
+  "SPAB": {
+    "currency": "USD",
+    "file": "company-0e8f3308eb9ecfdcfcff.svg",
+    "fullName": "State Street SPDR Portfolio Aggregate Bond Index ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SPBO": {
+    "currency": "USD",
+    "file": "company-5105b930a4aa5c4d0080.svg",
+    "fullName": "State Street SPDR Portfolio Corporate Bond Index ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SPDW": {
+    "currency": "USD",
+    "file": "company-c260ae64be0415bf206d.svg",
+    "fullName": "State Street SPDR Portfolio Developed World ex-US ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SPEM": {
+    "currency": "USD",
+    "file": "company-49d3668984113f9191b9.svg",
+    "fullName": "State Street SPDR Portfolio Emerging Markets ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SPEU": {
+    "currency": "USD",
+    "file": "company-206c4c71ee6589ebbf43.svg",
+    "fullName": "State Street SPDR Portfolio Europe ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SPGM": {
+    "currency": "USD",
+    "file": "company-52c31b4d94263a8b496e.svg",
+    "fullName": "State Street SPDR Portfolio MSCI Global Stock Market ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "SPGP": {
     "currency": "USD",
     "file": "company-6990ef6401b6329e8f0b.svg",
@@ -6992,10 +8112,59 @@
     "group": "ETF",
     "venue": "NYSE Arca"
   },
+  "SPHY": {
+    "currency": "USD",
+    "file": "company-838643ed3ae385b4ac5c.svg",
+    "fullName": "State Street SPDR Portfolio High Yield Bond Index ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SPIB": {
+    "currency": "USD",
+    "file": "company-c85f8772d7ab841bc656.svg",
+    "fullName": "State Street SPDR Portfolio Intermediate Term Corporate Bond Index ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SPIN": {
+    "currency": "USD",
+    "file": "company-6c03f286d89cdfecf8d0.svg",
+    "fullName": "State Street US Equity Premium Income ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
+  },
+  "SPIP": {
+    "currency": "USD",
+    "file": "company-e3e44d775d7c1afeeb76.svg",
+    "fullName": "State Street SPDR Portfolio TIPS Index ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SPLB": {
+    "currency": "USD",
+    "file": "company-b7772329d9a7e05e2415.svg",
+    "fullName": "State Street SPDR Portfolio Long Term Corporate Bond Index ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "SPLV": {
     "currency": "USD",
     "file": "company-6990ef6401b6329e8f0b.svg",
     "fullName": "Invesco S&P 500 Low Volatility ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SPMB": {
+    "currency": "USD",
+    "file": "company-06155edd4f53fab77727.svg",
+    "fullName": "State Street SPDR Portfolio Mortgage Backed Bond Index ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SPMD": {
+    "currency": "USD",
+    "file": "company-472944a6dbb069aee0e8.svg",
+    "fullName": "State Street SPDR Portfolio S&P 400 Mid Cap ETF",
     "group": "ETF",
     "venue": "NYSE Arca"
   },
@@ -7006,6 +8175,20 @@
     "group": "ETF",
     "venue": "NYSE Arca"
   },
+  "SPSB": {
+    "currency": "USD",
+    "file": "company-1dc3d0ea552355c86406.svg",
+    "fullName": "State Street SPDR Portfolio Short Term Corporate Bond Index ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SPSM": {
+    "currency": "USD",
+    "file": "company-1409440f0c602bb63c53.svg",
+    "fullName": "State Street SPDR Portfolio S&P 600 Small Cap ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "SPT": {
     "currency": "USD",
     "file": "company-7119a67dcf8bfa4cd4d6.svg",
@@ -7013,10 +8196,87 @@
     "group": "美股",
     "venue": "NASDAQ"
   },
+  "SPTB": {
+    "currency": "USD",
+    "file": "company-93becb4acb2d2276cb0f.svg",
+    "fullName": "State Street SPDR Portfolio Treasury Index ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SPTI": {
+    "currency": "USD",
+    "file": "company-f97f77cdfa3b8c026830.svg",
+    "fullName": "State Street SPDR Portfolio Intermediate Term Treasury Index ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SPTL": {
+    "currency": "USD",
+    "file": "company-0477ab1655971c4b71f7.svg",
+    "fullName": "State Street SPDR Portfolio Long Term Treasury Index ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SPTM": {
+    "currency": "USD",
+    "file": "company-825918c40bbb09128395.svg",
+    "fullName": "State Street SPDR Portfolio S&P 1500 Composite Stock Market ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SPTS": {
+    "currency": "USD",
+    "file": "company-994bfa3a92b1394fcc34.svg",
+    "fullName": "State Street SPDR Portfolio Short Term Treasury Index ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "SPVM": {
     "currency": "USD",
     "file": "company-6990ef6401b6329e8f0b.svg",
     "fullName": "Invesco S&P 500 Value with Momentum ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SPYD": {
+    "currency": "USD",
+    "file": "company-1ffbbea3fe2e23ab3068.svg",
+    "fullName": "State Street SPDR Portfolio S&P 500 High Dividend ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SPYG": {
+    "currency": "USD",
+    "file": "company-c7ebe0d4a23f84013253.svg",
+    "fullName": "State Street SPDR Portfolio S&P 500 Growth ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SPYM": {
+    "currency": "USD",
+    "file": "company-2e668c3745327b039c06.svg",
+    "fullName": "State Street SPDR Portfolio S&P 500 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SPYV": {
+    "currency": "USD",
+    "file": "company-55a6241aeda5c855d218.svg",
+    "fullName": "State Street SPDR Portfolio S&P 500 Value ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SPYX": {
+    "currency": "USD",
+    "file": "company-7a0cf8b71ff31b4880fd.svg",
+    "fullName": "State Street SPDR S&P 500 Fossil Fuel Reserves Free ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "SRLN": {
+    "currency": "USD",
+    "file": "company-26c45998730ab2412a82.svg",
+    "fullName": "State Street Blackstone Senior Loan ETF",
     "group": "ETF",
     "venue": "NYSE Arca"
   },
@@ -7027,12 +8287,26 @@
     "group": "美股",
     "venue": "NASDAQ"
   },
+  "STCE": {
+    "currency": "USD",
+    "file": "company-cc52d22bb77a4a834b75.svg",
+    "fullName": "Schwab Crypto Thematic Natural Language Processing ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "STIP": {
     "currency": "USD",
     "file": "company-16afab938c506b15ea6e.svg",
     "fullName": "iShares 0-5 Year TIPS Bond ETF",
     "group": "ETF",
     "venue": "NYSE Arca"
+  },
+  "STOT": {
+    "currency": "USD",
+    "file": "company-078bf4bb30feed7e192b.svg",
+    "fullName": "State Street DoubleLine Short Duration Total Return Tactical ETF",
+    "group": "ETF",
+    "venue": "Cboe BZX"
   },
   "STX": {
     "currency": "USD",
@@ -7160,6 +8434,13 @@
     "group": "美股",
     "venue": "NYSE"
   },
+  "TFI": {
+    "currency": "USD",
+    "file": "company-b5e2bdf30e7239aa94cf.svg",
+    "fullName": "State Street SPDR Nuveen ICE Municipal Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "TFLO": {
     "currency": "USD",
     "file": "company-13bbab89f4a4b2a408e1.svg",
@@ -7195,6 +8476,13 @@
     "group": "ETF",
     "venue": "NYSE Arca"
   },
+  "TIPX": {
+    "currency": "USD",
+    "file": "company-b8d0c88b0c43b3f18871.svg",
+    "fullName": "State Street SPDR Bloomberg 1a??10 Year TIPS ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "TLH": {
     "currency": "USD",
     "file": "company-64345c5e8dddb3b42c66.svg",
@@ -7227,6 +8515,13 @@
     "currency": "USD",
     "file": "company-e462d450aded85efd0c2.svg",
     "fullName": "iShares Top 20 U.S. Stocks ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "TOTL": {
+    "currency": "USD",
+    "file": "company-67f4856f749a0565c66e.svg",
+    "fullName": "State Street DoubleLine Total Return Tactical ETF",
     "group": "ETF",
     "venue": "NYSE Arca"
   },
@@ -7300,6 +8595,13 @@
     "group": "美股",
     "venue": "NYSE"
   },
+  "ULST": {
+    "currency": "USD",
+    "file": "company-28a0183771d412d7958a.svg",
+    "fullName": "State Street Ultra Short Term Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "UPWK": {
     "currency": "USD",
     "file": "company-f9f230ce75e9341cf097.svg",
@@ -7363,6 +8665,13 @@
     "group": "美股",
     "venue": "NYSE"
   },
+  "VLU": {
+    "currency": "USD",
+    "file": "company-7bb5044ac19843b7221d.svg",
+    "fullName": "State Street SPDR S&P 1500 Value Tilt ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "VLUE": {
     "currency": "USD",
     "file": "company-a6f137970da0c5da7e06.svg",
@@ -7398,12 +8707,26 @@
     "group": "美股",
     "venue": "NASDAQ"
   },
+  "WDIV": {
+    "currency": "USD",
+    "file": "company-2eb48f1bb45a973ac694.svg",
+    "fullName": "State Street SPDR S&P Global Dividend ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "WFC": {
     "currency": "USD",
     "file": "company-301a52d8b1f55641c6ba.svg",
     "fullName": "Wells Fargo & Company Common Stock",
     "group": "美股",
     "venue": "NYSE"
+  },
+  "WIP": {
+    "currency": "USD",
+    "file": "company-449207a5e81143539b1a.svg",
+    "fullName": "State Street SPDR FTSE International Government Inflation-Protected Bond ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
   },
   "WIT": {
     "currency": "USD",
@@ -7447,6 +8770,34 @@
     "group": "美股",
     "venue": "NYSE"
   },
+  "XAR": {
+    "currency": "USD",
+    "file": "company-59aef11e9bad01d3b057.svg",
+    "fullName": "State Street SPDR S&P Aerospace & Defense ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "XES": {
+    "currency": "USD",
+    "file": "company-c13641ba5a1b35b88295.svg",
+    "fullName": "State Street SPDR S&P Oil & Gas Equipment & Services ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "XHB": {
+    "currency": "USD",
+    "file": "company-d790f0bb54389c679ba9.svg",
+    "fullName": "State Street SPDR S&P Homebuilders ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "XHE": {
+    "currency": "USD",
+    "file": "company-9024f67496701a43441d.svg",
+    "fullName": "State Street SPDR S&P Health Care Equipment ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "XJH": {
     "currency": "USD",
     "file": "company-94440e8aaf6642d4a395.svg",
@@ -7454,10 +8805,115 @@
     "group": "ETF",
     "venue": "Cboe BZX"
   },
+  "XLB": {
+    "currency": "USD",
+    "file": "company-07b65e48f45366c8fa03.svg",
+    "fullName": "State Street Materials Select Sector SPDR ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "XLC": {
+    "currency": "USD",
+    "file": "company-eb26a34c22278783262a.svg",
+    "fullName": "State Street Communication Services Select Sector SPDR ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "XLEI": {
+    "currency": "USD",
+    "file": "company-9df6b3bb9fe42104f036.svg",
+    "fullName": "State Street Energy Select Sector SPDR Premium Income ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "XLF": {
+    "currency": "USD",
+    "file": "company-dd9e2683b6c04a36bf26.svg",
+    "fullName": "State Street Financial Select Sector SPDR ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "XLG": {
     "currency": "USD",
     "file": "company-6990ef6401b6329e8f0b.svg",
     "fullName": "Invesco S&P 500 Top 50 ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "XLI": {
+    "currency": "USD",
+    "file": "company-e198b548de34cec1f92c.svg",
+    "fullName": "State Street Industrial Select Sector SPDR ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "XLK": {
+    "currency": "USD",
+    "file": "company-49513a6b8d15e625d621.svg",
+    "fullName": "State Street Technology Select Sector SPDR ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "XLP": {
+    "currency": "USD",
+    "file": "company-3b91fb45e64844ad8558.svg",
+    "fullName": "State Street Consumer Staples Select Sector SPDR ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "XLRE": {
+    "currency": "USD",
+    "file": "company-5d84a457e5a35b35a9f1.svg",
+    "fullName": "State Street Real Estate Select Sector SPDR ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "XLSR": {
+    "currency": "USD",
+    "file": "company-655c62f4e87c661c2533.svg",
+    "fullName": "State Street US Sector Rotation ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "XLU": {
+    "currency": "USD",
+    "file": "company-7b5ed4fa6822b5d77518.svg",
+    "fullName": "State Street Utilities Select Sector SPDR ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "XLUI": {
+    "currency": "USD",
+    "file": "company-db7b9cd7819b0c2882db.svg",
+    "fullName": "State Street Utilities Select Sector SPDR Premium Income ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "XLV": {
+    "currency": "USD",
+    "file": "company-8c65a334bbced97a6320.svg",
+    "fullName": "State Street Health Care Select Sector SPDR ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "XLVI": {
+    "currency": "USD",
+    "file": "company-551700162115347a1653.svg",
+    "fullName": "State Street Health Care Select Sector SPDR Premium Income ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "XLY": {
+    "currency": "USD",
+    "file": "company-2e0dbc5dd78b68f6097b.svg",
+    "fullName": "State Street Consumer Discretionary Select Sector SPDR ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "XME": {
+    "currency": "USD",
+    "file": "company-88e72f8193c6d6a7b464.svg",
+    "fullName": "State Street SPDR S&P Metals & Mining ETF",
     "group": "ETF",
     "venue": "NYSE Arca"
   },
@@ -7489,6 +8945,41 @@
     "group": "ETF",
     "venue": "NYSE Arca"
   },
+  "XNTK": {
+    "currency": "USD",
+    "file": "company-e3ca464002d3d9e09535.svg",
+    "fullName": "State Street SPDR NYSE Technology ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "XOP": {
+    "currency": "USD",
+    "file": "company-00025c49ef0facb98b2a.svg",
+    "fullName": "State Street SPDR S&P Oil & Gas Exploration & Production ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "XPH": {
+    "currency": "USD",
+    "file": "company-06cc6db1f48ba6a390e9.svg",
+    "fullName": "State Street SPDR S&P Pharmaceuticals ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "XRT": {
+    "currency": "USD",
+    "file": "company-6636eb9a12c90f801141.svg",
+    "fullName": "State Street SPDR S&P Retail ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "XSD": {
+    "currency": "USD",
+    "file": "company-62bac698c63c3504d600.svg",
+    "fullName": "State Street SPDR S&P Semiconductor ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "XSHD": {
     "currency": "USD",
     "file": "company-6990ef6401b6329e8f0b.svg",
@@ -7517,12 +9008,33 @@
     "group": "ETF",
     "venue": "NYSE Arca"
   },
+  "XSW": {
+    "currency": "USD",
+    "file": "company-e944c84db8005826e779.svg",
+    "fullName": "State Street SPDR S&P Software & Services ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
   "XT": {
     "currency": "USD",
     "file": "company-7b2012248b6aa1c960a0.svg",
     "fullName": "iShares Future Exponential Technologies ETF",
     "group": "ETF",
     "venue": "NASDAQ"
+  },
+  "XTL": {
+    "currency": "USD",
+    "file": "company-6a68f6ed1f5771de1c53.svg",
+    "fullName": "State Street SPDR S&P Telecom ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
+  },
+  "XTN": {
+    "currency": "USD",
+    "file": "company-ce445365e07e8ebdc3d4.svg",
+    "fullName": "State Street SPDR S&P Transportation ETF",
+    "group": "ETF",
+    "venue": "NYSE Arca"
   },
   "XVV": {
     "currency": "USD",
