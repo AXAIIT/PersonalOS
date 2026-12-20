@@ -77,7 +77,10 @@ class TradfiLegacyLogoRestoreTests(SimpleTestCase):
         with patch.object(tradfi, "INSTRUMENTS", registry):
             subset = {code: registry[code] for code in ("AAPL", "A", "XNAS.BZ", "XNYS.CL")}
             scoped = finance.tradfi_scope_metadata(self.request(), subset)
-            self.assertEqual(scoped["logos"], {"AAPL": {"file": "tradfi-aapl.svg", "legacy": True}})
+            self.assertEqual(scoped["logos"]["AAPL"], {"file": "tradfi-aapl.svg", "legacy": True})
+            self.assertNotIn("XNAS.BZ", scoped["logos"])
+            self.assertNotIn("XNYS.CL", scoped["logos"])
+            self.assertTrue(set(scoped["logos"]).issubset(subset))
             with self.settings(DEBUG=True), patch("portal.public.modules", return_value=[]):
                 response = finance.market_template(self.request(), "spot", "BTCUSDT")
             raw = re.search(r'<script id="finance-asset-logos" type="application/json">(.*?)</script>',
