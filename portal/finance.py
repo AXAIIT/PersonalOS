@@ -375,7 +375,7 @@ def tradfi_asset_logos(request):
     for code, logo in CATALOG_LOGOS.items():
         row = tradfi.INSTRUMENTS.get(code)
         if (row and all(row.get(field) == logo[field] for field in ("venue", "group", "currency"))
-                and tradfi.instrument_names(code, row).get("fullName") == logo["fullName"]):
+                and (tradfi.instrument_names(code, row).get("fullName") or row.get("name")) == logo["fullName"]):
             images.setdefault(code, {"file": logo["file"], "issuer": True})
     images.update(TRADFI_OFFICIAL_LOGOS)
     if not local_finance_preview(request):

@@ -5,3 +5,4 @@
 - 图标用于识别各自的币种、上市公司或基金发行方。品牌标志归各权利人所有。开源图标的许可和上游声明与图标一并保留。
 - ASML、SK 海力士和伯克希尔·哈撒韦的 PNG 使用 Wikimedia Commons 的标志预览图，来源分别为 [ASML](https://commons.wikimedia.org/wiki/File:ASML_Holding_N.V._logo.svg)、[SK 海力士](https://commons.wikimedia.org/wiki/File:SK_Hynix.svg) 和 [伯克希尔·哈撒韦](https://commons.wikimedia.org/wiki/File:Berkshire.png)。
 - company 图标来自 [LogoAPI 证券图标包](https://logoapi.sh/ticker/bundle/all.json)，按代码和发行人名称匹配美股目录，证券市场、币种和名称变动时不再沿用原映射。ETF 使用发行方标志，图标库许可证见同目录声明。
+- 港股 company 图标来自 [TradingView 证券图标](https://s3-symbol-logo.tradingview.com/hsbc--big.svg)，按香港交易所代码、币种、证券类别和名称核对后收录，逐条来源和发行人全称保留在映射文件。

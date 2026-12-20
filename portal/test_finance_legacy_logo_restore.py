@@ -49,6 +49,16 @@ class TradfiLegacyLogoRestoreTests(SimpleTestCase):
             with patch.dict(original, {"currency": "HKD"}):
                 self.assertNotIn("EXAMPLE", finance.tradfi_asset_logos(request))
 
+    def test_hong_kong_logo_stops_when_directory_name_changes(self):
+        row = {"venue": "HKEX", "group": "港股", "currency": "HKD", "name": "EXAMPLE"}
+        logo = {**row, "fullName": row["name"], "file": "example.svg"}
+        with (patch.object(finance, "CATALOG_LOGOS", {"0005": logo}),
+              patch.dict(tradfi.INSTRUMENTS, {"0005": row}),
+              patch.object(tradfi, "instrument_names", return_value={})):
+            self.assertIn("0005", finance.tradfi_asset_logos(self.request()))
+            with patch.dict(row, {"name": "ANOTHER COMPANY"}):
+                self.assertNotIn("0005", finance.tradfi_asset_logos(self.request()))
+
     def test_each_original_identity_field_must_match_the_base_security(self):
         original = tradfi.BASE_INSTRUMENTS["AAPL"]
         for key, invalid in (("venue", "NYSE"), ("group", "ETF"), ("currency", "HKD")):
