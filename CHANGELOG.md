@@ -1,5 +1,18 @@
 # PersonalOS 版本变更
 
+## v0.2.50 · 2026-12-21
+
+### 美股及港股图标补充
+
+- 为 AAMI、AIG、BACC、BRSL、CITR、GPGI、HACQ、NPKI、FRNM、ELVR、COR、SEI、HTO、XRN、TXNM、PVLA、BRNX、SLSN、DCH、3329、6160、HYFT、RJET、XBOX、DFTX、DMRA、ELE、JBTM、LKFT、MZTI、NHP、OPLN、ORKA、SGI、UHAL、UHAL.B、1020、VYLR、MSGR 缓存发行方图标，按证券代码与当前发行人资料核对后记录来源和原图、缓存图 SHA-256。
+- COR、SEI、DCH、HYFT、RJET、XBOX、DFTX、DMRA、ELE、JBTM、LKFT、MZTI、NHP、OPLN、ORKA、VYLR、MSGR 使用发行人官网或官方投资者关系文件中的图标；UHAL 和 UHAL.B 使用 SEC 2026 年季度报告中的现行 U-Haul Holding Company 标志；1020 使用香港交易所公告中的 CIPRUN TECH 新标志。AAMI、AIG、BACC、BRSL、CITR、GPGI、HACQ、NPKI、FRNM、ELVR、HTO、XRN、TXNM、PVLA、BRNX、SLSN、SGI 使用 Eulerpool Logo API 标志，3329 和 6160 使用 Ticker Logos CDN。为遵守其要求，在传统金融页面加入可见来源链接。所有资源保存为本地 PNG、SVG 或 JPEG。
+- 对照发行人公告和官方资料核验公司名称及交易所；对图像内容与当前发行人不一致的候选不收录。
+
+### 验证
+
+- 231 项金融测试通过、1 项跳过；Django 系统检查和迁移检查通过。Chrome 在正式版、开发版检查市场目录、资产详情、K 线、图标资源以及桌面和手机宽度。
+- 两端美股 NVDA 和港股 0700 均连续收到 HTTP 200 行情刷新。目录 8,772 个标的中，8,616 个有已核验本地图标；仍有 156 个缺少可靠匹配。
+
 ## v0.2.49 · 2026-12-21
 
 ### 美股图标补充

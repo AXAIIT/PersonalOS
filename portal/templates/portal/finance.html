@@ -185,6 +185,7 @@
         {% endif %}
           {% if market == 'tradfi' %}<p class="finance-attribution" data-merck-logo-notice{% if not asset_logos.MRK.merckNotice %} hidden{% endif %}>Copyright © 2026 Merck &amp; Co., Inc., Rahway, NJ, USA and its affiliates. All rights reserved.</p>{% endif %}
           <p class="finance-attribution"><a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener noreferrer">图表绘制 · Lightweight Charts</a></p>
+          {% if market == 'tradfi' %}<p class="finance-attribution"><a href="https://www.allinvestview.com/tools/ticker-logos/">图标来源 · Logos by AllInvestView</a></p>{% endif %}
         </div>
       </article>
       {% if market != 'tradfi' %}<div class="finance-detail-side">
