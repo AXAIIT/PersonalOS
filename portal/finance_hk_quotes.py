@@ -17,6 +17,8 @@ _cache = OrderedDict()
 _lock = Lock()
 _workers = ThreadPoolExecutor(max_workers=10, thread_name_prefix="hk-prices")
 _url = "https://query1.finance.yahoo.com/v8/finance/chart/"
+_reference_url = "https://qt.gtimg.cn/q="
+_reference_line = re.compile(r'^v_hk([0-9]{5})="([^"\r\n]*)";$')
 
 
 def _read(code, instrument):
@@ -53,6 +55,55 @@ def _read(code, instrument):
             "session": "delayed"}
 
 
+def _read_reference(codes, visible):
+    """A newer HKD indicative quote, never an assertion of a transaction."""
+    if not codes:
+        return {}
+    expected = {f"{int(code):05d}": code for code in codes}
+    response = requests.get(
+        _reference_url + ",".join("hk" + code for code in expected),
+        headers={"User-Agent": "Mozilla/5.0", "Referer": "https://gu.qq.com/"},
+        timeout=(2, 5), allow_redirects=False,
+    )
+    response.raise_for_status()
+    if len(response.content) > 128000:
+        raise ValueError("Hong Kong reference response too large")
+    rows = {}
+    seen = set()
+    for line in response.content.decode("gb18030").splitlines():
+        match = _reference_line.fullmatch(line.strip())
+        if not match or match.group(1) not in expected:
+            continue
+        key = match.group(1)
+        if key in seen:
+            rows.pop(expected[key], None)
+            continue
+        seen.add(key)
+        code, fields = expected[key], match.group(2).split("~")
+        try:
+            row = visible[code]
+            name = re.sub(r"[^a-z0-9]+", "", row["name"].lower())
+            actual = re.sub(r"[^a-z0-9]+", "", fields[46].lower())
+            kind = "GP-FUND" if tradfi.asset_type(row) == "etf" else "GP"
+            if (fields[0] != "100" or fields[2] != key or fields[63] != kind
+                    or fields[75] != "HKD" or not name or name != actual):
+                continue
+            price = Decimal(fields[3])
+            stamp = datetime.strptime(fields[30], "%Y/%m/%d %H:%M:%S").replace(
+                tzinfo=ZoneInfo("Asia/Hong_Kong"))
+            if (not price.is_finite() or not 0 < price < 10 ** 20
+                    or not 0 < stamp.timestamp() <= time()
+                    or stamp.date().isoformat() < row.get("listed", "")):
+                continue
+            day = datetime(stamp.year, stamp.month, stamp.day, tzinfo=timezone.utc)
+            rows[code] = {"price": str(price), "time": int(day.timestamp() * 1000),
+                          "quotedAt": int(stamp.timestamp() * 1000), "source": "腾讯证券",
+                          "feed": "tencent_hk", "session": "reference"}
+        except (IndexError, KeyError, TypeError, AttributeError, ValueError, OverflowError, InvalidOperation):
+            continue
+    return rows
+
+
 def latest(eligible, visible):
     # A short per-symbol cache coalesces overlapping viewport requests.
     with _lock:
@@ -67,6 +118,17 @@ def latest(eligible, visible):
                 trade = None
             _cache[code] = (monotonic() + (60 if trade else 30), trade)
             _cache.move_to_end(code)
+        stale = [code for code in pending if not _cache[code][1]
+                 or time() * 1000 - _cache[code][1]["quotedAt"] >= 86400000]
+        if stale:
+            try:
+                references = _read_reference(stale, visible)
+            except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError, UnicodeError, OSError):
+                references = {}
+            for code, reference in references.items():
+                previous = _cache[code][1]
+                if not previous or reference["quotedAt"] > previous["quotedAt"]:
+                    _cache[code] = (monotonic() + 60, reference)
         while len(_cache) > 512:
             _cache.popitem(last=False)
         data = {code: _cache[code][1] for code in eligible if _cache.get(code, (0, None))[1]}

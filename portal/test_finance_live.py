@@ -221,3 +221,84 @@ class LatestTradesTest(SimpleTestCase):
                 patch.object(alpaca, "_retry_at", 0):
             self.assertEqual(self.get("POSX")["state"], "limited")
         self.network.assert_called_once()
+
+
+class HongKongReferenceTest(SimpleTestCase):
+    now = datetime(2026, 12, 21, 7, 0, tzinfo=UTC).timestamp()
+    visible = {
+        "3587": {"name": "ICBC UBS AI", "group": "ETF", "listed": "2026-09-30"},
+        "0700": {"name": "TENCENT", "group": "港股"},
+        "2911": {"name": "CSOP MicroStrategy Daily (2x) Leveraged Product", "group": "ETF"},
+    }
+
+    @staticmethod
+    def line(code="03587", *, name="ICBC UBS AI", kind="GP-FUND", price="17.000",
+             stamp="2026/12/21 14:21:16", currency="HKD"):
+        fields = [""] * 78
+        for index, value in ((0, "100"), (2, code), (3, price), (30, stamp),
+                             (46, name), (63, kind), (75, currency)):
+            fields[index] = value
+        return f'v_hk{code}="' + "~".join(fields) + '";'
+
+    def test_reference_has_verified_identity_and_is_not_a_trade(self):
+        body = self.line() + "\n" + self.line("02911", name="PINE TECH RTS", kind="GP")
+        response = Mock(content=body.encode("gb18030"))
+        with patch.object(finance_hk_quotes.requests, "get", return_value=response) as network, \
+                patch.object(finance_hk_quotes, "time", return_value=self.now):
+            rows = finance_hk_quotes._read_reference(["3587", "2911"], self.visible)
+        self.assertEqual(set(rows), {"3587"})
+        self.assertEqual(rows["3587"], {
+            "price": "17.000", "time": 1797811200000, "quotedAt": 1797834076000,
+            "source": "腾讯证券", "feed": "tencent_hk", "session": "reference"})
+        network.assert_called_once_with(
+            "https://qt.gtimg.cn/q=hk03587,hk02911",
+            headers={"User-Agent": "Mozilla/5.0", "Referer": "https://gu.qq.com/"},
+            timeout=(2, 5), allow_redirects=False)
+
+    def test_reference_rejects_wrong_identity_currency_type_and_time(self):
+        invalid = (
+            self.line(name="ANOTHER FUND"), self.line(kind="GP"), self.line(currency="USD"),
+            self.line(price="NaN"), self.line(price="0"), self.line(stamp="2026/12/21 16:00:00"),
+            self.line(stamp="2026/09/29 15:00:00"),
+            self.line().replace('~03587~', '~00700~'), self.line() + "\n" + self.line(),
+        )
+        with patch.object(finance_hk_quotes, "time", return_value=self.now):
+            for body in invalid:
+                with self.subTest(body=body[:80]), patch.object(
+                        finance_hk_quotes.requests, "get", return_value=Mock(content=body.encode("gb18030"))):
+                    self.assertEqual(finance_hk_quotes._read_reference(["3587"], self.visible), {})
+
+    def test_reference_fills_stale_or_missing_price_without_replacing_fresh(self):
+        now_ms = int(self.now * 1000)
+        old = {"price": "16.00", "quotedAt": now_ms - 3 * 86400000}
+        fresh = {"price": "341.00", "quotedAt": now_ms - 60000}
+        reference = {"price": "17.00", "quotedAt": now_ms - 120000, "feed": "tencent_hk",
+                     "source": "腾讯证券", "session": "reference", "time": 1797811200000}
+        with patch.object(finance_hk_quotes, "_cache", OrderedDict()), \
+                patch.object(finance_hk_quotes, "time", return_value=self.now), \
+                patch.object(finance_hk_quotes, "_read", side_effect=lambda code, row: old if code == "3587" else fresh), \
+                patch.object(finance_hk_quotes, "_read_reference", return_value={"3587": reference}) as fallback:
+            result = finance_hk_quotes.latest({"3587": None, "0700": None}, self.visible)
+            self.assertEqual(result["data"], {"3587": reference, "0700": fresh})
+            fallback.assert_called_once_with(["3587"], self.visible)
+            self.assertEqual(finance_hk_quotes.latest({"3587": None}, self.visible)["data"]["3587"], reference)
+            fallback.assert_called_once()
+
+        with patch.object(finance_hk_quotes, "_cache", OrderedDict()), \
+                patch.object(finance_hk_quotes, "time", return_value=self.now), \
+                patch.object(finance_hk_quotes, "_read", side_effect=requests.Timeout), \
+                patch.object(finance_hk_quotes, "_read_reference", return_value={"3587": reference}):
+            self.assertEqual(finance_hk_quotes.latest({"3587": None}, self.visible)["data"]["3587"], reference)
+
+        with patch.object(finance_hk_quotes, "_cache", OrderedDict()), \
+                patch.object(finance_hk_quotes, "time", return_value=self.now), \
+                patch.object(finance_hk_quotes, "_read", return_value=old), \
+                patch.object(finance_hk_quotes, "_read_reference", side_effect=requests.Timeout):
+            self.assertEqual(finance_hk_quotes.latest({"3587": None}, self.visible)["data"]["3587"], old)
+
+        older_reference = {**reference, "quotedAt": old["quotedAt"] - 1000}
+        with patch.object(finance_hk_quotes, "_cache", OrderedDict()), \
+                patch.object(finance_hk_quotes, "time", return_value=self.now), \
+                patch.object(finance_hk_quotes, "_read", return_value=old), \
+                patch.object(finance_hk_quotes, "_read_reference", return_value={"3587": older_reference}):
+            self.assertEqual(finance_hk_quotes.latest({"3587": None}, self.visible)["data"]["3587"], old)

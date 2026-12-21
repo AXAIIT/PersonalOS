@@ -261,8 +261,8 @@
     };
   }
 
-  // Latest exchange prints are a price-only overlay. Neither historical candles
-  // nor their daily change, volume or range are derived from these trades.
+  // Price snapshots are overlays only. They never create historical candles
+  // or change daily volume, range or percentage statistics.
   const liveNote = find("[data-live-quote]");
   const localAlpacaOnly = liveNote?.hasAttribute("data-local-alpaca-only");
   const prints = new Map();
@@ -280,24 +280,27 @@
   }
   function printMarker(trade) {
     if (Date.now() - trade.quotedAt >= 86400000) {
-      const hk = ["xhkg", "yahoo_hk"].includes(trade.feed);
+      const hk = ["xhkg", "yahoo_hk", "tencent_hk"].includes(trade.feed);
       const date = new Date(trade.quotedAt).toLocaleDateString("zh-CN", {
         timeZone: hk ? "Asia/Hong_Kong" : "America/New_York",
         year: "2-digit", month: "2-digit", day: "2-digit"
       });
-      return "上次 " + date;
+      return (trade.feed === "tencent_hk" ? "参考 " : "上次 ") + date;
     }
+    if (trade.feed === "tencent_hk") return "参考";
     return ["yahoo_hk", "delayed_sip"].includes(trade.feed) ? "延迟" :
       freshPrint(trade) ? trade.feed.toUpperCase() : "上次";
   }
   function printLabel(trade) {
-    const hk = ["xhkg", "yahoo_hk"].includes(trade.feed);
+    const hk = ["xhkg", "yahoo_hk", "tencent_hk"].includes(trade.feed);
     const stamp = new Date(trade.quotedAt).toLocaleString("zh-CN", {
       timeZone: hk ? "Asia/Hong_Kong" : "America/New_York", hour12: false
     });
-    const source = trade.feed === "yahoo_hk" ? "Yahoo Finance 港股延迟行情" :
+    const source = trade.feed === "tencent_hk" ? "腾讯证券港股参考报价" :
+      trade.feed === "yahoo_hk" ? "Yahoo Finance 港股延迟行情" :
       trade.feed === "delayed_sip" ? "Alpaca 美股综合延迟成交" : "Alpaca " + (hk ? "XHKG" : "IEX 单一场所");
-    return [source, freshPrint(trade) ? "最近成交" : "上次价格（非实时）",
+    return [source, trade.feed === "tencent_hk" ? "参考价（可能延迟，非成交价）" :
+      freshPrint(trade) ? "最近成交" : "上次价格（非实时）",
       stamp + (hk ? "（香港时间）" : "（纽约时间）")].join(" · ");
   }
   function stopPrints() {
@@ -312,12 +315,14 @@
   function acceptPrint(code, trade) {
     const validSource = /^\d+$/.test(code) ?
       (trade?.feed === "xhkg" && trade.source === "Alpaca") ||
-        (trade?.feed === "yahoo_hk" && trade.source === "Yahoo Finance") :
+        (trade?.feed === "yahoo_hk" && trade.source === "Yahoo Finance") ||
+        (trade?.feed === "tencent_hk" && trade.source === "腾讯证券") :
       ["iex", "delayed_sip"].includes(trade?.feed) && trade.source === "Alpaca";
     if (!validSource ||
         !Number.isFinite(trade.quotedAt) || trade.quotedAt <= 0 || !Number.isFinite(trade.time) ||
         !Number.isFinite(Number(trade.price)) || Number(trade.price) <= 0 ||
-        !["recent", "delayed"].includes(trade.session)) return false;
+        !(trade.feed === "tencent_hk" ? trade.session === "reference" :
+          ["recent", "delayed"].includes(trade.session))) return false;
     if (prints.get(code)?.quotedAt > trade.quotedAt) return false;
     prints.set(code, trade);
     return true;
@@ -340,8 +345,8 @@
       restricted: "Alpaca 拒绝了成交查询，请核对密钥和 " + (hk ? "XHKG" : "IEX") + " 行情权限。",
       unconfigured: "未读到完整的 Alpaca 密钥。Windows 可用 .\\启动PersonalOS.cmd -SaveAlpaca 保存后重启。",
       disabled: "港股在线成交未启用。确认已订阅 XHKG 后，设置 ALPACA_HK_LIVE=1 并重启。",
-      limited: "最新成交查询受限流，稍后自动重试。", unavailable: "暂未取得有效成交，稍后自动重试。",
-      unsupported: "当前标的不支持批量成交查询。"
+      limited: "最新报价查询受限流，稍后自动重试。", unavailable: "暂未取得有效价格，稍后自动重试。",
+      unsupported: "当前标的不支持批量报价查询。"
     };
     const disabled = ["access", "restricted", "unconfigured", "disabled"].includes(result.state);
     printStatus = result.state === "ok" ? "" : messages[result.state] ?? messages.unavailable;
@@ -350,9 +355,10 @@
       const previous = prints.get(code);
       if (disabled) prints.delete(code);
       else if (result.state !== "ok" || (trade?.feed !== result.feed &&
-          !(result.feed === "iex" && trade?.feed === "delayed_sip")) || !acceptPrint(code, trade)) {
+          !(result.feed === "iex" && trade?.feed === "delayed_sip") &&
+          !(result.feed === "yahoo_hk" && trade?.feed === "tencent_hk")) || !acceptPrint(code, trade)) {
         if (previous) prints.set(code, {...previous, session: "delayed"});
-        if (code === selectedSymbol && result.state === "ok") printStatus = "本次未取得更新的成交";
+        if (code === selectedSymbol && result.state === "ok") printStatus = "本次未取得更新的价格";
       }
       marketList?.redrawPrice(code);
     }
@@ -495,8 +501,8 @@
         const unit = document.createElement("span");
         unit.className = "finance-pair-name";
         const marker = trade ? printMarker(trade) : "";
-        const oldDate = marker.startsWith("上次 ") ? marker.slice(3) : "";
-        unit.textContent = item.currency + (trade ? " · " + (oldDate ? "上次" : marker) : "");
+        const oldDate = marker.startsWith("上次 ") || marker.startsWith("参考 ") ? marker.slice(3) : "";
+        unit.textContent = item.currency + (trade ? " · " + (oldDate ? marker.slice(0, 2) : marker) : "");
         item.price.append(unit);
         if (oldDate) {
           const date = document.createElement("span");
@@ -965,14 +971,15 @@
       const trade = latestPrint(symbol, store.ticker);
       if (original) {
         let kind = "最新/参考价";
-        if (trade) kind = freshPrint(trade) ? "最近成交" : "上次成交";
+        if (trade) kind = trade.feed === "tencent_hk" ? "参考报价" : trade.feed === "yahoo_hk" ? "上次价格" :
+          freshPrint(trade) ? "最近成交" : "上次成交";
         else if (store.ticker && store.ticker === archiveTicker) kind = "档案价（非实时）";
         else if (store.ticker?.feed && !store.ticker.quotedAt) kind = "日终价（非实时）";
         find("[data-price-kind]").textContent = kind;
       }
       if (liveNote) {
         const info = [trade && printLabel(trade), printStatus];
-        if (!trade && prints.has(symbol) && !printStatus) info.push("成交不比已有报价新，保留原价。");
+        if (!trade && prints.has(symbol) && !printStatus) info.push("价格不比已有报价新，保留原价。");
         if (trade && store.ticker?.time && !store.ticker.quotedAt) {
           info.push("其余统计按 " + new Date(store.ticker.time).toISOString().slice(0, 10) + " 日线");
         }
@@ -1448,10 +1455,11 @@
       const hasData = candles.state === "ok";
       sourceLink.removeAttribute("href");
       setAvailablePeriods(pair.periods);
-      const priceType = {stock: "股票成交价", etf: "ETF 份额成交价", reit: "REIT 份额成交价",
-        leveraged_inverse_etp: "杠杆与反向 ETP 成交价", investment_company: "投资公司股份成交价",
-        depositary_receipt: "存托凭证成交价"};
-      const details = [pair.venue, candles.unit || pair.currency, priceType[pair.assetType]];
+      const priceType = {stock: "股票历史成交价", etf: "ETF 份额历史成交价", reit: "REIT 份额历史成交价",
+        leveraged_inverse_etp: "杠杆与反向 ETP 历史成交价", investment_company: "投资公司股份历史成交价",
+        depositary_receipt: "存托凭证历史成交价"};
+      const historyType = candles.kind === "reference" ? "历史参考价" : priceType[pair.assetType];
+      const details = [pair.venue, candles.unit || pair.currency, hasData && historyType];
       if (pair.listed) details.push("上市 " + pair.listed);
       if (hasData) {
         details.push(candles.source, candles.basis, originalDate(candles.first) + " 至 " + originalDate(candles.last),
