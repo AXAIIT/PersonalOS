@@ -1,5 +1,6 @@
 import json
 import re
+from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -58,6 +59,82 @@ class TradfiLegacyLogoRestoreTests(SimpleTestCase):
             self.assertIn("0005", finance.tradfi_asset_logos(self.request()))
             with patch.dict(row, {"name": "ANOTHER COMPANY"}):
                 self.assertNotIn("0005", finance.tradfi_asset_logos(self.request()))
+
+    def test_new_hong_kong_logos_are_hash_pinned_and_bound_to_current_names(self):
+        expected = {
+            "2249": "NEXCHIP",
+            "2261": "NASN TECH",
+            "2335": "MICOT PHARMA-B",
+            "2797": "QIYUNSHAN FOOD",
+            "3223": "INGENIC",
+            "3231": "EXCELLAND ROBOT",
+            "3310": "VIEWTRIX TECH",
+            "6106": "SEER TECH",
+            "9971": "BASICSEMI",
+        }
+        asset_root = Path(__file__).parent / "static" / "portal" / "asset-logos"
+        for code, name in expected.items():
+            with self.subTest(code=code):
+                logo = finance.CATALOG_LOGOS[code]
+                row = {"venue": "HKEX", "group": "港股", "currency": "HKD", "name": name}
+                with (patch.object(tradfi, "INSTRUMENTS", {code: row}),
+                      patch.object(tradfi, "instrument_names", return_value={})):
+                    self.assertEqual(finance.tradfi_asset_logos(self.request())[code],
+                                     {"file": logo["file"], "issuer": True})
+                self.assertEqual(logo["fullName"], name)
+                self.assertEqual(logo["venue"], "HKEX")
+                self.assertEqual(logo["group"], "港股")
+                self.assertEqual(logo["currency"], "HKD")
+                path = asset_root / logo["file"]
+                self.assertEqual(sha256(path.read_bytes()).hexdigest(), logo["sha256"])
+
+    def test_additional_us_and_hk_logos_are_hash_pinned_and_bound_to_current_names(self):
+        expected = {
+            "TIC": ("TIC Solutions, Inc. Common Stock", "NYSE", "美股", "USD"),
+            "WGS": ("GeneDx Holdings Corp. - Class A Common Stock", "NASDAQ", "美股", "USD"),
+            "EFOR": ("Everforth, Inc. Common Stock", "NYSE", "美股", "USD"),
+            "CLYM": ("Climb Bio, Inc. - Common Stock", "NASDAQ", "美股", "USD"),
+            "AHRT": ("AH Realty Trust, Inc. Common Stock", "NYSE", "美股", "USD"),
+            "6132": ("HJ SCIENCE-B", "HKEX", "港股", "HKD"),
+            "6228": ("MERDEKAGOLD-DRS", "HKEX", "港股", "HKD"),
+            "7656": ("RECONOVA", "HKEX", "港股", "HKD"),
+            "7687": ("EACON", "HKEX", "港股", "HKD"),
+        }
+        asset_root = Path(__file__).parent / "static" / "portal" / "asset-logos"
+        for code, (name, venue, group, currency) in expected.items():
+            with self.subTest(code=code):
+                logo = finance.CATALOG_LOGOS[code]
+                row = {"venue": venue, "group": group, "currency": currency, "name": name,
+                       "assetType": "stock"}
+                with (patch.object(tradfi, "INSTRUMENTS", {code: row}),
+                      patch.object(tradfi, "instrument_names", return_value={})):
+                    self.assertEqual(finance.tradfi_asset_logos(self.request())[code],
+                                     {"file": logo["file"], "issuer": True})
+                self.assertEqual(logo["fullName"], name)
+                self.assertEqual(logo["venue"], venue)
+                self.assertEqual(logo["group"], group)
+                self.assertEqual(logo["currency"], currency)
+                path = asset_root / logo["file"]
+                self.assertEqual(sha256(path.read_bytes()).hexdigest(), logo["sha256"])
+
+        eulerpool_codes = "PRSU BCAL NUAI IRD VCX ADAM KRAQ XMAX SRTA SVAQ CMRC VRXA BLRK HTT SLBT LIEN DGXX OPTU WHWK SUPX RDNW GMTL MF NBP TONX CNTN CCAQ BSIN EMPD GRDX AGIG MLCI FRMM FLNA SUIG ODYS LONA CIRC LITS RYM FFR ACCS FLD TAOX HIND BNKK PDC TWAV QCLS DFSC SBC 6658 6675 6745 9611 6951 9929 1821".split()
+        for code in eulerpool_codes:
+            with self.subTest(code=code):
+                logo = finance.CATALOG_LOGOS[code]
+                region = "港股" if code.isdigit() else "美股"
+                currency = "HKD" if region == "港股" else "USD"
+                row = {"venue": logo["venue"], "group": region, "currency": currency,
+                       "name": logo["fullName"], "assetType": "stock"}
+                with (patch.object(tradfi, "INSTRUMENTS", {code: row}),
+                      patch.object(tradfi, "instrument_names", return_value={})):
+                    self.assertEqual(finance.tradfi_asset_logos(self.request())[code],
+                                     {"file": logo["file"], "issuer": True})
+                self.assertEqual(logo["group"], region)
+                self.assertEqual(logo["currency"], currency)
+                self.assertEqual(logo["providerSha256"], logo["sha256"])
+                self.assertIn(code, logo["source"])
+                path = asset_root / logo["file"]
+                self.assertEqual(sha256(path.read_bytes()).hexdigest(), logo["sha256"])
 
     def test_each_original_identity_field_must_match_the_base_security(self):
         original = tradfi.BASE_INSTRUMENTS["AAPL"]

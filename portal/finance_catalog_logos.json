@@ -4143,6 +4143,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/zhaojin-mining-industry-company-ltd--big.svg",
     "venue": "HKEX"
   },
+  "1821": {
+    "currency": "HKD",
+    "file": "company-a50c11cfe61f3cb214f3.png",
+    "fullName": "CTG HKM",
+    "group": "港股",
+    "providerFormat": "png",
+    "providerName": "CTG HKM",
+    "providerSha256": "a50c11cfe61f3cb214f3bf359878017200dc3091486862df94e45ce2532387d2",
+    "sha256": "a50c11cfe61f3cb214f3bf359878017200dc3091486862df94e45ce2532387d2",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/1821.HK?format=png",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1821.HK/"
+  },
   "1826": {
     "currency": "HKD",
     "file": "company-4e6bfb8bcb455bc1a0d1.svg",
@@ -5128,6 +5141,20 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/2245.HK/"
   },
+  "2249": {
+    "currency": "HKD",
+    "file": "company-1243689ecafadeaaa32d.svg",
+    "fullName": "NEXCHIP",
+    "group": "港股",
+    "independentName": "Nexchip Semiconductor Corporation",
+    "providerFormat": "svg",
+    "providerName": "Nexchip Semiconductor Corporation",
+    "providerSha256": "1243689ecafadeaaa32d8de9c2d1c27efde9621a2a069be6038a4a6daeeb0be1",
+    "sha256": "1243689ecafadeaaa32d8de9c2d1c27efde9621a2a069be6038a4a6daeeb0be1",
+    "source": "https://www.nexchip.com.cn/images/com_logo02.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1105/2026110502130.pdf#page=1"
+  },
   "2255": {
     "currency": "HKD",
     "file": "company-25cfc5d134db0e1404d3.svg",
@@ -5160,6 +5187,20 @@
     "source": "https://s3-symbol-logo.tradingview.com/zijin-gold-international-company-limited--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/2259.HK/"
+  },
+  "2261": {
+    "currency": "HKD",
+    "file": "company-29600a6d7527799492a0.png",
+    "fullName": "NASN TECH",
+    "group": "港股",
+    "independentName": "NASN Intelligent Tech (Zhejiang) Co., Ltd.",
+    "providerFormat": "pdf-page-crop-to-png",
+    "providerName": "NASN Intelligent Tech (Zhejiang) Co., Ltd.",
+    "providerSha256": "a4deec2621cffb2737b3d343418568b88843cf31af4caeb12397ca5eeb1f4d55",
+    "sha256": "29600a6d7527799492a08a51fcc2544366117038420e27d271430a301059b638",
+    "source": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0730/2026073000003.pdf#page=3",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0730/2026073000003.pdf#page=3"
   },
   "2268": {
     "currency": "HKD",
@@ -5327,6 +5368,20 @@
     "source": "https://s3-symbol-logo.tradingview.com/greatwall-motor--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/2333.HK/"
+  },
+  "2335": {
+    "currency": "HKD",
+    "file": "company-9e4eb475b1bf83328c8a.png",
+    "fullName": "MICOT PHARMA-B",
+    "group": "港股",
+    "independentName": "Shaanxi Micot Pharmaceutical Technology Co., Ltd.",
+    "providerFormat": "pdf-page-crop-to-png",
+    "providerName": "Shaanxi Micot Pharmaceutical Technology Co., Ltd.",
+    "providerSha256": "0a8ba2f2f125d526a3568f64115d8ddc1e2afc756f0d5402ddaaaebd14885cce",
+    "sha256": "9e4eb475b1bf83328c8a603471b5cd0772efde4768b81722ca435e41ff7617ae",
+    "source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0615/2026061500009.pdf#page=1",
+    "venue": "HKEX",
+    "verificationUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0615/2026061500009.pdf#page=1"
   },
   "2338": {
     "currency": "HKD",
@@ -6675,6 +6730,20 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/2788.HK/"
   },
+  "2797": {
+    "currency": "HKD",
+    "file": "company-05b35ff7a05a9f43a010.png",
+    "fullName": "QIYUNSHAN FOOD",
+    "group": "港股",
+    "independentName": "Jiangxi Qiyunshan Food Co., Ltd.",
+    "providerFormat": "pdf-page-crop-to-png",
+    "providerName": "Jiangxi Qiyunshan Food Co., Ltd.",
+    "providerSha256": "af8be69c451a49472be70d2c4e8a84d1d26cb6f9cfc3b9e53b53674e9dfc7efd",
+    "sha256": "05b35ff7a05a9f43a010178c8444fbb47bb56b4eda79f44621af8c641e8e367e",
+    "source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1106/2026110601721_c.pdf#page=5",
+    "venue": "HKEX",
+    "verificationUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1106/2026110601721_c.pdf#page=5"
+  },
   "2799": {
     "currency": "HKD",
     "file": "company-a4d8748eba0096ff17c4.svg",
@@ -7326,6 +7395,20 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/3200.HK/"
   },
+  "3223": {
+    "currency": "HKD",
+    "file": "company-845d8f60cb1ea27c379f.svg",
+    "fullName": "INGENIC",
+    "group": "港股",
+    "independentName": "Ingenic Semiconductor Co., Ltd.",
+    "providerFormat": "svg",
+    "providerName": "Ingenic Semiconductor Co., Ltd.",
+    "providerSha256": "845d8f60cb1ea27c379fb29120e8d5dd288f6a349a07aee48f640f1eea4d9f4c",
+    "sha256": "845d8f60cb1ea27c379fb29120e8d5dd288f6a349a07aee48f640f1eea4d9f4c",
+    "source": "https://en.ingenic.com.cn/file/upload/spae673/2024-01/18/202401181140426579.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0824/2026082401907.pdf#page=2"
+  },
   "3228": {
     "currency": "HKD",
     "file": "company-9d189540a899fb92d21f.svg",
@@ -7339,6 +7422,20 @@
     "source": "https://www.kinwong.com/application/home/view/default/images/icon-logo-3.svg",
     "venue": "HKEX",
     "verificationUrl": "https://www.kinwong.com/en/about.html"
+  },
+  "3231": {
+    "currency": "HKD",
+    "file": "company-a4085a612b34b4b1a601.png",
+    "fullName": "EXCELLAND ROBOT",
+    "group": "港股",
+    "independentName": "Excelland Robotics (Wuxi) Co. Ltd.",
+    "providerFormat": "pdf-page-crop-to-png",
+    "providerName": "Excelland Robotics (Wuxi) Co. Ltd.",
+    "providerSha256": "2ddf1fb72616baf490f92019715f2712e8027105ccb29e59d110c3f18449f2c4",
+    "sha256": "a4085a612b34b4b1a6019bfa27895125e4ca6182b40dcd90233d1f7cf9061338",
+    "source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0831/2026083100009.pdf#page=1",
+    "venue": "HKEX",
+    "verificationUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0831/2026083100009.pdf#page=1"
   },
   "3268": {
     "currency": "HKD",
@@ -7406,6 +7503,20 @@
     "source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1029/2026102901787.pdf",
     "venue": "HKEX",
     "verificationUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1029/2026102901787.pdf"
+  },
+  "3310": {
+    "currency": "HKD",
+    "file": "company-2607f3999b2ad89f2800.svg",
+    "fullName": "VIEWTRIX TECH",
+    "group": "港股",
+    "independentName": "Viewtrix Technology Co., Ltd.",
+    "providerFormat": "svg-mark-crop",
+    "providerName": "Viewtrix Technology Co., Ltd.",
+    "providerSha256": "780a2c816c49eab2dea38eece80f8c922ad7f8089fa638b017c29b3cf766199e",
+    "sha256": "2607f3999b2ad89f28005e0970ab9ee6394faf13975b7e2fe3b488ff13d7857f",
+    "source": "https://www.viewtrixtech.com/Public/Uploads/uploadfile/images/20230524/logo1.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0518/2026051800021.pdf#page=1"
   },
   "3311": {
     "currency": "HKD",
@@ -8626,6 +8737,20 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/6099.HK/"
   },
+  "6106": {
+    "currency": "HKD",
+    "file": "company-a4d2eaee324486a97038.png",
+    "fullName": "SEER TECH",
+    "group": "港股",
+    "independentName": "Shanghai Seer Intelligent Technology Co., Ltd.",
+    "providerFormat": "pdf-page-crop-to-png",
+    "providerName": "Shanghai Seer Intelligent Technology Co., Ltd.",
+    "providerSha256": "89c42284ce882ee1596461962f52589d1a0f189604c4178e315c49716e09d590",
+    "sha256": "a4d2eaee324486a9703883f4d38bbbb92cebb3396ac5c5cbc24fd4de1d94719f",
+    "source": "https://seer-robotics.ai/static/pdf/C_901100_SEER%20TECH_IRA_0814_2258_ESS.pdf#page=1",
+    "venue": "HKEX",
+    "verificationUrl": "https://seer-robotics.ai/static/pdf/C_901100_SEER%20TECH_IRA_0814_2258_ESS.pdf#page=1"
+  },
   "6110": {
     "currency": "HKD",
     "file": "company-21b0c670b5e3775c772a.svg",
@@ -8648,6 +8773,20 @@
     "source": "https://s3-symbol-logo.tradingview.com/joinn-laboratories-china-co-ltd--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/6127.HK/"
+  },
+  "6132": {
+    "currency": "HKD",
+    "file": "company-d6db296d0abb4f7bf3db.png",
+    "fullName": "HJ SCIENCE-B",
+    "group": "港股",
+    "independentName": "HJ Science Co., Ltd.",
+    "providerFormat": "pdf-page-crop-png",
+    "providerName": "HJ Science Co., Ltd.",
+    "providerSha256": "334f4ef2116a286461d05fb7c6f018ff636077fe36e379a34fb3793e9f249150",
+    "sha256": "d6db296d0abb4f7bf3db1d297a0a9f227fc6eeec5d9e0a1216386412f8541685",
+    "source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0612/2026061200083.pdf#page=1",
+    "venue": "HKEX",
+    "verificationUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0612/2026061200083.pdf#page=1"
   },
   "6160": {
     "currency": "HKD",
@@ -8725,6 +8864,20 @@
     "source": "https://s3-symbol-logo.tradingview.com/bank-of-zhengzhou-co-ltd--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/6196.HK/"
+  },
+  "6228": {
+    "currency": "HKD",
+    "file": "company-354d78a35f0c64437393.png",
+    "fullName": "MERDEKAGOLD-DRS",
+    "group": "港股",
+    "independentName": "PT Merdeka Gold Resources Tbk",
+    "providerFormat": "png",
+    "providerName": "PT Merdeka Gold Resources Tbk",
+    "providerSha256": "354d78a35f0c64437393e2b17484fc2048e48925159bd1b5ce7a1bd27e0ae4ec",
+    "sha256": "354d78a35f0c64437393e2b17484fc2048e48925159bd1b5ce7a1bd27e0ae4ec",
+    "source": "https://merdekagoldresources.com/wp-content/uploads/2025/06/MGR_Favicon-300x300.png",
+    "venue": "HKEX",
+    "verificationUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1104/2026110402316_c.pdf#page=1"
   },
   "6600": {
     "currency": "HKD",
@@ -8839,6 +8992,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/sigenergy-technology-co-ltd-class-h--big.svg",
     "venue": "HKEX"
   },
+  "6658": {
+    "currency": "HKD",
+    "file": "company-07219edf457347da2947.png",
+    "fullName": "LIULIUMEI",
+    "group": "港股",
+    "providerFormat": "png",
+    "providerName": "LIULIUMEI",
+    "providerSha256": "07219edf457347da29473de853aea1af944b4b9ce2df916c676077a255478903",
+    "sha256": "07219edf457347da29473de853aea1af944b4b9ce2df916c676077a255478903",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/6658.HK?format=png",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/6658.HK/"
+  },
   "6666": {
     "currency": "HKD",
     "file": "company-46325603ad6cf90a9c89.svg",
@@ -8858,6 +9024,19 @@
     "providerName": "Acotec Scientific Holdings Limited",
     "source": "https://s3-symbol-logo.tradingview.com/acotec-scientific-hldgs-ltd--big.svg",
     "venue": "HKEX"
+  },
+  "6675": {
+    "currency": "HKD",
+    "file": "company-ae153eaa7886456fc989.png",
+    "fullName": "SENASIC",
+    "group": "港股",
+    "providerFormat": "png",
+    "providerName": "SENASIC",
+    "providerSha256": "ae153eaa7886456fc989df90cc0b9a6b137e942171bd412cb41abb8603e48b7e",
+    "sha256": "ae153eaa7886456fc989df90cc0b9a6b137e942171bd412cb41abb8603e48b7e",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/6675.HK?format=png",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/6675.HK/"
   },
   "6681": {
     "currency": "HKD",
@@ -8946,6 +9125,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/hangzhou-qiandaohu-xunlong-sci-tech-co-ltd--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/6715.HK/"
+  },
+  "6745": {
+    "currency": "HKD",
+    "file": "company-d432cf3b954b14712cd0.png",
+    "fullName": "BEFAR GROUP",
+    "group": "港股",
+    "providerFormat": "png",
+    "providerName": "BEFAR GROUP",
+    "providerSha256": "d432cf3b954b14712cd0323450ddd7f9f1b679b69b86773db84e7b82d1c30b83",
+    "sha256": "d432cf3b954b14712cd0323450ddd7f9f1b679b69b86773db84e7b82d1c30b83",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/6745.HK?format=png",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/6745.HK/"
   },
   "6802": {
     "currency": "HKD",
@@ -9178,6 +9370,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/suzhou-ribo-life-science-co-ltd-class-h--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/6938.HK/"
+  },
+  "6951": {
+    "currency": "HKD",
+    "file": "company-2c54c5e660b62ae60b50.png",
+    "fullName": "CCTC",
+    "group": "港股",
+    "providerFormat": "png",
+    "providerName": "CCTC",
+    "providerSha256": "2c54c5e660b62ae60b50b2914a0298b4378484b54dc10a8dd46169519988c8e2",
+    "sha256": "2c54c5e660b62ae60b50b2914a0298b4378484b54dc10a8dd46169519988c8e2",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/6951.HK?format=png",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/6951.HK/"
   },
   "6955": {
     "currency": "HKD",
@@ -9492,6 +9697,20 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/7630.HK/"
   },
+  "7656": {
+    "currency": "HKD",
+    "file": "company-ca84e1786c4c7405b7b0.png",
+    "fullName": "RECONOVA",
+    "group": "港股",
+    "independentName": "Reconova Technology Limited",
+    "providerFormat": "webp-cropped-to-png",
+    "providerName": "Reconova Technology Limited",
+    "providerSha256": "746a9998422164680055ccbedf1699d523af4f9170d66173c320fc6abe64d458",
+    "sha256": "ca84e1786c4c7405b7b00b0e89d3c0b49d23fdfb9283f740826ca0bbbaae7f03",
+    "source": "https://www.reconova.com/en/public/uploads/upload/images/20261209/c93e51396084e0daad1f4e034a6ae5de.webp",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.reconova.com/en/about-us"
+  },
   "7666": {
     "currency": "HKD",
     "file": "company-acb820b1f5c3d14582a8.svg",
@@ -9502,6 +9721,20 @@
     "source": "https://s3-symbol-logo.tradingview.com/metis-techbio-co-ltd--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/7666.HK/"
+  },
+  "7687": {
+    "currency": "HKD",
+    "file": "company-3c0b09d38ded42c9e34a.png",
+    "fullName": "EACON",
+    "group": "港股",
+    "independentName": "EACON Group Co., Ltd.",
+    "providerFormat": "ico-rendered-to-png",
+    "providerName": "EACON Group Co., Ltd.",
+    "providerSha256": "e0c521ee0643bbc2043d13aa1f66d914031f7420b35547553b10f55dc6cf53e3",
+    "sha256": "3c0b09d38ded42c9e34af142dc12827a76f99eca0f8b43af6b12f1fadcd8940e",
+    "source": "https://ir.eacon.com/favicon.ico",
+    "venue": "HKEX",
+    "verificationUrl": "https://ir.eacon.com/en"
   },
   "7688": {
     "currency": "HKD",
@@ -9672,6 +9905,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/red-avenue-new-materials-co-ltd-class-h--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/9607.HK/"
+  },
+  "9611": {
+    "currency": "HKD",
+    "file": "company-a4e027280bd4b12c6b6a.png",
+    "fullName": "LONGCHEER",
+    "group": "港股",
+    "providerFormat": "png",
+    "providerName": "LONGCHEER",
+    "providerSha256": "a4e027280bd4b12c6b6aa8c4d886c2627c356a36ba207e41745eb251b0601767",
+    "sha256": "a4e027280bd4b12c6b6aa8c4d886c2627c356a36ba207e41745eb251b0601767",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/9611.HK?format=png",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/9611.HK/"
   },
   "9615": {
     "currency": "HKD",
@@ -10045,6 +10291,19 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/9927.HK/"
   },
+  "9929": {
+    "currency": "HKD",
+    "file": "company-dc38d4241776ac5deeba.png",
+    "fullName": "YAOPOP",
+    "group": "港股",
+    "providerFormat": "png",
+    "providerName": "YAOPOP",
+    "providerSha256": "dc38d4241776ac5deebafd732cbab5b181498fd9a12b9321ad369d8dd13d8aec",
+    "sha256": "dc38d4241776ac5deebafd732cbab5b181498fd9a12b9321ad369d8dd13d8aec",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/9929.HK?format=png",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/9929.HK/"
+  },
   "9936": {
     "currency": "HKD",
     "file": "company-a6dda887a752d5652d3b.svg",
@@ -10113,6 +10372,20 @@
     "providerName": "InnoCare Pharma Ltd.",
     "source": "https://s3-symbol-logo.tradingview.com/innocare-pharma-ltd--big.svg",
     "venue": "HKEX"
+  },
+  "9971": {
+    "currency": "HKD",
+    "file": "company-4dc0a3a537079f441d00.png",
+    "fullName": "BASICSEMI",
+    "group": "港股",
+    "independentName": "BASIC Semiconductor Co., Ltd.",
+    "providerFormat": "pdf-page-crop-to-png",
+    "providerName": "BASIC Semiconductor Co., Ltd.",
+    "providerSha256": "66e9e12c884a9a1ee84262028e1dac6ee3d6556822179e530a24fc1afdf3ffd6",
+    "sha256": "4dc0a3a537079f441d00c3e4bca514902794e7e3895611cff4ef49905bcbc1fb",
+    "source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0629/2026062900049.pdf#page=1",
+    "venue": "HKEX",
+    "verificationUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0629/2026062900049.pdf#page=1"
   },
   "9973": {
     "currency": "HKD",
@@ -10763,6 +11036,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/acco-brands--big.svg",
     "venue": "NYSE"
   },
+  "ACCS": {
+    "currency": "USD",
+    "file": "company-e73f9d55112949583cde.png",
+    "fullName": "ACCESS Newswire Inc. Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "ACCESS Newswire Inc. Common Stock",
+    "providerSha256": "e73f9d55112949583cdeaf170064fc679f664ce71c64cb7cb94949329a58578f",
+    "sha256": "e73f9d55112949583cdeaf170064fc679f664ce71c64cb7cb94949329a58578f",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/ACCS?format=png",
+    "venue": "NYSE American",
+    "verificationUrl": "https://finance.yahoo.com/quote/ACCS/"
+  },
   "ACDC": {
     "currency": "USD",
     "file": "company-c261871819ee3fbed5b5.svg",
@@ -11182,6 +11468,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/adagene--big.svg",
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/ADAG/"
+  },
+  "ADAM": {
+    "currency": "USD",
+    "file": "company-9676a497f81739e26fa4.png",
+    "fullName": "Adamas Trust, Inc. - Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Adamas Trust, Inc. - Common Stock",
+    "providerSha256": "9676a497f81739e26fa4977862f21f949d29e24c1cc8d7afa308d70681e35e63",
+    "sha256": "9676a497f81739e26fa4977862f21f949d29e24c1cc8d7afa308d70681e35e63",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/ADAM?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/ADAM/"
   },
   "ADBG": {
     "currency": "USD",
@@ -11848,6 +12147,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/alamos-gold--big.svg",
     "venue": "NYSE"
   },
+  "AGIG": {
+    "currency": "USD",
+    "file": "company-67ce83454f0d7d4a69a2.png",
+    "fullName": "Abundia Global Impact Group Inc. Common stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Abundia Global Impact Group Inc. Common stock",
+    "providerSha256": "67ce83454f0d7d4a69a22437784936e9e900159b4e79812cecff4ed68abae176",
+    "sha256": "67ce83454f0d7d4a69a22437784936e9e900159b4e79812cecff4ed68abae176",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/AGIG?format=png",
+    "venue": "NYSE American",
+    "verificationUrl": "https://finance.yahoo.com/quote/AGIG/"
+  },
   "AGIO": {
     "currency": "USD",
     "file": "company-30e2d774c279300debdc.svg",
@@ -12038,6 +12350,19 @@
     "providerName": "American Healthcare REIT, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/american-healthcare-reit--big.svg",
     "venue": "NYSE"
+  },
+  "AHRT": {
+    "currency": "USD",
+    "file": "company-47af85b576c2f43f90fb.png",
+    "fullName": "AH Realty Trust, Inc. Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "AH Realty Trust, Inc.",
+    "providerSha256": "47af85b576c2f43f90fbc972c1037c16a758309099ee89890c8f73bc71104bbf",
+    "sha256": "47af85b576c2f43f90fbc972c1037c16a758309099ee89890c8f73bc71104bbf",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/AHRT?format=png",
+    "venue": "NYSE",
+    "verificationUrl": "https://ir.ahrealtytrust.com/news/news-releases/news-release-details/armada-hoffler-unveils-bold-new-strategic-direction-drive-long/"
   },
   "AI": {
     "currency": "USD",
@@ -16720,6 +17045,19 @@
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/BC/"
   },
+  "BCAL": {
+    "currency": "USD",
+    "file": "company-6e320762102e2fbf9d56.png",
+    "fullName": "California BanCorp - Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "California BanCorp - Common Stock",
+    "providerSha256": "6e320762102e2fbf9d560f6ea78bcff0744f791a54bd439bc20d692780f0f85b",
+    "sha256": "6e320762102e2fbf9d560f6ea78bcff0744f791a54bd439bc20d692780f0f85b",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/BCAL?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/BCAL/"
+  },
   "BCAX": {
     "currency": "USD",
     "file": "company-0362a01d52b8136c8aa9.svg",
@@ -18324,6 +18662,19 @@
     "venue": "NYSE Arca",
     "verificationUrl": "https://finance.yahoo.com/quote/BLOX/"
   },
+  "BLRK": {
+    "currency": "USD",
+    "file": "company-60f543e71c48efd5e453.png",
+    "fullName": "Bluerock Acquisition Corp. - Class A Ordinary Shares",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Bluerock Acquisition Corp. - Class A Ordinary Shares",
+    "providerSha256": "60f543e71c48efd5e453ea028906bb73191ac518f73cb10178073ee8cab76e26",
+    "sha256": "60f543e71c48efd5e453ea028906bb73191ac518f73cb10178073ee8cab76e26",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/BLRK?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/BLRK/"
+  },
   "BLRX": {
     "currency": "USD",
     "file": "company-22d1613ae7e8bf7f68bf.svg",
@@ -18704,6 +19055,19 @@
     "providerName": "Bionano Genomics, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/bionano-genomics--big.svg",
     "venue": "NASDAQ"
+  },
+  "BNKK": {
+    "currency": "USD",
+    "file": "company-3ca40288fa733eaabc34.png",
+    "fullName": "Bonk, Inc. - Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Bonk, Inc. - Common Stock",
+    "providerSha256": "3ca40288fa733eaabc344e1c7a642434aa7229dd4bdf23efd73136fb118e9b3c",
+    "sha256": "3ca40288fa733eaabc344e1c7a642434aa7229dd4bdf23efd73136fb118e9b3c",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/BNKK?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/BNKK/"
   },
   "BNL": {
     "currency": "USD",
@@ -19479,6 +19843,19 @@
     "providerName": "Bassett Furniture Industries, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/bassett-furniture-industries-incorporated--big.svg",
     "venue": "NASDAQ"
+  },
+  "BSIN": {
+    "currency": "USD",
+    "file": "company-9cde632fb733caa6bdfa.png",
+    "fullName": "Big Sky Industrial Inc. - Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Big Sky Industrial Inc. - Common Stock",
+    "providerSha256": "9cde632fb733caa6bdfa9ecd29113d8aa308bb85789b218079c3e00d83e9c46f",
+    "sha256": "9cde632fb733caa6bdfa9ecd29113d8aa308bb85789b218079c3e00d83e9c46f",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/BSIN?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/BSIN/"
   },
   "BSJQ": {
     "currency": "USD",
@@ -21219,6 +21596,19 @@
     "source": "https://bin.bnbstatic.com/static/stock/CCAP.png",
     "venue": "NASDAQ"
   },
+  "CCAQ": {
+    "currency": "USD",
+    "file": "company-e1cd0591bc0fbdd25e57.png",
+    "fullName": "Collective Acquisition Corp. - Class A ordinary shares",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Collective Acquisition Corp. - Class A ordinary shares",
+    "providerSha256": "e1cd0591bc0fbdd25e57481b6c2c56cc7524f2f5bc8bd9503c583e89d6d29dc1",
+    "sha256": "e1cd0591bc0fbdd25e57481b6c2c56cc7524f2f5bc8bd9503c583e89d6d29dc1",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/CCAQ?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/CCAQ/"
+  },
   "CCB": {
     "currency": "USD",
     "file": "company-1604224c57accd3c58e1.svg",
@@ -22699,6 +23089,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/cion-investment--big.svg",
     "venue": "NYSE"
   },
+  "CIRC": {
+    "currency": "USD",
+    "file": "company-91a77f237fb9c17d4fc7.png",
+    "fullName": "Circle8 Group, Inc. - Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Circle8 Group, Inc. - Common Stock",
+    "providerSha256": "91a77f237fb9c17d4fc75a50b404e80cb9fee06b99b2f6574533125989dd6869",
+    "sha256": "91a77f237fb9c17d4fc75a50b404e80cb9fee06b99b2f6574533125989dd6869",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/CIRC?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/CIRC/"
+  },
   "CISS": {
     "currency": "USD",
     "file": "company-f578801b3bf379955495.svg",
@@ -23087,6 +23490,19 @@
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/CLX/"
   },
+  "CLYM": {
+    "currency": "USD",
+    "file": "company-61cd33fecf6bdfb0bf98.png",
+    "fullName": "Climb Bio, Inc. - Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Climb Bio, Inc.",
+    "providerSha256": "61cd33fecf6bdfb0bf98bd79676d8386afde55d6c1971004ffef6902cd1e12eb",
+    "sha256": "61cd33fecf6bdfb0bf98bd79676d8386afde55d6c1971004ffef6902cd1e12eb",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/CLYM?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://ir.climbbio.com/static-files/d8723c9d-30fb-4b02-8840-5be78891712c"
+  },
   "CM": {
     "currency": "USD",
     "file": "company-58fb87854d08d9e0c073.svg",
@@ -23283,6 +23699,19 @@
     "providerName": "Compass Therapeutics, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/compass-therapeutics--big.svg",
     "venue": "NASDAQ"
+  },
+  "CMRC": {
+    "currency": "USD",
+    "file": "company-8c0af16044e2bd890174.png",
+    "fullName": "Commerce.com, Inc. - Series 1 Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Commerce.com, Inc. - Series 1 Common Stock",
+    "providerSha256": "8c0af16044e2bd890174efc0219622b8aeb694ca53308ec1b35653f0f0bc91d2",
+    "sha256": "8c0af16044e2bd890174efc0219622b8aeb694ca53308ec1b35653f0f0bc91d2",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/CMRC?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/CMRC/"
   },
   "CMRE": {
     "currency": "USD",
@@ -23554,6 +23983,19 @@
     "providerName": "Connect Biopharma Holdings Ltd.",
     "source": "https://s3-symbol-logo.tradingview.com/connect-biopharma-limited--big.svg",
     "venue": "NASDAQ"
+  },
+  "CNTN": {
+    "currency": "USD",
+    "file": "company-dc45567ae45a14359c45.png",
+    "fullName": "Canton Strategic Holdings, Inc. - Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Canton Strategic Holdings, Inc. - Common Stock",
+    "providerSha256": "dc45567ae45a14359c45cf3a07f22f4ade00f0e54993b8bb830fad16dd312598",
+    "sha256": "dc45567ae45a14359c45cf3a07f22f4ade00f0e54993b8bb830fad16dd312598",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/CNTN?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/CNTN/"
   },
   "CNTX": {
     "currency": "USD",
@@ -26943,6 +27385,19 @@
     "venue": "NYSE Arca",
     "verificationUrl": "https://finance.yahoo.com/quote/DFSB/"
   },
+  "DFSC": {
+    "currency": "USD",
+    "file": "company-0894103498f1e2a65b7e.png",
+    "fullName": "DEFSEC Technologies Inc. - common stock, no R/S concurrent with offering",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "DEFSEC Technologies Inc. - common stock, no R/S concurrent with offering",
+    "providerSha256": "0894103498f1e2a65b7eb6ebc7509c782b4f4c26d471780cb54c421a8d651ea6",
+    "sha256": "0894103498f1e2a65b7eb6ebc7509c782b4f4c26d471780cb54c421a8d651ea6",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/DFSC?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/DFSC/"
+  },
   "DFSD": {
     "currency": "USD",
     "file": "company-77d9c443427353496ff8.svg",
@@ -27165,6 +27620,19 @@
     "providerName": "Quest Diagnostics Incorporated",
     "source": "https://s3-symbol-logo.tradingview.com/quest-diagnostics--big.svg",
     "venue": "NYSE"
+  },
+  "DGXX": {
+    "currency": "USD",
+    "file": "company-9979747ebf9e7452dcca.png",
+    "fullName": "Digi Power X Inc. - Common Subordinate Voting Shares",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Digi Power X Inc. - Common Subordinate Voting Shares",
+    "providerSha256": "9979747ebf9e7452dcca719e76494b775d2977d86edc2de4267272a53ff32ae7",
+    "sha256": "9979747ebf9e7452dcca719e76494b775d2977d86edc2de4267272a53ff32ae7",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/DGXX?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/DGXX/"
   },
   "DHC": {
     "currency": "USD",
@@ -29425,6 +29893,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/energy-focus--big.svg",
     "venue": "NASDAQ"
   },
+  "EFOR": {
+    "currency": "USD",
+    "file": "company-17a0a32730523aa19fca.png",
+    "fullName": "Everforth, Inc. Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Everforth, Inc.",
+    "providerSha256": "17a0a32730523aa19fca8a2bf1f8fdb399fb673bf679f5f053d12e8387941846",
+    "sha256": "17a0a32730523aa19fca8a2bf1f8fdb399fb673bf679f5f053d12e8387941846",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/EFOR?format=png",
+    "venue": "NYSE",
+    "verificationUrl": "https://investors.everforth.com/news/news-details/2026/Everforth-Launches-New-Era-as-Rebrand-Elevates-Technology-and-Digital-Engineering-Capabilities-at-Scale/default.aspx"
+  },
   "EFSC": {
     "currency": "USD",
     "file": "company-d61eb528abdbc7e6b59c.png",
@@ -30162,6 +30643,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/alliancebernstein-holding--big.svg",
     "venue": "NYSE Arca",
     "verificationUrl": "https://finance.yahoo.com/quote/EMOP/"
+  },
+  "EMPD": {
+    "currency": "USD",
+    "file": "company-bac039c9cfb3995d844e.png",
+    "fullName": "Empery Digital Inc. - Common stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Empery Digital Inc. - Common stock",
+    "providerSha256": "bac039c9cfb3995d844e7de9414b256f09d6c355f87a7718e3c6d34dff08766a",
+    "sha256": "bac039c9cfb3995d844e7de9414b256f09d6c355f87a7718e3c6d34dff08766a",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/EMPD?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/EMPD/"
   },
   "EMQQ": {
     "currency": "USD",
@@ -33158,6 +33652,19 @@
     "venue": "NYSE Arca",
     "verificationUrl": "https://finance.yahoo.com/quote/FFOX/"
   },
+  "FFR": {
+    "currency": "USD",
+    "file": "company-bf8291b2ab17bdc98908.png",
+    "fullName": "FF EAI Robotics Ecosystem Inc. - Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "FF EAI Robotics Ecosystem Inc. - Common Stock",
+    "providerSha256": "bf8291b2ab17bdc9890890b8e7142cd514e0e539a7b4411ee0243a93f290fcc0",
+    "sha256": "bf8291b2ab17bdc9890890b8e7142cd514e0e539a7b4411ee0243a93f290fcc0",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/FFR?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/FFR/"
+  },
   "FFSM": {
     "currency": "USD",
     "file": "company-dbcd8cbb09e8fd6f985f.svg",
@@ -33790,6 +34297,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/federated-hermes--big.svg",
     "venue": "NYSE Arca"
   },
+  "FLD": {
+    "currency": "USD",
+    "file": "company-f42a3dec8184c7b6b876.png",
+    "fullName": "Fold Holdings, Inc. - Class A Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Fold Holdings, Inc. - Class A Common Stock",
+    "providerSha256": "f42a3dec8184c7b6b876a6a7f8c27a5d74c2a76fff39832a54cb0d60eff19cfe",
+    "sha256": "f42a3dec8184c7b6b876a6a7f8c27a5d74c2a76fff39832a54cb0d60eff19cfe",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/FLD?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/FLD/"
+  },
   "FLDR": {
     "currency": "USD",
     "file": "company-dbcd8cbb09e8fd6f985f.svg",
@@ -33985,6 +34505,19 @@
     "providerName": "First Trust Latin America AlphaDEX Fund",
     "source": "https://s3-symbol-logo.tradingview.com/first-trust--big.svg",
     "venue": "NASDAQ"
+  },
+  "FLNA": {
+    "currency": "USD",
+    "file": "company-bb766115cc33b31c13d0.png",
+    "fullName": "Filana Therapeutics, Inc. - Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Filana Therapeutics, Inc. - Common Stock",
+    "providerSha256": "bb766115cc33b31c13d0c26f1305037a9c042c35bfdd193b9c82191b8e935fb6",
+    "sha256": "bb766115cc33b31c13d0c26f1305037a9c042c35bfdd193b9c82191b8e935fb6",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/FLNA?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/FLNA/"
   },
   "FLNG": {
     "currency": "USD",
@@ -35004,6 +35537,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/fermi--big.svg",
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/FRMI/"
+  },
+  "FRMM": {
+    "currency": "USD",
+    "file": "company-10a26069108147413ad2.png",
+    "fullName": "Forum Markets, Incorporated - Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Forum Markets, Incorporated - Common Stock",
+    "providerSha256": "10a26069108147413ad270eed3de4d645184759342e396114acf401b051453a1",
+    "sha256": "10a26069108147413ad270eed3de4d645184759342e396114acf401b051453a1",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/FRMM?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/FRMM/"
   },
   "FRNM": {
     "currency": "USD",
@@ -37637,6 +38183,19 @@
     "venue": "NYSE Arca",
     "verificationUrl": "https://finance.yahoo.com/quote/GMOV/"
   },
+  "GMTL": {
+    "currency": "USD",
+    "file": "company-dc6d9d10661183443d3e.png",
+    "fullName": "Guardian Metal Resources PLC ADS",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Guardian Metal Resources PLC ADS",
+    "providerSha256": "dc6d9d10661183443d3e718c6a38958e7bfcf674976f98c8ea55a6e25e0ff629",
+    "sha256": "dc6d9d10661183443d3e718c6a38958e7bfcf674976f98c8ea55a6e25e0ff629",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/GMTL?format=png",
+    "venue": "NYSE American",
+    "verificationUrl": "https://finance.yahoo.com/quote/GMTL/"
+  },
   "GMUB": {
     "currency": "USD",
     "file": "company-35bbee11182b440e7ef2.svg",
@@ -38239,6 +38798,19 @@
     "providerName": "Guardian Pharmacy Services, Inc. Class A",
     "source": "https://s3-symbol-logo.tradingview.com/guardian-pharmacy-services--big.svg",
     "venue": "NYSE"
+  },
+  "GRDX": {
+    "currency": "USD",
+    "file": "company-e05b50644b7fd860a0b8.png",
+    "fullName": "GridAI Power Corp. - Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "GridAI Power Corp. - Common Stock",
+    "providerSha256": "e05b50644b7fd860a0b83ed3b73628e4c466bf59a95cc416fff008656d86f74b",
+    "sha256": "e05b50644b7fd860a0b83ed3b73628e4c466bf59a95cc416fff008656d86f74b",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/GRDX?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/GRDX/"
   },
   "GREK": {
     "currency": "USD",
@@ -39869,6 +40441,19 @@
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/HIMZ/"
   },
+  "HIND": {
+    "currency": "USD",
+    "file": "company-86bb99ba529ae1e2b3c3.png",
+    "fullName": "Vyome Holdings, Inc. - Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Vyome Holdings, Inc. - Common Stock",
+    "providerSha256": "86bb99ba529ae1e2b3c3271c2d30c2dcdf7e8d17a254eed5c3793f2c9d2c0bc1",
+    "sha256": "86bb99ba529ae1e2b3c3271c2d30c2dcdf7e8d17a254eed5c3793f2c9d2c0bc1",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/HIND?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/HIND/"
+  },
   "HIPO": {
     "currency": "USD",
     "file": "company-3d51ea8ca080739d95ba.svg",
@@ -40714,6 +41299,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/hartford-core-bond-etf--big.svg",
     "venue": "NYSE Arca",
     "verificationUrl": "https://finance.yahoo.com/quote/HTRB/"
+  },
+  "HTT": {
+    "currency": "USD",
+    "file": "company-f257e71cea3171568ee3.png",
+    "fullName": "High Templar Tech Limited American depositary shares, each representing one Class A ordinary share",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "High Templar Tech Limited American depositary shares, each representing one Class A ordinary share",
+    "providerSha256": "f257e71cea3171568ee3bde4c96f1eb02315ec8fd1a87a2c86b80b2f4d1bc26b",
+    "sha256": "f257e71cea3171568ee3bde4c96f1eb02315ec8fd1a87a2c86b80b2f4d1bc26b",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/HTT?format=png",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/HTT/"
   },
   "HTUS": {
     "currency": "USD",
@@ -43936,6 +44534,19 @@
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/IRAB/"
   },
+  "IRD": {
+    "currency": "USD",
+    "file": "company-35fd7effdd31451f50a2.png",
+    "fullName": "Opus Genetics, Inc. - Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Opus Genetics, Inc. - Common Stock",
+    "providerSha256": "35fd7effdd31451f50a2bc19f3323a327470b1f18958f31ba867dd7487f15558",
+    "sha256": "35fd7effdd31451f50a2bc19f3323a327470b1f18958f31ba867dd7487f15558",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/IRD?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/IRD/"
+  },
   "IRDM": {
     "currency": "USD",
     "file": "company-46c647bef5c4a583c6e7.png",
@@ -46991,6 +47602,19 @@
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/KR/"
   },
+  "KRAQ": {
+    "currency": "USD",
+    "file": "company-455281333c51b7446455.png",
+    "fullName": "KRAKacquisition Corp - Class A Ordinary Shares",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "KRAKacquisition Corp - Class A Ordinary Shares",
+    "providerSha256": "455281333c51b7446455f6fc393b2f35d805f774ef76f0c859f94167d5a204aa",
+    "sha256": "455281333c51b7446455f6fc393b2f35d805f774ef76f0c859f94167d5a204aa",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/KRAQ?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/KRAQ/"
+  },
   "KRBN": {
     "currency": "USD",
     "file": "company-7ee749835041de97b7ad.svg",
@@ -48298,6 +48922,19 @@
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/LIDR/"
   },
+  "LIEN": {
+    "currency": "USD",
+    "file": "company-37e35efa5c3c84a209d7.png",
+    "fullName": "Chicago Atlantic BDC, Inc. - Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Chicago Atlantic BDC, Inc. - Common Stock",
+    "providerSha256": "37e35efa5c3c84a209d79ecd3a852b53ff7278108be22ddace9315f0d49d3aba",
+    "sha256": "37e35efa5c3c84a209d79ecd3a852b53ff7278108be22ddace9315f0d49d3aba",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/LIEN?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/LIEN/"
+  },
   "LIF": {
     "currency": "USD",
     "file": "company-5abec373da5c72814d13.svg",
@@ -48449,6 +49086,19 @@
     "providerName": "Sprott Lithium Miners ETF",
     "source": "https://s3-symbol-logo.tradingview.com/sprott--big.svg",
     "venue": "NASDAQ"
+  },
+  "LITS": {
+    "currency": "USD",
+    "file": "company-f7ffa22091a5447a0d04.png",
+    "fullName": "Lite Strategy, Inc. - Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Lite Strategy, Inc. - Common Stock",
+    "providerSha256": "f7ffa22091a5447a0d041d0a3c575c42f9f44dbf45c584d83c25c07c8698c0b7",
+    "sha256": "f7ffa22091a5447a0d041d0a3c575c42f9f44dbf45c584d83c25c07c8698c0b7",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/LITS?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/LITS/"
   },
   "LITX": {
     "currency": "USD",
@@ -48832,6 +49482,19 @@
     "sha256": "589f1b4c116abffbfad1648a98de962d1f3ced995db9853f90270449ddde9395",
     "source": "https://bin.bnbstatic.com/static/stock/LOMA.png",
     "venue": "NYSE"
+  },
+  "LONA": {
+    "currency": "USD",
+    "file": "company-7d27173c946d70e65750.png",
+    "fullName": "LeonaBio, Inc. - Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "LeonaBio, Inc. - Common Stock",
+    "providerSha256": "7d27173c946d70e657507cb6e99bdadabf2af637f1c190a6cb97b82e89bbef07",
+    "sha256": "7d27173c946d70e657507cb6e99bdadabf2af637f1c190a6cb97b82e89bbef07",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/LONA?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/LONA/"
   },
   "LONZ": {
     "currency": "USD",
@@ -50687,6 +51350,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/direxion--big.svg",
     "venue": "NYSE Arca"
   },
+  "MF": {
+    "currency": "USD",
+    "file": "company-f63b71fe0907e4c91a70.png",
+    "fullName": "MindForge Inc. - Class A Ordinary Shares",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "MindForge Inc. - Class A Ordinary Shares",
+    "providerSha256": "f63b71fe0907e4c91a709fac7c8b6f8b6030390e1392096ea4c1e50f1d17e4f4",
+    "sha256": "f63b71fe0907e4c91a709fac7c8b6f8b6030390e1392096ea4c1e50f1d17e4f4",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/MF?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/MF/"
+  },
   "MFA": {
     "currency": "USD",
     "file": "company-07f4204014c6b0341c56.svg",
@@ -51368,6 +52044,19 @@
     "providerName": "Mesa Laboratories, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/mesa-laboratories--big.svg",
     "venue": "NASDAQ"
+  },
+  "MLCI": {
+    "currency": "USD",
+    "file": "company-d6544e0484d14ade20ce.png",
+    "fullName": "Mount Logan Capital Inc. - Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Mount Logan Capital Inc. - Common Stock",
+    "providerSha256": "d6544e0484d14ade20cedb383f274e47dd991792973f8cbbcf9785c84e1b169d",
+    "sha256": "d6544e0484d14ade20cedb383f274e47dd991792973f8cbbcf9785c84e1b169d",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/MLCI?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/MLCI/"
   },
   "MLCO": {
     "currency": "USD",
@@ -53448,6 +54137,19 @@
     "venue": "NYSE Arca",
     "verificationUrl": "https://finance.yahoo.com/quote/NBOS/"
   },
+  "NBP": {
+    "currency": "USD",
+    "file": "company-a18687363c45b6c9fe9c.png",
+    "fullName": "NovaBridge Biosciences - American Depositary Shares",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "NovaBridge Biosciences - American Depositary Shares",
+    "providerSha256": "a18687363c45b6c9fe9ca113ae8521324c5439fcb2422fe9c60d9f3f3e99a723",
+    "sha256": "a18687363c45b6c9fe9ca113ae8521324c5439fcb2422fe9c60d9f3f3e99a723",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/NBP?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/NBP/"
+  },
   "NBR": {
     "currency": "USD",
     "file": "company-f64d9575c5569c09e29b.svg",
@@ -55235,6 +55937,19 @@
     "venue": "NYSE Arca",
     "verificationUrl": "https://finance.yahoo.com/quote/NUAG/"
   },
+  "NUAI": {
+    "currency": "USD",
+    "file": "company-7cea4b1b929111482d2c.png",
+    "fullName": "New Era Energy & Digital, Inc. - Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "New Era Energy & Digital, Inc. - Common Stock",
+    "providerSha256": "7cea4b1b929111482d2c5e53b284ce3b37ca7943c16dd7c186178cd4d0161276",
+    "sha256": "7cea4b1b929111482d2c5e53b284ce3b37ca7943c16dd7c186178cd4d0161276",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/NUAI?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/NUAI/"
+  },
   "NUBD": {
     "currency": "USD",
     "file": "company-d80eaec678a73e8f68f9.svg",
@@ -56223,6 +56938,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/old-dominion--big.svg",
     "venue": "NASDAQ"
   },
+  "ODYS": {
+    "currency": "USD",
+    "file": "company-7444bf132a013b1430c4.png",
+    "fullName": "Odysight.ai Inc. - Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Odysight.ai Inc. - Common Stock",
+    "providerSha256": "7444bf132a013b1430c451ed146200eaccddd9c46aa416911805117ea92ae7eb",
+    "sha256": "7444bf132a013b1430c451ed146200eaccddd9c46aa416911805117ea92ae7eb",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/ODYS?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/ODYS/"
+  },
   "OEC": {
     "currency": "USD",
     "file": "company-ecb0c34f35ff777a5bfc.png",
@@ -57032,6 +57760,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/optimizerx--big.svg",
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/OPRX/"
+  },
+  "OPTU": {
+    "currency": "USD",
+    "file": "company-f6738a860835d3ef3e9d.png",
+    "fullName": "Optimum Communications, Inc. Class A common stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Optimum Communications, Inc. Class A common stock",
+    "providerSha256": "f6738a860835d3ef3e9d4daa32adb9fbef3ac8a3285db46ea7c8089e63bc559b",
+    "sha256": "f6738a860835d3ef3e9d4daa32adb9fbef3ac8a3285db46ea7c8089e63bc559b",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/OPTU?format=png",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/OPTU/"
   },
   "OPTX": {
     "currency": "USD",
@@ -58419,6 +59160,19 @@
     "fullName": "Invesco Optimum Yield Diversified Commodity Strategy No K-1 ETF",
     "group": "ETF",
     "venue": "NASDAQ"
+  },
+  "PDC": {
+    "currency": "USD",
+    "file": "company-a16dc1def5181e4fa6c6.png",
+    "fullName": "Perpetuals.com Ltd - American Depositary Shares",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Perpetuals.com Ltd - American Depositary Shares",
+    "providerSha256": "a16dc1def5181e4fa6c6fbc3f63c247fcf65e4d23fcc2d62ff34bf612f39d154",
+    "sha256": "a16dc1def5181e4fa6c6fbc3f63c247fcf65e4d23fcc2d62ff34bf612f39d154",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/PDC?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/PDC/"
   },
   "PDD": {
     "currency": "USD",
@@ -60513,6 +61267,19 @@
     "group": "ETF",
     "venue": "NYSE Arca"
   },
+  "PRSU": {
+    "currency": "USD",
+    "file": "company-9d7e9256ff3f1fc89b54.png",
+    "fullName": "Pursuit Attractions and Hospitality, Inc. Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Pursuit Attractions and Hospitality, Inc. Common Stock",
+    "providerSha256": "9d7e9256ff3f1fc89b5409c58477164845907d59c879089256b2edd7e4f19fb7",
+    "sha256": "9d7e9256ff3f1fc89b5409c58477164845907d59c879089256b2edd7e4f19fb7",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/PRSU?format=png",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/PRSU/"
+  },
   "PRTA": {
     "currency": "USD",
     "file": "company-98645c3d7cfca573e1f8.svg",
@@ -61603,6 +62370,19 @@
     "providerName": "First Trust Nasdaq Clean Edge Green Energy Index Fund",
     "source": "https://s3-symbol-logo.tradingview.com/first-trust--big.svg",
     "venue": "NASDAQ"
+  },
+  "QCLS": {
+    "currency": "USD",
+    "file": "company-6496aab69dd648de48a6.png",
+    "fullName": "Q/C Technologies, Inc. - Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Q/C Technologies, Inc. - Common Stock",
+    "providerSha256": "6496aab69dd648de48a6b8d4ba17721363f248fb71c1e759ec42136cd3f2e52b",
+    "sha256": "6496aab69dd648de48a6b8d4ba17721363f248fb71c1e759ec42136cd3f2e52b",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/QCLS?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/QCLS/"
   },
   "QCML": {
     "currency": "USD",
@@ -62852,6 +63632,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/radnet--big.svg",
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/RDNT/"
+  },
+  "RDNW": {
+    "currency": "USD",
+    "file": "company-3fa28cd711f704fbfbe8.png",
+    "fullName": "RideNow Group, Inc. - Class B Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "RideNow Group, Inc. - Class B Common Stock",
+    "providerSha256": "3fa28cd711f704fbfbe84eb9e10da4cdca12ae9afae9d6515aac0bae15ea39f9",
+    "sha256": "3fa28cd711f704fbfbe84eb9e10da4cdca12ae9afae9d6515aac0bae15ea39f9",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/RDNW?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/RDNW/"
   },
   "RDTE": {
     "currency": "USD",
@@ -64962,6 +65755,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/global-x--big.svg",
     "venue": "NYSE Arca"
   },
+  "RYM": {
+    "currency": "USD",
+    "file": "company-7941d6a4254ef6744e8f.png",
+    "fullName": "RYTHM, Inc. - Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "RYTHM, Inc. - Common Stock",
+    "providerSha256": "7941d6a4254ef6744e8f1f7254eb91e17affb410a1e4d8a7772afeb9f6c74094",
+    "sha256": "7941d6a4254ef6744e8f1f7254eb91e17affb410a1e4d8a7772afeb9f6c74094",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/RYM?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/RYM/"
+  },
   "RYN": {
     "currency": "USD",
     "file": "company-e0c4ae24e4983da5fa83.png",
@@ -65304,6 +66110,19 @@
     "providerName": "ProShares Short SmallCap600",
     "source": "https://s3-symbol-logo.tradingview.com/proshares--big.svg",
     "venue": "NYSE Arca"
+  },
+  "SBC": {
+    "currency": "USD",
+    "file": "company-a88e6602bd14e64093e1.png",
+    "fullName": "SBC Medical Group Holdings Incorporated - Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "SBC Medical Group Holdings Incorporated - Common Stock",
+    "providerSha256": "a88e6602bd14e64093e17271735e820d617e871eab393754951ee13a709f7672",
+    "sha256": "a88e6602bd14e64093e17271735e820d617e871eab393754951ee13a709f7672",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/SBC?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/SBC/"
   },
   "SBCF": {
     "currency": "USD",
@@ -67495,6 +68314,19 @@
     "venue": "NYSE",
     "verificationUrl": "https://www.slb.com/about/who-we-are/our-history/2020s"
   },
+  "SLBT": {
+    "currency": "USD",
+    "file": "company-fadddd1dd48248a0a193.png",
+    "fullName": "SL Science Holding Limited - Ordinary Shares",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "SL Science Holding Limited - Ordinary Shares",
+    "providerSha256": "fadddd1dd48248a0a19394a242881185bb28ec32f934a5c63f991b98af22279a",
+    "sha256": "fadddd1dd48248a0a19394a242881185bb28ec32f934a5c63f991b98af22279a",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/SLBT?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/SLBT/"
+  },
   "SLDB": {
     "currency": "USD",
     "file": "company-45d0d5908e8c2185c43e.svg",
@@ -69569,6 +70401,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/proshares--big.svg",
     "venue": "NYSE Arca"
   },
+  "SRTA": {
+    "currency": "USD",
+    "file": "company-c7ae80f6887b80b3808d.png",
+    "fullName": "Strata Critical Medical, Inc. - Class A Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Strata Critical Medical, Inc. - Class A Common Stock",
+    "providerSha256": "c7ae80f6887b80b3808ddc580e86e1de6de7b2219ddefc950b9ef6327d6349b4",
+    "sha256": "c7ae80f6887b80b3808ddc580e86e1de6de7b2219ddefc950b9ef6327d6349b4",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/SRTA?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/SRTA/"
+  },
   "SRTM": {
     "currency": "USD",
     "file": "company-9ef1bfc6815375f7077a.png",
@@ -70269,6 +71114,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/sun-communities--big.svg",
     "venue": "NYSE"
   },
+  "SUIG": {
+    "currency": "USD",
+    "file": "company-d6b9fc59f82532b13a67.png",
+    "fullName": "Sui Group Holdings Limited - Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Sui Group Holdings Limited - Common Stock",
+    "providerSha256": "d6b9fc59f82532b13a67b487334fe597ccf985b8281103d809ea2a2aba6c2528",
+    "sha256": "d6b9fc59f82532b13a67b487334fe597ccf985b8281103d809ea2a2aba6c2528",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/SUIG?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/SUIG/"
+  },
   "SUNB": {
     "currency": "USD",
     "file": "company-9d6202189fe7039d201b.svg",
@@ -70324,6 +71182,19 @@
     "providerName": "Grupo Supervielle SA Sponsored ADR Class B",
     "source": "https://s3-symbol-logo.tradingview.com/grupo-supervielle--big.svg",
     "venue": "NYSE"
+  },
+  "SUPX": {
+    "currency": "USD",
+    "file": "company-2d7b447807ffee115eba.png",
+    "fullName": "SuperX AI Technology Limited - Ordinary Shares",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "SuperX AI Technology Limited - Ordinary Shares",
+    "providerSha256": "2d7b447807ffee115eba05e31a1d775822c46f89b79f119f7fd145df018825db",
+    "sha256": "2d7b447807ffee115eba05e31a1d775822c46f89b79f119f7fd145df018825db",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/SUPX?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/SUPX/"
   },
   "SURI": {
     "currency": "USD",
@@ -70381,6 +71252,19 @@
     "fullName": "iShares US Small Cap Value Factor ETF",
     "group": "ETF",
     "venue": "Cboe BZX"
+  },
+  "SVAQ": {
+    "currency": "USD",
+    "file": "company-2abb488087a0b219629a.png",
+    "fullName": "Silicon Valley Acquisition Corp. - Class A Ordinary Shares",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Silicon Valley Acquisition Corp. - Class A Ordinary Shares",
+    "providerSha256": "2abb488087a0b219629a2f93439a4f248c17ab3579333f81b981e7f801506208",
+    "sha256": "2abb488087a0b219629a2f93439a4f248c17ab3579333f81b981e7f801506208",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/SVAQ?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/SVAQ/"
   },
   "SVC": {
     "currency": "USD",
@@ -70960,6 +71844,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/taoping--big.svg",
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/TAOP/"
+  },
+  "TAOX": {
+    "currency": "USD",
+    "file": "company-08923381ec88a7e435fa.png",
+    "fullName": "Tao Synergies Inc. - Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Tao Synergies Inc. - Common Stock",
+    "providerSha256": "08923381ec88a7e435fa5cd0d5643f9ee464da24279a6b4e7e7ae9617bddf864",
+    "sha256": "08923381ec88a7e435fa5cd0d5643f9ee464da24279a6b4e7e7ae9617bddf864",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/TAOX?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/TAOX/"
   },
   "TAP": {
     "currency": "USD",
@@ -72054,6 +72951,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/rowe-price--big.svg",
     "venue": "NYSE Arca"
   },
+  "TIC": {
+    "currency": "USD",
+    "file": "company-5cba459580e0cc84d606.png",
+    "fullName": "TIC Solutions, Inc. Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "TIC Solutions, Inc.",
+    "providerSha256": "5cba459580e0cc84d606ed9d8902b68fec3e84370ce4ed153e6f944e8e481190",
+    "sha256": "5cba459580e0cc84d606ed9d8902b68fec3e84370ce4ed153e6f944e8e481190",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/TIC?format=png",
+    "venue": "NYSE",
+    "verificationUrl": "https://ir.ticsolutions.com/overview/default.aspx"
+  },
   "TIGO": {
     "currency": "USD",
     "file": "company-1d80a2259734a439eaf6.svg",
@@ -72719,6 +73629,19 @@
     "providerName": "Graf Global Corp. Class A",
     "source": "https://s3-symbol-logo.tradingview.com/graf-global--big.svg",
     "venue": "NYSE American"
+  },
+  "TONX": {
+    "currency": "USD",
+    "file": "company-85a2d82b455aaec1750d.png",
+    "fullName": "TON Strategy Company - Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "TON Strategy Company - Common Stock",
+    "providerSha256": "85a2d82b455aaec1750dc50ffd1fc0f55ed74da984250d6b84095556ee3d2ba5",
+    "sha256": "85a2d82b455aaec1750dc50ffd1fc0f55ed74da984250d6b84095556ee3d2ba5",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/TONX?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/TONX/"
   },
   "TOPS": {
     "currency": "USD",
@@ -74039,6 +74962,19 @@
     "providerName": "Tradeweb Markets, Inc. Class A",
     "source": "https://s3-symbol-logo.tradingview.com/tradeweb--big.svg",
     "venue": "NASDAQ"
+  },
+  "TWAV": {
+    "currency": "USD",
+    "file": "company-ea09d740d9c39af5cb4a.png",
+    "fullName": "TaoWeave, Inc. - Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "TaoWeave, Inc. - Common Stock",
+    "providerSha256": "ea09d740d9c39af5cb4ac6c7f7ae3c3e2bbaf40b12b57eedba1f485237157ab9",
+    "sha256": "ea09d740d9c39af5cb4ac6c7f7ae3c3e2bbaf40b12b57eedba1f485237157ab9",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/TWAV?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/TWAV/"
   },
   "TWFG": {
     "currency": "USD",
@@ -76085,6 +77021,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/victory-capital--big.svg",
     "venue": "NASDAQ"
   },
+  "VCX": {
+    "currency": "USD",
+    "file": "company-9005f5cee78290735fbf.png",
+    "fullName": "Fundrise Innovation Fund, LLC Common Shares of Limited Liability Company Interests",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Fundrise Innovation Fund, LLC Common Shares of Limited Liability Company Interests",
+    "providerSha256": "9005f5cee78290735fbf6b2cba773895fb4bd93ac30c847783cae0c3b143d5d1",
+    "sha256": "9005f5cee78290735fbf6b2cba773895fb4bd93ac30c847783cae0c3b143d5d1",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/VCX?format=png",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/VCX/"
+  },
   "VCYT": {
     "currency": "USD",
     "file": "company-cd9f8d5bae6079d7ea13.svg",
@@ -77410,6 +78359,19 @@
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/VRTX/"
   },
+  "VRXA": {
+    "currency": "USD",
+    "file": "company-55feb6541671273a2f0c.png",
+    "fullName": "Veraxa Biotech AG - Ordinary Shares",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Veraxa Biotech AG - Ordinary Shares",
+    "providerSha256": "55feb6541671273a2f0c331a6c49d037dd475080ed082e9a377f71a4a34831e7",
+    "sha256": "55feb6541671273a2f0c331a6c49d037dd475080ed082e9a377f71a4a34831e7",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/VRXA?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/VRXA/"
+  },
   "VS": {
     "currency": "USD",
     "file": "company-04096a0791985163813a.svg",
@@ -78586,6 +79548,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/winnebago-industries--big.svg",
     "venue": "NYSE"
   },
+  "WGS": {
+    "currency": "USD",
+    "file": "company-78cbe66d0b8b58d9ed8b.png",
+    "fullName": "GeneDx Holdings Corp. - Class A Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "GeneDx Holdings Corp.",
+    "providerSha256": "78cbe66d0b8b58d9ed8b2d864e5c798adb24eabaae582de3348c55ba83b533f8",
+    "sha256": "78cbe66d0b8b58d9ed8b2d864e5c798adb24eabaae582de3348c55ba83b533f8",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/WGS?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://www.sec.gov/Archives/edgar/data/1818331/000181833126000015/wgs-20251231.htm"
+  },
   "WH": {
     "currency": "USD",
     "file": "company-a1d4d468e17f9d16dcc1.svg",
@@ -78645,6 +79620,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/whirlpool--big.svg",
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/WHR/"
+  },
+  "WHWK": {
+    "currency": "USD",
+    "file": "company-edb261e71af267db2517.png",
+    "fullName": "Whitehawk Therapeutics, Inc. - Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "Whitehawk Therapeutics, Inc. - Common Stock",
+    "providerSha256": "edb261e71af267db25175b8c2892748ca044fcd0702ad00c2369126d3645a400",
+    "sha256": "edb261e71af267db25175b8c2892748ca044fcd0702ad00c2369126d3645a400",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/WHWK?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/WHWK/"
   },
   "WIMA": {
     "currency": "USD",
@@ -80061,6 +81049,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/first-trust--big.svg",
     "venue": "Cboe BZX",
     "verificationUrl": "https://finance.yahoo.com/quote/XMAR/"
+  },
+  "XMAX": {
+    "currency": "USD",
+    "file": "company-b374336ac49ab44c84fe.png",
+    "fullName": "XMAX, Inc. - Common Stock",
+    "group": "美股",
+    "providerFormat": "png",
+    "providerName": "XMAX, Inc. - Common Stock",
+    "providerSha256": "b374336ac49ab44c84fec3263add58b347db8b012299a40b3bb8a7325e88af62",
+    "sha256": "b374336ac49ab44c84fec3263add58b347db8b012299a40b3bb8a7325e88af62",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/XMAX?format=png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/XMAX/"
   },
   "XME": {
     "currency": "USD",
