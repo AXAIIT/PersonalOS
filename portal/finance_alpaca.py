@@ -16,7 +16,7 @@ from . import finance_tradfi as tradfi
 
 SOURCE = "Alpaca"
 BASE = "https://data.alpaca.markets/v2/stocks/"
-VENUES = {"NASDAQ", "NYSE", "NYSE American", "NYSE Arca", "Cboe BZX"}
+VENUES = {"NASDAQ", "NYSE", "NYSE American", "NYSE Arca", "Cboe BZX", "Texas Stock Exchange"}
 SAFE_SYMBOL = re.compile(r"[A-Z][A-Z0-9]*(?:\.[A-Z0-9]+)?", re.ASCII)
 STAMP = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?(?:Z|[+-]\d\d:\d\d)$", re.ASCII)
 _failures = (requests.RequestException, ValueError, KeyError, TypeError, AttributeError,

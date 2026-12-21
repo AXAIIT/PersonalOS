@@ -72,6 +72,16 @@ class LatestTradesTest(SimpleTestCase):
         self.assertEqual(self.get("QQQ")["data"]["QQQ"]["session"], "delayed")
         self.network.assert_called_once()
 
+    def test_texas_stock_exchange_etf_can_receive_read_only_market_data(self):
+        self.rows["OILT"] = dict(self.rows["QQQ"], name="Texas Capital Texas Oil Index ETF",
+                                 venue="Texas Stock Exchange", binanceSymbol="OILT")
+        self.response({"OILT": self.us})
+        result = self.get("OILT")
+        self.assertEqual((result["state"], result["feed"], set(result["data"])), ("ok", "iex", {"OILT"}))
+        self.assertEqual(result["data"]["OILT"]["price"], "193.25000001")
+        self.assertFalse(tradfi.archive_path().exists())
+        self.network.assert_called_once()
+
     def test_pcg_does_not_request_parent_price_for_subsidiary_name(self):
         self.rows["PCG"] = dict(self.rows["AAPL"], venue="NYSE", name="Pacific Gas & Electric Co. Common Stock")
         self.assertEqual(self.get("PCG")["state"], "unsupported")
