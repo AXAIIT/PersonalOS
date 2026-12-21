@@ -4316,6 +4316,28 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/2788.HK/"
   },
+  "2801": {
+    "currency": "HKD",
+    "file": "company-9cfd6b7fb0b2422f4a05.svg",
+    "fullName": "ISHARES CHINA",
+    "group": "ETF",
+    "independentName": "iShares Asia Trust - iShares Core MSCI China Index ETF",
+    "providerName": "iShares Core MSCI China ETF Units",
+    "source": "https://s3-symbol-logo.tradingview.com/ishares--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/2801.HK/"
+  },
+  "2802": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "CSOP HSCEI Covered Call",
+    "group": "ETF",
+    "independentName": "Csop Etf Series - Csop Hscei Covered Call Active Etf",
+    "providerName": "CSOP ETF Series - CSOP HSCEI Covered Call Active ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/2802.HK/"
+  },
   "2807": {
     "currency": "HKD",
     "file": "company-74c604d18f0fbf60edd8.svg",
@@ -4338,6 +4360,28 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/2820.HK/"
   },
+  "2824": {
+    "currency": "HKD",
+    "file": "company-c6301e4a1b218c36c73b.svg",
+    "fullName": "EFUND GOLD MI",
+    "group": "ETF",
+    "independentName": "E Fund ETFs Trust - E Fund (HK) Solactive Global Gold Miner Select Index ETF",
+    "providerName": "E Fund ETFs Trust - E Fund (HK) Solactive Global Gold Miner Select Index ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/e-fund--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/2824.HK/"
+  },
+  "2828": {
+    "currency": "HKD",
+    "file": "company-50952460322e9ebe814b.svg",
+    "fullName": "HSCEI ETF",
+    "group": "ETF",
+    "independentName": "Hang Seng China Enterprises Index ETF",
+    "providerName": "Hang Seng China Enterprises Index ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/hang-seng-investment-management-tech-index-etf--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/2828.HK/"
+  },
   "2834": {
     "currency": "HKD",
     "file": "company-9cfd6b7fb0b2422f4a05.svg",
@@ -4349,6 +4393,17 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/2834.HK/"
   },
+  "2836": {
+    "currency": "HKD",
+    "file": "company-9cfd6b7fb0b2422f4a05.svg",
+    "fullName": "ISHARES INDIA",
+    "group": "ETF",
+    "independentName": "iShares Asia Trust - iShares Core SENSEX India ETF",
+    "providerName": "iShares Core SENSEX India ETF HKD Counter",
+    "source": "https://s3-symbol-logo.tradingview.com/ishares--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/2836.HK/"
+  },
   "2837": {
     "currency": "HKD",
     "file": "company-74c604d18f0fbf60edd8.svg",
@@ -4359,6 +4414,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/global-x--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/2837.HK/"
+  },
+  "2840": {
+    "currency": "HKD",
+    "file": "company-e6d2cfbc2c6df809dbe2.svg",
+    "fullName": "SPDR GOLD TRT",
+    "group": "ETF",
+    "independentName": "SPDR Gold Shares",
+    "providerName": "SPDR Gold Shares",
+    "source": "https://s3-symbol-logo.tradingview.com/spdr-sandp500-etf-tr--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/2840.HK/"
   },
   "2865": {
     "currency": "HKD",
@@ -4453,6 +4519,94 @@
     "source": "https://s3-symbol-logo.tradingview.com/zijin-mining--big.svg",
     "venue": "HKEX"
   },
+  "3003": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "CSOP MSCI A 50",
+    "group": "ETF",
+    "independentName": "CSOP Asset Management Limited-CSOP MSCI China A 50 Connect ETF",
+    "providerName": "CSOP MSCI China A 50 Connect ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3003.HK/"
+  },
+  "3008": {
+    "currency": "HKD",
+    "file": "company-d0dd59693ae088bc7cf3.svg",
+    "fullName": "BOS HSK BTC",
+    "group": "ETF",
+    "independentName": "Bosera Global Exchange Traded Funds Series Open-ended Fund Company - Bosera Hashkey Bitcoin Etf",
+    "providerName": "Bosera HashKey Bitcoin ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/bosera-asset-mgt-intl-co-ltd-bosera-star-50-index-etf-cny--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3008.HK/"
+  },
+  "3010": {
+    "currency": "HKD",
+    "file": "company-9cfd6b7fb0b2422f4a05.svg",
+    "fullName": "ISHARES AXJ",
+    "group": "ETF",
+    "independentName": "iShares Asia Trust - iShares Core MSCI AC Asia ex Japan Index ETF",
+    "providerName": "iShares Core MSCI Asia ex Japan ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/ishares--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3010.HK/"
+  },
+  "3032": {
+    "currency": "HKD",
+    "file": "company-50952460322e9ebe814b.svg",
+    "fullName": "HSTECH ETF",
+    "group": "ETF",
+    "independentName": "Hang Seng Investment Index Funds Series - Hang Seng Tech Index ETF",
+    "providerName": "Hang Seng Invt. Series - Hang Seng TECH Index ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/hang-seng-investment-management-tech-index-etf--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3032.HK/"
+  },
+  "3033": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "CSOP HS TECH",
+    "group": "ETF",
+    "independentName": "CSOP ETF Series - CSOP Hang Seng TECH Index ETF",
+    "providerName": "CSOP Hang Seng TECH Index ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3033.HK/"
+  },
+  "3042": {
+    "currency": "HKD",
+    "file": "company-728b4bd6b6c0b4769f07.svg",
+    "fullName": "CAM BTC",
+    "group": "ETF",
+    "independentName": "China Asset Management (Hong Kong) Limited - Select OFC Bitcoin ETF Fund",
+    "providerName": "ChinaAMC Bitcoin ETF HKD Counter",
+    "source": "https://s3-symbol-logo.tradingview.com/china-asset-mgt-co--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3042.HK/"
+  },
+  "3046": {
+    "currency": "HKD",
+    "file": "company-728b4bd6b6c0b4769f07.svg",
+    "fullName": "CAM ETH",
+    "group": "ETF",
+    "independentName": "China Asset Management (Hong Kong) Limited - Select OFC Ether ETF Fund",
+    "providerName": "ChinaAMC Ether ETF HKD Counter",
+    "source": "https://s3-symbol-logo.tradingview.com/china-asset-mgt-co--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3046.HK/"
+  },
+  "3053": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "A CSOP HKD MM",
+    "group": "ETF",
+    "independentName": "CSOP Hong Kong Dollar Money Market ETF",
+    "providerName": "CSOP Hong Kong Dollar Money Market ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3053.HK/"
+  },
   "3067": {
     "currency": "HKD",
     "file": "company-9cfd6b7fb0b2422f4a05.svg",
@@ -4463,6 +4617,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/ishares--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/3067.HK/"
+  },
+  "3069": {
+    "currency": "HKD",
+    "file": "company-728b4bd6b6c0b4769f07.svg",
+    "fullName": "CAM HSBIOTECH",
+    "group": "ETF",
+    "independentName": "CHINAAMC Hang Seng Biotech ETF",
+    "providerName": "ChinaAMC Hang Seng Biotech ETF HKD Counter",
+    "source": "https://s3-symbol-logo.tradingview.com/china-asset-mgt-co--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3069.HK/"
   },
   "3070": {
     "currency": "HKD",
@@ -4486,6 +4651,39 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/3074.HK/"
   },
+  "3086": {
+    "currency": "HKD",
+    "file": "company-728b4bd6b6c0b4769f07.svg",
+    "fullName": "CAM NASDAQ100",
+    "group": "ETF",
+    "independentName": "ChinaAMC NASDAQ 100 ETF",
+    "providerName": "ChinaAMC NASDAQ 100 ETF HKD",
+    "source": "https://s3-symbol-logo.tradingview.com/china-asset-mgt-co--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3086.HK/"
+  },
+  "3088": {
+    "currency": "HKD",
+    "file": "company-728b4bd6b6c0b4769f07.svg",
+    "fullName": "CAM HS TECH",
+    "group": "ETF",
+    "independentName": "ChinaAMC Global ETF Series - ChinaAMC Hang Seng Tech Index ETF",
+    "providerName": "ChinaAMC Hang Seng TECH Index ETF HKD",
+    "source": "https://s3-symbol-logo.tradingview.com/china-asset-mgt-co--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3088.HK/"
+  },
+  "3096": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "A CSOP USD MM",
+    "group": "ETF",
+    "independentName": "CSOP ETF Series - CSOP US Dollar Money Market ETF",
+    "providerName": "CSOP USD Money Market ETF HKD",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3096.HK/"
+  },
   "3097": {
     "currency": "HKD",
     "file": "company-74c604d18f0fbf60edd8.svg",
@@ -4496,6 +4694,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/global-x--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/3097.HK/"
+  },
+  "3109": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "CSOP STAR 50",
+    "group": "ETF",
+    "independentName": "Csop Asset Management Limited - CSOP STAR 50 Index ETF",
+    "providerName": "CSOP STAR 50 Index ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3109.HK/"
   },
   "3110": {
     "currency": "HKD",
@@ -4518,6 +4727,116 @@
     "source": "https://s3-symbol-logo.tradingview.com/ishares--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/3115.HK/"
+  },
+  "3119": {
+    "currency": "HKD",
+    "file": "company-74c604d18f0fbf60edd8.svg",
+    "fullName": "GX ASIA SEMICON",
+    "group": "ETF",
+    "independentName": "Global X Asia Semiconductor ETF",
+    "providerName": "Global X Asia Semiconductor ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/global-x--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3119.HK/"
+  },
+  "3121": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "CSOP KOSPI",
+    "group": "ETF",
+    "independentName": "Csop Etf Series - Csop Kospi 200 Etf",
+    "providerName": "CSOP KOSPI 200 ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3121.HK/"
+  },
+  "3145": {
+    "currency": "HKD",
+    "file": "company-728b4bd6b6c0b4769f07.svg",
+    "fullName": "CAM ASIA HIGHDV",
+    "group": "ETF",
+    "independentName": "ChinaAMC Asia High Dividend ETF",
+    "providerName": "ChinaAMC Asia High Dividend ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/china-asset-mgt-co--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3145.HK/"
+  },
+  "3147": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "X CSOPCHINEXT",
+    "group": "ETF",
+    "independentName": "CSOP ETF Series - CSOP SZSE ChiNext ETF",
+    "providerName": "CSOP ETF Series - SZSE ChiNext",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3147.HK/"
+  },
+  "3151": {
+    "currency": "HKD",
+    "file": "company-6372ad753cbf0919053a.svg",
+    "fullName": "PREMIA STAR50",
+    "group": "ETF",
+    "independentName": "Premia China STAR50 ETF",
+    "providerName": "Premia China STAR50 ETF HKD",
+    "source": "https://s3-symbol-logo.tradingview.com/premia-etf-series-us-treasury-floating-rate-etf-hkd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3151.HK/"
+  },
+  "3152": {
+    "currency": "HKD",
+    "file": "company-d0dd59693ae088bc7cf3.svg",
+    "fullName": "A BOS HKD MM",
+    "group": "ETF",
+    "independentName": "Bosera Global Exchange Traded Funds Series Open-Ended Fund Company - Bosera Hkd Money Market ETF",
+    "providerName": "Bosera HKD Money Market ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/bosera-asset-mgt-intl-co-ltd-bosera-star-50-index-etf-cny--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3152.HK/"
+  },
+  "3153": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "CSOP NIKKEI225",
+    "group": "ETF",
+    "independentName": "CSOP Nikkei 225 Index ETF",
+    "providerName": "CSOP Nikkei 225 Index ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3153.HK/"
+  },
+  "3160": {
+    "currency": "HKD",
+    "file": "company-728b4bd6b6c0b4769f07.svg",
+    "fullName": "CAM JAPAN HDG",
+    "group": "ETF",
+    "independentName": "ChinaAMC MSCI Japan Hedged to USD",
+    "providerName": "ChinaAMC MSCI Japan Hedged to USD ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/china-asset-mgt-co--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3160.HK/"
+  },
+  "3170": {
+    "currency": "HKD",
+    "file": "company-50952460322e9ebe814b.svg",
+    "fullName": "HS GOLD ETF",
+    "group": "ETF",
+    "independentName": "Hang Seng Investment Funds Series V - Hang Seng Gold Etf",
+    "providerName": "Hang Seng Gold ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/hang-seng-investment-management-tech-index-etf--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3170.HK/"
+  },
+  "3174": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "CSOP HSBIOTECH",
+    "group": "ETF",
+    "independentName": "CSOP ETF Series OFC - CSOP Hang Seng Biotech ETF",
+    "providerName": "CSOP Hang Seng Biotech ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3174.HK/"
   },
   "3175": {
     "currency": "HKD",
@@ -4551,6 +4870,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/global-x--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/3191.HK/"
+  },
+  "3195": {
+    "currency": "HKD",
+    "file": "company-50952460322e9ebe814b.svg",
+    "fullName": "HS S&P500",
+    "group": "ETF",
+    "independentName": "Hang Seng S&P 500 Index Etf",
+    "providerName": "Hang Seng S&P 500 Index ETF HKD Counter",
+    "source": "https://s3-symbol-logo.tradingview.com/hang-seng-investment-management-tech-index-etf--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3195.HK/"
   },
   "3200": {
     "currency": "HKD",
@@ -4723,6 +5053,28 @@
     "source": "https://s3-symbol-logo.tradingview.com/wasion-ltd--big.svg",
     "venue": "HKEX"
   },
+  "3403": {
+    "currency": "HKD",
+    "file": "company-728b4bd6b6c0b4769f07.svg",
+    "fullName": "CAM HSI ESG",
+    "group": "ETF",
+    "independentName": "China Asset Management (Hong Kong) Limited - ChinaAMC HSI ESG ETF",
+    "providerName": "ChinaAMC HSI ESG ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/china-asset-mgt-co--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3403.HK/"
+  },
+  "3404": {
+    "currency": "HKD",
+    "file": "company-728b4bd6b6c0b4769f07.svg",
+    "fullName": "CAM MSCIINDIA",
+    "group": "ETF",
+    "independentName": "ChinaAMC MSCI India ETF",
+    "providerName": "ChinaAMC MSCI India ETF HKD Counter",
+    "source": "https://s3-symbol-logo.tradingview.com/china-asset-mgt-co--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3404.HK/"
+  },
   "3415": {
     "currency": "HKD",
     "file": "company-74c604d18f0fbf60edd8.svg",
@@ -4761,6 +5113,39 @@
     "source": "https://s3-symbol-logo.tradingview.com/global-x--big.svg",
     "venue": "HKEX"
   },
+  "3431": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "CSOP HKKRTECH",
+    "group": "ETF",
+    "independentName": "Csop Etf Series - Csop Ftse Hk-korea Tech+ Index Etf",
+    "providerName": "CSOP ETF Series - CSOP FTSE HK-Korea Tech+ Index ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3431.HK/"
+  },
+  "3433": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "CSOP UST20",
+    "group": "ETF",
+    "independentName": "CSOP ETF Series II - CSOP FTSE US Treasury 20+ Years Index ETF",
+    "providerName": "CSOP FTSE US Treasury 20+ Years Index ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3433.HK/"
+  },
+  "3437": {
+    "currency": "HKD",
+    "file": "company-d0dd59693ae088bc7cf3.svg",
+    "fullName": "BOS CSOE HIDV",
+    "group": "ETF",
+    "independentName": "Bosera China Reform Hong Kong Central-SOEs High Dividend Yield Index ETF",
+    "providerName": "Bosera China Reform HK Ctrl-Soes High Div Yield Ind ETF HKD Counter",
+    "source": "https://s3-symbol-logo.tradingview.com/bosera-asset-mgt-intl-co-ltd-bosera-star-50-index-etf-cny--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3437.HK/"
+  },
   "3440": {
     "currency": "HKD",
     "file": "company-74c604d18f0fbf60edd8.svg",
@@ -4771,6 +5156,28 @@
     "source": "https://s3-symbol-logo.tradingview.com/global-x--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/3440.HK/"
+  },
+  "3441": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "CSOP EWSELECT",
+    "group": "ETF",
+    "independentName": "Csop Etf Series - Csop Ftse Etf Connect East-west Succession Equity Select Etf",
+    "providerName": "CSOP FTSE East-West Equity Select ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3441.HK/"
+  },
+  "3442": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "CSOP HKUSTECH",
+    "group": "ETF",
+    "independentName": "CSOP Hang Seng HK-US TECH ETF",
+    "providerName": "CSOP Hang Seng HK-US TECH ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3442.HK/"
   },
   "3448": {
     "currency": "HKD",
@@ -4792,6 +5199,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/global-x--big.svg",
     "venue": "HKEX"
   },
+  "3453": {
+    "currency": "HKD",
+    "file": "company-6372ad753cbf0919053a.svg",
+    "fullName": "PREMIA TW50",
+    "group": "ETF",
+    "independentName": "Premia Etf Series - Premia Ftse Twse Taiwan 50 Etf",
+    "providerName": "Premia FTSE TWSE Taiwan 50 ETF HKD Counter Units",
+    "source": "https://s3-symbol-logo.tradingview.com/premia-etf-series-us-treasury-floating-rate-etf-hkd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3453.HK/"
+  },
   "3455": {
     "currency": "HKD",
     "file": "company-579fe11f1058d1242393.svg",
@@ -4800,6 +5218,28 @@
     "providerName": "Invesco QQQ Trust Series I",
     "source": "https://s3-symbol-logo.tradingview.com/invesco--big.svg",
     "venue": "HKEX"
+  },
+  "3456": {
+    "currency": "HKD",
+    "file": "company-c6301e4a1b218c36c73b.svg",
+    "fullName": "EFUND HKEX TECH",
+    "group": "ETF",
+    "independentName": "E Fund (Hk) Hkex Tech 100 Index Etf",
+    "providerName": "E Fund ETFs Trust II - E Fund (HK) HKEX Tech 100 Index ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/e-fund--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3456.HK/"
+  },
+  "3466": {
+    "currency": "HKD",
+    "file": "company-50952460322e9ebe814b.svg",
+    "fullName": "HS HIGH DIV",
+    "group": "ETF",
+    "independentName": "Hang Seng High Dividend 30 Index Etf",
+    "providerName": "Hang Seng High Dividend 30 Index Etf",
+    "source": "https://s3-symbol-logo.tradingview.com/hang-seng-investment-management-tech-index-etf--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3466.HK/"
   },
   "3470": {
     "currency": "HKD",
@@ -4833,6 +5273,39 @@
     "source": "https://s3-symbol-logo.tradingview.com/e-fund--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/3486.HK/"
+  },
+  "3489": {
+    "currency": "HKD",
+    "file": "company-c6301e4a1b218c36c73b.svg",
+    "fullName": "EFUND AI",
+    "group": "ETF",
+    "independentName": "E Fund (HK) FTSE AI Select Index ETF",
+    "providerName": "E Fund ETFs Trust - E Fund (HK) FTSE HK-US AI Select Index ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/e-fund--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3489.HK/"
+  },
+  "3499": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "CSOP AI BOTTLNK",
+    "group": "ETF",
+    "independentName": "CSOP ETF SERIES - CSOP Solactive Asia AI Bottleneck Index ETF",
+    "providerName": "CSOP Solactive Asia AI Bottleneck Index ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3499.HK/"
+  },
+  "3537": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "CSOP KOSPI 200 Covered Call",
+    "group": "ETF",
+    "independentName": "Csop ETF Series - Csop Kospi 200 Covered Call Active ETF",
+    "providerName": "CSOP KOSPI 200 Covered Call Active ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3537.HK/"
   },
   "3555": {
     "currency": "HKD",
@@ -5752,6 +6225,138 @@
     "source": "https://s3-symbol-logo.tradingview.com/antengene-ltd--big.svg",
     "venue": "HKEX"
   },
+  "7200": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "CSOP HANG SENG INDEX DAILY (2X)LEVERAGED PRODUCT",
+    "group": "ETF",
+    "independentName": "CSOP Leveraged and Inverse Series - CSOP Hang Seng Index Daily (2x) Leveraged Product",
+    "providerName": "CSOP Hang Seng Index Daily (2x) Leveraged Product",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/7200.HK/"
+  },
+  "7226": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "CSOP Hang Seng TECH Index Daily (2x) Leveraged Product",
+    "group": "ETF",
+    "independentName": "CSOP Leveraged and Inverse Series - CSOP Hang Seng TECH Index Daily (2x) Leveraged Product",
+    "providerName": "CSOP Hang Seng TECH Index Daily (2x) Leveraged Product",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/7226.HK/"
+  },
+  "7233": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "CSOP CSI 300 Index Daily (2x) Leveraged Product",
+    "group": "ETF",
+    "independentName": "CSOP Leveraged and Inverse Series II - CSOP CSI 300 Index Daily (2x) Leveraged Product",
+    "providerName": "CSOP CSI 300 Index Daily (2x) Leveraged Product",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/7233.HK/"
+  },
+  "7234": {
+    "currency": "HKD",
+    "file": "company-d0dd59693ae088bc7cf3.svg",
+    "fullName": "Bosera SZSE ChiNext Daily (2x) Leveraged Product",
+    "group": "ETF",
+    "independentName": "Bosera ProShares SZSE ChiNext Daily (2x) Leveraged Product",
+    "providerName": "Bosera SZSE ChiNext Daily (2x) Leveraged Product ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/bosera-asset-mgt-intl-co-ltd-bosera-star-50-index-etf-cny--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/7234.HK/"
+  },
+  "7266": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "CSOP NASDAQ-100 Index Daily (2x) Leveraged Product",
+    "group": "ETF",
+    "independentName": "CSOP Leveraged and Inverse Series II - CSOP NASDAQ-100 Index Daily (2x) Leveraged Product",
+    "providerName": "CSOP NASDAQ-100 Index Daily (2x) Leveraged Product ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/7266.HK/"
+  },
+  "7288": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "CSOP Hang Seng China Enterprises Index Daily (2x) Leveraged Product",
+    "group": "ETF",
+    "independentName": "CSOP Hang Seng China Enterprises Index Daily (2x) Leveraged Product",
+    "providerName": "CSOP Levd. & Invr. Ser. - Hang Seng China Enterprises In. (2x)",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/7288.HK/"
+  },
+  "7299": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "FL2CSOPGOLD",
+    "group": "ETF",
+    "independentName": "Csop Asset Management Limited- CSOP Gold Futures Daily (2x) Leveraged Product ETF",
+    "providerName": "CSOP Gold Futures Daily (2x) Leveraged Product",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/7299.HK/"
+  },
+  "7300": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "CSOP Hang Seng Index Daily (-1x) Inverse Product",
+    "group": "ETF",
+    "independentName": "CSOP Leveraged and Inverse Series - CSOP Hang Seng Index Daily (-1x) Inverse Product",
+    "providerName": "CSOP Hang Seng Index Daily (-1) Inverse Product",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/7300.HK/"
+  },
+  "7311": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "XI2CSOPCOIN",
+    "group": "ETF",
+    "independentName": "CSOP Leveraged and Inverse Series  - CSOP Coinbase Daily Max (-2x) Inverse Product",
+    "providerName": "CSOP Coinbase Daily Max (-2x) Inverse Product ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/7311.HK/"
+  },
+  "7366": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "CSOP Tesla Daily (-2x) Inverse Product",
+    "group": "ETF",
+    "independentName": "CSOP Leveraged and Inverse Series - CSOP Tesla Daily Max (-2x) Inverse Product",
+    "providerName": "CSOP Tesla Daily Max (-2x) Inverse Product ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/7366.HK/"
+  },
+  "7388": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "CSOP NVIDIA Daily (-2x) Inverse Product",
+    "group": "ETF",
+    "independentName": "Csop Leveraged And Inverse Series - CSOP NVIDIA Daily Max (-2x) Inverse Product",
+    "providerName": "CSOP NVIDIA Daily Max (-2x) Inverse Product ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/7388.HK/"
+  },
+  "7399": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "XI2CSOPMSTR",
+    "group": "ETF",
+    "independentName": "CSOP Leveraged and Inverse Series - CSOP MicroStrategy Daily Max (-2x) Inverse Product",
+    "providerName": "CSOP MicroStrategy Daily Max (-2x) Inverse Product ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/7399.HK/"
+  },
   "7489": {
     "currency": "HKD",
     "file": "company-9c445d53af2c86531ccc.svg",
@@ -5762,6 +6367,72 @@
     "source": "https://s3-symbol-logo.tradingview.com/voyah-automotive-technology-co-ltd-class-h--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/7489.HK/"
+  },
+  "7500": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "CSOP HANG SENG INDEX DAILY (-2X) INVERSE PRODUCT",
+    "group": "ETF",
+    "independentName": "CSOP Leveraged and Inverse Series - CSOP Hang Seng Index Daily (-2x) Inverse Product",
+    "providerName": "CSOP Leveraged and Inverse Series - CSOP Hang Seng Index Daily (-2x) Inverse Product",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/7500.HK/"
+  },
+  "7515": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "FI2 CSOP NIKKEI",
+    "group": "ETF",
+    "independentName": "CSOP Leveraged and Inverse Series - CSOP Nikkei 225 Daily (-2x) Inverse Product",
+    "providerName": "CSOP Nikkei 225 Daily (-2x) Inverse Product ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/7515.HK/"
+  },
+  "7522": {
+    "currency": "HKD",
+    "file": "company-728b4bd6b6c0b4769f07.svg",
+    "fullName": "ChinaAMC NASDAQ-100 Index Daily(-2x) Inverse Product",
+    "group": "ETF",
+    "independentName": "Chinaamc Direxion NASDAQ--100 Daily (-2X) Inverse Product",
+    "providerName": "ChinaAMC NASDAQ-100 Index Daily (-2x) Inverse Product ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/china-asset-mgt-co--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/7522.HK/"
+  },
+  "7552": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "XI2CSOPHSTECH",
+    "group": "ETF",
+    "independentName": "CSOP Leveraged and Inverse Series - CSOP Hang Seng TECH Index Daily (-2x) Inverse Product",
+    "providerName": "CSOP Hang Seng TECH Index Daily (-2x) Inverse Product",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/7552.HK/"
+  },
+  "7568": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "CSOP NASDAQ-100 Index Daily (-2x) Inverse Product",
+    "group": "ETF",
+    "independentName": "CSOP NASDAQ-100 Index Daily (-2x) Inverse Product",
+    "providerName": "CSOP Leveraged and Inverse Series - CSOP NASDAQ-100 Index Daily (-2x) Inverse Product",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/7568.HK/"
+  },
+  "7588": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "CSOP Hang Seng China Enterprises Index Daily (-2x) Inverse Product",
+    "group": "ETF",
+    "independentName": "CSOP Hang Seng China Enterprises Index Daily (-2x) Inverse Product",
+    "providerName": "CSOP Levd. & Invr. Ser. - Hang Seng China Enterprises (-2)",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/7588.HK/"
   },
   "7618": {
     "currency": "HKD",
@@ -5806,6 +6477,50 @@
     "source": "https://s3-symbol-logo.tradingview.com/shanghai-top-numerical-control-technology-co-ltd--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/7688.HK/"
+  },
+  "7711": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "XL2CSOPCOIN",
+    "group": "ETF",
+    "independentName": "CSOP Leveraged and Inverse Series - CSOP Coinbase Daily Max (2x) Leveraged Product",
+    "providerName": "CSOP Coinbase Daily Max (2x) Leveraged Product ETF HKD Counter",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/7711.HK/"
+  },
+  "7766": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "CSOP Tesla Daily (2x) Leveraged Product",
+    "group": "ETF",
+    "independentName": "Csop Leveraged and Inverse Series - CSOP Tesla Daily Max (2x) Leveraged Product",
+    "providerName": "CSOP Tesla Daily Max (2x) Leveraged Product ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/7766.HK/"
+  },
+  "7788": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "CSOP NVIDIA Daily (2x) Leveraged Product",
+    "group": "ETF",
+    "independentName": "Csop Leveraged And Inverse Series - CSOP NVIDIA Daily Max (2x) Leveraged Product",
+    "providerName": "CSOP NVIDIA Daily Max (2x) Leveraged Product ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/7788.HK/"
+  },
+  "7799": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "CSOP MicroStrategy Daily (2x) Leveraged Product",
+    "group": "ETF",
+    "independentName": "CSOP Leveraged and Inverse Series - CSOP MicroStrategy Daily Max (2x) Leveraged Product",
+    "providerName": "CSOP MicroStrategy Daily Max (2x) Leveraged Product ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/7799.HK/"
   },
   "8162": {
     "currency": "HKD",
