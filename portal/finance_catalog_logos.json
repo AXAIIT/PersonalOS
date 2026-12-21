@@ -332,6 +332,20 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/0123.HK/"
   },
+  "0133": {
+    "currency": "HKD",
+    "file": "company-d915d74f571ff51b4f84.png",
+    "fullName": "CHINA MERCHANTS",
+    "group": "港股",
+    "independentName": "China Merchants China Direct Investments Limited",
+    "providerName": "China Merchants China Direct Investments Limited",
+    "providerFormat": "pdf-page-crop-to-png",
+    "providerSha256": "32f73d6d4355f78d911aa4060a2607947b29c6e1b9a00b0807cb03cf3991cf2d",
+    "sha256": "d915d74f571ff51b4f8441fdcee0a80ce70e8477528afe96195b01114e4ec011",
+    "source": "https://www.hkexnews.hk/listedco/listconews/sehk/2025/0910/2025091000253_c.pdf#page=1",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.hkexnews.hk/listedco/listconews/sehk/2025/0910/2025091000253_c.pdf"
+  },
   "0135": {
     "currency": "HKD",
     "file": "company-9f9273b7596bcfd99da2.svg",
@@ -912,6 +926,20 @@
     "source": "https://s3-symbol-logo.tradingview.com/superland-hldgs-ltd--big.svg",
     "venue": "HKEX"
   },
+  "0370": {
+    "currency": "HKD",
+    "file": "company-f988b43129eba4948203.png",
+    "fullName": "HK ROBOTICS",
+    "group": "港股",
+    "independentName": "Hong Kong Robotics Group Holding Limited",
+    "providerName": "Hong Kong Robotics Group Holding Limited",
+    "providerFormat": "pdf-page-crop-to-png",
+    "providerSha256": "8f0e811fc5bf8c68c21212605bf2d0fffc09dbb62cb4859e851486c57545dca0",
+    "sha256": "f988b43129eba4948203c23365b3cee23430468bcf5a58269ba79adb7be0b646",
+    "source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0311/2026031101036.pdf#page=1",
+    "venue": "HKEX",
+    "verificationUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0311/2026031101036.pdf"
+  },
   "0371": {
     "currency": "HKD",
     "file": "company-b4aef9e51e2c8d5296bb.svg",
@@ -1098,6 +1126,34 @@
     "source": "https://s3-symbol-logo.tradingview.com/wuxi-lead-intellig--big.svg",
     "venue": "HKEX"
   },
+  "0501": {
+    "currency": "HKD",
+    "file": "company-2659b1221bd05c6d90c2.png",
+    "fullName": "OMNIVISION",
+    "group": "港股",
+    "independentName": "OmniVision Integrated Circuits Group, Inc.",
+    "providerName": "OmniVision Integrated Circuits Group, Inc.",
+    "providerFormat": "pdf-page-crop-to-png",
+    "providerSha256": "50a18d57f9c6b6adaaebf3d719a4a8ca6808e5e6c439700ac28d8612413fbf92",
+    "sha256": "2659b1221bd05c6d90c23b0d46f535f48bfa8abe37e8cefc8152ccb92a36cda4",
+    "source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0306/2026030601197.pdf#page=1",
+    "venue": "HKEX",
+    "verificationUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0306/2026030601197.pdf"
+  },
+  "0506": {
+    "currency": "HKD",
+    "file": "company-956048a46739f40dc78c.png",
+    "fullName": "CHINA FOODS",
+    "group": "港股",
+    "independentName": "China Foods Limited",
+    "providerName": "China Foods Limited",
+    "providerFormat": "pdf-page-crop-to-png",
+    "providerSha256": "86967ec6420cf3c48402c00c428db4bb4ede5a97c8f0e2731bfaec7e33ee1c08",
+    "sha256": "956048a46739f40dc78c3fc0a6cf5e0042aa141b04045e41e1eee8e49e906e83",
+    "source": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/1209/2026120900510.pdf#page=1",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/1209/2026120900510.pdf"
+  },
   "0512": {
     "currency": "HKD",
     "file": "company-51fa92791af7bdfc3d63.svg",
@@ -1152,6 +1208,20 @@
     "source": "https://s3-symbol-logo.tradingview.com/china-ruifeng-renewable-energy-hldg--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/0527.HK/"
+  },
+  "0537": {
+    "currency": "HKD",
+    "file": "company-1d234275fa8aa5ca020e.svg",
+    "fullName": "RIGOL",
+    "group": "港股",
+    "independentName": "RIGOL Technologies Co., Ltd.",
+    "providerName": "RIGOL Technologies Co., Ltd.",
+    "providerFormat": "svg",
+    "providerSha256": "1d234275fa8aa5ca020e3fecead49863776c3e6c02b466fc4048453a0d383117",
+    "sha256": "1d234275fa8aa5ca020e3fecead49863776c3e6c02b466fc4048453a0d383117",
+    "source": "https://www.rigol.com/intl/.resources/rigol-website/webresources/global/images/RIGOL-logotype.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.rigol.com/intl/news/company-news/rigol-lists-on-HKEX.html"
   },
   "0546": {
     "currency": "HKD",
@@ -1398,6 +1468,20 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/0613.HK/"
   },
+  "0616": {
+    "currency": "HKD",
+    "file": "company-7303e649d260edf96eab.png",
+    "fullName": "ASSET CHAIN",
+    "group": "港股",
+    "independentName": "Asset Chain Limited",
+    "providerName": "Asset Chain Limited",
+    "providerFormat": "png",
+    "providerSha256": "7303e649d260edf96eabcb1dd972a0efe4c6d1bf4b5707b96cfcbfa1945c1327",
+    "sha256": "7303e649d260edf96eabcb1dd972a0efe4c6d1bf4b5707b96cfcbfa1945c1327",
+    "source": "https://www.assetchain.com.hk/wp-content/uploads/2026/04/cropped-assetchain_icon-192x192.png",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.assetchain.com.hk/en/corporate-profile/"
+  },
   "0622": {
     "currency": "HKD",
     "file": "company-173f6a1f38dc41fa1b6c.svg",
@@ -1406,6 +1490,20 @@
     "providerName": "Oshidori International Holdings Limited",
     "source": "https://s3-symbol-logo.tradingview.com/oshidori-international-hldgs-ltd--big.svg",
     "venue": "HKEX"
+  },
+  "0625": {
+    "currency": "HKD",
+    "file": "company-3ac8d5c298fc4157a9fd.png",
+    "fullName": "SHEIN-W",
+    "group": "港股",
+    "independentName": "SHEIN Global Holdings Limited",
+    "providerName": "SHEIN Global Holdings Limited",
+    "providerFormat": "png",
+    "providerSha256": "3ac8d5c298fc4157a9fd47e79988288ca3e1b92875c3dffaaf5cb4cbfe5b51d3",
+    "sha256": "3ac8d5c298fc4157a9fd47e79988288ca3e1b92875c3dffaaf5cb4cbfe5b51d3",
+    "source": "https://www.sheingroup.com/favicon-196x196.png",
+    "venue": "HKEX",
+    "verificationUrl": "https://ir.sheingroup.com/faq"
   },
   "0628": {
     "currency": "HKD",
@@ -1428,6 +1526,20 @@
     "source": "https://s3-symbol-logo.tradingview.com/sany-heavy-equipment-international-co--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/0631.HK/"
+  },
+  "0636": {
+    "currency": "HKD",
+    "file": "company-54b4f7d16f43a7b3d19f.png",
+    "fullName": "KLN",
+    "group": "港股",
+    "independentName": "KLN Logistics Group Limited",
+    "providerName": "KLN Logistics Group Limited",
+    "providerFormat": "png",
+    "providerSha256": "54b4f7d16f43a7b3d19fbb4d8fa3fe10b16024ed3ef83750ad2e4acbd7a14de4",
+    "sha256": "54b4f7d16f43a7b3d19fbb4d8fa3fe10b16024ed3ef83750ad2e4acbd7a14de4",
+    "source": "https://www.kln.com/assets/img/logo.png",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.kln.com/en/group/about-us/fast-facts/"
   },
   "0638": {
     "currency": "HKD",
@@ -1460,6 +1572,20 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/0656.HK/"
   },
+  "0659": {
+    "currency": "HKD",
+    "file": "company-572d969629803bc3f2a6.svg",
+    "fullName": "CTF SERVICES",
+    "group": "港股",
+    "independentName": "CTF Services Limited",
+    "providerName": "CTF Services Limited",
+    "providerFormat": "svg",
+    "providerSha256": "572d969629803bc3f2a69fe741048d1cbf8380e3ddcb2dd43f47d864a8a2fa7c",
+    "sha256": "572d969629803bc3f2a69fe741048d1cbf8380e3ddcb2dd43f47d864a8a2fa7c",
+    "source": "https://www.ctfs.com.hk/NWSCorp/Logo/logo.svg?rev=1d0c77770c3e4ca1aae8f8a30d4ed2bc&hash=BCD63C5BAA296CC955C2BCC49586CF3A",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.ctfs.com.hk/"
+  },
   "0661": {
     "currency": "HKD",
     "file": "company-9e9377c94744fdb925e8.svg",
@@ -1490,6 +1616,20 @@
     "source": "https://s3-symbol-logo.tradingview.com/china-east-education-limited--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/0667.HK/"
+  },
+  "0668": {
+    "currency": "HKD",
+    "file": "company-8f1bb0154d33958efd89.png",
+    "fullName": "ANKER",
+    "group": "港股",
+    "independentName": "Anker Innovations Technology Co., Ltd.",
+    "providerName": "Anker Innovations Technology Co., Ltd.",
+    "providerFormat": "pdf-page-crop-to-png",
+    "providerSha256": "48f6bc4233214978e34a8a98d009577bbbe4c85190ed2336092f6d11a908f68f",
+    "sha256": "8f1bb0154d33958efd89d7089d835c31a21ac8230d87323d39d9a5733b738faa",
+    "source": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0623/2026062300037.pdf#page=1",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0623/2026062300037.pdf"
   },
   "0669": {
     "currency": "HKD",
@@ -2576,6 +2716,20 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/1114.HK/"
   },
+  "1115": {
+    "currency": "HKD",
+    "file": "company-40ffb5af8d6ac116b6a7.png",
+    "fullName": "5100 XIZANG",
+    "group": "港股",
+    "independentName": "5100 Xizang Glacier Company Limited",
+    "providerName": "5100 Xizang Glacier Company Limited",
+    "providerFormat": "pdf-page-crop-to-png",
+    "providerSha256": "00d43e464bd9fcf187858d2a10c5e1063943e2b357dd0f80900bb8593bcd56ac",
+    "sha256": "40ffb5af8d6ac116b6a793ed83b388d8a93fd4d12a4e8c35c4e84de67110ee6a",
+    "source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0430/2026043003350.pdf#page=1",
+    "venue": "HKEX",
+    "verificationUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0430/2026043003350.pdf"
+  },
   "1117": {
     "currency": "HKD",
     "file": "company-4589d419f88b08a61db5.svg",
@@ -2716,6 +2870,20 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/1187.HK/"
   },
+  "1191": {
+    "currency": "HKD",
+    "file": "company-628fbe66d9db993fefab.png",
+    "fullName": "CREALIGHTS",
+    "group": "港股",
+    "independentName": "Crealights Technology Co., Ltd.",
+    "providerName": "Crealights Technology Co., Ltd.",
+    "providerFormat": "png",
+    "providerSha256": "628fbe66d9db993fefabb704e0cc6eb9b3ee5f8131d586a17f36e391c69f295c",
+    "sha256": "628fbe66d9db993fefabb704e0cc6eb9b3ee5f8131d586a17f36e391c69f295c",
+    "source": "https://omo-oss-image.thefastimg.com/portal-saas/pg2025061318000731083/cms/image/a0070813-b772-4878-9a4c-f13e15cb018a.png",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0618/2026061800079.pdf"
+  },
   "1193": {
     "currency": "HKD",
     "file": "company-d9df22578b7151972979.svg",
@@ -2814,6 +2982,20 @@
     "source": "https://s3-symbol-logo.tradingview.com/shenzhen-ldrobot-co-ltd--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/1236.HK/"
+  },
+  "1256": {
+    "currency": "HKD",
+    "file": "company-36be585aa4ca1a223fcd.png",
+    "fullName": "ESWIN COMPUTING",
+    "group": "港股",
+    "independentName": "Beijing ESWIN Computing Technology Co., Ltd.",
+    "providerName": "Beijing ESWIN Computing Technology Co., Ltd.",
+    "providerFormat": "ico-converted-to-png",
+    "providerSha256": "c6d5b0d2f52aa85ec6dab93b3ed1ff9b0f48778682f167939429c3c55774b8b6",
+    "sha256": "36be585aa4ca1a223fcd7aa3ddc4f13e2170270426b88490d3a808e87d3db705",
+    "source": "https://www.eswincomputing.com/en/favicon.ico",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.eswincomputing.com/en/welcome.html"
   },
   "1258": {
     "currency": "HKD",
@@ -2941,6 +3123,20 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/1310.HK/"
   },
+  "1313": {
+    "currency": "HKD",
+    "file": "company-c947516fe4194a55b461.png",
+    "fullName": "CR BLDG MAT TEC",
+    "group": "港股",
+    "independentName": "China Resources Building Materials Technology Holdings Limited",
+    "providerName": "China Resources Building Materials Technology Holdings Limited",
+    "providerFormat": "ico-converted-to-png",
+    "providerSha256": "2cadfa5f955212276e048b2753d08f3fcdf8cd11079acb432f851112cd540e96",
+    "sha256": "c947516fe4194a55b4617ff5f67b5d3fca3b8cdd9533b145bb9d2876a92eec77",
+    "source": "https://www.cr-bmt.com/image/favicon.ico?openTime=1795086135377",
+    "venue": "HKEX",
+    "verificationUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0430/2025043000433.pdf"
+  },
   "1316": {
     "currency": "HKD",
     "file": "company-68f1161ec562e0a3fac8.svg",
@@ -3049,6 +3245,20 @@
     "source": "https://s3-symbol-logo.tradingview.com/central-china-mgmt-co-ltd--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/1375.HK/"
+  },
+  "1377": {
+    "currency": "HKD",
+    "file": "company-cdd0705cbd1735bc45c6.png",
+    "fullName": "DTECH",
+    "group": "港股",
+    "independentName": "Guangdong Dtech Technology Co., Ltd.",
+    "providerName": "Guangdong Dtech Technology Co., Ltd.",
+    "providerFormat": "png",
+    "providerSha256": "cdd0705cbd1735bc45c6ef79eeb1671c0fba01eac32a4d9d9f09439d1dcaef31",
+    "sha256": "cdd0705cbd1735bc45c6ef79eeb1671c0fba01eac32a4d9d9f09439d1dcaef31",
+    "source": "https://www.dtechs.cn/uploadfiles/logo/logo.png?bG9nby5wbmc=",
+    "venue": "HKEX",
+    "verificationUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0924/2026092401233.pdf"
   },
   "1378": {
     "currency": "HKD",
@@ -3633,6 +3843,20 @@
     "source": "https://s3-symbol-logo.tradingview.com/dragon-mining-limited--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/1712.HK/"
+  },
+  "1725": {
+    "currency": "HKD",
+    "file": "company-75c7ee1f2c15ba701612.png",
+    "fullName": "C STRATEGIC TEC",
+    "group": "港股",
+    "independentName": "China Strategic Technology Group Limited",
+    "providerName": "China Strategic Technology Group Limited",
+    "providerFormat": "png",
+    "providerSha256": "75c7ee1f2c15ba701612095f71e456333382215a6b7373d2dd7923c1a4ec325f",
+    "sha256": "75c7ee1f2c15ba701612095f71e456333382215a6b7373d2dd7923c1a4ec325f",
+    "source": "https://www.cncstg.com/assets/favicon-3MuoT_8e.ico",
+    "venue": "HKEX",
+    "verificationUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042901286.pdf"
   },
   "1729": {
     "currency": "HKD",
@@ -5876,6 +6100,20 @@
     "source": "https://s3-symbol-logo.tradingview.com/nuobikan-artificial-intelligence-technology-chengdu-co-ltd-class-h--big.svg",
     "venue": "HKEX"
   },
+  "2636": {
+    "currency": "HKD",
+    "file": "company-37ac109cbd791078358e.svg",
+    "fullName": "TRANSSION",
+    "group": "港股",
+    "independentName": "Shenzhen Transsion Holdings Co., Ltd.",
+    "providerName": "Shenzhen Transsion Holdings Co., Ltd.",
+    "providerFormat": "svg",
+    "providerSha256": "37ac109cbd791078358eeeda68a0cb12d85d54bf0f9241ab3f0d7d5e7c003230",
+    "sha256": "37ac109cbd791078358eeeda68a0cb12d85d54bf0f9241ab3f0d7d5e7c003230",
+    "source": "https://www.transsion.com/_next/static/media/logo-black.d7cd9b41.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://transsion.com/en/about"
+  },
   "2637": {
     "currency": "HKD",
     "file": "company-5d9f03b09e62aa86e943.svg",
@@ -6976,6 +7214,20 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/3200.HK/"
   },
+  "3228": {
+    "currency": "HKD",
+    "file": "company-9d189540a899fb92d21f.svg",
+    "fullName": "KINWONG",
+    "group": "港股",
+    "independentName": "Shenzhen Kinwong Electronic Co., Ltd.",
+    "providerName": "Shenzhen Kinwong Electronic Co., Ltd.",
+    "providerFormat": "svg",
+    "providerSha256": "9d189540a899fb92d21fa4c63771b2fe98d6fadef50b7ff0456492264a4789ac",
+    "sha256": "9d189540a899fb92d21fa4c63771b2fe98d6fadef50b7ff0456492264a4789ac",
+    "source": "https://www.kinwong.com/application/home/view/default/images/icon-logo-3.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.kinwong.com/en/about.html"
+  },
   "3268": {
     "currency": "HKD",
     "file": "company-c03985c929f1e218d5b7.svg",
@@ -7596,6 +7848,20 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/3636.HK/"
   },
+  "3661": {
+    "currency": "HKD",
+    "file": "company-92c7d2a3506355cfdcae.png",
+    "fullName": "SG MICRO",
+    "group": "港股",
+    "independentName": "SG Micro Corp.",
+    "providerName": "SG Micro Corp.",
+    "providerFormat": "ico-converted-to-png",
+    "providerSha256": "07e3d78726184b00648e966b5b67bff866b79ba467362edc6f0a93bb7c0bf70c",
+    "sha256": "92c7d2a3506355cfdcae2d3c1bd288d52b62359da28bec40c34f11918fd1a0b5",
+    "source": "https://www.sg-micro.com/favicon.ico",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.sg-micro.com/about-us"
+  },
   "3668": {
     "currency": "HKD",
     "file": "company-04ddff4cf1f807872a21.svg",
@@ -7697,6 +7963,34 @@
     "source": "https://s3-symbol-logo.tradingview.com/contemporary-amper--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/3750.HK/"
+  },
+  "3752": {
+    "currency": "HKD",
+    "file": "company-388d4edc3da32c777092.png",
+    "fullName": "ROKAE ROBOTICS",
+    "group": "港股",
+    "independentName": "ROKAE (Shandong) Robotics Group Inc.",
+    "providerName": "ROKAE (Shandong) Robotics Group Inc.",
+    "providerFormat": "pdf-page-crop-to-png",
+    "providerSha256": "ac94980cbcca215aeb70634390aa8a6d0e659fa83059248ab90f8bee889aed95",
+    "sha256": "388d4edc3da32c777092b2b9684c5b856598fbc7c494d0059549dafa776d930c",
+    "source": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/1012/2026101201304_c.pdf#page=5",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/1012/2026101201304_c.pdf"
+  },
+  "3757": {
+    "currency": "HKD",
+    "file": "company-3665228979c60e7c1979.png",
+    "fullName": "ROBOTECHNIK",
+    "group": "港股",
+    "independentName": "RoboTechnik Intelligent Technology Co., Ltd.",
+    "providerName": "RoboTechnik Intelligent Technology Co., Ltd.",
+    "providerFormat": "pdf-page-crop-to-png",
+    "providerSha256": "c70c82839a83c5ba310925e7334ae1dcaca5760fc5322245dc7df5ab911ca15a",
+    "sha256": "3665228979c60e7c19798bfdacb1c99512ce29cca72b4c3717d95ecc67e2e87b",
+    "source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1102/2026110203312_c.pdf",
+    "venue": "HKEX",
+    "verificationUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1102/2026110203312_c.pdf"
   },
   "3774": {
     "currency": "HKD",
@@ -8115,6 +8409,20 @@
     "source": "https://s3-symbol-logo.tradingview.com/lotus-horizon-hldgs-ltd--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/6063.HK/"
+  },
+  "6067": {
+    "currency": "HKD",
+    "file": "company-9219c034c10f45f030f3.png",
+    "fullName": "SENIOR MATERIAL",
+    "group": "港股",
+    "independentName": "Shenzhen Senior Technology Material Co., Ltd.",
+    "providerName": "Shenzhen Senior Technology Material Co., Ltd.",
+    "providerFormat": "pdf-page-crop-to-png",
+    "providerSha256": "924b2215d8abbdb571c098b3f14cc9143ab1af29e407a06a2b2adb93e2f0c163",
+    "sha256": "9219c034c10f45f030f3f12b9216e36ea19efd6b9ef5e4db4b7d26dcd5422f4e",
+    "source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1207/2026120701647.pdf",
+    "venue": "HKEX",
+    "verificationUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1207/2026120701647.pdf"
   },
   "6069": {
     "currency": "HKD",
@@ -45786,6 +46094,20 @@
     "venue": "NYSE Arca",
     "verificationUrl": "https://finance.yahoo.com/quote/KDEF/"
   },
+  "KDK": {
+    "currency": "USD",
+    "file": "company-5f52aafa99cce2ac2b32.png",
+    "fullName": "Kodiak AI, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "Kodiak AI, Inc.",
+    "providerName": "Kodiak AI, Inc.",
+    "providerFormat": "png",
+    "providerSha256": "5f52aafa99cce2ac2b32958040f0e514becf12a84dafa865146f5864c5030a9a",
+    "sha256": "5f52aafa99cce2ac2b32958040f0e514becf12a84dafa865146f5864c5030a9a",
+    "source": "https://kodiak.ai/icon1.png?icon1.0c_ord6mqprm-.png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://investors.kodiak.ai/"
+  },
   "KDP": {
     "currency": "USD",
     "file": "company-4e2bd34549a820bf9763.svg",
@@ -46938,6 +47260,20 @@
     "providerName": "Kymera Therapeutics, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/kymera-therapeutics--big.svg",
     "venue": "NASDAQ"
+  },
+  "KYNB": {
+    "currency": "USD",
+    "file": "company-7b971cbf216b7483cc47.svg",
+    "fullName": "Kyntra Bio, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "Kyntra Bio, Inc.",
+    "providerName": "Kyntra Bio, Inc.",
+    "providerFormat": "svg",
+    "providerSha256": "937d0b10023f00083efffdfde9936c9dc274d0c2750dec122aecd593354d4040",
+    "sha256": "7b971cbf216b7483cc479b25f9a9e9aa6614f0813293e0ca937ebb5be5f66059",
+    "source": "https://investor.kyntrabio.com/sites/g/files/knoqqb110751/themes/site/client_site/dist/images/kyntra.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://investor.kyntrabio.com/shareholder-services/investor-faqs"
   },
   "KYTX": {
     "currency": "USD",
@@ -49202,6 +49538,20 @@
     "group": "ETF",
     "venue": "NYSE Arca"
   },
+  "MAGN": {
+    "currency": "USD",
+    "file": "company-97171a13b3390e25f1ef.png",
+    "fullName": "Magnera Corporation Common Stock",
+    "group": "美股",
+    "independentName": "Magnera Corporation",
+    "providerName": "Magnera Corporation",
+    "providerFormat": "webp-rendered-to-png",
+    "providerSha256": "afe0c0e2bd863a61fc088abc8fbaf9332087bf11c735e27b7c797432e50f69b9",
+    "sha256": "97171a13b3390e25f1ef9304bad2e63e804de8157e8e2697441b016699a15f53",
+    "source": "https://api.eulerpool.com/api/1/logo/ticker/MAGN",
+    "venue": "NYSE",
+    "verificationUrl": "https://www.sec.gov/Archives/edgar/data/41719/000110465924114009/tm2427380d4_ex99-1.htm"
+  },
   "MAGS": {
     "currency": "USD",
     "file": "company-0afe28cea4da04607b6b.svg",
@@ -49542,6 +49892,20 @@
     "source": "https://s3-symbol-logo.tradingview.com/monarch-ambassador-income--big.svg",
     "venue": "Cboe BZX",
     "verificationUrl": "https://finance.yahoo.com/quote/MBCE/"
+  },
+  "MBGL": {
+    "currency": "USD",
+    "file": "company-b971e3544058f84cf67b.png",
+    "fullName": "Mobility Global Inc. Common Stock",
+    "group": "美股",
+    "independentName": "Mobility Global, Inc.",
+    "providerName": "Mobility Global, Inc.",
+    "providerFormat": "png",
+    "providerSha256": "b971e3544058f84cf67b9a07fb49f07d3f01ea5d01f22e4ea244497fd3b98ee9",
+    "sha256": "b971e3544058f84cf67b9a07fb49f07d3f01ea5d01f22e4ea244497fd3b98ee9",
+    "source": "https://ir.mobilityglobal.com/_assets/_2f8cb12da569764a5e54b758e62b190c/mobilityglobal/files/theme/images/favicons/apple-touch-icon.png",
+    "venue": "NYSE",
+    "verificationUrl": "https://ir.mobilityglobal.com/company-information/faq"
   },
   "MBI": {
     "currency": "USD",
@@ -52543,6 +52907,20 @@
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/MYRG/"
   },
+  "MYSE": {
+    "currency": "USD",
+    "file": "company-41befe469d95fb81a0c1.png",
+    "fullName": "Myseum.AI, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "Myseum.AI, Inc.",
+    "providerName": "Myseum.AI, Inc.",
+    "providerFormat": "png",
+    "providerSha256": "41befe469d95fb81a0c1a53964402671c59a9a87bf893809f03e025dec2c2f2a",
+    "sha256": "41befe469d95fb81a0c1a53964402671c59a9a87bf893809f03e025dec2c2f2a",
+    "source": "https://myseum.com/img/favicon.png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://myseum.com/investors.html"
+  },
   "MYY": {
     "currency": "USD",
     "file": "company-ad35f566c86b5d1bcdec.svg",
@@ -53347,6 +53725,20 @@
     "source": "https://s3-symbol-logo.tradingview.com/nexa-resources-s-a--big.svg",
     "venue": "NYSE"
   },
+  "NEXM": {
+    "currency": "USD",
+    "file": "company-5b8e188d2abf04ca673d.jpg",
+    "fullName": "NexMetals Mining Corp. - Common Stock",
+    "group": "美股",
+    "independentName": "NexMetals Mining Corp.",
+    "providerName": "NexMetals Mining Corp.",
+    "providerFormat": "jpg",
+    "providerSha256": "5b8e188d2abf04ca673d78ca44b3da5501e6296c79a38817da2558a4429a222b",
+    "sha256": "5b8e188d2abf04ca673d78ca44b3da5501e6296c79a38817da2558a4429a222b",
+    "source": "https://nexmetalsmining.com/wp-content/uploads/2026/04/cropped-290762_79163a0cc4ebf8c3_logo-192x192.jpg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://nexmetalsmining.com/wp-content/uploads/2026/01/NEXM-January-2026-Investor-Deck-2.pdf"
+  },
   "NEXN": {
     "currency": "USD",
     "file": "company-466b0ce4b975919d8a4e.png",
@@ -53356,6 +53748,20 @@
     "sha256": "466b0ce4b975919d8a4ee590a2bb070072e2df1d9dcb90916c6778941d6262f4",
     "source": "https://bin.bnbstatic.com/static/stock/NEXN.png",
     "venue": "NASDAQ"
+  },
+  "NEXR": {
+    "currency": "USD",
+    "file": "company-5ebf9c8e7fa3bc658b06.png",
+    "fullName": "Nexera Technologies Ltd - Ordinary Shares",
+    "group": "美股",
+    "independentName": "Nexera Technologies Ltd",
+    "providerName": "Nexera Technologies Ltd",
+    "providerFormat": "png",
+    "providerSha256": "5ebf9c8e7fa3bc658b06411b3a550cbb8e1574f0124949b518c936d1686e3596",
+    "sha256": "5ebf9c8e7fa3bc658b06411b3a550cbb8e1574f0124949b518c936d1686e3596",
+    "source": "https://nexera-tech.io/wp-content/uploads/2026/03/Frame-1000006407.png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://investor.nexera-tech.io/"
   },
   "NEXT": {
     "currency": "USD",
@@ -63400,6 +63806,20 @@
     "source": "https://s3-symbol-logo.tradingview.com/renasant-corporation--big.svg",
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/RNST/"
+  },
+  "RNTX": {
+    "currency": "USD",
+    "file": "company-a41ff09e433b05ba6fc8.png",
+    "fullName": "Rein Therapeutics, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "Rein Therapeutics, Inc.",
+    "providerName": "Rein Therapeutics, Inc.",
+    "providerFormat": "png",
+    "providerSha256": "a41ff09e433b05ba6fc821f88537a8a96363529dbb2eb07ed8776a16d8cdf099",
+    "sha256": "a41ff09e433b05ba6fc821f88537a8a96363529dbb2eb07ed8776a16d8cdf099",
+    "source": "https://www.reintx.com/wp-content/themes/reintx/favicon.png?v=2",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://ir.reintx.com/investor-info/investor-faqs/"
   },
   "RNTZ": {
     "currency": "USD",
@@ -80100,6 +80520,20 @@
     "source": "https://s3-symbol-logo.tradingview.com/xwell--big.svg",
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/XWEL/"
+  },
+  "XXI": {
+    "currency": "USD",
+    "file": "company-d62963f829c5c6917026.png",
+    "fullName": "Twenty One Capital, Inc. Class A Common Stock",
+    "group": "美股",
+    "independentName": "Twenty One Capital, Inc.",
+    "providerName": "Twenty One Capital, Inc.",
+    "providerFormat": "svg-rendered-to-png",
+    "providerSha256": "cf790bc1989753c77dea5f86c5819f9e126378eeb0a398dfd4b21be2e6431409",
+    "sha256": "d62963f829c5c691702667dd7372826be2f1be55abaeb3610a08c3e8e33bb745",
+    "source": "https://twentyonecapital.com/assets/favicon.svg?v=78ef6b88a0",
+    "venue": "NYSE",
+    "verificationUrl": "https://twentyonecapital.com/investors"
   },
   "XXII": {
     "currency": "USD",

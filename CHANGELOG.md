@@ -1,5 +1,17 @@
 # PersonalOS 版本变更
 
+## v0.2.51 · 2026-12-22
+
+### 美股及港股图标补充
+
+- 为 MBGL、MAGN、KDK、KYNB、MYSE、NEXM、NEXR、RNTX、XXI、0668、0659、0506、0537、0636、0133、0370、0501、0625、0616、1115、1725、1191、1256、1313、1377、2636、3228、3661、3752、3757 和 6067 增加当前发行方标志，依据发行人官网、投资者关系资料或 SEC、港交所文件核对代码、名称和上市市场；本地保存为 PNG、SVG 或 JPEG，并记录原始资源和缓存摘要。
+- 使用 Myseum、Mobility Global、Magnera、Kodiak AI、Kyntra Bio、NexMetals Mining、Nexera Technologies、Rein Therapeutics、Twenty One Capital、Anker Innovations、CTF Services、中国食品、RIGOL、KLN Logistics、招商局中国基金（China Merchants China Direct Investments）、HK Robotics、OmniVision、SHEIN、Asset Chain、5100 Xizang Glacier、China Strategic Technology Group、Crealights、ESWIN Computing、China Resources Building Materials Technology、DTECH、Transsion、Kinwong、SG Micro、ROKAE、RoboTechnik 和 Senior Material 的现行公司品牌图标；排除与当前发行人不一致的旧名称或占位符图案。
+
+### 验证
+
+- 241 项金融测试通过、1 项跳过；Django 系统检查和迁移检查通过。Chrome 在正式版、开发版检查市场目录、资产详情、K 线、图标资源以及桌面和手机宽度。
+- 两端美股和港股行情自动轮询均收到 HTTP 200。目录 8,772 个标的中，8,647 个有已核验本地图标；仍有 125 个缺少可靠匹配。
+
 ## v0.2.50 · 2026-12-21
 
 ### 美股及港股图标补充
