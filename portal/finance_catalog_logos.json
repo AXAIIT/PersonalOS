@@ -12399,6 +12399,21 @@
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/AMCR/"
   },
+  "AMCX": {
+    "currency": "USD",
+    "file": "company-40be037e12edb50dfed2.png",
+    "fullName": "AMC Global Media Inc. - Class A Common Stock",
+    "group": "美股",
+    "independentName": "AMC Global Media Inc.",
+    "providerName": "AMC Global Media Inc.",
+    "providerFallback": "favicon",
+    "providerFormat": "svg-rendered-to-png",
+    "providerSha256": "5365aa9dbd50654921daef2daa0910c2e62556cd92996d4450a2e7e0ef1af284",
+    "sha256": "40be037e12edb50dfed2f7df73a52b16ec8d4a487815b58bcc8c9490d7c56078",
+    "source": "https://logoapi.sh/ticker/NASDAQ%3AAMCX.svg?shape=square",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://investors.amcglobalmedia.com/static-files/0ebe4ef8-f962-4360-8b2d-5b00969fb200"
+  },
   "AMDD": {
     "currency": "USD",
     "file": "company-b863ba2e47bdc9ad5d2a.svg",
@@ -22483,6 +22498,21 @@
     "fullName": "iShares CMBS Bond ETF",
     "group": "ETF",
     "venue": "NYSE Arca"
+  },
+  "CMBT": {
+    "currency": "USD",
+    "file": "company-9f51b86bf5d06901c3a0.png",
+    "fullName": "CMB.TECH NV Ordinary Shares",
+    "group": "美股",
+    "independentName": "CMB.TECH",
+    "providerName": "CMB.TECH",
+    "providerFallback": "favicon",
+    "providerFormat": "svg-rendered-to-png",
+    "providerSha256": "da1c369d5822dc93bb9e62c5c201b1a837cc69cad95ecd7a83ba12b5d9e7dd4f",
+    "sha256": "9f51b86bf5d06901c3a05c3ead054992e113c9a6d0f010b81c0d335966dbfd47",
+    "source": "https://logoapi.sh/ticker/NYSE%3ACMBT.svg?shape=square",
+    "venue": "NYSE",
+    "verificationUrl": "https://cmb.tech/investors/share-information/nyse"
   },
   "CMC": {
     "currency": "USD",
@@ -33082,6 +33112,21 @@
     "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
     "venue": "Cboe BZX",
     "verificationUrl": "https://finance.yahoo.com/quote/FLDR/"
+  },
+  "FLG": {
+    "currency": "USD",
+    "file": "company-742f8d0fe6e19ecb38de.png",
+    "fullName": "Flagstar Bank, N.A. Common Stock",
+    "group": "美股",
+    "independentName": "Flagstar Bank, N.A.",
+    "providerName": "Flagstar Bank, N.A.",
+    "providerFallback": "favicon",
+    "providerFormat": "svg-rendered-to-png",
+    "providerSha256": "47b1d7f788649ca12fe602db24ce60c4ddc58679f6bc5322e93422406f20a8fc",
+    "sha256": "742f8d0fe6e19ecb38de0b5e608485bb4b190b80dc56819f96850fdb23a0ff8a",
+    "source": "https://logoapi.sh/ticker/NYSE%3AFLG.svg?shape=square",
+    "venue": "NYSE",
+    "verificationUrl": "https://s203.q4cdn.com/110803960/files/Flagstar-Merger-Close_Release_Oct_2025-FINAL.pdf"
   },
   "FLGB": {
     "currency": "USD",
@@ -48529,6 +48574,21 @@
     "fullName": "Southwest Airlines Company Common Stock",
     "group": "美股",
     "venue": "NYSE"
+  },
+  "LUXE": {
+    "currency": "USD",
+    "file": "company-5ed71b79287bfb11c6e1.png",
+    "fullName": "LuxExperience B.V. American Depositary Shares, each representing one Ordinary Share",
+    "group": "美股",
+    "independentName": "LuxExperience B.V.",
+    "providerName": "LuxExperience B.V.",
+    "providerFallback": "favicon",
+    "providerFormat": "svg-rendered-to-png",
+    "providerSha256": "34603dc0311faa4a5d31813ced1304deaadd81dc20cf98d97df7f9df8b63a6c1",
+    "sha256": "5ed71b79287bfb11c6e1e8344ea86676dde7c99b107beb82bfce197e72a2013c",
+    "source": "https://logoapi.sh/ticker/NYSE%3ALUXE.svg?shape=square",
+    "venue": "NYSE",
+    "verificationUrl": "https://www.sec.gov/Archives/edgar/data/1831907/000110465926108069/luxe-20260630x20f.htm"
   },
   "LVHD": {
     "currency": "USD",
