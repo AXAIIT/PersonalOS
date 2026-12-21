@@ -24537,6 +24537,30 @@
     "source": "https://s3-symbol-logo.tradingview.com/eikon-therapeutics--big.svg",
     "venue": "NASDAQ"
   },
+  "EIPI": {
+    "currency": "USD",
+    "file": "company-3ac6067593b47629b067.svg",
+    "fullName": "FT Energy Income Partners Enhanced Income ETF",
+    "group": "ETF",
+    "independentName": "FT Energy Income Partners Enhanced Income ETF",
+    "issuerVerificationUrl": "https://www.ftportfolios.com/retail/ETF/ETFsummary.aspx?Ticker=EIPI",
+    "providerName": "FT Energy Income Partners Enhanced Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/first-trust--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/EIPI/"
+  },
+  "EIPX": {
+    "currency": "USD",
+    "file": "company-3ac6067593b47629b067.svg",
+    "fullName": "FT Energy Income Partners Strategy ETF",
+    "group": "ETF",
+    "independentName": "FT Energy Income Partners Strategy ETF",
+    "issuerVerificationUrl": "https://www.ftportfolios.com/retail/ETF/ETFsummary.aspx?Ticker=EIPX",
+    "providerName": "FT Energy Income Partners Strategy ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/first-trust--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/EIPX/"
+  },
   "EIS": {
     "currency": "USD",
     "file": "company-97c496a3ecaca56603e6.svg",
@@ -26664,6 +26688,18 @@
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/FBOT/"
   },
+  "FBT": {
+    "currency": "USD",
+    "file": "company-3ac6067593b47629b067.svg",
+    "fullName": "First Trust Amex Biotech Index Fund",
+    "group": "ETF",
+    "independentName": "First Trust NYSE Arca Biotechnology Index Fund",
+    "issuerVerificationUrl": "https://www.ftportfolios.com/retail/ETF/ETFsummary.aspx?Ticker=FBT",
+    "providerName": "First Trust Amex Biotech Index Fund",
+    "source": "https://s3-symbol-logo.tradingview.com/first-trust--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FBT/"
+  },
   "FBTC": {
     "currency": "USD",
     "file": "company-dbcd8cbb09e8fd6f985f.svg",
@@ -26989,6 +27025,18 @@
     "venue": "NYSE Arca",
     "verificationUrl": "https://finance.yahoo.com/quote/FDLS/"
   },
+  "FDM": {
+    "currency": "USD",
+    "file": "company-3ac6067593b47629b067.svg",
+    "fullName": "First Trust DJ Select MicroCap ETF",
+    "group": "ETF",
+    "independentName": "First Trust Dow Jones Select MicroCap Index Fund",
+    "issuerVerificationUrl": "https://www.ftportfolios.com/retail/ETF/ETFsummary.aspx?Ticker=FDM",
+    "providerName": "First Trust DJ Select MicroCap ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/first-trust--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FDM/"
+  },
   "FDMO": {
     "currency": "USD",
     "file": "company-dbcd8cbb09e8fd6f985f.svg",
@@ -27008,6 +27056,18 @@
     "providerName": "4D Molecular Therapeutics, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/4d-molecular-therapeutics--big.svg",
     "venue": "NASDAQ"
+  },
+  "FDN": {
+    "currency": "USD",
+    "file": "company-3ac6067593b47629b067.svg",
+    "fullName": "First Trust DJ Internet Index Fund",
+    "group": "ETF",
+    "independentName": "First Trust Dow Jones Internet Index Fund",
+    "issuerVerificationUrl": "https://www.ftportfolios.com/retail/ETF/ETFsummary.aspx?Ticker=FDN",
+    "providerName": "First Trust DJ Internet Index Fund",
+    "source": "https://s3-symbol-logo.tradingview.com/first-trust--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FDN/"
   },
   "FDNI": {
     "currency": "USD",
@@ -27445,6 +27505,18 @@
     "providerName": "First Guaranty Bancshares, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/first-guaranty-bancshares--big.svg",
     "venue": "NASDAQ"
+  },
+  "FGD": {
+    "currency": "USD",
+    "file": "company-3ac6067593b47629b067.svg",
+    "fullName": "First Trust DJ Global Select Dividend",
+    "group": "ETF",
+    "independentName": "First Trust Dow Jones Global Select Dividend Index Fund",
+    "issuerVerificationUrl": "https://www.ftportfolios.com/retail/ETF/ETFsummary.aspx?Ticker=FGD",
+    "providerName": "First Trust DJ Global Select Dividend",
+    "source": "https://s3-symbol-logo.tradingview.com/first-trust--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FGD/"
   },
   "FGI": {
     "currency": "USD",
@@ -30045,6 +30117,30 @@
     "providerName": "First Watch Restaurant Group, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/first-watch-restaurant--big.svg",
     "venue": "NASDAQ"
+  },
+  "FXD": {
+    "currency": "USD",
+    "file": "company-3ac6067593b47629b067.svg",
+    "fullName": "First Trust Cons. Discret. AlphaDEX",
+    "group": "ETF",
+    "independentName": "First Trust Consumer Discretionary AlphaDEX Fund",
+    "issuerVerificationUrl": "https://www.ftportfolios.com/retail/ETF/ETFsummary.aspx?Ticker=FXD",
+    "providerName": "First Trust Cons. Discret. AlphaDEX",
+    "source": "https://s3-symbol-logo.tradingview.com/first-trust--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FXD/"
+  },
+  "FXG": {
+    "currency": "USD",
+    "file": "company-3ac6067593b47629b067.svg",
+    "fullName": "First Trust Cons. Staples AlphaDEX",
+    "group": "ETF",
+    "independentName": "First Trust Consumer Staples AlphaDEX Fund",
+    "issuerVerificationUrl": "https://www.ftportfolios.com/retail/ETF/ETFsummary.aspx?Ticker=FXG",
+    "providerName": "First Trust Cons. Staples AlphaDEX",
+    "source": "https://s3-symbol-logo.tradingview.com/first-trust--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FXG/"
   },
   "FXH": {
     "currency": "USD",
@@ -37368,6 +37464,18 @@
     "source": "https://s3-symbol-logo.tradingview.com/neosfunds--big.svg",
     "venue": "Cboe BZX",
     "verificationUrl": "https://finance.yahoo.com/quote/IWMI/"
+  },
+  "IWMY": {
+    "currency": "USD",
+    "file": "company-4e18d3bff6dd6343cec4.svg",
+    "fullName": "Defiance R2000 Weekly Distribution ETF",
+    "group": "ETF",
+    "independentName": "Defiance R2000 Target 30 Weekly Distribution ETF",
+    "issuerVerificationUrl": "https://www.defianceetfs.com/iwmy/",
+    "providerName": "Defiance R2000 Weekly Distribution ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/differential-series-solutions--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/IWMY/"
   },
   "IWN": {
     "currency": "USD",
@@ -49354,6 +49462,18 @@
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/PLTZ/"
   },
+  "PLU": {
+    "currency": "USD",
+    "file": "company-4e18d3bff6dd6343cec4.svg",
+    "fullName": "Defiance Daily Target 2x Long PL ETF",
+    "group": "ETF",
+    "independentName": "Defiance Daily Target 2X Long PL ETF",
+    "issuerVerificationUrl": "https://www.defianceetfs.com/plu/",
+    "providerName": "Defiance Daily Target 2x Long PL ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/differential-series-solutions--big.svg",
+    "venue": "Cboe BZX",
+    "verificationUrl": "https://finance.yahoo.com/quote/PLU/"
+  },
   "PLUG": {
     "currency": "USD",
     "file": "company-72c4788525b3a6025ec1.svg",
@@ -51431,6 +51551,18 @@
     "providerName": "Direxion Daily Magnificent 7 Bull 2X ETF",
     "source": "https://s3-symbol-logo.tradingview.com/direxion--big.svg",
     "venue": "NYSE Arca"
+  },
+  "QQQY": {
+    "currency": "USD",
+    "file": "company-4e18d3bff6dd6343cec4.svg",
+    "fullName": "Defiance Nasdaq 100 Weekly Distribution ETF",
+    "group": "ETF",
+    "independentName": "Defiance Nasdaq 100 Target 30 Weekly Distribution ETF",
+    "issuerVerificationUrl": "https://www.defianceetfs.com/qqqy/",
+    "providerName": "Defiance Nasdaq 100 Weekly Distribution ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/differential-series-solutions--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/QQQY/"
   },
   "QRHC": {
     "currency": "USD",
@@ -54672,6 +54804,18 @@
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/SDSI/"
   },
+  "SDTY": {
+    "currency": "USD",
+    "file": "company-7c44b35e0f461f012e2a.svg",
+    "fullName": "YieldMax S&P 500 0DTE Covered Call Strategy ETF",
+    "group": "ETF",
+    "independentName": "YieldMax S&P 500 0DTE Covered Call Strategy ETF",
+    "issuerVerificationUrl": "https://yieldmaxetfs.com/our-etfs/sdty/",
+    "providerName": "YieldMax S&P 500 0DTE Covered Call Strategy ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/yieldmax-tsla-option-income-strategy-etf--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/SDTY/"
+  },
   "SDVY": {
     "currency": "USD",
     "file": "company-3ac6067593b47629b067.svg",
@@ -55933,6 +56077,18 @@
     "providerName": "Solaris Resources Inc",
     "source": "https://s3-symbol-logo.tradingview.com/solaris-resources--big.svg",
     "venue": "NYSE American"
+  },
+  "SLTY": {
+    "currency": "USD",
+    "file": "company-7c44b35e0f461f012e2a.svg",
+    "fullName": "YieldMax Ultra Short Option Income Strategy ETF",
+    "group": "ETF",
+    "independentName": "YieldmaxTM Ultra Short Option Income Strategy ETF",
+    "issuerVerificationUrl": "https://yieldmaxetfs.com/our-etfs/slty/",
+    "providerName": "YieldMax Ultra Short Option Income Strategy ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/yieldmax-tsla-option-income-strategy-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/SLTY/"
   },
   "SLV": {
     "currency": "USD",
@@ -57402,6 +57558,18 @@
     "fullName": "State Street SPDR Portfolio S&P 500 ETF",
     "group": "ETF",
     "venue": "NYSE Arca"
+  },
+  "SPYT": {
+    "currency": "USD",
+    "file": "company-4e18d3bff6dd6343cec4.svg",
+    "fullName": "Defiance S&P 500 Target Income ETF",
+    "group": "ETF",
+    "independentName": "Defiance S&P 500 Target Income ",
+    "issuerVerificationUrl": "https://www.defianceetfs.com/spyt/",
+    "providerName": "Defiance S&P 500 Target Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/differential-series-solutions--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/SPYT/"
   },
   "SPYV": {
     "currency": "USD",
@@ -64802,6 +64970,18 @@
     "group": "ETF",
     "venue": "NYSE Arca"
   },
+  "WDTE": {
+    "currency": "USD",
+    "file": "company-4e18d3bff6dd6343cec4.svg",
+    "fullName": "Defiance S&P 500 Weekly Distribution ETF",
+    "group": "ETF",
+    "independentName": "Defiance S&P 500 Target 30 Weekly Distribution ETF",
+    "issuerVerificationUrl": "https://www.defianceetfs.com/wdte/",
+    "providerName": "Defiance S&P 500 Weekly Distribution ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/differential-series-solutions--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/WDTE/"
+  },
   "WEBL": {
     "currency": "USD",
     "file": "company-b863ba2e47bdc9ad5d2a.svg",
@@ -66861,6 +67041,18 @@
     "source": "https://s3-symbol-logo.tradingview.com/yuanbao--big.svg",
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/YB/"
+  },
+  "YBIT": {
+    "currency": "USD",
+    "file": "company-7c44b35e0f461f012e2a.svg",
+    "fullName": "YieldMax Bitcoin Option Income Strategy ETF",
+    "group": "ETF",
+    "independentName": "YieldMax Bitcoin Option Income Strategy ETF",
+    "issuerVerificationUrl": "https://yieldmaxetfs.com/our-etfs/ybit/",
+    "providerName": "YieldMax Bitcoin Option Income Strategy ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/yieldmax-tsla-option-income-strategy-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/YBIT/"
   },
   "YBTC": {
     "currency": "USD",
