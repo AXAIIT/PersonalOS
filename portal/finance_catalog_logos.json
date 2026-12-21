@@ -29584,6 +29584,17 @@
     "group": "ETF",
     "venue": "NASDAQ"
   },
+  "GPRK": {
+    "currency": "USD",
+    "file": "company-08ca7a0f57129b54be5c.svg",
+    "fullName": "Geopark Ltd Common Shares",
+    "group": "美股",
+    "independentName": "GeoPark Limited",
+    "providerName": "GeoPark Ltd",
+    "source": "https://s3-symbol-logo.tradingview.com/geopark-ltd--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/GPRK/"
+  },
   "GPTY": {
     "currency": "USD",
     "file": "company-7c44b35e0f461f012e2a.svg",
@@ -30249,6 +30260,17 @@
     "fullName": "State Street SPDR S&P International Small Cap ETF",
     "group": "ETF",
     "venue": "NYSE Arca"
+  },
+  "GXAI": {
+    "currency": "USD",
+    "file": "company-06c6d34fbaadf3fcfa40.svg",
+    "fullName": "Gaxos.ai Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "Gaxos.ai Inc.",
+    "providerName": "Gaxos.ai Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/gaxosai--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/GXAI/"
   },
   "GXC": {
     "currency": "USD",
@@ -59798,6 +59820,28 @@
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/VELO/"
   },
+  "VENU": {
+    "currency": "USD",
+    "file": "company-4ce215b1e10c8757b661.svg",
+    "fullName": "Venu Holding Corporation Common Stock",
+    "group": "美股",
+    "independentName": "Venu Holding Corporation",
+    "providerName": "Venu Holding Corporation",
+    "source": "https://s3-symbol-logo.tradingview.com/venu--big.svg",
+    "venue": "NYSE American",
+    "verificationUrl": "https://finance.yahoo.com/quote/VENU/"
+  },
+  "VEON": {
+    "currency": "USD",
+    "file": "company-04a4c58737fe4e916e02.svg",
+    "fullName": "VEON Ltd. - American Depositary Shares",
+    "group": "美股",
+    "independentName": "VEON Ltd.",
+    "providerName": "VEON Ltd. Sponsored ADR",
+    "source": "https://s3-symbol-logo.tradingview.com/veon--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/VEON/"
+  },
   "VERA": {
     "currency": "USD",
     "file": "company-96704d0d5306a70981ae.svg",
@@ -59806,6 +59850,28 @@
     "providerName": "Vera Therapeutics, Inc. Class A",
     "source": "https://s3-symbol-logo.tradingview.com/vera-therapeutics--big.svg",
     "venue": "NASDAQ"
+  },
+  "VERI": {
+    "currency": "USD",
+    "file": "company-b2275e4bf7c72a8a333b.svg",
+    "fullName": "Veritone, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "Veritone, Inc.",
+    "providerName": "Veritone, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/veritone--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/VERI/"
+  },
+  "VERU": {
+    "currency": "USD",
+    "file": "company-ef80fab7e2979a714afb.svg",
+    "fullName": "Veru Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "Veru Inc.",
+    "providerName": "Veru Inc",
+    "source": "https://s3-symbol-logo.tradingview.com/veru--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/VERU/"
   },
   "VET": {
     "currency": "USD",
@@ -59980,6 +60046,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/vanguard--big.svg",
     "venue": "Cboe BZX"
   },
+  "VGNT": {
+    "currency": "USD",
+    "file": "company-4bd003ea053ec39f93b1.svg",
+    "fullName": "Versigent PLC Ordinary Shares",
+    "group": "美股",
+    "independentName": "Versigent PLC",
+    "providerName": "Versigent PLC",
+    "source": "https://s3-symbol-logo.tradingview.com/versigent-plc--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/VGNT/"
+  },
   "VGSH": {
     "currency": "USD",
     "file": "company-5dbc8e4cc497da8b5970.svg",
@@ -60025,6 +60102,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/vista-gold--big.svg",
     "venue": "NYSE American"
   },
+  "VHC": {
+    "currency": "USD",
+    "file": "company-196af7039bb3764b8885.svg",
+    "fullName": "VirnetX Holding Corp - Common Stock",
+    "group": "美股",
+    "independentName": "VirnetX Holding Corporation",
+    "providerName": "VirnetX Holding Corporation",
+    "source": "https://s3-symbol-logo.tradingview.com/virnetx--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/VHC/"
+  },
   "VHCP": {
     "currency": "USD",
     "file": "company-178c371e1ce3678d581e.svg",
@@ -60033,6 +60121,17 @@
     "providerName": "Vine Hill Capital Investment Corp. II Class A",
     "source": "https://s3-symbol-logo.tradingview.com/vine-hill-capital-investment--big.svg",
     "venue": "NASDAQ"
+  },
+  "VHI": {
+    "currency": "USD",
+    "file": "company-b75b9239e36442ceb88f.svg",
+    "fullName": "Valhi, Inc. Common Stock",
+    "group": "美股",
+    "independentName": "Valhi, Inc.",
+    "providerName": "Valhi, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/valhi--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/VHI/"
   },
   "VHT": {
     "currency": "USD",
@@ -60070,6 +60169,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/vici-properties--big.svg",
     "venue": "NYSE"
   },
+  "VICR": {
+    "currency": "USD",
+    "file": "company-1e24b83cf1a5554cf560.svg",
+    "fullName": "Vicor Corporation - Common Stock",
+    "group": "美股",
+    "independentName": "Vicor Corporation",
+    "providerName": "Vicor Corporation",
+    "source": "https://s3-symbol-logo.tradingview.com/vicor--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/VICR/"
+  },
   "VIDI": {
     "currency": "USD",
     "file": "company-562f8f428abb4bb1262a.svg",
@@ -60087,6 +60197,17 @@
     "providerName": "Vanguard International Dividend Appreciation ETF",
     "source": "https://s3-symbol-logo.tradingview.com/vanguard--big.svg",
     "venue": "NASDAQ"
+  },
+  "VIK": {
+    "currency": "USD",
+    "file": "company-352358c71df5cc3c4127.svg",
+    "fullName": "Viking Holdings Ltd Ordinary Shares",
+    "group": "美股",
+    "independentName": "Viking Holdings Ltd",
+    "providerName": "Viking Holdings Ltd",
+    "source": "https://s3-symbol-logo.tradingview.com/viking-ltd--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/VIK/"
   },
   "VIOG": {
     "currency": "USD",
@@ -60114,6 +60235,17 @@
     "providerName": "Vanguard S&P Small-Cap 600 Value ETF",
     "source": "https://s3-symbol-logo.tradingview.com/vanguard--big.svg",
     "venue": "NYSE Arca"
+  },
+  "VIPS": {
+    "currency": "USD",
+    "file": "company-d746bb31da642ddf7241.svg",
+    "fullName": "Vipshop Holdings Limited American Depositary Shares, each representing two ordinary shares",
+    "group": "美股",
+    "independentName": "Vipshop Holdings Limited",
+    "providerName": "Vipshop Holdings Ltd Sponsored ADR",
+    "source": "https://s3-symbol-logo.tradingview.com/vipshop--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/VIPS/"
   },
   "VIR": {
     "currency": "USD",
@@ -60160,6 +60292,28 @@
     "source": "https://s3-symbol-logo.tradingview.com/telefonica--big.svg",
     "venue": "NYSE"
   },
+  "VIVK": {
+    "currency": "USD",
+    "file": "company-4b43ff3c51ecd6f3cbf2.svg",
+    "fullName": "Vivakor, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "Vivakor, Inc.",
+    "providerName": "Vivakor, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/vivakor--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/VIVK/"
+  },
+  "VIVO": {
+    "currency": "USD",
+    "file": "company-37be3115cb7be5bd93a6.svg",
+    "fullName": "VivoPower PLC - Class A Ordinary Shares",
+    "group": "美股",
+    "independentName": "VivoPower PLC",
+    "providerName": "VivoPower PLC Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/vivopower--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/VIVO/"
+  },
   "VLGEA": {
     "currency": "USD",
     "file": "company-972963e3e1dd4526b057.svg",
@@ -60184,6 +60338,17 @@
     "providerName": "Valero Energy Corporation",
     "source": "https://s3-symbol-logo.tradingview.com/valero-energy--big.svg",
     "venue": "NYSE"
+  },
+  "VLTO": {
+    "currency": "USD",
+    "file": "company-227c188cd8531790547a.svg",
+    "fullName": "Veralto Corp Common Stock",
+    "group": "美股",
+    "independentName": "Veralto Corporation",
+    "providerName": "Veralto Corporation",
+    "source": "https://s3-symbol-logo.tradingview.com/veralto--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/VLTO/"
   },
   "VLU": {
     "currency": "USD",
@@ -60271,6 +60436,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/global-x--big.svg",
     "venue": "NYSE Arca"
   },
+  "VNCE": {
+    "currency": "USD",
+    "file": "company-0114ff01a59e860dcaad.svg",
+    "fullName": "Vince Holding Corp. - Common Stock",
+    "group": "美股",
+    "independentName": "Vince Holding Corp.",
+    "providerName": "Vince Holding Corp.",
+    "source": "https://s3-symbol-logo.tradingview.com/vince--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/VNCE/"
+  },
   "VNDA": {
     "currency": "USD",
     "file": "company-0a1aaa87d71e3f43ceea.svg",
@@ -60335,6 +60511,28 @@
     "providerName": "Vanguard Global ex-U.S. Real Estate ETF",
     "source": "https://s3-symbol-logo.tradingview.com/vanguard--big.svg",
     "venue": "NASDAQ"
+  },
+  "VNRX": {
+    "currency": "USD",
+    "file": "company-a42e7c216002716b104c.svg",
+    "fullName": "VolitionRX Limited Common Stock",
+    "group": "美股",
+    "independentName": "VolitionRx Limited",
+    "providerName": "VolitionRX Ltd",
+    "source": "https://s3-symbol-logo.tradingview.com/volitionrx-ltd--big.svg",
+    "venue": "NYSE American",
+    "verificationUrl": "https://finance.yahoo.com/quote/VNRX/"
+  },
+  "VNT": {
+    "currency": "USD",
+    "file": "company-b6b35d379362655967c5.svg",
+    "fullName": "Vontier Corporation Common Stock",
+    "group": "美股",
+    "independentName": "Vontier Corporation",
+    "providerName": "Vontier Corp",
+    "source": "https://s3-symbol-logo.tradingview.com/vontier--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/VNT/"
   },
   "VO": {
     "currency": "USD",
@@ -60563,6 +60761,17 @@
     "group": "ETF",
     "venue": "NASDAQ"
   },
+  "VRM": {
+    "currency": "USD",
+    "file": "company-2156fb40d2f602106712.svg",
+    "fullName": "Vroom, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "Vroom, Inc.",
+    "providerName": "Vroom, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/vroom--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/VRM/"
+  },
   "VRNS": {
     "currency": "USD",
     "file": "company-d7d27c9625fb0bbb0720.svg",
@@ -60597,6 +60806,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/verisk-analytics--big.svg",
     "venue": "NASDAQ"
   },
+  "VRSN": {
+    "currency": "USD",
+    "file": "company-4ef5dc906f3780deba47.svg",
+    "fullName": "VeriSign, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "VeriSign, Inc.",
+    "providerName": "VeriSign, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/verisign--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/VRSN/"
+  },
   "VRTL": {
     "currency": "USD",
     "file": "company-43425452e52e1530b7cb.svg",
@@ -60616,6 +60836,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/vertex-pharmaceutical--big.svg",
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/VRTX/"
+  },
+  "VSAT": {
+    "currency": "USD",
+    "file": "company-a2b406b33dfb47193fde.svg",
+    "fullName": "ViaSat, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "Viasat, Inc.",
+    "providerName": "ViaSat, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/viasat--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/VSAT/"
   },
   "VSDA": {
     "currency": "USD",
@@ -60709,6 +60940,28 @@
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/VSTL/"
   },
+  "VSTM": {
+    "currency": "USD",
+    "file": "company-ae4772aca877e096e3c2.svg",
+    "fullName": "Verastem, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "Verastem, Inc.",
+    "providerName": "Verastem, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/verastem--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/VSTM/"
+  },
+  "VSTS": {
+    "currency": "USD",
+    "file": "company-452834572e2c3fef6d51.svg",
+    "fullName": "Vestis Corporation Common Stock",
+    "group": "美股",
+    "independentName": "Vestis Corporation",
+    "providerName": "Vestis Corporation",
+    "source": "https://s3-symbol-logo.tradingview.com/vestis--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/VSTS/"
+  },
   "VT": {
     "currency": "USD",
     "file": "company-5dbc8e4cc497da8b5970.svg",
@@ -60754,6 +61007,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/vanguard--big.svg",
     "venue": "Cboe BZX"
   },
+  "VTEX": {
+    "currency": "USD",
+    "file": "company-fd37fa341583318c292e.svg",
+    "fullName": "VTEX Class A Common Shares",
+    "group": "美股",
+    "independentName": "VTEX",
+    "providerName": "VTEX Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/vtex--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/VTEX/"
+  },
   "VTG": {
     "currency": "USD",
     "file": "company-5dbc8e4cc497da8b5970.svg",
@@ -60790,6 +61054,28 @@
     "source": "https://s3-symbol-logo.tradingview.com/vanguard--big.svg",
     "venue": "NASDAQ"
   },
+  "VTIX": {
+    "currency": "USD",
+    "file": "company-5a8f3a6dcd6a5c62e718.svg",
+    "fullName": "Virtuix Holdings Inc. - Class A Common Stock",
+    "group": "美股",
+    "independentName": "Virtuix Holdings Inc.",
+    "providerName": "Virtuix Holdings Inc. Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/virtuix--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/VTIX/"
+  },
+  "VTOL": {
+    "currency": "USD",
+    "file": "company-d4c3e1f9b2e480238a03.svg",
+    "fullName": "Bristow Group, Inc. Common Stock",
+    "group": "美股",
+    "independentName": "Bristow Group Inc.",
+    "providerName": "Bristow Group Inc",
+    "source": "https://s3-symbol-logo.tradingview.com/bristow--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/VTOL/"
+  },
   "VTP": {
     "currency": "USD",
     "file": "company-5dbc8e4cc497da8b5970.svg",
@@ -60806,6 +61092,17 @@
     "group": "美股",
     "venue": "NYSE"
   },
+  "VTRS": {
+    "currency": "USD",
+    "file": "company-fdd460693e0bb2f56394.svg",
+    "fullName": "Viatris Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "Viatris Inc.",
+    "providerName": "Viatris, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/viatris--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/VTRS/"
+  },
   "VTS": {
     "currency": "USD",
     "file": "company-86307b4255d7e400d12b.svg",
@@ -60814,6 +61111,17 @@
     "providerName": "Vitesse Energy, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/vitesse-energy--big.svg",
     "venue": "NYSE"
+  },
+  "VTSI": {
+    "currency": "USD",
+    "file": "company-30cb876aa84b48a04ce7.svg",
+    "fullName": "VirTra, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "VirTra, Inc.",
+    "providerName": "VirTra, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/virtra--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/VTSI/"
   },
   "VTV": {
     "currency": "USD",
@@ -60887,6 +61195,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/vident--big.svg",
     "venue": "NYSE Arca"
   },
+  "VUZI": {
+    "currency": "USD",
+    "file": "company-b082238500c539b8905a.svg",
+    "fullName": "Vuzix Corporation  - Common Stock",
+    "group": "美股",
+    "independentName": "Vuzix Corporation",
+    "providerName": "Vuzix Corporation",
+    "source": "https://s3-symbol-logo.tradingview.com/vuzix--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/VUZI/"
+  },
   "VV": {
     "currency": "USD",
     "file": "company-5dbc8e4cc497da8b5970.svg",
@@ -60895,6 +61214,28 @@
     "providerName": "Vanguard Morningstar Large-Cap ETF",
     "source": "https://s3-symbol-logo.tradingview.com/vanguard--big.svg",
     "venue": "NYSE Arca"
+  },
+  "VVV": {
+    "currency": "USD",
+    "file": "company-c50f92f058aebca7dbce.svg",
+    "fullName": "Valvoline Inc. Common Stock",
+    "group": "美股",
+    "independentName": "Valvoline Inc.",
+    "providerName": "Valvoline, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/valvoline--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/VVV/"
+  },
+  "VWAV": {
+    "currency": "USD",
+    "file": "company-df65132ece68bbcfd716.svg",
+    "fullName": "VisionWave Holdings, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "VisionWave Holdings, Inc.",
+    "providerName": "VisionWave Holdings, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/visionwave--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/VWAV/"
   },
   "VWO": {
     "currency": "USD",
@@ -60986,6 +61327,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/vizsla-silver--big.svg",
     "venue": "NYSE American"
   },
+  "W": {
+    "currency": "USD",
+    "file": "company-497a5ac2d0af88c96af2.svg",
+    "fullName": "Wayfair Inc. Class A Common Stock",
+    "group": "美股",
+    "independentName": "Wayfair Inc.",
+    "providerName": "Wayfair, Inc. Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/wayfair--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/W/"
+  },
   "WABC": {
     "currency": "USD",
     "file": "company-56e8b556d0d310e84c66.svg",
@@ -61053,6 +61405,17 @@
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/WAT/"
   },
+  "WATT": {
+    "currency": "USD",
+    "file": "company-46cbc54315c12480ddee.svg",
+    "fullName": "Energous Corporation - Common Stock",
+    "group": "美股",
+    "independentName": "Energous Corporation",
+    "providerName": "Energous Corp.",
+    "source": "https://s3-symbol-logo.tradingview.com/energous--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/WATT/"
+  },
   "WAVE": {
     "currency": "USD",
     "file": "company-6c7ce968edf5bcdb260c.svg",
@@ -61061,6 +61424,28 @@
     "providerName": "Eco Wave Power Global AB Sponsored ADR",
     "source": "https://s3-symbol-logo.tradingview.com/eco-wave-power-global-ab-publ--big.svg",
     "venue": "NASDAQ"
+  },
+  "WAY": {
+    "currency": "USD",
+    "file": "company-25c2de958f2cd576c1d0.svg",
+    "fullName": "Waystar Holding Corp. - Common Stock",
+    "group": "美股",
+    "independentName": "Waystar Holding Corp.",
+    "providerName": "Waystar Holding Corp.",
+    "source": "https://s3-symbol-logo.tradingview.com/waystar--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/WAY/"
+  },
+  "WB": {
+    "currency": "USD",
+    "file": "company-2cf890a24baa7efd7138.svg",
+    "fullName": "Weibo Corporation - American Depositary Shares",
+    "group": "美股",
+    "independentName": "Weibo Corporation",
+    "providerName": "Weibo Corp. Sponsored ADR Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/weibo--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/WB/"
   },
   "WBTN": {
     "currency": "USD",
@@ -61080,6 +61465,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/webuy-global-ltd--big.svg",
     "venue": "NASDAQ"
   },
+  "WBX": {
+    "currency": "USD",
+    "file": "company-ce65a47bcdfa8d247890.svg",
+    "fullName": "Wallbox N.V. Class A Ordinary Shares",
+    "group": "美股",
+    "independentName": "Wallbox N.V.",
+    "providerName": "Wallbox N.V. Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/wallbox--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/WBX/"
+  },
   "WCAP": {
     "currency": "USD",
     "file": "company-39efc5220fd814b03d3f.svg",
@@ -61097,6 +61493,17 @@
     "providerName": "WisdomTree Cybersecurity Fund",
     "source": "https://s3-symbol-logo.tradingview.com/wisdomtree--big.svg",
     "venue": "NASDAQ"
+  },
+  "WCC": {
+    "currency": "USD",
+    "file": "company-380a7caecb4bbbc2e67d.svg",
+    "fullName": "WESCO International, Inc. Common Stock",
+    "group": "美股",
+    "independentName": "WESCO International, Inc.",
+    "providerName": "WESCO International, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/wesco-international--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/WCC/"
   },
   "WCLD": {
     "currency": "USD",
@@ -61178,6 +61585,17 @@
     "providerName": "WisdomTree Europe Defense Fund",
     "source": "https://s3-symbol-logo.tradingview.com/wisdomtree--big.svg",
     "venue": "NYSE Arca"
+  },
+  "WDH": {
+    "currency": "USD",
+    "file": "company-32d4019b9c15dc672224.svg",
+    "fullName": "Waterdrop Inc. American Depositary Shares (each representing the right to receive 10 Class A Ordinary Shares)",
+    "group": "美股",
+    "independentName": "Waterdrop Inc.",
+    "providerName": "Waterdrop, Inc. Sponsored ADR Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/waterdrop--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/WDH/"
   },
   "WDIV": {
     "currency": "USD",
@@ -61291,6 +61709,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/wetouch-technology--big.svg",
     "venue": "NASDAQ"
   },
+  "WEYS": {
+    "currency": "USD",
+    "file": "company-e8581673358eae1d72ed.svg",
+    "fullName": "Weyco Group, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "Weyco Group, Inc.",
+    "providerName": "Weyco Group, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/weyco--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/WEYS/"
+  },
   "WF": {
     "currency": "USD",
     "file": "company-3f48a71460f7c974032f.svg",
@@ -61315,6 +61744,17 @@
     "providerName": "West Fraser Timber Co. Ltd.",
     "source": "https://s3-symbol-logo.tradingview.com/west-fraser-timber--big.svg",
     "venue": "NYSE"
+  },
+  "WFRD": {
+    "currency": "USD",
+    "file": "company-ad59e08ac11d5433f7d0.svg",
+    "fullName": "Weatherford International Corp - Common Stock",
+    "group": "美股",
+    "independentName": "Weatherford International Corp",
+    "providerName": "Weatherford International Corp",
+    "source": "https://s3-symbol-logo.tradingview.com/weatherford--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/WFRD/"
   },
   "WGMI": {
     "currency": "USD",
@@ -61343,6 +61783,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/wyndham-hotels--big.svg",
     "venue": "NYSE"
   },
+  "WHD": {
+    "currency": "USD",
+    "file": "company-353a5f1ee4dace7dbb75.svg",
+    "fullName": "Cactus, Inc. Class A Common Stock",
+    "group": "美股",
+    "independentName": "Cactus, Inc.",
+    "providerName": "Cactus, Inc. Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/cactus-inc--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/WHD/"
+  },
   "WHF": {
     "currency": "USD",
     "file": "company-e9beebba265d5f9deb61.svg",
@@ -61351,6 +61802,17 @@
     "providerName": "WhiteHorse Finance, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/whitehorse-finance--big.svg",
     "venue": "NASDAQ"
+  },
+  "WHG": {
+    "currency": "USD",
+    "file": "company-1246ca873ee7d8f03360.svg",
+    "fullName": "Westwood Holdings Group Inc Common Stock",
+    "group": "美股",
+    "independentName": "Westwood Holdings Group, Inc.",
+    "providerName": "Westwood Holdings Group, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/westwood--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/WHG/"
   },
   "WHLR": {
     "currency": "USD",
@@ -61361,6 +61823,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/wheeler-real-estate-investment-trust--big.svg",
     "venue": "NASDAQ"
   },
+  "WHR": {
+    "currency": "USD",
+    "file": "company-808ef0993a69b562812f.svg",
+    "fullName": "Whirlpool Corporation Common Stock",
+    "group": "美股",
+    "independentName": "Whirlpool Corporation",
+    "providerName": "Whirlpool Corporation",
+    "source": "https://s3-symbol-logo.tradingview.com/whirlpool--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/WHR/"
+  },
   "WIMA": {
     "currency": "USD",
     "file": "company-a0a6e557cac1b31f8f3e.svg",
@@ -61369,6 +61842,28 @@
     "providerName": "WisdomTree International Adaptive Moving Average Fund",
     "source": "https://s3-symbol-logo.tradingview.com/wisdomtree--big.svg",
     "venue": "NASDAQ"
+  },
+  "WINA": {
+    "currency": "USD",
+    "file": "company-190bf261b28b539573f3.svg",
+    "fullName": "Winmark Corporation - Common Stock",
+    "group": "美股",
+    "independentName": "Winmark Corporation",
+    "providerName": "Winmark Corporation",
+    "source": "https://s3-symbol-logo.tradingview.com/winmark--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/WINA/"
+  },
+  "WING": {
+    "currency": "USD",
+    "file": "company-e0847f84cbda26251f96.svg",
+    "fullName": "Wingstop Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "Wingstop Inc.",
+    "providerName": "Wingstop, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/wingstop--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/WING/"
   },
   "WINN": {
     "currency": "USD",
@@ -61403,6 +61898,50 @@
     "providerName": "Wix.com Ltd.",
     "source": "https://s3-symbol-logo.tradingview.com/wix--big.svg",
     "venue": "NASDAQ"
+  },
+  "WK": {
+    "currency": "USD",
+    "file": "company-80e21f4adccf3edfc1ec.svg",
+    "fullName": "Workiva Inc. Class A Common Stock",
+    "group": "美股",
+    "independentName": "Workiva Inc.",
+    "providerName": "Workiva Inc. Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/workiva-inc--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/WK/"
+  },
+  "WKHS": {
+    "currency": "USD",
+    "file": "company-fa4c28b0dfdb1d63b03f.svg",
+    "fullName": "Workhorse Group, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "Workhorse Group, Inc.",
+    "providerName": "Workhorse Group Inc",
+    "source": "https://s3-symbol-logo.tradingview.com/workhorse--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/WKHS/"
+  },
+  "WKSP": {
+    "currency": "USD",
+    "file": "company-bfaadcd285bf3b1ab2bc.svg",
+    "fullName": "Worksport, Ltd. - Common Stock",
+    "group": "美股",
+    "independentName": "Worksport Ltd.",
+    "providerName": "Worksport Ltd",
+    "source": "https://s3-symbol-logo.tradingview.com/worksport-ltd--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/WKSP/"
+  },
+  "WLDN": {
+    "currency": "USD",
+    "file": "company-ea6a19afa75ea84ff2e4.svg",
+    "fullName": "Willdan Group, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "Willdan Group, Inc.",
+    "providerName": "Willdan Group, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/willdan--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/WLDN/"
   },
   "WLDS": {
     "currency": "USD",
