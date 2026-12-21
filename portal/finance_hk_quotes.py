@@ -4,6 +4,7 @@ from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
+import re
 from threading import Lock
 from time import monotonic, time
 from zoneinfo import ZoneInfo
@@ -27,8 +28,16 @@ def _read(code, instrument):
     response.raise_for_status()
     meta = response.json(parse_float=Decimal)["chart"]["result"][0]["meta"]
     expected = "ETF" if tradfi.asset_type(instrument) == "etf" else "EQUITY"
+    reported_type = meta["instrumentType"]
+    if expected == "ETF" and reported_type == "EQUITY":
+        # Some HKEX funds are classified as EQUITY by Yahoo. Match the
+        # current directory's fund name to the provider before accepting it.
+        directory_name = re.sub(r"[^a-z0-9]+", " ", instrument["name"].lower()).strip()
+        provider_name = re.sub(r"[^a-z0-9]+", " ", (meta.get("longName") or "").lower()).strip()
+        if len(directory_name) >= 8 and directory_name in provider_name:
+            reported_type = "ETF"
     if (meta["symbol"] != ticker or meta["currency"] != "HKD" or meta["exchangeName"] != "HKG"
-            or meta["exchangeTimezoneName"] != "Asia/Hong_Kong" or meta["instrumentType"] != expected):
+            or meta["exchangeTimezoneName"] != "Asia/Hong_Kong" or reported_type != expected):
         raise ValueError("Hong Kong instrument mismatch")
     price = Decimal(str(meta["regularMarketPrice"]))
     stamp = meta["regularMarketTime"]

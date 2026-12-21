@@ -156,6 +156,22 @@ class LatestTradesTest(SimpleTestCase):
             with self.assertRaises(ValueError):
                 finance_hk_quotes._read("0700", self.rows["0700"])
 
+    def test_hk_etf_classified_as_equity_requires_matching_fund_name(self):
+        fund = {"venue": "HKEX", "currency": "HKD", "group": "ETF",
+                "name": "CSOP HSCEI Covered Call"}
+        meta = {"symbol": "2802.HK", "currency": "HKD", "exchangeName": "HKG",
+                "exchangeTimezoneName": "Asia/Hong_Kong", "instrumentType": "EQUITY",
+                "longName": "CSOP ETF Series - CSOP HSCEI Covered Call Active ETF",
+                "regularMarketPrice": "6.17", "regularMarketTime": 1797436799}
+        response = Mock()
+        response.json.return_value = {"chart": {"result": [{"meta": meta}]}}
+        with patch.object(finance_hk_quotes.requests, "get", return_value=response), \
+                patch.object(finance_hk_quotes, "time", return_value=1797436800):
+            self.assertEqual(finance_hk_quotes._read("2802", fund)["price"], "6.17")
+            meta["longName"] = "Another unrelated company"
+            with self.assertRaises(ValueError):
+                finance_hk_quotes._read("2802", fund)
+
     def test_only_requested_and_valid_prints_survive(self):
         for overrides in ({"x": "Q"}, {"p": "NaN"}, {"p": "0"}, {"s": -2}, {"t": "yesterday"},
                           {"t": "2026-12-16T16:00:01Z"}, {"t": "2026-03-26T16:00:01Z"}):
