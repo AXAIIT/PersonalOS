@@ -1,4 +1,15 @@
 {
+  "0001": {
+    "currency": "HKD",
+    "file": "company-1af4ae217a9db5861b7c.svg",
+    "fullName": "CKH HOLDINGS",
+    "group": "港股",
+    "independentName": "CK Hutchison Holdings Limited",
+    "providerName": "CK Hutchison Holdings Ltd",
+    "source": "https://s3-symbol-logo.tradingview.com/ck-hutchison-holding--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/0001.HK/"
+  },
   "0002": {
     "currency": "HKD",
     "file": "company-958f8f138912b91e1861.svg",
@@ -45,6 +56,17 @@
     "providerName": "Power Assets Holdings Limited",
     "source": "https://s3-symbol-logo.tradingview.com/power-assets-holdings-ltd--big.svg",
     "venue": "HKEX"
+  },
+  "0008": {
+    "currency": "HKD",
+    "file": "company-73a752f845419b10f0d4.svg",
+    "fullName": "PCCW",
+    "group": "港股",
+    "independentName": "PCCW Limited",
+    "providerName": "PCCW Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/pccw-limited--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/0008.HK/"
   },
   "0012": {
     "currency": "HKD",
@@ -134,6 +156,17 @@
     "providerName": "Great Eagle Holdings Limited",
     "source": "https://s3-symbol-logo.tradingview.com/great-eagle-ltd--big.svg",
     "venue": "HKEX"
+  },
+  "0045": {
+    "currency": "HKD",
+    "file": "company-0043e8b0121d53c61973.svg",
+    "fullName": "HK&S HOTELS",
+    "group": "港股",
+    "independentName": "The Hongkong and Shanghai Hotels, Limited",
+    "providerName": "Hongkong & Shanghai Hotels Ltd.",
+    "source": "https://s3-symbol-logo.tradingview.com/hong-kong-and-shanghai-hotels--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/0045.HK/"
   },
   "0068": {
     "currency": "HKD",
@@ -260,6 +293,17 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/0147.HK/"
   },
+  "0148": {
+    "currency": "HKD",
+    "file": "company-9036be7dea971f4ec138.svg",
+    "fullName": "KINGBOARD HLDG",
+    "group": "港股",
+    "independentName": "Kingboard Holdings Limited",
+    "providerName": "Kingboard Holdings Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/kingboard-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/0148.HK/"
+  },
   "0151": {
     "currency": "HKD",
     "file": "company-97a7f043354f8eb6b36c.svg",
@@ -268,6 +312,17 @@
     "providerName": "Want Want China Holdings Limited",
     "source": "https://s3-symbol-logo.tradingview.com/want-want-china-holdings-ltd--big.svg",
     "venue": "HKEX"
+  },
+  "0152": {
+    "currency": "HKD",
+    "file": "company-bfca6b7b0dfa91cc114b.svg",
+    "fullName": "SHENZHEN INT'L",
+    "group": "港股",
+    "independentName": "Shenzhen International Holdings Limited",
+    "providerName": "Shenzhen International Holdings Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/shenzhen-international-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/0152.HK/"
   },
   "0165": {
     "currency": "HKD",
@@ -279,6 +334,28 @@
     "source": "https://s3-symbol-logo.tradingview.com/china-everbright--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/0165.HK/"
+  },
+  "0168": {
+    "currency": "HKD",
+    "file": "company-15376c750ca1934975b0.svg",
+    "fullName": "TSINGTAO BREW",
+    "group": "港股",
+    "independentName": "Tsingtao Brewery Company Limited",
+    "providerName": "Tsingtao Brewery Co., Ltd. Class H",
+    "source": "https://s3-symbol-logo.tradingview.com/tsingtao-brew--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/0168.HK/"
+  },
+  "0175": {
+    "currency": "HKD",
+    "file": "company-3d0a0062f3b1c6a877e5.svg",
+    "fullName": "GEELY AUTO",
+    "group": "港股",
+    "independentName": "Geely Automobile Holdings Limited",
+    "providerName": "Geely Automobile Holdings Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/geely-auto--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/0175.HK/"
   },
   "0179": {
     "currency": "HKD",
@@ -365,6 +442,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/china-intl-development-ltd--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/0264.HK/"
+  },
+  "0267": {
+    "currency": "HKD",
+    "file": "company-1e206b71f153a4005f7a.svg",
+    "fullName": "CITIC",
+    "group": "港股",
+    "independentName": "CITIC Limited",
+    "providerName": "CITIC Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/citic-limited--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/0267.HK/"
   },
   "0268": {
     "currency": "HKD",
@@ -490,6 +578,28 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/0315.HK/"
   },
+  "0316": {
+    "currency": "HKD",
+    "file": "company-b4d032469ef5cd4f0158.svg",
+    "fullName": "OOIL",
+    "group": "港股",
+    "independentName": "Orient Overseas (International) Limited",
+    "providerName": "Orient Overseas (International) Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/orient-overseas-int--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/0316.HK/"
+  },
+  "0321": {
+    "currency": "HKD",
+    "file": "company-7a2747c46668941077a3.svg",
+    "fullName": "TEXWINCA HOLD",
+    "group": "港股",
+    "independentName": "Texwinca Holdings Limited",
+    "providerName": "Texwinca Holdings Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/texwinca-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/0321.HK/"
+  },
   "0322": {
     "currency": "HKD",
     "file": "company-18b2f26ee16b7bc86723.svg",
@@ -507,6 +617,17 @@
     "providerName": "Maanshan Iron & Steel Co. Ltd. Class H",
     "source": "https://s3-symbol-logo.tradingview.com/maanshan-iron-and-steel-ltd--big.svg",
     "venue": "HKEX"
+  },
+  "0325": {
+    "currency": "HKD",
+    "file": "company-a77becb6e6fd75869d95.svg",
+    "fullName": "BLOKS",
+    "group": "港股",
+    "independentName": "Bloks Group Limited",
+    "providerName": "Bloks Group Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/bloks-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/0325.HK/"
   },
   "0326": {
     "currency": "HKD",
@@ -537,6 +658,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/alco--big.svg",
     "venue": "HKEX"
   },
+  "0336": {
+    "currency": "HKD",
+    "file": "company-72f9b9fead7695a4334f.svg",
+    "fullName": "HUABAO INTL",
+    "group": "港股",
+    "independentName": "Huabao International Holdings Limited",
+    "providerName": "Huabao International Holdings Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/huabao-international-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/0336.HK/"
+  },
   "0338": {
     "currency": "HKD",
     "file": "company-653350331dd6c9c1f91e.svg",
@@ -566,6 +698,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/cafe-de-coral--big.svg",
     "venue": "HKEX"
   },
+  "0345": {
+    "currency": "HKD",
+    "file": "company-a8b862452abaa820cf2e.svg",
+    "fullName": "VITASOY INT'L",
+    "group": "港股",
+    "independentName": "Vitasoy International Holdings Limited",
+    "providerName": "Vitasoy International Holdings Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/vitasoy--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/0345.HK/"
+  },
   "0347": {
     "currency": "HKD",
     "file": "company-f069c74e4afda3e5debb.svg",
@@ -574,6 +717,17 @@
     "providerName": "Angang Steel Co., Ltd. Class H",
     "source": "https://s3-symbol-logo.tradingview.com/angang-steel--big.svg",
     "venue": "HKEX"
+  },
+  "0354": {
+    "currency": "HKD",
+    "file": "company-044e93296402bd852b52.svg",
+    "fullName": "CHINASOFT INT'L",
+    "group": "港股",
+    "independentName": "Chinasoft International Limited",
+    "providerName": "Chinasoft International Ltd.",
+    "source": "https://s3-symbol-logo.tradingview.com/chinasoft-international-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/0354.HK/"
   },
   "0358": {
     "currency": "HKD",
@@ -768,6 +922,17 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/0517.HK/"
   },
+  "0522": {
+    "currency": "HKD",
+    "file": "company-a67b6d5d9335c4a90699.svg",
+    "fullName": "ASMPT",
+    "group": "港股",
+    "independentName": "ASMPT Limited",
+    "providerName": "ASMPT Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/asmpt-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/0522.HK/"
+  },
   "0525": {
     "currency": "HKD",
     "file": "company-4ef23d9eb705068bc7bd.svg",
@@ -894,6 +1059,28 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/0590.HK/"
   },
+  "0595": {
+    "currency": "HKD",
+    "file": "company-3b6ab6982acaeb27a3b6.svg",
+    "fullName": "AV CONCEPT HOLD",
+    "group": "港股",
+    "independentName": "AV Concept Holdings Limited",
+    "providerName": "AV Concept Holdings Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/av-concept-hldgs--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/0595.HK/"
+  },
+  "0596": {
+    "currency": "HKD",
+    "file": "company-641b1de30c4ee9681b3a.svg",
+    "fullName": "INSPUR DIGI ENT",
+    "group": "港股",
+    "independentName": "Inspur Digital Enterprise Technology Limited",
+    "providerName": "Inspur Digital Enterprise Technology Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/inspur-digital-enterprise-tech-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/0596.HK/"
+  },
   "0598": {
     "currency": "HKD",
     "file": "company-becbb62b7b47a798f928.svg",
@@ -924,6 +1111,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/shenzhen-investment-ltd--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/0604.HK/"
+  },
+  "0613": {
+    "currency": "HKD",
+    "file": "company-615a375d29587120c25a.svg",
+    "fullName": "PLANETREE INT'L",
+    "group": "港股",
+    "independentName": "Planetree International Development Limited",
+    "providerName": "Planetree International Development Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/planetree-international-dev-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/0613.HK/"
   },
   "0622": {
     "currency": "HKD",
@@ -976,6 +1174,17 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/0639.HK/"
   },
+  "0656": {
+    "currency": "HKD",
+    "file": "company-5a501e7afc15a9b17771.svg",
+    "fullName": "FOSUN INTL",
+    "group": "港股",
+    "independentName": "Fosun International Limited",
+    "providerName": "Fosun International Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/fosun-international--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/0656.HK/"
+  },
   "0661": {
     "currency": "HKD",
     "file": "company-9e9377c94744fdb925e8.svg",
@@ -1006,6 +1215,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/china-east-education-limited--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/0667.HK/"
+  },
+  "0669": {
+    "currency": "HKD",
+    "file": "company-6e8147982b12ac4db2e9.svg",
+    "fullName": "TECHTRONIC IND",
+    "group": "港股",
+    "independentName": "Techtronic Industries Company Limited",
+    "providerName": "Techtronic Industries Co., Ltd.",
+    "source": "https://s3-symbol-logo.tradingview.com/techtronic-ind--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/0669.HK/"
   },
   "0670": {
     "currency": "HKD",
@@ -1078,6 +1298,17 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/0699.HK/"
   },
+  "0709": {
+    "currency": "HKD",
+    "file": "company-219093f4dcf47e7e8869.svg",
+    "fullName": "GIORDANO INT'L",
+    "group": "港股",
+    "independentName": "Giordano International Limited",
+    "providerName": "Giordano International Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/giordano-international-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/0709.HK/"
+  },
   "0710": {
     "currency": "HKD",
     "file": "company-4caf3321a680e040e0c9.svg",
@@ -1104,6 +1335,17 @@
     "providerName": "China Telecom Corp. Ltd. Class H",
     "source": "https://s3-symbol-logo.tradingview.com/china-telecom--big.svg",
     "venue": "HKEX"
+  },
+  "0732": {
+    "currency": "HKD",
+    "file": "company-5ea6ec65eb7b24bb1392.svg",
+    "fullName": "TRULY INT'L",
+    "group": "港股",
+    "independentName": "Truly International Holdings Limited",
+    "providerName": "Truly International Holdings Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/truly-international-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/0732.HK/"
   },
   "0751": {
     "currency": "HKD",
@@ -1243,6 +1485,17 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/0821.HK/"
   },
+  "0826": {
+    "currency": "HKD",
+    "file": "company-d79fa1ca9875d2b63d42.svg",
+    "fullName": "TIANGONG INT'L",
+    "group": "港股",
+    "independentName": "Tiangong International Company Limited",
+    "providerName": "Tiangong International Co. Ltd.",
+    "source": "https://s3-symbol-logo.tradingview.com/tiangong-international-co-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/0826.HK/"
+  },
   "0836": {
     "currency": "HKD",
     "file": "company-d9df22578b7151972979.svg",
@@ -1351,6 +1604,28 @@
     "providerName": "SJM Holdings Limited",
     "source": "https://s3-symbol-logo.tradingview.com/sjm-holdings--big.svg",
     "venue": "HKEX"
+  },
+  "0881": {
+    "currency": "HKD",
+    "file": "company-987f4c330e09b3cb1bec.svg",
+    "fullName": "ZHONGSHENG HLDG",
+    "group": "港股",
+    "independentName": "Zhongsheng Group Holdings Limited",
+    "providerName": "Zhongsheng Group Holdings Ltd.",
+    "source": "https://s3-symbol-logo.tradingview.com/zhongsheng-group--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/0881.HK/"
+  },
+  "0883": {
+    "currency": "HKD",
+    "file": "company-07b398ce42783c33692f.svg",
+    "fullName": "CNOOC",
+    "group": "港股",
+    "independentName": "CNOOC Limited",
+    "providerName": "CNOOC Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/cnooc-limited--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/0883.HK/"
   },
   "0887": {
     "currency": "HKD",
@@ -1608,6 +1883,28 @@
     "source": "https://s3-symbol-logo.tradingview.com/seazen-ltd--big.svg",
     "venue": "HKEX"
   },
+  "1038": {
+    "currency": "HKD",
+    "file": "company-18062efc5944494d288f.svg",
+    "fullName": "CKI HOLDINGS",
+    "group": "港股",
+    "independentName": "CK Infrastructure Holdings Limited",
+    "providerName": "CK Infrastructure Holdings Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/ck-infrastructure-holdings-limited--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1038.HK/"
+  },
+  "1044": {
+    "currency": "HKD",
+    "file": "company-67ef0d96f72d5d06a170.svg",
+    "fullName": "HENGAN INT'L",
+    "group": "港股",
+    "independentName": "Hengan International Group Company Limited",
+    "providerName": "Hengan International Group Co., Ltd.",
+    "source": "https://s3-symbol-logo.tradingview.com/hengan-international-co-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1044.HK/"
+  },
   "1045": {
     "currency": "HKD",
     "file": "company-0df100a9df4fdb96a976.svg",
@@ -1616,6 +1913,17 @@
     "providerName": "APT Satellite Holdings Limited",
     "source": "https://s3-symbol-logo.tradingview.com/apt-satellite-ltd--big.svg",
     "venue": "HKEX"
+  },
+  "1050": {
+    "currency": "HKD",
+    "file": "company-e6a4a11a4c3825e7f199.svg",
+    "fullName": "KARRIE INT'L",
+    "group": "港股",
+    "independentName": "Karrie International Holdings Limited",
+    "providerName": "Karrie International Holdings Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/karrie-international-hldgs--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1050.HK/"
   },
   "1052": {
     "currency": "HKD",
@@ -1685,6 +1993,28 @@
     "source": "https://s3-symbol-logo.tradingview.com/dajin-heavy-indust--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/1081.HK/"
+  },
+  "1083": {
+    "currency": "HKD",
+    "file": "company-244a01b4f703081b8526.svg",
+    "fullName": "TG SMART ENERGY",
+    "group": "港股",
+    "independentName": "Towngas Smart Energy Company Limited",
+    "providerName": "Towngas Smart Energy Company Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/towngas-china-co-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1083.HK/"
+  },
+  "1086": {
+    "currency": "HKD",
+    "file": "company-058e8dd90442e3dd298c.svg",
+    "fullName": "GOODBABY INTL",
+    "group": "港股",
+    "independentName": "Goodbaby International Holdings Limited",
+    "providerName": "Goodbaby International Holdings Ltd.",
+    "source": "https://s3-symbol-logo.tradingview.com/goodbaby-intl-hldgs-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1086.HK/"
   },
   "1093": {
     "currency": "HKD",
@@ -1767,6 +2097,17 @@
     "providerName": "iDreamSky Technology Holdings Limited",
     "source": "https://s3-symbol-logo.tradingview.com/idreamsky-technology-hldgs-ltd--big.svg",
     "venue": "HKEX"
+  },
+  "1126": {
+    "currency": "HKD",
+    "file": "company-51f7a82539ba00779165.svg",
+    "fullName": "DREAM INT'L",
+    "group": "港股",
+    "independentName": "Dream International Limited",
+    "providerName": "Dream International Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/dream-international--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1126.HK/"
   },
   "1128": {
     "currency": "HKD",
@@ -1855,6 +2196,17 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/1186.HK/"
   },
+  "1187": {
+    "currency": "HKD",
+    "file": "company-542175b764805aa6923f.svg",
+    "fullName": "COFOE MEDICAL",
+    "group": "港股",
+    "independentName": "Cofoe Medical Technology Co.,Ltd.",
+    "providerName": "Cofoe Medical Technology Co. Ltd. Class H",
+    "source": "https://s3-symbol-logo.tradingview.com/cofoe-medical-tech--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1187.HK/"
+  },
   "1193": {
     "currency": "HKD",
     "file": "company-d9df22578b7151972979.svg",
@@ -1888,6 +2240,28 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/1199.HK/"
   },
+  "1200": {
+    "currency": "HKD",
+    "file": "company-45fe4d810c2ab1c9ea3b.svg",
+    "fullName": "MIDLAND HOLDING",
+    "group": "港股",
+    "independentName": "Midland Holdings Limited",
+    "providerName": "Midland Holdings Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/midland-limited--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1200.HK/"
+  },
+  "1223": {
+    "currency": "HKD",
+    "file": "company-58f03aa2b2ac11516d57.svg",
+    "fullName": "SYMPHONY HOLD",
+    "group": "港股",
+    "independentName": "Symphony Holdings Limited",
+    "providerName": "Symphony Holdings Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/symphony-hldgs--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1223.HK/"
+  },
   "1236": {
     "currency": "HKD",
     "file": "company-979a2e83bf195f0dfcf6.svg",
@@ -1909,6 +2283,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/china-nonferrous--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/1258.HK/"
+  },
+  "1276": {
+    "currency": "HKD",
+    "file": "company-9527c9815cdaaacdc428.svg",
+    "fullName": "HENGRUI PHARMA",
+    "group": "港股",
+    "independentName": "Jiangsu Hengrui Pharmaceuticals Co.,Ltd",
+    "providerName": "Jiangsu Hengrui Pharmaceuticals Co., Ltd. Class H",
+    "source": "https://s3-symbol-logo.tradingview.com/jiangsu-hengrui-pharmaceuticals-coltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1276.HK/"
   },
   "1277": {
     "currency": "HKD",
@@ -1981,6 +2366,28 @@
     "source": "https://s3-symbol-logo.tradingview.com/fortior-technology-shenzhen-co-ltd--big.svg",
     "venue": "HKEX"
   },
+  "1308": {
+    "currency": "HKD",
+    "file": "company-3b4cfa74425195c48463.svg",
+    "fullName": "SITC",
+    "group": "港股",
+    "independentName": "SITC International Holdings Company Limited",
+    "providerName": "SITC International Holdings Co., Ltd.",
+    "source": "https://s3-symbol-logo.tradingview.com/sitc-international-hldgs-co-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1308.HK/"
+  },
+  "1310": {
+    "currency": "HKD",
+    "file": "company-e2a853244aba93193b2e.svg",
+    "fullName": "HKBN",
+    "group": "港股",
+    "independentName": "HKBN Ltd.",
+    "providerName": "HKBN Ltd.",
+    "source": "https://s3-symbol-logo.tradingview.com/hkbn-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1310.HK/"
+  },
   "1316": {
     "currency": "HKD",
     "file": "company-68f1161ec562e0a3fac8.svg",
@@ -2019,6 +2426,17 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/1351.HK/"
   },
+  "1357": {
+    "currency": "HKD",
+    "file": "company-00121bd8fe09bb3216cb.svg",
+    "fullName": "MEITU",
+    "group": "港股",
+    "independentName": "Meitu, Inc.",
+    "providerName": "Meitu, Inc",
+    "source": "https://s3-symbol-logo.tradingview.com/meitu--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1357.HK/"
+  },
   "1359": {
     "currency": "HKD",
     "file": "company-0b7005f9177fd691cd41.svg",
@@ -2045,6 +2463,17 @@
     "providerName": "Guming Holdings Limited",
     "source": "https://s3-symbol-logo.tradingview.com/guming-ltd--big.svg",
     "venue": "HKEX"
+  },
+  "1368": {
+    "currency": "HKD",
+    "file": "company-babc97abc180c623907e.svg",
+    "fullName": "XTEP INT'L",
+    "group": "港股",
+    "independentName": "Xtep International Holdings Limited",
+    "providerName": "Xtep International Holdings Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/xtep-international-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1368.HK/"
   },
   "1378": {
     "currency": "HKD",
@@ -2098,6 +2527,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/moody-technology-hldgs-ltd--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/1400.HK/"
+  },
+  "1410": {
+    "currency": "HKD",
+    "file": "company-a6727c062e5afb77f8a9.svg",
+    "fullName": "EDVANCE INTL",
+    "group": "港股",
+    "independentName": "Edvance International Holdings Limited",
+    "providerName": "Edvance International Holdings Ltd.",
+    "source": "https://s3-symbol-logo.tradingview.com/edvance-international-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1410.HK/"
   },
   "1415": {
     "currency": "HKD",
@@ -2234,6 +2674,17 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/1528.HK/"
   },
+  "1530": {
+    "currency": "HKD",
+    "file": "company-c9128d0b9372343bd8ed.svg",
+    "fullName": "3SBIO",
+    "group": "港股",
+    "independentName": "3SBio Inc.",
+    "providerName": "3SBio, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/3sbio--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1530.HK/"
+  },
   "1536": {
     "currency": "HKD",
     "file": "company-3ef1d391f3b5f4e752bf.svg",
@@ -2264,6 +2715,28 @@
     "providerName": "CA Cultural Technology Group Ltd.",
     "source": "https://s3-symbol-logo.tradingview.com/ca-cultural-technology-gp-ltd--big.svg",
     "venue": "HKEX"
+  },
+  "1579": {
+    "currency": "HKD",
+    "file": "company-c45f38364cd3be99e88c.svg",
+    "fullName": "YIHAI INTL",
+    "group": "港股",
+    "independentName": "Yihai International Holding Ltd.",
+    "providerName": "Yihai International Holding Ltd.",
+    "source": "https://s3-symbol-logo.tradingview.com/yihai-international--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1579.HK/"
+  },
+  "1585": {
+    "currency": "HKD",
+    "file": "company-d7d94947116337e90ba5.svg",
+    "fullName": "YADEA",
+    "group": "港股",
+    "independentName": "Yadea Group Holdings Ltd.",
+    "providerName": "Yadea Group Holdings Ltd.",
+    "source": "https://s3-symbol-logo.tradingview.com/yadea--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1585.HK/"
   },
   "1610": {
     "currency": "HKD",
@@ -2387,6 +2860,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/sunevision--big.svg",
     "venue": "HKEX"
   },
+  "1688": {
+    "currency": "HKD",
+    "file": "company-8f5538d97bcd91b1debf.svg",
+    "fullName": "LINGYI ITECH",
+    "group": "港股",
+    "independentName": "Lingyi iTech (Guangdong) Company",
+    "providerName": "Lingyi iTech (Guangdong) Company Class H",
+    "source": "https://s3-symbol-logo.tradingview.com/lingyi-itech-guan--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1688.HK/"
+  },
   "1691": {
     "currency": "HKD",
     "file": "company-53766651b4a54eccc43b.svg",
@@ -2431,6 +2915,28 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/1712.HK/"
   },
+  "1729": {
+    "currency": "HKD",
+    "file": "company-72222f233fa4ff5771fc.svg",
+    "fullName": "TIME INTERCON",
+    "group": "港股",
+    "independentName": "Time Interconnect Technology Limited",
+    "providerName": "Time Interconnect Technology Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/time-interconnect-tech-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1729.HK/"
+  },
+  "1753": {
+    "currency": "HKD",
+    "file": "company-e3f32950f862b5d002ed.svg",
+    "fullName": "DUIBA",
+    "group": "港股",
+    "independentName": "Duiba Group Limited",
+    "providerName": "Duiba Group Ltd.",
+    "source": "https://s3-symbol-logo.tradingview.com/duiba-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1753.HK/"
+  },
   "1762": {
     "currency": "HKD",
     "file": "company-f364d359c8601a18aee7.svg",
@@ -2461,6 +2967,28 @@
     "source": "https://s3-symbol-logo.tradingview.com/ganfeng-lithium--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/1772.HK/"
+  },
+  "1773": {
+    "currency": "HKD",
+    "file": "company-609fb3c09b685d58a649.svg",
+    "fullName": "TIANLI INT HLDG",
+    "group": "港股",
+    "independentName": "Tianli International Holdings Limited",
+    "providerName": "Tianli International Holdings Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/tianli-international-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1773.HK/"
+  },
+  "1776": {
+    "currency": "HKD",
+    "file": "company-0f086ae7fb73da643d76.svg",
+    "fullName": "GF SEC",
+    "group": "港股",
+    "independentName": "GF Securities Co., Ltd.",
+    "providerName": "GF Securities Co., Ltd. Class H",
+    "source": "https://s3-symbol-logo.tradingview.com/gf-securities--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1776.HK/"
   },
   "1779": {
     "currency": "HKD",
@@ -2531,6 +3059,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/xinte-energy-co-ltd--big.svg",
     "venue": "HKEX"
   },
+  "1800": {
+    "currency": "HKD",
+    "file": "company-38c455b046a8767f8819.svg",
+    "fullName": "CHINA COMM CONS",
+    "group": "港股",
+    "independentName": "China Communications Construction Company Limited",
+    "providerName": "China Communications Construction Co. Ltd. Class H",
+    "source": "https://s3-symbol-logo.tradingview.com/china-communications-construction-coltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1800.HK/"
+  },
   "1816": {
     "currency": "HKD",
     "file": "company-761811820cf3ab84980f.svg",
@@ -2559,6 +3098,28 @@
     "source": "https://s3-symbol-logo.tradingview.com/ping-an--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/1833.HK/"
+  },
+  "1836": {
+    "currency": "HKD",
+    "file": "company-af3ccdf83f41b9897868.svg",
+    "fullName": "STELLA HOLDINGS",
+    "group": "港股",
+    "independentName": "Stella International Holdings Limited",
+    "providerName": "Stella International Holdings Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/stella-international-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1836.HK/"
+  },
+  "1837": {
+    "currency": "HKD",
+    "file": "company-fc479f4376a51a93c9be.svg",
+    "fullName": "NATURAL FOOD IH",
+    "group": "港股",
+    "independentName": "Natural Food International Holding Limited",
+    "providerName": "Natural Food International Holding Ltd.",
+    "source": "https://s3-symbol-logo.tradingview.com/natural-food-international-hldg-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1837.HK/"
   },
   "1851": {
     "currency": "HKD",
@@ -2655,6 +3216,17 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/1880.HK/"
   },
+  "1882": {
+    "currency": "HKD",
+    "file": "company-c8bf0d0c1f5a83956673.svg",
+    "fullName": "HAITIAN INT'L",
+    "group": "港股",
+    "independentName": "Haitian International Holdings Limited",
+    "providerName": "Haitian International Holdings Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/haitian-international-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1882.HK/"
+  },
   "1883": {
     "currency": "HKD",
     "file": "company-976efff74658728e037b.svg",
@@ -2663,6 +3235,17 @@
     "providerName": "CITIC Telecom International Holdings Limited",
     "source": "https://s3-symbol-logo.tradingview.com/citic-telecom-intl-hldgs-ltd--big.svg",
     "venue": "HKEX"
+  },
+  "1906": {
+    "currency": "HKD",
+    "file": "company-6e3f8816535c8c276b96.svg",
+    "fullName": "BONNY HLDG",
+    "group": "港股",
+    "independentName": "Bonny International Holding Limited",
+    "providerName": "Bonny International Holding Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/bonny-international-hldg-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1906.HK/"
   },
   "1907": {
     "currency": "HKD",
@@ -2693,6 +3276,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/contel-technology-co-ltd--big.svg",
     "venue": "HKEX"
   },
+  "1913": {
+    "currency": "HKD",
+    "file": "company-1c676afed2554263cf5e.svg",
+    "fullName": "PRADA",
+    "group": "港股",
+    "independentName": "Prada S.p.A.",
+    "providerName": "Prada S.p.A.",
+    "source": "https://s3-symbol-logo.tradingview.com/prada-group--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1913.HK/"
+  },
   "1918": {
     "currency": "HKD",
     "file": "company-1fd487df67ee37b3cfb9.svg",
@@ -2715,6 +3309,17 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/1919.HK/"
   },
+  "1921": {
+    "currency": "HKD",
+    "file": "company-d2065d3e6e2674c635c8.svg",
+    "fullName": "DALIPAL HLDG",
+    "group": "港股",
+    "independentName": "Dalipal Holdings Limited",
+    "providerName": "Dalipal Holdings Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/dalipal-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1921.HK/"
+  },
   "1928": {
     "currency": "HKD",
     "file": "company-1e287d8d86638e120406.svg",
@@ -2732,6 +3337,17 @@
     "providerName": "Chow Tai Fook Jewellery Group Limited",
     "source": "https://s3-symbol-logo.tradingview.com/chow-tai-fook-jewellery-group-ltd--big.svg",
     "venue": "HKEX"
+  },
+  "1943": {
+    "currency": "HKD",
+    "file": "company-bf3dafa92d163b53297b.svg",
+    "fullName": "KING'S STONE",
+    "group": "港股",
+    "independentName": "King's Stone Holdings Group Limited",
+    "providerName": "King's Stone Holdings Group Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/kings-stone-hldgs-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1943.HK/"
   },
   "1951": {
     "currency": "HKD",
@@ -2786,6 +3402,17 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/1972.HK/"
   },
+  "1988": {
+    "currency": "HKD",
+    "file": "company-92f55fc51e0a5184ccf4.svg",
+    "fullName": "MINSHENG BANK",
+    "group": "港股",
+    "independentName": "China Minsheng Banking Corp., Ltd.",
+    "providerName": "China Minsheng Banking Corp., Ltd. Class H",
+    "source": "https://s3-symbol-logo.tradingview.com/china-minsheng-bank--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/1988.HK/"
+  },
   "1989": {
     "currency": "HKD",
     "file": "company-f647e06d47e034258c49.svg",
@@ -2825,6 +3452,17 @@
     "providerName": "Country Garden Holdings Co. Ltd.",
     "source": "https://s3-symbol-logo.tradingview.com/country-garden--big.svg",
     "venue": "HKEX"
+  },
+  "2009": {
+    "currency": "HKD",
+    "file": "company-29e8689e273175a07ee9.svg",
+    "fullName": "BBMG",
+    "group": "港股",
+    "independentName": "BBMG Corporation",
+    "providerName": "BBMG Corporation Class H",
+    "source": "https://s3-symbol-logo.tradingview.com/bbmg--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/2009.HK/"
   },
   "2013": {
     "currency": "HKD",
@@ -2977,6 +3615,17 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/2145.HK/"
   },
+  "2155": {
+    "currency": "HKD",
+    "file": "company-9bc5d22487d1b026efb0.svg",
+    "fullName": "MORIMATSU INTL",
+    "group": "港股",
+    "independentName": "Morimatsu International Holdings Company Limited",
+    "providerName": "Morimatsu International Holdings Company Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/morimatsu-international-co--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/2155.HK/"
+  },
   "2157": {
     "currency": "HKD",
     "file": "company-da43adc04dfc154590f0.svg",
@@ -3105,6 +3754,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/jinhai-medical-technology-ltd--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/2225.HK/"
+  },
+  "2232": {
+    "currency": "HKD",
+    "file": "company-cb8c5a8b35b525f8801b.svg",
+    "fullName": "CRYSTAL INTL",
+    "group": "港股",
+    "independentName": "Crystal International Group Limited",
+    "providerName": "Crystal International Group Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/crystal-international-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/2232.HK/"
   },
   "2233": {
     "currency": "HKD",
@@ -3257,6 +3917,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/zo-future--big.svg",
     "venue": "HKEX"
   },
+  "2313": {
+    "currency": "HKD",
+    "file": "company-6b7ccd3d775b26d2d942.svg",
+    "fullName": "SHENZHOU INTL",
+    "group": "港股",
+    "independentName": "Shenzhou International Group Holdings Limited",
+    "providerName": "Shenzhou International Group Holdings Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/shenzhou-intl--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/2313.HK/"
+  },
   "2314": {
     "currency": "HKD",
     "file": "company-3c760705558f0615bd48.svg",
@@ -3383,6 +4054,17 @@
     "providerName": "Coolpad Group Ltd.",
     "source": "https://s3-symbol-logo.tradingview.com/coolpad-ltd--big.svg",
     "venue": "HKEX"
+  },
+  "2378": {
+    "currency": "HKD",
+    "file": "company-88941e1b6c4e7fbe575f.svg",
+    "fullName": "PRU",
+    "group": "港股",
+    "independentName": "Prudential plc",
+    "providerName": "Prudential plc",
+    "source": "https://s3-symbol-logo.tradingview.com/prudential-plc--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/2378.HK/"
   },
   "2380": {
     "currency": "HKD",
@@ -3557,6 +4239,28 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/2465.HK/"
   },
+  "2476": {
+    "currency": "HKD",
+    "file": "company-0cf6153aaaab0ff2d001.svg",
+    "fullName": "VGT",
+    "group": "港股",
+    "independentName": "Victory Giant Technology (HuiZhou) Co.,Ltd",
+    "providerName": "Victory Giant Technology (HuiZhou) Co., Ltd. Class H",
+    "source": "https://s3-symbol-logo.tradingview.com/victory-giant-tech--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/2476.HK/"
+  },
+  "2477": {
+    "currency": "HKD",
+    "file": "company-e6e9f6d478073a6a21d2.svg",
+    "fullName": "WELLCELL HOLD",
+    "group": "港股",
+    "independentName": "WellCell Holdings Co., Limited",
+    "providerName": "WellCell Holdings Co., Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/wellcell-co-limited--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/2477.HK/"
+  },
   "2488": {
     "currency": "HKD",
     "file": "company-c3b0c05a5d6b40b77684.svg",
@@ -3648,6 +4352,28 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/2509.HK/"
   },
+  "2510": {
+    "currency": "HKD",
+    "file": "company-27e5fde905435422a0cd.svg",
+    "fullName": "TS LINES",
+    "group": "港股",
+    "independentName": "T.S. Lines Limited",
+    "providerName": "T.S. Lines Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/t-s-lines-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/2510.HK/"
+  },
+  "2515": {
+    "currency": "HKD",
+    "file": "company-4351572c86220f6ecf7b.svg",
+    "fullName": "TJCD",
+    "group": "港股",
+    "independentName": "Tianjin Construction Development Group Co., Ltd.",
+    "providerName": "Tianjin Construction Development Group Co., Ltd. Class H",
+    "source": "https://s3-symbol-logo.tradingview.com/tianjin-construction-dev-gp-co-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/2515.HK/"
+  },
   "2517": {
     "currency": "HKD",
     "file": "company-57e624256de51f421eed.svg",
@@ -3656,6 +4382,17 @@
     "providerName": "Guoquan Food (Shanghai) Company., Ltd. Class H",
     "source": "https://s3-symbol-logo.tradingview.com/guoquan-food-shanghai-co-ltd--big.svg",
     "venue": "HKEX"
+  },
+  "2525": {
+    "currency": "HKD",
+    "file": "company-b8a1f611391c6e51d6df.svg",
+    "fullName": "HESAI-W",
+    "group": "港股",
+    "independentName": "Hesai Group",
+    "providerName": "Hesai Group Class B",
+    "source": "https://s3-symbol-logo.tradingview.com/hesai_group--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/2525.HK/"
   },
   "2526": {
     "currency": "HKD",
@@ -3748,6 +4485,17 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/2575.HK/"
   },
+  "2577": {
+    "currency": "HKD",
+    "file": "company-6f58c8033c17acb4dd14.svg",
+    "fullName": "INNOSCIENCE",
+    "group": "港股",
+    "independentName": "InnoScience (Suzhou) Technology Holding Co., Ltd.",
+    "providerName": "InnoScience (Suzhou) Technology Holding Co Ltd Class H",
+    "source": "https://s3-symbol-logo.tradingview.com/innoscience-suzhou-tech-hldg-co--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/2577.HK/"
+  },
   "2579": {
     "currency": "HKD",
     "file": "company-cd00fc91921400fd0f25.svg",
@@ -3776,6 +4524,17 @@
     "providerName": "Mokingran Jewellery Group Co Ltd Class H",
     "source": "https://s3-symbol-logo.tradingview.com/mokingran-jewellery-co-ltd--big.svg",
     "venue": "HKEX"
+  },
+  "2586": {
+    "currency": "HKD",
+    "file": "company-3117a2a42b27d6e10d97.svg",
+    "fullName": "DMALL",
+    "group": "港股",
+    "independentName": "Dmall Inc.",
+    "providerName": "Dmall Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/dmall--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/2586.HK/"
   },
   "2587": {
     "currency": "HKD",
@@ -3865,6 +4624,28 @@
     "source": "https://s3-symbol-logo.tradingview.com/china-pacific-insurance--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/2601.HK/"
+  },
+  "2602": {
+    "currency": "HKD",
+    "file": "company-c7fa926efc9d0619791c.svg",
+    "fullName": "ONEWO",
+    "group": "港股",
+    "independentName": "Onewo Inc.",
+    "providerName": "Onewo, Inc. Class H",
+    "source": "https://s3-symbol-logo.tradingview.com/onewo--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/2602.HK/"
+  },
+  "2603": {
+    "currency": "HKD",
+    "file": "company-fb6e9d8d14ab692e2dc0.svg",
+    "fullName": "JIHONG CO",
+    "group": "港股",
+    "independentName": "Xiamen Jihong Co., Ltd",
+    "providerName": "Xiamen Jihong Co., Ltd. Class H",
+    "source": "https://s3-symbol-logo.tradingview.com/xiamen-jihong-tech--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/2603.HK/"
   },
   "2607": {
     "currency": "HKD",
@@ -3974,6 +4755,17 @@
     "providerName": "CaoCao Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/caocao--big.svg",
     "venue": "HKEX"
+  },
+  "2648": {
+    "currency": "HKD",
+    "file": "company-0597ba168af3cd93792d.svg",
+    "fullName": "ANJOY FOOD",
+    "group": "港股",
+    "independentName": "Anjoy Foods Group Co., Ltd.",
+    "providerName": "Anjoy Foods Group Co., Ltd. Class H",
+    "source": "https://s3-symbol-logo.tradingview.com/anjoy-foods-coltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/2648.HK/"
   },
   "2650": {
     "currency": "HKD",
@@ -4111,6 +4903,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/shenzhen-edge-medical-co-ltd-class-h--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/2675.HK/"
+  },
+  "2678": {
+    "currency": "HKD",
+    "file": "company-722863e4694c2abb3ba1.svg",
+    "fullName": "TEXHONG INTL GP",
+    "group": "港股",
+    "independentName": "Texhong International Group Limited",
+    "providerName": "Texhong International Group Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/texhong-international-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/2678.HK/"
   },
   "2685": {
     "currency": "HKD",
@@ -4944,6 +5747,17 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/3288.HK/"
   },
+  "3296": {
+    "currency": "HKD",
+    "file": "company-e400ff19d9820da7c1ac.svg",
+    "fullName": "HUAQIN",
+    "group": "港股",
+    "independentName": "Huaqin Co., Ltd.",
+    "providerName": "Huaqin Co., Ltd. Class H",
+    "source": "https://s3-symbol-logo.tradingview.com/huaqin-technology-co-ltd-class-h--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3296.HK/"
+  },
   "3306": {
     "currency": "HKD",
     "file": "company-751486e2533c75067435.svg",
@@ -4954,6 +5768,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/jnby-design-ltd--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/3306.HK/"
+  },
+  "3311": {
+    "currency": "HKD",
+    "file": "company-77aa054ea86048b7c60d.svg",
+    "fullName": "CHINA STATE CON",
+    "group": "港股",
+    "independentName": "China State Construction International Holdings Limited",
+    "providerName": "China State Construction International Holdings Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/china-state-construction-intl-hldg--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3311.HK/"
   },
   "3317": {
     "currency": "HKD",
@@ -4983,6 +5808,17 @@
     "providerName": "Lingbao Gold Group Company Limited Class H",
     "source": "https://s3-symbol-logo.tradingview.com/lingbao-gold-company-ltd--big.svg",
     "venue": "HKEX"
+  },
+  "3336": {
+    "currency": "HKD",
+    "file": "company-4e5648a273ff94ec5c0f.svg",
+    "fullName": "JU TENG INTL",
+    "group": "港股",
+    "independentName": "Ju Teng International Holdings Limited",
+    "providerName": "Ju Teng International Holdings Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/ju-teng-international-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3336.HK/"
   },
   "3337": {
     "currency": "HKD",
@@ -5072,6 +5908,17 @@
     "providerName": "Wasion Holdings Limited",
     "source": "https://s3-symbol-logo.tradingview.com/wasion-ltd--big.svg",
     "venue": "HKEX"
+  },
+  "3396": {
+    "currency": "HKD",
+    "file": "company-ff32bee0c16e7573ab31.svg",
+    "fullName": "LEGENDHOLDING",
+    "group": "港股",
+    "independentName": "Legend Holdings Corporation",
+    "providerName": "Legend Holdings Corporation Class H",
+    "source": "https://s3-symbol-logo.tradingview.com/legend-holdings--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3396.HK/"
   },
   "3403": {
     "currency": "HKD",
@@ -5519,6 +6366,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/fameglow-ltd--big.svg",
     "venue": "HKEX"
   },
+  "3788": {
+    "currency": "HKD",
+    "file": "company-95ffef5eb00350822d88.svg",
+    "fullName": "HANKING GOLD",
+    "group": "港股",
+    "independentName": "Hanking Gold International Limited",
+    "providerName": "Hanking Gold International Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/china-hanking-hldgs-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3788.HK/"
+  },
   "3808": {
     "currency": "HKD",
     "file": "company-efbb05976ec2d2ff447a.svg",
@@ -5598,6 +6456,28 @@
     "providerName": "Medtide, Inc. Class H",
     "source": "https://s3-symbol-logo.tradingview.com/medtide--big.svg",
     "venue": "HKEX"
+  },
+  "3881": {
+    "currency": "HKD",
+    "file": "company-ae84714337bd64bb43ce.svg",
+    "fullName": "CIDI",
+    "group": "港股",
+    "independentName": "CiDi Inc.",
+    "providerName": "CiDi Inc. Class H",
+    "source": "https://s3-symbol-logo.tradingview.com/cidi-class-h--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3881.HK/"
+  },
+  "3887": {
+    "currency": "HKD",
+    "file": "company-6f1a1f90cd5425421174.svg",
+    "fullName": "HASHKEY HLDGS",
+    "group": "港股",
+    "independentName": "HashKey Holdings Limited",
+    "providerName": "HashKey Holdings Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/hashkey-limited--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3887.HK/"
   },
   "3888": {
     "currency": "HKD",
@@ -5732,6 +6612,28 @@
     "source": "https://s3-symbol-logo.tradingview.com/bank-of-china--big.svg",
     "venue": "HKEX"
   },
+  "3990": {
+    "currency": "HKD",
+    "file": "company-328e2fa65e7c784f440e.svg",
+    "fullName": "MIDEA REAL EST",
+    "group": "港股",
+    "independentName": "Midea Real Estate Holding Limited",
+    "providerName": "Midea Real Estate Holding Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/midea-real-estate-hldg-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3990.HK/"
+  },
+  "3993": {
+    "currency": "HKD",
+    "file": "company-8b9488189753236a02ad.svg",
+    "fullName": "CMOC",
+    "group": "港股",
+    "independentName": "CMOC Group Limited",
+    "providerName": "CMOC Group Limited Class H",
+    "source": "https://s3-symbol-logo.tradingview.com/cmoc-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/3993.HK/"
+  },
   "3996": {
     "currency": "HKD",
     "file": "company-f22a75a75e266cdc0b87.svg",
@@ -5752,6 +6654,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/bosideng-international-hldgs--big.svg",
     "venue": "HKEX"
   },
+  "6031": {
+    "currency": "HKD",
+    "file": "company-bf172d75960e4633dbed.svg",
+    "fullName": "SANY HEAVY IND",
+    "group": "港股",
+    "independentName": "Sany Heavy Industry Co.,Ltd",
+    "providerName": "Sany Heavy Industry Co., Ltd. Class H",
+    "source": "https://s3-symbol-logo.tradingview.com/sany-heavy-industry-coltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/6031.HK/"
+  },
   "6049": {
     "currency": "HKD",
     "file": "company-7b060864bed218269a77.svg",
@@ -5762,6 +6675,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/poly-property-co-ltd--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/6049.HK/"
+  },
+  "6051": {
+    "currency": "HKD",
+    "file": "company-ef898343a4a0d19d074f.svg",
+    "fullName": "YOUZAN",
+    "group": "港股",
+    "independentName": "Youzan Technology Limited",
+    "providerName": "Youzan Technology Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/china-youzan--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/6051.HK/"
   },
   "6055": {
     "currency": "HKD",
@@ -5826,6 +6750,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/country-garden--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/6098.HK/"
+  },
+  "6099": {
+    "currency": "HKD",
+    "file": "company-b95dfd2b7d2247ba075a.svg",
+    "fullName": "CMSC",
+    "group": "港股",
+    "independentName": "China Merchants Securities Co., Ltd.",
+    "providerName": "China Merchants Securities Co., Ltd. Class H",
+    "source": "https://s3-symbol-logo.tradingview.com/china-merchants-securities-coltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/6099.HK/"
   },
   "6127": {
     "currency": "HKD",
@@ -6011,6 +6946,28 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/6690.HK/"
   },
+  "6693": {
+    "currency": "HKD",
+    "file": "company-b4669a586432a5673edd.svg",
+    "fullName": "CHIFENG GOLD",
+    "group": "港股",
+    "independentName": "Chifeng Jilong Gold Mining Group Limited",
+    "providerName": "Chifeng Jilong Gold Mining Group Limited Class H",
+    "source": "https://s3-symbol-logo.tradingview.com/chifeng-jilong-gold-mining-coltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/6693.HK/"
+  },
+  "6699": {
+    "currency": "HKD",
+    "file": "company-5841eeab070e3b392cf4.svg",
+    "fullName": "ANGELALIGN",
+    "group": "港股",
+    "independentName": "Angelalign Technology Inc.",
+    "providerName": "Angelalign Technology Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/angelalign-technologies--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/6699.HK/"
+  },
   "6715": {
     "currency": "HKD",
     "file": "company-ae3e5de1dafa46c17c1f.svg",
@@ -6161,6 +7118,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/tennor-therapeutics-suzhou-ltd--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/6872.HK/"
+  },
+  "6886": {
+    "currency": "HKD",
+    "file": "company-6b3127ede53500ddd742.svg",
+    "fullName": "HTSC",
+    "group": "港股",
+    "independentName": "Huatai Securities Co., Ltd.",
+    "providerName": "Huatai Securities Co., Ltd. Class H",
+    "source": "https://s3-symbol-logo.tradingview.com/huatai-securities-coltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/6886.HK/"
   },
   "6887": {
     "currency": "HKD",
@@ -6754,6 +7722,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/tianqi-lithium-corp--big.svg",
     "venue": "HKEX"
   },
+  "9699": {
+    "currency": "HKD",
+    "file": "company-3ed84331ab42d98bd940.svg",
+    "fullName": "SF INTRA-CITY",
+    "group": "港股",
+    "independentName": "Hangzhou SF Intra-city Industrial Co., Ltd.",
+    "providerName": "Hangzhou SF Intra-city Industrial Co., Ltd. Class H",
+    "source": "https://s3-symbol-logo.tradingview.com/hangzhou-sf-intra-city-ind-co-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/9699.HK/"
+  },
   "9858": {
     "currency": "HKD",
     "file": "company-0735f70096439945e82d.svg",
@@ -6775,6 +7754,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/zhejiang-leapmotor-technology-co--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/9863.HK/"
+  },
+  "9868": {
+    "currency": "HKD",
+    "file": "company-552239c766779bb99aa5.svg",
+    "fullName": "XPENG-W",
+    "group": "港股",
+    "independentName": "XPeng Inc.",
+    "providerName": "XPeng, Inc. Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/xpeng--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/9868.HK/"
   },
   "9878": {
     "currency": "HKD",
@@ -6815,6 +7805,28 @@
     "source": "https://s3-symbol-logo.tradingview.com/nanjing-leads-biolabs-co-ltd--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/9887.HK/"
+  },
+  "9888": {
+    "currency": "HKD",
+    "file": "company-4d042e4d7ab687e52874.svg",
+    "fullName": "BIDU-W",
+    "group": "港股",
+    "independentName": "Baidu, Inc.",
+    "providerName": "Baidu, Inc. Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/baidu--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/9888.HK/"
+  },
+  "9896": {
+    "currency": "HKD",
+    "file": "company-0c705ddfe7e9c248d0d7.svg",
+    "fullName": "MNSO",
+    "group": "港股",
+    "independentName": "MINISO Group Holding Limited",
+    "providerName": "MINISO Group Holding Ltd.",
+    "source": "https://s3-symbol-logo.tradingview.com/miniso-hldg-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/9896.HK/"
   },
   "9899": {
     "currency": "HKD",
@@ -6857,6 +7869,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/newborn-town--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/9911.HK/"
+  },
+  "9926": {
+    "currency": "HKD",
+    "file": "company-0b9d6d7422174fe5642b.svg",
+    "fullName": "AKESO",
+    "group": "港股",
+    "independentName": "Akeso, Inc.",
+    "providerName": "Akeso, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/akeso--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/9926.HK/"
   },
   "9936": {
     "currency": "HKD",
@@ -6905,6 +7928,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/innocare-pharma-ltd--big.svg",
     "venue": "HKEX"
   },
+  "9973": {
+    "currency": "HKD",
+    "file": "company-72e2170e2f4f38e8af58.svg",
+    "fullName": "CHERY AUTO",
+    "group": "港股",
+    "independentName": "Chery Automobile Co., Ltd.",
+    "providerName": "Chery Automobile Co.,Ltd. Class H",
+    "source": "https://s3-symbol-logo.tradingview.com/chery-automobile-coltd-class-h--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/9973.HK/"
+  },
   "9978": {
     "currency": "HKD",
     "file": "company-eb2b67bad4f009ec6529.svg",
@@ -6913,6 +7947,17 @@
     "providerName": "Fineland Living Services Group Limited",
     "source": "https://s3-symbol-logo.tradingview.com/fineland-living-services-ltd--big.svg",
     "venue": "HKEX"
+  },
+  "9980": {
+    "currency": "HKD",
+    "file": "company-56cd22cce27e74d719e1.svg",
+    "fullName": "EASTROC",
+    "group": "港股",
+    "independentName": "Eastroc Beverage (Group) Co., Ltd.",
+    "providerName": "Eastroc Beverage (Group) Co. Ltd. Class H",
+    "source": "https://s3-symbol-logo.tradingview.com/eastroc-beverage-coltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/9980.HK/"
   },
   "9981": {
     "currency": "HKD",
@@ -6945,6 +7990,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/yum-china-holdings--big.svg",
     "venue": "HKEX"
   },
+  "9988": {
+    "currency": "HKD",
+    "file": "company-55dc21ec62f62e8df13b.svg",
+    "fullName": "BABA-W",
+    "group": "港股",
+    "independentName": "Alibaba Group Holding Limited",
+    "providerName": "Alibaba Group Holding Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/alibaba--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/9988.HK/"
+  },
   "9989": {
     "currency": "HKD",
     "file": "company-3d0777d363537e20f266.svg",
@@ -6955,6 +8011,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/shenzhen-hepalink-pharmaceutical--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/9989.HK/"
+  },
+  "9993": {
+    "currency": "HKD",
+    "file": "company-4c10501ae5f851e18791.svg",
+    "fullName": "RADIANCE HLDGS",
+    "group": "港股",
+    "independentName": "Radiance Holdings (Group) Company Limited",
+    "providerName": "Radiance Holdings (Group) Company Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/radiance-company-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/9993.HK/"
   },
   "9995": {
     "currency": "HKD",
@@ -6973,6 +8040,17 @@
     "providerName": "Peijia Medical Ltd.",
     "source": "https://s3-symbol-logo.tradingview.com/peijia-medical-limited--big.svg",
     "venue": "HKEX"
+  },
+  "9999": {
+    "currency": "HKD",
+    "file": "company-c0d693f438f5fc814d03.svg",
+    "fullName": "NTES",
+    "group": "港股",
+    "independentName": "NetEase, Inc.",
+    "providerName": "Netease Inc",
+    "source": "https://s3-symbol-logo.tradingview.com/netease--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://finance.yahoo.com/quote/9999.HK/"
   },
   "A": {
     "currency": "USD",
