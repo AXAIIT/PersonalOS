@@ -5649,6 +5649,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/zijin-mining--big.svg",
     "venue": "HKEX"
   },
+  "2911": {
+    "currency": "HKD",
+    "file": "company-bc446fe208a081cc8dda.svg",
+    "fullName": "CSOP MicroStrategy Daily (2x) Leveraged Product",
+    "group": "ETF",
+    "issuerVerificationUrl": "https://www.hkex.com.hk/eng/market/sec_tradinfo/tradarng/tradarng_news/currentmonth/e7799b_261211.htm",
+    "providerName": "CSOP MicroStrategy Daily (2x) Leveraged Product",
+    "source": "https://s3-symbol-logo.tradingview.com/csop-asset--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.binance.com/zh-CN/stocks/EQ_HK_07799"
+  },
   "3003": {
     "currency": "HKD",
     "file": "company-bc446fe208a081cc8dda.svg",
@@ -16555,6 +16566,18 @@
     "source": "https://s3-symbol-logo.tradingview.com/global-x--big.svg",
     "venue": "NASDAQ"
   },
+  "BUL": {
+    "currency": "USD",
+    "file": "company-6957fe7917d28f797fef.svg",
+    "fullName": "Pacer US Cash Cows Growth ETF",
+    "group": "ETF",
+    "independentName": "Pacer US Cash Cows Growth ETF",
+    "issuerVerificationUrl": "https://docs.paceretfs.com/bul",
+    "providerName": "Pacer US Cash Cows Growth ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/pacer-american-energy--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/BUL/"
+  },
   "BULG": {
     "currency": "USD",
     "file": "company-f831b3be51799c8af4a2.svg",
@@ -17048,6 +17071,18 @@
     "source": "https://s3-symbol-logo.tradingview.com/caleres--big.svg",
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/CAL/"
+  },
+  "CALF": {
+    "currency": "USD",
+    "file": "company-6957fe7917d28f797fef.svg",
+    "fullName": "Pacer US Small Cap Cash Cows ETF",
+    "group": "ETF",
+    "independentName": "Pacer US Small Cap Cash Cows 100 ETF",
+    "issuerVerificationUrl": "https://docs.paceretfs.com/calf",
+    "providerName": "Pacer US Small Cap Cash Cows ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/pacer-american-energy--big.svg",
+    "venue": "Cboe BZX",
+    "verificationUrl": "https://finance.yahoo.com/quote/CALF/"
   },
   "CALI": {
     "currency": "USD",
@@ -19928,6 +19963,30 @@
     "fullName": "Coursera, Inc. Common Stock",
     "group": "美股",
     "venue": "NYSE"
+  },
+  "COWG": {
+    "currency": "USD",
+    "file": "company-6957fe7917d28f797fef.svg",
+    "fullName": "Pacer US Large Cap Cash Cows Growth Leaders ETF",
+    "group": "ETF",
+    "independentName": "Pacer US Large Cap Cash Cows Growth Leaders ETF",
+    "issuerVerificationUrl": "https://docs.paceretfs.com/cowg",
+    "providerName": "Pacer US Large Cap Cash Cows Growth Leaders ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/pacer-american-energy--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/COWG/"
+  },
+  "COWZ": {
+    "currency": "USD",
+    "file": "company-6957fe7917d28f797fef.svg",
+    "fullName": "Pacer US Cash Cows 100 ETF",
+    "group": "ETF",
+    "independentName": "Pacer US Cash Cows 100 ETF",
+    "issuerVerificationUrl": "https://docs.paceretfs.com/cowz",
+    "providerName": "Pacer US Cash Cows 100 ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/pacer-american-energy--big.svg",
+    "venue": "Cboe BZX",
+    "verificationUrl": "https://finance.yahoo.com/quote/COWZ/"
   },
   "COYA": {
     "currency": "USD",
@@ -23970,6 +24029,18 @@
     "source": "https://s3-symbol-logo.tradingview.com/electrocore--big.svg",
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/ECOR/"
+  },
+  "ECOW": {
+    "currency": "USD",
+    "file": "company-6957fe7917d28f797fef.svg",
+    "fullName": "Pacer Emerging Markets Cash Cows 100 ETF",
+    "group": "ETF",
+    "independentName": "Pacer Emerging Markets Cash Cows 100 ETF",
+    "issuerVerificationUrl": "https://docs.paceretfs.com/ecow",
+    "providerName": "Pacer Emerging Markets Cash Cows 100 ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/pacer-american-energy--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/ECOW/"
   },
   "ECPG": {
     "currency": "USD",
@@ -28172,6 +28243,18 @@
     "group": "ETF",
     "venue": "NYSE Arca"
   },
+  "FLRT": {
+    "currency": "USD",
+    "file": "company-6957fe7917d28f797fef.svg",
+    "fullName": "Pacer Aristotle Pacific Floating Rate High Income ETF",
+    "group": "ETF",
+    "independentName": "Pacer Aristotle Pacific Floating Rate High Income ETF",
+    "issuerVerificationUrl": "https://docs.paceretfs.com/flrt",
+    "providerName": "Pacer Aristotle Pacific Floating Rate High Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/pacer-american-energy--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FLRT/"
+  },
   "FLS": {
     "currency": "USD",
     "file": "company-a70900d475c74c31992d.svg",
@@ -30337,6 +30420,18 @@
     "fullName": "Goldman Sachs Access U.S. Aggregate Bond ETF",
     "group": "ETF",
     "venue": "NYSE Arca"
+  },
+  "GCOW": {
+    "currency": "USD",
+    "file": "company-6957fe7917d28f797fef.svg",
+    "fullName": "Pacer Global Cash Cows Dividend ETF",
+    "group": "ETF",
+    "independentName": "Pacer Global Cash Cows Dividend ETF",
+    "issuerVerificationUrl": "https://docs.paceretfs.com/gcow",
+    "providerName": "Pacer Global Cash Cows Dividend ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/pacer-american-energy--big.svg",
+    "venue": "Cboe BZX",
+    "verificationUrl": "https://finance.yahoo.com/quote/GCOW/"
   },
   "GCT": {
     "currency": "USD",
@@ -32859,6 +32954,18 @@
     "venue": "NYSE Arca",
     "verificationUrl": "https://finance.yahoo.com/quote/HEQT/"
   },
+  "HERD": {
+    "currency": "USD",
+    "file": "company-6957fe7917d28f797fef.svg",
+    "fullName": "Pacer Cash Cows Fund of Funds ETF",
+    "group": "ETF",
+    "independentName": "Pacer Cash Cows Fund of Funds ETF",
+    "issuerVerificationUrl": "https://docs.paceretfs.com/herd",
+    "providerName": "Pacer Cash Cows Fund of Funds ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/pacer-american-energy--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/HERD/"
+  },
   "HERO": {
     "currency": "USD",
     "file": "company-74c604d18f0fbf60edd8.svg",
@@ -34867,6 +34974,18 @@
     "group": "ETF",
     "venue": "NASDAQ"
   },
+  "ICOW": {
+    "currency": "USD",
+    "file": "company-6957fe7917d28f797fef.svg",
+    "fullName": "Pacer Developed Markets International Cash Cows 100 ETF",
+    "group": "ETF",
+    "independentName": "Pacer Developed Markets International Cash Cows 100 ETF",
+    "issuerVerificationUrl": "https://docs.paceretfs.com/icow",
+    "providerName": "Pacer Developed Markets International Cash Cows 100 ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/pacer-american-energy--big.svg",
+    "venue": "Cboe BZX",
+    "verificationUrl": "https://finance.yahoo.com/quote/ICOW/"
+  },
   "ICPY": {
     "currency": "USD",
     "file": "company-4a13c1a659fed1dec507.svg",
@@ -35956,6 +36075,18 @@
     "providerName": "Indaptus Therapeutics, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/indaptus-therapeutics--big.svg",
     "venue": "NASDAQ"
+  },
+  "INDS": {
+    "currency": "USD",
+    "file": "company-6957fe7917d28f797fef.svg",
+    "fullName": "Pacer Industrial Real Estate ETF",
+    "group": "ETF",
+    "independentName": "Pacer Benchmark Industrial Real Estate SCTR ETF",
+    "issuerVerificationUrl": "https://docs.paceretfs.com/inds",
+    "providerName": "Pacer Industrial Real Estate ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/pacer-american-energy--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/INDS/"
   },
   "INDY": {
     "currency": "USD",
@@ -39660,6 +39791,18 @@
     "source": "https://s3-symbol-logo.tradingview.com/lcnb--big.svg",
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/LCNB/"
+  },
+  "LCOW": {
+    "currency": "USD",
+    "file": "company-6957fe7917d28f797fef.svg",
+    "fullName": "Pacer S&P 500 Quality FCF Aristocrats ETF",
+    "group": "ETF",
+    "independentName": "Pacer S&P 500 Quality FCF Aristocrats ETF",
+    "issuerVerificationUrl": "https://docs.paceretfs.com/lcow",
+    "providerName": "Pacer S&P 500 Quality FCF Aristocrats ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/pacer-american-energy--big.svg",
+    "venue": "Cboe BZX",
+    "verificationUrl": "https://finance.yahoo.com/quote/LCOW/"
   },
   "LCTU": {
     "currency": "USD",
@@ -47689,6 +47832,18 @@
     "source": "https://s3-symbol-logo.tradingview.com/proficient-auto-logistics--big.svg",
     "venue": "NASDAQ"
   },
+  "PALC": {
+    "currency": "USD",
+    "file": "company-6957fe7917d28f797fef.svg",
+    "fullName": "Pacer Lunt Large Cap Multi-Factor Alternator ETF",
+    "group": "ETF",
+    "independentName": "Pacer Lunt Large Cap Multi-Factor Alternator ETF",
+    "issuerVerificationUrl": "https://docs.paceretfs.com/palc",
+    "providerName": "Pacer Lunt Large Cap Multi-Factor Alternator ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/pacer-american-energy--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/PALC/"
+  },
   "PALI": {
     "currency": "USD",
     "file": "company-60dd5b875c94ceb2e6fd.svg",
@@ -47769,6 +47924,18 @@
     "providerName": "Patrick Industries, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/patrick-industries--big.svg",
     "venue": "NASDAQ"
+  },
+  "PATN": {
+    "currency": "USD",
+    "file": "company-6957fe7917d28f797fef.svg",
+    "fullName": "Pacer Nasdaq International Patent Leaders ETF",
+    "group": "ETF",
+    "independentName": "Pacer Nasdaq International Patent Leaders ETF",
+    "issuerVerificationUrl": "https://docs.paceretfs.com/patn",
+    "providerName": "Pacer Nasdaq International Patent Leaders ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/pacer-american-energy--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/PATN/"
   },
   "PATX": {
     "currency": "USD",
@@ -49969,6 +50136,18 @@
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/PSFE/"
   },
+  "PSFF": {
+    "currency": "USD",
+    "file": "company-6957fe7917d28f797fef.svg",
+    "fullName": "Pacer Swan SOS Fund of Funds ETF",
+    "group": "ETF",
+    "independentName": "Pacer Swan SOS Fund of Funds ETF",
+    "issuerVerificationUrl": "https://docs.paceretfs.com/psff",
+    "providerName": "Pacer Swan SOS Fund of Funds ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/pacer-american-energy--big.svg",
+    "venue": "Cboe BZX",
+    "verificationUrl": "https://finance.yahoo.com/quote/PSFF/"
+  },
   "PSH": {
     "currency": "USD",
     "file": "company-03354a533ad1786f9f74.svg",
@@ -50100,6 +50279,18 @@
     "group": "美股",
     "venue": "NYSE"
   },
+  "PTBD": {
+    "currency": "USD",
+    "file": "company-6957fe7917d28f797fef.svg",
+    "fullName": "Pacer Trendpilot US Bond ETF",
+    "group": "ETF",
+    "independentName": "Pacer Trendpilot US Bond ETF",
+    "issuerVerificationUrl": "https://docs.paceretfs.com/ptbd",
+    "providerName": "Pacer Trendpilot US Bond ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/pacer-american-energy--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/PTBD/"
+  },
   "PTC": {
     "currency": "USD",
     "file": "company-45f9ac435eabd7b934b4.svg",
@@ -50154,6 +50345,18 @@
     "source": "https://s3-symbol-logo.tradingview.com/pelthos-therapeutics--big.svg",
     "venue": "NYSE American"
   },
+  "PTIN": {
+    "currency": "USD",
+    "file": "company-6957fe7917d28f797fef.svg",
+    "fullName": "Pacer Trendpilot International ETF",
+    "group": "ETF",
+    "independentName": "Pacer Trendpilot International ETF",
+    "issuerVerificationUrl": "https://docs.paceretfs.com/ptin",
+    "providerName": "Pacer Trendpilot International ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/pacer-american-energy--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/PTIN/"
+  },
   "PTIR": {
     "currency": "USD",
     "file": "company-43425452e52e1530b7cb.svg",
@@ -50183,6 +50386,18 @@
     "venue": "NYSE Arca",
     "verificationUrl": "https://finance.yahoo.com/quote/PTL/"
   },
+  "PTLC": {
+    "currency": "USD",
+    "file": "company-6957fe7917d28f797fef.svg",
+    "fullName": "Pacer Trendpilot US Large Cap ETF",
+    "group": "ETF",
+    "independentName": "Pacer Trendpilot US Large Cap ETF",
+    "issuerVerificationUrl": "https://docs.paceretfs.com/ptlc",
+    "providerName": "Pacer Trendpilot US Large Cap ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/pacer-american-energy--big.svg",
+    "venue": "Cboe BZX",
+    "verificationUrl": "https://finance.yahoo.com/quote/PTLC/"
+  },
   "PTLO": {
     "currency": "USD",
     "file": "company-a110f57f0c5c526baa0c.svg",
@@ -50194,6 +50409,18 @@
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/PTLO/"
   },
+  "PTMC": {
+    "currency": "USD",
+    "file": "company-6957fe7917d28f797fef.svg",
+    "fullName": "Pacer Trendpilot US Mid Cap ETF",
+    "group": "ETF",
+    "independentName": "Pacer Trendpilot US Mid Cap ETF",
+    "issuerVerificationUrl": "https://docs.paceretfs.com/ptmc",
+    "providerName": "Pacer Trendpilot US Mid Cap ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/pacer-american-energy--big.svg",
+    "venue": "Cboe BZX",
+    "verificationUrl": "https://finance.yahoo.com/quote/PTMC/"
+  },
   "PTN": {
     "currency": "USD",
     "file": "company-e0d81553b8e65047b29f.svg",
@@ -50202,6 +50429,18 @@
     "providerName": "Palatin Technologies, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/palatin-technologies--big.svg",
     "venue": "NASDAQ"
+  },
+  "PTNQ": {
+    "currency": "USD",
+    "file": "company-6957fe7917d28f797fef.svg",
+    "fullName": "Pacer Trendpilot 100 ETF",
+    "group": "ETF",
+    "independentName": "Pacer Trendpilot 100 ETF",
+    "issuerVerificationUrl": "https://docs.paceretfs.com/ptnq",
+    "providerName": "Pacer Trendpilot 100 ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/pacer-american-energy--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/PTNQ/"
   },
   "PTON": {
     "currency": "USD",
@@ -50351,6 +50590,18 @@
     "providerName": "Quanta Services, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/quanta-services--big.svg",
     "venue": "NYSE"
+  },
+  "PWS": {
+    "currency": "USD",
+    "file": "company-6957fe7917d28f797fef.svg",
+    "fullName": "Pacer WealthShield ETF",
+    "group": "ETF",
+    "independentName": "Pacer WealthShield ETF",
+    "issuerVerificationUrl": "https://docs.paceretfs.com/pws",
+    "providerName": "Pacer WealthShield ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/pacer-american-energy--big.svg",
+    "venue": "Cboe BZX",
+    "verificationUrl": "https://finance.yahoo.com/quote/PWS/"
   },
   "PWV": {
     "currency": "USD",
@@ -50754,6 +51005,18 @@
     "providerName": "Northern Trust Quality Dividend ETF",
     "source": "https://s3-symbol-logo.tradingview.com/northern-trust--big.svg",
     "venue": "NYSE Arca"
+  },
+  "QDPL": {
+    "currency": "USD",
+    "file": "company-6957fe7917d28f797fef.svg",
+    "fullName": "Pacer Metaurus US Large Cap Dividend Multiplier 400 ETF",
+    "group": "ETF",
+    "independentName": "Pacer Metaurus US Large Cap Dividend Multiplier 400 ETF",
+    "issuerVerificationUrl": "https://docs.paceretfs.com/qdpl",
+    "providerName": "Pacer Metaurus US Large Cap Dividend Multiplier 400 ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/pacer-american-energy--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/QDPL/"
   },
   "QDTE": {
     "currency": "USD",
@@ -57324,6 +57587,18 @@
     "source": "https://s3-symbol-logo.tradingview.com/proshares--big.svg",
     "venue": "NYSE Arca"
   },
+  "SRVR": {
+    "currency": "USD",
+    "file": "company-6957fe7917d28f797fef.svg",
+    "fullName": "Pacer Data & Infrastructure Real Estate ETF",
+    "group": "ETF",
+    "independentName": "Pacer Data & Infrastructure Real Estate ETF",
+    "issuerVerificationUrl": "https://docs.paceretfs.com/srvr",
+    "providerName": "Pacer Data & Infrastructure Real Estate ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/pacer-american-energy--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/SRVR/"
+  },
   "SRZN": {
     "currency": "USD",
     "file": "company-d86b94864a71bf19cf66.svg",
@@ -60110,6 +60385,18 @@
     "source": "https://s3-symbol-logo.tradingview.com/trex-company--big.svg",
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/TREX/"
+  },
+  "TRFK": {
+    "currency": "USD",
+    "file": "company-6957fe7917d28f797fef.svg",
+    "fullName": "Pacer Data and Digital Revolution ETF",
+    "group": "ETF",
+    "independentName": "Pacer Data and Digital Revolution ETF",
+    "issuerVerificationUrl": "https://docs.paceretfs.com/trfk",
+    "providerName": "Pacer Data and Digital Revolution ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/pacer-american-energy--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/TRFK/"
   },
   "TRGP": {
     "currency": "USD",
