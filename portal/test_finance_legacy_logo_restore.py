@@ -136,6 +136,66 @@ class TradfiLegacyLogoRestoreTests(SimpleTestCase):
                 path = asset_root / logo["file"]
                 self.assertEqual(sha256(path.read_bytes()).hexdigest(), logo["sha256"])
 
+    def test_new_company_domain_and_official_favicon_logos_are_hash_pinned(self):
+        expected = {
+            "CVSA": ("Covista Inc. Common Shares", "NYSE", "美股", "USD"),
+            "PSQL": ("Pasqal Holding SA - Ordinary Shares", "NASDAQ", "美股", "USD"),
+            "NANO": ("Forge Nano Holdings Inc. - Common stock", "NASDAQ", "美股", "USD"),
+            "ONT": ("Onterris, Inc. Common Stock", "NYSE", "美股", "USD"),
+            "BIRD": ("Smartbird, Inc. - Class A Common Stock", "NASDAQ", "美股", "USD"),
+            "CNVS": ("Cineverse Corp. - Class A Common Stock", "NASDAQ", "美股", "USD"),
+            "LUCK": ("Lucky Strike Entertainment Corporation Class A Common Stock", "NYSE", "美股", "USD"),
+            "LAR": ("Lithium Argentina AG Common Shares", "NYSE", "美股", "USD"),
+            "NAGE": ("Niagen Bioscience, Inc. - Common Stock", "NASDAQ", "美股", "USD"),
+            "PAMT": ("PAMT CORP - Common Stock", "NASDAQ", "美股", "USD"),
+            "AMBR": ("Amber International Holding Limited - American Depositary Shares", "NASDAQ", "美股", "USD"),
+            "DRK": ("DarkHorse Technologies Inc. - Common Shares", "NASDAQ", "美股", "USD"),
+            "FGC": ("FG Communities Holdings Inc. - Common Stock", "NASDAQ", "美股", "USD"),
+            "GOW": ("GOWell Energy Technology - Ordinary shares", "NASDAQ", "美股", "USD"),
+            "NSTR": ("NorthStar Earth & Space Enterprises, Inc. Common Shares", "NYSE American", "美股", "USD"),
+            "PICS": ("PicS N.V. - Class A Common Shares", "NASDAQ", "美股", "USD"),
+            "WQEY": ("WISeQey Corp - Ordinary Shares", "NASDAQ", "美股", "USD"),
+            "SEGG": ("Sports Entertainment Gaming Global Corporation  - Common Stock", "NASDAQ", "美股", "USD"),
+            "SVIA": ("Silvia, Inc. - Common Stock", "NASDAQ", "美股", "USD"),
+            "6727": ("TRANSWARP", "HKEX", "港股", "HKD"),
+            "6731": ("DIRECT DRIVE", "HKEX", "港股", "HKD"),
+            "9637": ("ALEBUND-B", "HKEX", "港股", "HKD"),
+            "9856": ("LIGENT", "HKEX", "港股", "HKD"),
+        }
+        asset_root = Path(__file__).parent / "static" / "portal" / "asset-logos"
+        for code, (name, venue, group, currency) in expected.items():
+            with self.subTest(code=code):
+                logo = finance.CATALOG_LOGOS[code]
+                row = {"venue": venue, "group": group, "currency": currency, "name": name,
+                       "assetType": "stock"}
+                with (patch.object(tradfi, "INSTRUMENTS", {code: row}),
+                      patch.object(tradfi, "instrument_names", return_value={})):
+                    self.assertEqual(finance.tradfi_asset_logos(self.request())[code],
+                                     {"file": logo["file"], "issuer": True})
+                self.assertEqual(logo["fullName"], name)
+                self.assertEqual(logo["venue"], venue)
+                self.assertEqual(logo["group"], group)
+                self.assertEqual(logo["currency"], currency)
+                self.assertEqual(logo["providerSha256"], logo["sha256"])
+                self.assertTrue(logo["source"].startswith("https://"))
+                path = asset_root / logo["file"]
+                self.assertEqual(sha256(path.read_bytes()).hexdigest(), logo["sha256"])
+
+    def test_hong_kong_temporary_counters_reuse_the_verified_issuer_logo(self):
+        expected = {"2953": ("BRIGHT FUT RTS", "1351"), "2956": ("BRIGHT FUTURE", "1351"),
+                    "2963": ("STAR SHINE HLDG", "1440")}
+        for code, (name, issuer) in expected.items():
+            with self.subTest(code=code):
+                logo = finance.CATALOG_LOGOS[code]
+                self.assertEqual(logo["logoOf"], issuer)
+                self.assertEqual(logo["file"], finance.CATALOG_LOGOS[issuer]["file"])
+                self.assertEqual(logo["fullName"], name)
+                self.assertEqual(logo["venue"], "HKEX")
+                self.assertEqual(logo["group"], "港股")
+                self.assertEqual(logo["currency"], "HKD")
+                self.assertEqual(sha256((Path(__file__).parent / "static" / "portal" / "asset-logos" /
+                                         logo["file"]).read_bytes()).hexdigest(), logo["sha256"])
+
     def test_each_original_identity_field_must_match_the_base_security(self):
         original = tradfi.BASE_INSTRUMENTS["AAPL"]
         for key, invalid in (("venue", "NYSE"), ("group", "ETF"), ("currency", "HKD")):

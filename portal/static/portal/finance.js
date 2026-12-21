@@ -363,7 +363,8 @@
       marketList?.redrawPrice(code);
     }
     watch.redrawPrice();
-    if (result.state !== "unsupported") queuePrints(disabled ? 300000 : result.state === "ok" ? 15000 : 60000);
+    const pollingDelay = ["ok", "unavailable"].includes(result.state) ? 15000 : 60000;
+    if (result.state !== "unsupported") queuePrints(disabled ? 300000 : pollingDelay);
   }
   if (liveNote) {
     document.addEventListener("visibilitychange", () => queuePrints(0));

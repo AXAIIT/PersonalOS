@@ -17,6 +17,8 @@
 - company 图标来自 [LogoAPI 证券图标包](https://logoapi.sh/ticker/bundle/all.json)，按代码和发行人名称匹配美股目录，证券市场、币种和名称变动时不再沿用原映射。ETF 使用发行方标志，图标库许可证见同目录声明。
 - 部分美股和港股 company 图标来自 [TradingView 证券图标](https://s3-symbol-logo.tradingview.com/hsbc--big.svg)，按交易所代码、币种、证券类别和名称核对后收录，逐条来源和发行人全称保留在映射文件。
 - 新增部分美股和港股图标时，分别核对 TradingView 及 Yahoo Finance 的交易所代码、币种、证券类型和英文名称，交叉核对链接记录在映射文件中。
+- v0.2.56 为 CVSA、NANO、BIRD、CNVS、LUCK、LAR、NAGE、AMBR、DRK、FGC、GOW、NSTR、PICS、WQEY、SEGG、SVIA、6727、6731、9637 和 9856 缓存 Eulerpool 按公司域名返回的图标；以对应发行人投资者关系站、SEC 文件或港交所资料核对发行人和代码。PSQL 使用 Pasqal 官网 favicon，ONT 使用 Onterris 投资者关系站 favicon，PAMT 使用 PAMT CORP 官网 favicon。原图与缓存 SHA-256、来源 URL 和发行人核对链接均记录在 `finance_catalog_logos.json`。
+- 港股 2953（Bright Future 零碎股权配售权）、2956（Bright Future 合并股份临时柜台）和 2963（Star Shine 股份分拆临时柜台）沿用对应发行人 1351、1440 的已核验标志；港交所公司行动通告确认临时代码和发行人关系，映射另记录 `logoOf`。
 
 - UHAL 与 UHAL.B 共用 SEC 2026 年 Form 10-Q 第 1 页嵌入的 U-Haul Holding Company 标志原图；公司投资者 FAQ 核实 NYSE: UHAL 和 UHAL.B。原始 JPEG SHA-256：CAF33434599C87C7A1500C6BBE755B05674E24DC0A30C0364182120A205EC31F。
 - 港股 01020 使用香港交易所公告《Change of Company Name, Stock Short Name, Company Logo and Company Website》第 2 页的 CIPRUN TECH 新标志；公告核实代码 01020 与新公司名称。页面矢量标志按原比例栅格化为本地 PNG，SHA-256：41B3065F7CF0F68859605B2570F6764CEAB08DB4B66B9FD874AE3B49A7C6FE7B。

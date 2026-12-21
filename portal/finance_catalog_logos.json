@@ -7001,6 +7001,45 @@
     "venue": "HKEX",
     "verificationUrl": "https://www.binance.com/zh-CN/stocks/EQ_HK_07799"
   },
+  "2953": {
+    "currency": "HKD",
+    "file": "company-8b139b598b0f0cc01929.svg",
+    "fullName": "BRIGHT FUT RTS",
+    "group": "港股",
+    "independentName": "Bright Future Technology Holdings Limited",
+    "logoOf": "1351",
+    "providerName": "Bright Future Technology Holdings Limited",
+    "sha256": "8b139b598b0f0cc01929c86a8f2e39bd34a3ddae0284cdfda267527ad9550c11",
+    "source": "https://s3-symbol-logo.tradingview.com/bright-future-technology-hldgs-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.hkex.com.hk/-/media/HKEX-Market/Services/Circulars-and-Notices/Participant-and-Members-Circulars/HKSCC/2026/ce_HKSCC_SKA_415_2026.pdf"
+  },
+  "2956": {
+    "currency": "HKD",
+    "file": "company-8b139b598b0f0cc01929.svg",
+    "fullName": "BRIGHT FUTURE",
+    "group": "港股",
+    "independentName": "Bright Future Technology Holdings Limited",
+    "logoOf": "1351",
+    "providerName": "Bright Future Technology Holdings Limited",
+    "sha256": "8b139b598b0f0cc01929c86a8f2e39bd34a3ddae0284cdfda267527ad9550c11",
+    "source": "https://s3-symbol-logo.tradingview.com/bright-future-technology-hldgs-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.hkex.com.hk/eng/market/sec_tradinfo/tradarng/tradarng_news/currentmonth/e2956p_261202.htm"
+  },
+  "2963": {
+    "currency": "HKD",
+    "file": "company-20e52924f7c9bba8746c.svg",
+    "fullName": "STAR SHINE HLDG",
+    "group": "港股",
+    "independentName": "Star Shine Holdings Group Limited",
+    "logoOf": "1440",
+    "providerName": "Star Shine Holdings Group Limited",
+    "sha256": "20e52924f7c9bba8746c6eba183b93207881bb8d14f370a2c7a43128b76fb1b5",
+    "source": "https://s3-symbol-logo.tradingview.com/star-shine-ltd--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.hkex.com.hk/-/media/HKEX-Market/Services/Circulars-and-Notices/Participant-and-Members-Circulars/SEHK/2026/SMD2026190_e.pdf"
+  },
   "3003": {
     "currency": "HKD",
     "file": "company-bc446fe208a081cc8dda.svg",
@@ -9126,6 +9165,32 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/6715.HK/"
   },
+  "6727": {
+    "currency": "HKD",
+    "file": "company-5d1a4e274e866cc0f532.webp",
+    "fullName": "TRANSWARP",
+    "group": "港股",
+    "independentName": "Transwarp Technology (Shanghai) Co., Ltd.",
+    "providerName": "Transwarp Technology (Shanghai) Co., Ltd.",
+    "providerSha256": "5d1a4e274e866cc0f53237ddc92e17abf969501d4b0afe8debbe6ca3486b37b0",
+    "sha256": "5d1a4e274e866cc0f53237ddc92e17abf969501d4b0afe8debbe6ca3486b37b0",
+    "source": "https://eulerpool.com/api/logo/transwarp.cn",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.transwarp.cn/"
+  },
+  "6731": {
+    "currency": "HKD",
+    "file": "company-528364832eec6cfed92e.webp",
+    "fullName": "DIRECT DRIVE",
+    "group": "港股",
+    "independentName": "Direct Drive Tech Limited",
+    "providerName": "Direct Drive Tech Limited",
+    "providerSha256": "528364832eec6cfed92e56c59d347d06403ad0f4c9bec0b38a6127ba0c5a4f78",
+    "sha256": "528364832eec6cfed92e56c59d347d06403ad0f4c9bec0b38a6127ba0c5a4f78",
+    "source": "https://eulerpool.com/api/logo/directdrive.com",
+    "venue": "HKEX",
+    "verificationUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0930/2026093001705.pdf"
+  },
   "6745": {
     "currency": "HKD",
     "file": "company-d432cf3b954b14712cd0.png",
@@ -9982,6 +10047,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/jf-smartinvest-ltd--big.svg",
     "venue": "HKEX"
   },
+  "9637": {
+    "currency": "HKD",
+    "file": "company-ac9cc8ed7cababd314e5.webp",
+    "fullName": "ALEBUND-B",
+    "group": "港股",
+    "independentName": "Alebund Pharmaceuticals (Jiangsu) Limited",
+    "providerName": "Alebund Pharmaceuticals (Jiangsu) Limited",
+    "providerSha256": "ac9cc8ed7cababd314e50db63080904638cc04b765e6d4fd17a1bb296616718f",
+    "sha256": "ac9cc8ed7cababd314e50db63080904638cc04b765e6d4fd17a1bb296616718f",
+    "source": "https://eulerpool.com/api/logo/alebund.com",
+    "venue": "HKEX",
+    "verificationUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0618/2026061800025_c.pdf"
+  },
   "9658": {
     "currency": "HKD",
     "file": "company-936b613d4bb6729c4166.svg",
@@ -10075,6 +10153,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/hangzhou-sf-intra-city-ind-co-ltd--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/9699.HK/"
+  },
+  "9856": {
+    "currency": "HKD",
+    "file": "company-6d038934e3b7c3934299.webp",
+    "fullName": "LIGENT",
+    "group": "港股",
+    "independentName": "Ligent Technologies, Inc.",
+    "providerName": "Ligent Technologies, Inc.",
+    "providerSha256": "6d038934e3b7c39342995c000bee90a4e28d4d1d95ef3686f396c8de6ea68b9a",
+    "sha256": "6d038934e3b7c39342995c000bee90a4e28d4d1d95ef3686f396c8de6ea68b9a",
+    "source": "https://eulerpool.com/api/logo/ligent.com",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.ligent.com/index/list/4.html"
   },
   "9858": {
     "currency": "HKD",
@@ -13251,6 +13342,19 @@
     "providerName": "Ambiq Micro, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/ambiq-micro--big.svg",
     "venue": "NYSE"
+  },
+  "AMBR": {
+    "currency": "USD",
+    "file": "company-2143f1f419b351836dab.webp",
+    "fullName": "Amber International Holding Limited - American Depositary Shares",
+    "group": "美股",
+    "independentName": "Amber International Holding Limited",
+    "providerName": "Amber International Holding Limited",
+    "providerSha256": "2143f1f419b351836dab1aaaa5944d2b9033d06d13c164b8dd5eb6d11f62ea6c",
+    "sha256": "2143f1f419b351836dab1aaaa5944d2b9033d06d13c164b8dd5eb6d11f62ea6c",
+    "source": "https://eulerpool.com/api/logo/ambr.io",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://ir.ambr.io/"
   },
   "AMCI": {
     "currency": "USD",
@@ -18120,6 +18224,19 @@
     "providerName": "Brookfield Infrastructure Partners Inc. Class A",
     "source": "https://s3-symbol-logo.tradingview.com/brookfield--big.svg",
     "venue": "NYSE"
+  },
+  "BIRD": {
+    "currency": "USD",
+    "file": "company-08df3255263ee4cd1b10.webp",
+    "fullName": "Smartbird, Inc. - Class A Common Stock",
+    "group": "美股",
+    "independentName": "Smartbird, Inc.",
+    "providerName": "Smartbird, Inc.",
+    "providerSha256": "08df3255263ee4cd1b10bcdec1fa201ace4c144208b7d3598b0299fb9cb83352",
+    "sha256": "08df3255263ee4cd1b10bcdec1fa201ace4c144208b7d3598b0299fb9cb83352",
+    "source": "https://eulerpool.com/api/logo/smartbird.ai",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://www.sec.gov/Archives/edgar/data/1653909/000143774926028446/bird20260630_10q.htm"
   },
   "BIRK": {
     "currency": "USD",
@@ -24015,6 +24132,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/century-casinos--big.svg",
     "venue": "NASDAQ"
   },
+  "CNVS": {
+    "currency": "USD",
+    "file": "company-d31c6b1849be22b1feba.webp",
+    "fullName": "Cineverse Corp. - Class A Common Stock",
+    "group": "美股",
+    "independentName": "Cineverse Corp.",
+    "providerName": "Cineverse Corp.",
+    "providerSha256": "d31c6b1849be22b1febad7f6725440ac19a73980076b3f7be952331bf4f16b06",
+    "sha256": "d31c6b1849be22b1febad7f6725440ac19a73980076b3f7be952331bf4f16b06",
+    "source": "https://eulerpool.com/api/logo/cineverse.com",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/CNVS/"
+  },
   "CNX": {
     "currency": "USD",
     "file": "company-8c3282e8693755b5ccbe.svg",
@@ -25894,6 +26024,19 @@
     "providerName": "CVS Health Corporation",
     "source": "https://s3-symbol-logo.tradingview.com/cvs-health--big.svg",
     "venue": "NYSE"
+  },
+  "CVSA": {
+    "currency": "USD",
+    "file": "company-12d393a1614610617f23.webp",
+    "fullName": "Covista Inc. Common Shares",
+    "group": "美股",
+    "independentName": "Covista Inc.",
+    "providerName": "Covista Inc.",
+    "providerSha256": "12d393a1614610617f23e5b7faf9f05bfbdbd0873ff818ea8f084610bb791fee",
+    "sha256": "12d393a1614610617f23e5b7faf9f05bfbdbd0873ff818ea8f084610bb791fee",
+    "source": "https://eulerpool.com/api/logo/covista.com",
+    "venue": "NYSE",
+    "verificationUrl": "https://investors.covista.com/overview/default.aspx"
   },
   "CVSB": {
     "currency": "USD",
@@ -28617,6 +28760,19 @@
     "providerName": "Global X Autonomous & Electric Vehicles ETF",
     "source": "https://s3-symbol-logo.tradingview.com/global-x--big.svg",
     "venue": "NASDAQ"
+  },
+  "DRK": {
+    "currency": "USD",
+    "file": "company-abd1ca05f9f908c57fd3.webp",
+    "fullName": "DarkHorse Technologies Inc. - Common Shares",
+    "group": "美股",
+    "independentName": "DarkHorse Technologies Inc.",
+    "providerName": "DarkHorse Technologies Inc.",
+    "providerSha256": "abd1ca05f9f908c57fd300395daf696948b7c69cd416718ca069933bb4691955",
+    "sha256": "abd1ca05f9f908c57fd300395daf696948b7c69cd416718ca069933bb4691955",
+    "source": "https://eulerpool.com/api/logo/darkhorse.inc",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://www.darkhorse.inc/investors"
   },
   "DRKY": {
     "currency": "USD",
@@ -33703,6 +33859,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/first-guaranty-bancshares--big.svg",
     "venue": "NASDAQ"
   },
+  "FGC": {
+    "currency": "USD",
+    "file": "company-66bf2523b372d5caa863.webp",
+    "fullName": "FG Communities Holdings Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "FG Communities Holdings Inc.",
+    "providerName": "FG Communities Holdings Inc.",
+    "providerSha256": "66bf2523b372d5caa863db0e5882df87c6ccd9017b7e5753572d7cde149391b9",
+    "sha256": "66bf2523b372d5caa863db0e5882df87c6ccd9017b7e5753572d7cde149391b9",
+    "source": "https://eulerpool.com/api/logo/fgcommunities.com",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://ir.fgcommunities.com/"
+  },
   "FGD": {
     "currency": "USD",
     "file": "company-3ac6067593b47629b067.svg",
@@ -38518,6 +38687,19 @@
     "fullName": "iShares 25  Year Treasury STRIPS Bond ETF",
     "group": "ETF",
     "venue": "Cboe BZX"
+  },
+  "GOW": {
+    "currency": "USD",
+    "file": "company-a3bd8c2e799deb2ea2c1.webp",
+    "fullName": "GOWell Energy Technology - Ordinary shares",
+    "group": "美股",
+    "independentName": "GOWell Energy Technology",
+    "providerName": "GOWell Energy Technology",
+    "providerSha256": "a3bd8c2e799deb2ea2c1d2d1af2c56246d5544c8405442b6ab85dadce7244f90",
+    "sha256": "a3bd8c2e799deb2ea2c1d2d1af2c56246d5544c8405442b6ab85dadce7244f90",
+    "source": "https://eulerpool.com/api/logo/gowell.energy",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://www.gowell.energy/investor-relations/investor-faqs"
   },
   "GP": {
     "currency": "USD",
@@ -48230,6 +48412,19 @@
     "source": "https://bin.bnbstatic.com/static/stock/LANV.png",
     "venue": "NYSE"
   },
+  "LAR": {
+    "currency": "USD",
+    "file": "company-c069beaaa253fdb4d681.webp",
+    "fullName": "Lithium Argentina AG Common Shares",
+    "group": "美股",
+    "independentName": "Lithium Argentina AG",
+    "providerName": "Lithium Argentina AG",
+    "providerSha256": "c069beaaa253fdb4d6816d5ff6f5ea3916464ad1b77048573158f04b49679e38",
+    "sha256": "c069beaaa253fdb4d6816d5ff6f5ea3916464ad1b77048573158f04b49679e38",
+    "source": "https://eulerpool.com/api/logo/lithium-argentina.com",
+    "venue": "NYSE",
+    "verificationUrl": "https://investors.lithium-argentina.com/"
+  },
   "LASR": {
     "currency": "USD",
     "file": "company-733bc057438cf53267a6.svg",
@@ -49968,6 +50163,19 @@
     "providerName": "Lucid Diagnostics Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/lucid-diagnostics--big.svg",
     "venue": "NASDAQ"
+  },
+  "LUCK": {
+    "currency": "USD",
+    "file": "company-4e74f402cc66f6139df3.webp",
+    "fullName": "Lucky Strike Entertainment Corporation Class A Common Stock",
+    "group": "美股",
+    "independentName": "Lucky Strike Entertainment Corporation",
+    "providerName": "Lucky Strike Entertainment Corporation",
+    "providerSha256": "4e74f402cc66f6139df320d4796c571082f866cab2e69475ad36290659416df4",
+    "sha256": "4e74f402cc66f6139df320d4796c571082f866cab2e69475ad36290659416df4",
+    "source": "https://eulerpool.com/api/logo/luckystrikeent.com",
+    "venue": "NYSE",
+    "verificationUrl": "https://ir.luckystrikeent.com/investor-relations/stock-information/default.aspx"
   },
   "LUCY": {
     "currency": "USD",
@@ -53842,6 +54050,19 @@
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/NABL/"
   },
+  "NAGE": {
+    "currency": "USD",
+    "file": "company-ca3b0ce73ae745c06961.webp",
+    "fullName": "Niagen Bioscience, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "Niagen Bioscience, Inc.",
+    "providerName": "Niagen Bioscience, Inc.",
+    "providerSha256": "ca3b0ce73ae745c0696141d44bdf782894d4069fded57a8a346ae11762d6c2c8",
+    "sha256": "ca3b0ce73ae745c0696141d44bdf782894d4069fded57a8a346ae11762d6c2c8",
+    "source": "https://eulerpool.com/api/logo/niagenbioscience.com",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://investors.niagenbioscience.com/overview/"
+  },
   "NAII": {
     "currency": "USD",
     "file": "company-3ddb34fd0625b6a25c19.svg",
@@ -53897,6 +54118,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/subversive-mental-health-etf--big.svg",
     "venue": "Cboe BZX",
     "verificationUrl": "https://finance.yahoo.com/quote/NANC/"
+  },
+  "NANO": {
+    "currency": "USD",
+    "file": "company-a429deec770405e62211.webp",
+    "fullName": "Forge Nano Holdings Inc. - Common stock",
+    "group": "美股",
+    "independentName": "Forge Nano Holdings, Inc.",
+    "providerName": "Forge Nano Holdings Inc.",
+    "providerSha256": "a429deec770405e622113cf63c70170904b24a31b031e2b6800a2c3363175a27",
+    "sha256": "a429deec770405e622113cf63c70170904b24a31b031e2b6800a2c3363175a27",
+    "source": "https://eulerpool.com/api/logo/forgenano.com",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://ir.forgenano.com/overview/default.aspx"
   },
   "NANR": {
     "currency": "USD",
@@ -55716,6 +55950,19 @@
     "providerName": "NAPCO Security Technologies, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/napco-security-technologies--big.svg",
     "venue": "NASDAQ"
+  },
+  "NSTR": {
+    "currency": "USD",
+    "file": "company-e58ed814ce274b0579c0.webp",
+    "fullName": "NorthStar Earth & Space Enterprises, Inc. Common Shares",
+    "group": "美股",
+    "independentName": "NorthStar Earth & Space Enterprises, Inc.",
+    "providerName": "NorthStar Earth & Space Enterprises, Inc.",
+    "providerSha256": "e58ed814ce274b0579c03a43073173707d032db2c15ba81a52f5b007b808480e",
+    "sha256": "e58ed814ce274b0579c03a43073173707d032db2c15ba81a52f5b007b808480e",
+    "source": "https://eulerpool.com/api/logo/northstar-data.com",
+    "venue": "NYSE American",
+    "verificationUrl": "https://investors.northstar-data.com/overview/default.aspx"
   },
   "NSYS": {
     "currency": "USD",
@@ -57580,6 +57827,19 @@
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/ONON/"
   },
+  "ONT": {
+    "currency": "USD",
+    "file": "company-89d7ce2b8678baa94446.png",
+    "fullName": "Onterris, Inc. Common Stock",
+    "group": "美股",
+    "independentName": "Onterris, Inc.",
+    "providerName": "Onterris, Inc.",
+    "providerSha256": "89d7ce2b8678baa944467866e5730a7cea7883c8f91f1bc38eb28ec136bf6b9b",
+    "sha256": "89d7ce2b8678baa944467866e5730a7cea7883c8f91f1bc38eb28ec136bf6b9b",
+    "source": "https://d1io3yog0oux5.cloudfront.net/_38a5fe7d63681c8469868cc2d5a52e9a/onterris/files/theme/images/favicons/favicon-32x32.png",
+    "venue": "NYSE",
+    "verificationUrl": "https://ir.onterris.com/resources/faqs"
+  },
   "ONTO": {
     "currency": "USD",
     "file": "company-4fdc1f91aa4584f1b34b.svg",
@@ -58556,6 +58816,19 @@
     "providerName": "Pampa Energia SA Sponsored ADR",
     "source": "https://s3-symbol-logo.tradingview.com/pampa-energia--big.svg",
     "venue": "NYSE"
+  },
+  "PAMT": {
+    "currency": "USD",
+    "file": "company-84f13a449ceeccf512ec.png",
+    "fullName": "PAMT CORP - Common Stock",
+    "group": "美股",
+    "independentName": "PAMT CORP",
+    "providerName": "PAMT CORP",
+    "providerSha256": "84f13a449ceeccf512ecbc31446fd16c353f1fc54ca35c50086380bf373a705c",
+    "sha256": "84f13a449ceeccf512ecbc31446fd16c353f1fc54ca35c50086380bf373a705c",
+    "source": "https://www.pamtransport.com/favicon-512.png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://www.sec.gov/edgar/browse/?CIK=798287"
   },
   "PANG": {
     "currency": "USD",
@@ -59895,6 +60168,19 @@
     "fullName": "iShares MSCI Global Select Metals & Mining Producers Fund",
     "group": "ETF",
     "venue": "Cboe BZX"
+  },
+  "PICS": {
+    "currency": "USD",
+    "file": "company-1056834fc4a985e39154.webp",
+    "fullName": "PicS N.V. - Class A Common Shares",
+    "group": "美股",
+    "independentName": "PicS N.V.",
+    "providerName": "PicS N.V.",
+    "providerSha256": "1056834fc4a985e391541ecb3c43d146899a0aa1b693eea590b776514b8ea960",
+    "sha256": "1056834fc4a985e391541ecb3c43d146899a0aa1b693eea590b776514b8ea960",
+    "source": "https://eulerpool.com/api/logo/picpay.com",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://www.sec.gov/Archives/edgar/data/1841644/000121390026031560/ea028233701ex99-4.htm"
   },
   "PID": {
     "currency": "USD",
@@ -61567,6 +61853,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/palmer-square-capital-bdc--big.svg",
     "venue": "NYSE Arca",
     "verificationUrl": "https://finance.yahoo.com/quote/PSQA/"
+  },
+  "PSQL": {
+    "currency": "USD",
+    "file": "company-5874a8ae4ab5837b626c.png",
+    "fullName": "Pasqal Holding SA - Ordinary Shares",
+    "group": "美股",
+    "independentName": "Pasqal Holding SA",
+    "providerName": "Pasqal Holding SA",
+    "providerSha256": "5874a8ae4ab5837b626c3f9d898660c8687b55946f56b84d6919a0449fcfafcd",
+    "sha256": "5874a8ae4ab5837b626c3f9d898660c8687b55946f56b84d6919a0449fcfafcd",
+    "source": "https://www.pasqal.com/wp-content/uploads/2024/12/favicon-512x512-1.png",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://investors.pasqal.com/ir-resources/investor-faqs"
   },
   "PSQO": {
     "currency": "USD",
@@ -66980,6 +67279,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/seaport-entertainment--big.svg",
     "venue": "NYSE"
   },
+  "SEGG": {
+    "currency": "USD",
+    "file": "company-540f388eee929cd2a9e7.webp",
+    "fullName": "Sports Entertainment Gaming Global Corporation  - Common Stock",
+    "group": "美股",
+    "independentName": "Sports Entertainment Gaming Global Corporation",
+    "providerName": "Sports Entertainment Gaming Global Corporation",
+    "providerSha256": "540f388eee929cd2a9e7f1195b26e8cbf4ddff48df8c16501a4c36a57a57de1f",
+    "sha256": "540f388eee929cd2a9e7f1195b26e8cbf4ddff48df8c16501a4c36a57a57de1f",
+    "source": "https://eulerpool.com/api/logo/seggmediacorp.com",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://ir.seggmedia.com/"
+  },
   "SEI": {
     "currency": "USD",
     "file": "company-cf74deb4c1d91210ccc3.png",
@@ -71285,6 +71597,19 @@
     "source": "https://s3-symbol-logo.tradingview.com/silvaco--big.svg",
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/SVCO/"
+  },
+  "SVIA": {
+    "currency": "USD",
+    "file": "company-d3688ef2fabb8bb2116a.webp",
+    "fullName": "Silvia, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "Silvia, Inc.",
+    "providerName": "Silvia, Inc.",
+    "providerSha256": "d3688ef2fabb8bb2116aac298d3657f6036f3aeb8485b894b5caeb41c2670e2d",
+    "sha256": "d3688ef2fabb8bb2116aac298d3657f6036f3aeb8485b894b5caeb41c2670e2d",
+    "source": "https://eulerpool.com/api/logo/silvia.com",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://investors.cfosilvia.com/ir-resources/investor-faqs"
   },
   "SVIV": {
     "currency": "USD",
@@ -79985,6 +80310,19 @@
     "sha256": "7dd86c12f08f9ef66db44983bf8c3650eb63f9e559d0232356c88080b4323355",
     "source": "https://bin.bnbstatic.com/static/stock/WPP.png",
     "venue": "NYSE"
+  },
+  "WQEY": {
+    "currency": "USD",
+    "file": "company-d43db3c1844d5f9553b0.webp",
+    "fullName": "WISeQey Corp - Ordinary Shares",
+    "group": "美股",
+    "independentName": "WISeQey Corp",
+    "providerName": "WISeQey Corp",
+    "providerSha256": "d43db3c1844d5f9553b0a0bbb466b83b3b808395a085bf8b9d1ab84f4f600b76",
+    "sha256": "d43db3c1844d5f9553b0a0bbb466b83b3b808395a085bf8b9d1ab84f4f600b76",
+    "source": "https://eulerpool.com/api/logo/wiseqey.com",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://wiseqey.com/"
   },
   "WQTM": {
     "currency": "USD",
