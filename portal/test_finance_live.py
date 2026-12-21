@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
+from zoneinfo import ZoneInfo
 
 import requests
 from django.test import SimpleTestCase
@@ -267,6 +268,30 @@ class HongKongReferenceTest(SimpleTestCase):
                 with self.subTest(body=body[:80]), patch.object(
                         finance_hk_quotes.requests, "get", return_value=Mock(content=body.encode("gb18030"))):
                     self.assertEqual(finance_hk_quotes._read_reference(["3587"], self.visible), {})
+
+    def test_reference_fallback_threshold_uses_hong_kong_weekday_hours(self):
+        hkt = ZoneInfo("Asia/Hong_Kong")
+        for day, hour, minute, expected in (
+                (21, 9, 29, 86400), (21, 9, 30, 2700), (21, 12, 30, 2700),
+                (21, 15, 59, 2700), (21, 16, 0, 86400), (19, 12, 30, 86400)):
+            with self.subTest(day=day, hour=hour, minute=minute):
+                stamp = datetime(2026, 12, day, hour, minute, tzinfo=hkt).timestamp()
+                self.assertEqual(finance_hk_quotes._reference_stale_after(stamp), expected)
+
+    def test_reference_fallback_threshold_selects_only_stale_prices(self):
+        for now, age_minutes, should_fallback in (
+                (self.now, 44, False), (self.now, 45, True),
+                (self.now + 7200, 46, False), (self.now + 7200, 1500, True)):
+            with self.subTest(now=now, age_minutes=age_minutes), \
+                    patch.object(finance_hk_quotes, "_cache", OrderedDict()), \
+                    patch.object(finance_hk_quotes, "time", return_value=now):
+                old = {"price": "16.00", "quotedAt": int(now * 1000) - age_minutes * 60000}
+                reference = {"price": "17.00", "quotedAt": int(now * 1000) - 60000}
+                with patch.object(finance_hk_quotes, "_read", return_value=old), \
+                        patch.object(finance_hk_quotes, "_read_reference", return_value={"3587": reference}) as fallback:
+                    result = finance_hk_quotes.latest({"3587": None}, self.visible)
+                self.assertEqual(result["data"]["3587"], reference if should_fallback else old)
+                self.assertEqual(fallback.called, should_fallback)
 
     def test_reference_fills_stale_or_missing_price_without_replacing_fresh(self):
         now_ms = int(self.now * 1000)

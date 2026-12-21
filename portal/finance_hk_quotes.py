@@ -2,7 +2,7 @@
 
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, time as wall_time, timezone
 from decimal import Decimal, InvalidOperation
 import re
 from threading import Lock
@@ -104,6 +104,14 @@ def _read_reference(codes, visible):
     return rows
 
 
+def _reference_stale_after(now):
+    local = datetime.fromtimestamp(now, ZoneInfo("Asia/Hong_Kong"))
+    # Include the lunch break; no exchange holiday calendar is assumed here.
+    if local.weekday() < 5 and wall_time(9, 30) <= local.time() < wall_time(16):
+        return 45 * 60
+    return 24 * 60 * 60
+
+
 def latest(eligible, visible):
     # A short per-symbol cache coalesces overlapping viewport requests.
     with _lock:
@@ -118,8 +126,10 @@ def latest(eligible, visible):
                 trade = None
             _cache[code] = (monotonic() + (60 if trade else 30), trade)
             _cache.move_to_end(code)
+        now = time()
+        stale_after = _reference_stale_after(now)
         stale = [code for code in pending if not _cache[code][1]
-                 or time() * 1000 - _cache[code][1]["quotedAt"] >= 86400000]
+                 or now * 1000 - _cache[code][1]["quotedAt"] >= stale_after * 1000]
         if stale:
             try:
                 references = _read_reference(stale, visible)
