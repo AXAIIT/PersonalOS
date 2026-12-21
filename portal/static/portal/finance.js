@@ -341,10 +341,10 @@
     if (controller.signal.aborted) return;
     const hk = result.feed === "xhkg";
     const messages = {
-      access: "行情请求被拒绝，请从本机 127.0.0.1 直连并刷新页面。",
-      restricted: "Alpaca 拒绝了成交查询，请核对密钥和 " + (hk ? "XHKG" : "IEX") + " 行情权限。",
-      unconfigured: "未读到完整的 Alpaca 密钥。Windows 可用 .\\启动PersonalOS.cmd -SaveAlpaca 保存后重启。",
-      disabled: "港股在线成交未启用。确认已订阅 XHKG 后，设置 ALPACA_HK_LIVE=1 并重启。",
+      access: "行情请求被拒绝，请从本机 127.0.0.1 直连；页面将稍后重试。",
+      restricted: "Alpaca 拒绝了成交查询，请核对密钥和 " + (hk ? "XHKG" : "IEX") + " 行情权限；页面将稍后重试。",
+      unconfigured: "未读到完整的 Alpaca 密钥。Windows 可用 .\\启动PersonalOS.cmd -SaveAlpaca 保存后重启；页面将稍后重试。",
+      disabled: "港股在线成交未启用。确认已订阅 XHKG 后，设置 ALPACA_HK_LIVE=1 并重启；页面将稍后重试。",
       limited: "最新报价查询受限流，稍后自动重试。", unavailable: "暂未取得有效价格，稍后自动重试。",
       unsupported: "当前标的不支持批量报价查询。"
     };
@@ -363,7 +363,7 @@
       marketList?.redrawPrice(code);
     }
     watch.redrawPrice();
-    if (!disabled && result.state !== "unsupported") queuePrints(result.state === "ok" ? 15000 : 60000);
+    if (result.state !== "unsupported") queuePrints(disabled ? 300000 : result.state === "ok" ? 15000 : 60000);
   }
   if (liveNote) {
     document.addEventListener("visibilitychange", () => queuePrints(0));
