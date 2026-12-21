@@ -7281,6 +7281,20 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/3306.HK/"
   },
+  "3308": {
+    "currency": "HKD",
+    "file": "company-dbe9bd96e0993fd62cf9.png",
+    "fullName": "ZJ INNOLIGHT",
+    "group": "港股",
+    "independentName": "Zhongji Innolight Co., Ltd.",
+    "providerName": "Zhongji Innolight Co., Ltd.",
+    "providerFormat": "pdf-page-crop-to-png",
+    "providerSha256": "ff0db34420d45a270b75d30b1cc7bb1a23c69de96a13612d07165ba5596b983e",
+    "sha256": "dbe9bd96e0993fd62cf974f08507183ac36c1e7bfc8d61cdc2afe1dcad195711",
+    "source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1029/2026102901787.pdf",
+    "venue": "HKEX",
+    "verificationUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1029/2026102901787.pdf"
+  },
   "3311": {
     "currency": "HKD",
     "file": "company-77aa054ea86048b7c60d.svg",
@@ -8984,6 +8998,20 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/6872.HK/"
   },
+  "6880": {
+    "currency": "HKD",
+    "file": "company-ee79974fb9318669efb6.png",
+    "fullName": "MOMENTA-W",
+    "group": "港股",
+    "independentName": "Momenta Global Limited",
+    "providerName": "Momenta",
+    "providerFormat": "official-png-crop-to-png",
+    "providerSha256": "6db903e216eff0cd17ba495ea9c0e6587c680708f59b988f6ebc3487558280dc",
+    "sha256": "ee79974fb9318669efb648f364e422adcd323f4f51388996ceff0139db50ffd5",
+    "source": "https://www.momenta.ai/images/Momenta_Logo.png",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.momenta.ai/en/article/582.html"
+  },
   "6886": {
     "currency": "HKD",
     "file": "company-6b3127ede53500ddd742.svg",
@@ -9533,6 +9561,20 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/9607.HK/"
   },
+  "9615": {
+    "currency": "HKD",
+    "file": "company-7f70308fad892cb84b22.png",
+    "fullName": "MECH-MIND ROBOT",
+    "group": "港股",
+    "independentName": "Mech-Mind Robotics Technologies Co., Ltd.",
+    "providerName": "Mech-Mind Robotics Technologies Co., Ltd.",
+    "providerFormat": "ico-converted-to-png",
+    "providerSha256": "303634235040dbb483c8ff4c3c81d911abce0f30a58bdfed25280b17b0df4796",
+    "sha256": "7f70308fad892cb84b221583d9dd139a7a4f26426b003a3affeb4be4946fe6ad",
+    "source": "https://www.mech-mind.com/favicon.ico?favicon.3wn_f5uusot74.ico",
+    "venue": "HKEX",
+    "verificationUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1207/2026120701211.pdf"
+  },
   "9618": {
     "currency": "HKD",
     "file": "company-27339deb379bd0777f17.svg",
@@ -9970,6 +10012,20 @@
     "source": "https://s3-symbol-logo.tradingview.com/chery-automobile-coltd-class-h--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/9973.HK/"
+  },
+  "9976": {
+    "currency": "HKD",
+    "file": "company-6e0de696fb294908cf2d.png",
+    "fullName": "LONGSYS",
+    "group": "港股",
+    "independentName": "Shenzhen Longsys Electronics Co., Ltd.",
+    "providerName": "Shenzhen Longsys Electronics Co., Ltd.",
+    "providerFormat": "pdf-page-crop-to-png",
+    "providerSha256": "1b1f62583cf8df1fdc018c08505d6aef7fd81d5a46d64d08a0730e54e5d1f58d",
+    "sha256": "6e0de696fb294908cf2d45c1ca384c77ffdc8cdfe25f4a6ada3bb246e222d7e9",
+    "source": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/1029/2026102901956_c.pdf",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/1029/2026102901956_c.pdf"
   },
   "9978": {
     "currency": "HKD",
