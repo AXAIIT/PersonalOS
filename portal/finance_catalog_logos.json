@@ -4316,6 +4316,16 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/2788.HK/"
   },
+  "2800": {
+    "currency": "HKD",
+    "file": "company-50952460322e9ebe814b.svg",
+    "fullName": "TRACKER FUND",
+    "group": "ETF",
+    "providerName": "TRACKER FUND",
+    "source": "https://s3-symbol-logo.tradingview.com/hang-seng-investment-management-tech-index-etf--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.hangsenginvestment.com/cms/ivp/hsvm/document/2800_kfs_e.pdf"
+  },
   "2801": {
     "currency": "HKD",
     "file": "company-9cfd6b7fb0b2422f4a05.svg",
@@ -4348,6 +4358,16 @@
     "source": "https://s3-symbol-logo.tradingview.com/global-x--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/2807.HK/"
+  },
+  "2819": {
+    "currency": "HKD",
+    "file": "company-34ed6385f135a7ffe069.svg",
+    "fullName": "ABF HK IDX ETF",
+    "group": "ETF",
+    "providerName": "ABF HK IDX ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/hsbc--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.assetmanagement.hsbc.com.hk/api/v1/download/document/hk2819031405/hk/en/product%20key%20facts"
   },
   "2820": {
     "currency": "HKD",
@@ -5317,6 +5337,16 @@
     "source": "https://s3-symbol-logo.tradingview.com/global-x--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/3555.HK/"
+  },
+  "3589": {
+    "currency": "HKD",
+    "file": "company-50952460322e9ebe814b.svg",
+    "fullName": "Hang Seng HS Tech Covered Call",
+    "group": "ETF",
+    "providerName": "Hang Seng HS Tech Covered Call",
+    "source": "https://s3-symbol-logo.tradingview.com/hang-seng-investment-management-tech-index-etf--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.hangsenginvestment.com/cms/hsvm/feature_product/HSTECHCCETF/eng.html"
   },
   "3600": {
     "currency": "HKD",
@@ -8050,6 +8080,17 @@
     "group": "ETF",
     "venue": "NYSE Arca"
   },
+  "AGGH": {
+    "currency": "USD",
+    "file": "company-9dd6ecb4fb863fb047ba.svg",
+    "fullName": "Simplify Aggregate Bond ETF",
+    "group": "ETF",
+    "independentName": "Simplify Aggregate Bond ETF",
+    "providerName": "Simplify Aggregate Bond ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/simplify-exchange-traded-funds--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/AGGH/"
+  },
   "AGGY": {
     "currency": "USD",
     "file": "company-a0a6e557cac1b31f8f3e.svg",
@@ -10174,6 +10215,28 @@
     "source": "https://s3-symbol-logo.tradingview.com/global-x--big.svg",
     "venue": "NYSE Arca"
   },
+  "ASHR": {
+    "currency": "USD",
+    "file": "company-9991c39aa431e9ca4577.svg",
+    "fullName": "Xtrackers Harvest CSI 300 China A-Shares ETF",
+    "group": "ETF",
+    "independentName": "Xtrackers Harvest CSI 300 China A-Shares ETF",
+    "providerName": "Xtrackers Harvest CSI 300 China A-Shares ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dws--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/ASHR/"
+  },
+  "ASHS": {
+    "currency": "USD",
+    "file": "company-9991c39aa431e9ca4577.svg",
+    "fullName": "Xtrackers Harvest CSI 500 China A-Shares Small Cap ETF",
+    "group": "ETF",
+    "independentName": "Xtrackers Harvest CSI 500 China A-Shares Small Cap ETF",
+    "providerName": "Xtrackers Harvest CSI 500 China A-Shares Small Cap ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dws--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/ASHS/"
+  },
   "ASIC": {
     "currency": "USD",
     "file": "company-649bcce89a0ed9293746.svg",
@@ -10776,6 +10839,72 @@
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/AVD/"
   },
+  "AVDE": {
+    "currency": "USD",
+    "file": "company-ba669fbac154c51b47ed.svg",
+    "fullName": "Avantis International Equity ETF",
+    "group": "ETF",
+    "independentName": "Avantis International Equity ETF",
+    "providerName": "Avantis International Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/avantis-core-fixed-income--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/AVDE/"
+  },
+  "AVDS": {
+    "currency": "USD",
+    "file": "company-ba669fbac154c51b47ed.svg",
+    "fullName": "Avantis International Small Cap Equity ETF",
+    "group": "ETF",
+    "independentName": "Avantis International Small Cap Equity ETF",
+    "providerName": "Avantis International Small Cap Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/avantis-core-fixed-income--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/AVDS/"
+  },
+  "AVDV": {
+    "currency": "USD",
+    "file": "company-ba669fbac154c51b47ed.svg",
+    "fullName": "Avantis International Small Cap Value ETF",
+    "group": "ETF",
+    "independentName": "Avantis International Small Cap Value ETF",
+    "providerName": "Avantis International Small Cap Value ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/avantis-core-fixed-income--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/AVDV/"
+  },
+  "AVEE": {
+    "currency": "USD",
+    "file": "company-ba669fbac154c51b47ed.svg",
+    "fullName": "Avantis Emerging Markets Small Cap Equity ETF",
+    "group": "ETF",
+    "independentName": "Avantis Emerging Markets Small Cap Equity ETF",
+    "providerName": "Avantis Emerging Markets Small Cap Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/avantis-core-fixed-income--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/AVEE/"
+  },
+  "AVEM": {
+    "currency": "USD",
+    "file": "company-ba669fbac154c51b47ed.svg",
+    "fullName": "Avantis Emerging Markets Equity ETF",
+    "group": "ETF",
+    "independentName": "Avantis Emerging Markets Equity ETF",
+    "providerName": "Avantis Emerging Markets Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/avantis-core-fixed-income--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/AVEM/"
+  },
+  "AVES": {
+    "currency": "USD",
+    "file": "company-ba669fbac154c51b47ed.svg",
+    "fullName": "Avantis Emerging Markets Value ETF",
+    "group": "ETF",
+    "independentName": "Avantis Emerging Markets Value ETF",
+    "providerName": "Avantis Emerging Markets Value ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/avantis-core-fixed-income--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/AVES/"
+  },
   "AVEX": {
     "currency": "USD",
     "file": "company-af3977287bd16dee0b25.svg",
@@ -10787,6 +10916,17 @@
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/AVEX/"
   },
+  "AVGE": {
+    "currency": "USD",
+    "file": "company-ba669fbac154c51b47ed.svg",
+    "fullName": "Avantis All Equity Markets ETF",
+    "group": "ETF",
+    "independentName": "Avantis All Equity Markets ETF",
+    "providerName": "Avantis All Equity Markets ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/avantis-core-fixed-income--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/AVGE/"
+  },
   "AVGU": {
     "currency": "USD",
     "file": "company-43425452e52e1530b7cb.svg",
@@ -10795,6 +10935,17 @@
     "providerName": "GraniteShares 2x Long AVGO Daily ETF",
     "source": "https://s3-symbol-logo.tradingview.com/graniteshares--big.svg",
     "venue": "NASDAQ"
+  },
+  "AVGV": {
+    "currency": "USD",
+    "file": "company-ba669fbac154c51b47ed.svg",
+    "fullName": "Avantis All Equity Markets Value ETF",
+    "group": "ETF",
+    "independentName": "Avantis ALL Equity Markets Value ETF",
+    "providerName": "Avantis All Equity Markets Value ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/avantis-core-fixed-income--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/AVGV/"
   },
   "AVIG": {
     "currency": "USD",
@@ -10814,6 +10965,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/atea-pharmaceuticals--big.svg",
     "venue": "NASDAQ"
   },
+  "AVIV": {
+    "currency": "USD",
+    "file": "company-ba669fbac154c51b47ed.svg",
+    "fullName": "Avantis International Large Cap Value ETF",
+    "group": "ETF",
+    "independentName": "Avantis International Large Cap Value ETF",
+    "providerName": "Avantis International Large Cap Value ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/avantis-core-fixed-income--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/AVIV/"
+  },
   "AVL": {
     "currency": "USD",
     "file": "company-b863ba2e47bdc9ad5d2a.svg",
@@ -10823,6 +10985,28 @@
     "source": "https://s3-symbol-logo.tradingview.com/direxion--big.svg",
     "venue": "NASDAQ"
   },
+  "AVLV": {
+    "currency": "USD",
+    "file": "company-ba669fbac154c51b47ed.svg",
+    "fullName": "Avantis U.S. Large Cap Value ETF",
+    "group": "ETF",
+    "independentName": "Avantis US Large Cap Value ETF",
+    "providerName": "Avantis U.S. Large Cap Value ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/avantis-core-fixed-income--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/AVLV/"
+  },
+  "AVMC": {
+    "currency": "USD",
+    "file": "company-ba669fbac154c51b47ed.svg",
+    "fullName": "Avantis U.S. Mid Cap Equity ETF",
+    "group": "ETF",
+    "independentName": "Avantis U.S. Mid Cap Equity ETF",
+    "providerName": "Avantis U.S. Mid Cap Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/avantis-core-fixed-income--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/AVMC/"
+  },
   "AVMU": {
     "currency": "USD",
     "file": "company-0770d991dcedfadfbf7b.svg",
@@ -10831,6 +11015,28 @@
     "providerName": "Avantis Core Municipal Fixed Income ETF",
     "source": "https://s3-symbol-logo.tradingview.com/avantis-core-fixed-income--big.svg",
     "venue": "NYSE Arca"
+  },
+  "AVMV": {
+    "currency": "USD",
+    "file": "company-ba669fbac154c51b47ed.svg",
+    "fullName": "Avantis U.S. Mid Cap Value ETF",
+    "group": "ETF",
+    "independentName": "Avantis U.S. Mid Cap Value ETF",
+    "providerName": "Avantis U.S. Mid Cap Value ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/avantis-core-fixed-income--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/AVMV/"
+  },
+  "AVNM": {
+    "currency": "USD",
+    "file": "company-ba669fbac154c51b47ed.svg",
+    "fullName": "Avantis All International Markets Equity ETF",
+    "group": "ETF",
+    "independentName": "Avantis All International Markets Equity ETF",
+    "providerName": "Avantis All International Markets Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/avantis-core-fixed-income--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/AVNM/"
   },
   "AVNT": {
     "currency": "USD",
@@ -10890,6 +11096,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/anteris-technologies-ltd--big.svg",
     "venue": "NASDAQ"
   },
+  "AVRE": {
+    "currency": "USD",
+    "file": "company-ba669fbac154c51b47ed.svg",
+    "fullName": "Avantis Real Estate ETF",
+    "group": "ETF",
+    "independentName": "Avantis Real Estate ETF",
+    "providerName": "Avantis Real Estate ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/avantis-core-fixed-income--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/AVRE/"
+  },
   "AVRY": {
     "currency": "USD",
     "file": "company-23c99f6ea03e5b93a374.svg",
@@ -10907,6 +11124,50 @@
     "providerName": "Direxion Daily AVGO Bear 1X ETF",
     "source": "https://s3-symbol-logo.tradingview.com/direxion--big.svg",
     "venue": "NASDAQ"
+  },
+  "AVSC": {
+    "currency": "USD",
+    "file": "company-ba669fbac154c51b47ed.svg",
+    "fullName": "Avantis U.S Small Cap Equity ETF",
+    "group": "ETF",
+    "independentName": "Avantis US Small Cap Equity ETF",
+    "providerName": "Avantis U.S Small Cap Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/avantis-core-fixed-income--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/AVSC/"
+  },
+  "AVSD": {
+    "currency": "USD",
+    "file": "company-ba669fbac154c51b47ed.svg",
+    "fullName": "Avantis Responsible International Equity ETF",
+    "group": "ETF",
+    "independentName": "Avantis Responsible International Equity ETF",
+    "providerName": "Avantis Responsible International Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/avantis-core-fixed-income--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/AVSD/"
+  },
+  "AVSF": {
+    "currency": "USD",
+    "file": "company-ba669fbac154c51b47ed.svg",
+    "fullName": "Avantis Short-Term Fixed Income ETF",
+    "group": "ETF",
+    "independentName": "Avantis Short-Term Fixed Income ETF",
+    "providerName": "Avantis Short-Term Fixed Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/avantis-core-fixed-income--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/AVSF/"
+  },
+  "AVSU": {
+    "currency": "USD",
+    "file": "company-ba669fbac154c51b47ed.svg",
+    "fullName": "Avantis Responsible U.S. Equity ETF",
+    "group": "ETF",
+    "independentName": "Avantis Responsible U.S. Equity ETF",
+    "providerName": "Avantis Responsible U.S. Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/avantis-core-fixed-income--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/AVSU/"
   },
   "AVT": {
     "currency": "USD",
@@ -10938,6 +11199,39 @@
     "providerName": "Avalo Therapeutics Inc",
     "source": "https://s3-symbol-logo.tradingview.com/avalo-therapeutics--big.svg",
     "venue": "NASDAQ"
+  },
+  "AVUS": {
+    "currency": "USD",
+    "file": "company-ba669fbac154c51b47ed.svg",
+    "fullName": "Avantis U.S. Equity ETF",
+    "group": "ETF",
+    "independentName": "Avantis U.S. Equity ETF",
+    "providerName": "Avantis U.S. Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/avantis-core-fixed-income--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/AVUS/"
+  },
+  "AVUV": {
+    "currency": "USD",
+    "file": "company-ba669fbac154c51b47ed.svg",
+    "fullName": "Avantis U.S. Small Cap Value ETF",
+    "group": "ETF",
+    "independentName": "Avantis US Small Cap Value ETF",
+    "providerName": "Avantis U.S. Small Cap Value ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/avantis-core-fixed-income--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/AVUV/"
+  },
+  "AVXC": {
+    "currency": "USD",
+    "file": "company-ba669fbac154c51b47ed.svg",
+    "fullName": "Avantis Emerging Markets ex-China Equity ETF",
+    "group": "ETF",
+    "independentName": "Avantis Emerging Markets Ex-China Equity ETF",
+    "providerName": "Avantis Emerging Markets ex-China Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/avantis-core-fixed-income--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/AVXC/"
   },
   "AVXL": {
     "currency": "USD",
@@ -11742,6 +12036,17 @@
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/BCPC/"
   },
+  "BCPL": {
+    "currency": "USD",
+    "file": "company-9bfbd5c5d4a1e1e8f4bf.svg",
+    "fullName": "BNY Mellon Core Plus ETF",
+    "group": "ETF",
+    "independentName": "BNY Mellon Core Plus ETF",
+    "providerName": "BNY Mellon Core Plus ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/bny-mellon-core-bond-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/BCPL/"
+  },
   "BCRX": {
     "currency": "USD",
     "file": "company-3f51abd2909133bc17af.svg",
@@ -12428,6 +12733,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/brookdale-senior-living--big.svg",
     "venue": "NYSE"
   },
+  "BKDV": {
+    "currency": "USD",
+    "file": "company-9bfbd5c5d4a1e1e8f4bf.svg",
+    "fullName": "BNY Mellon Dynamic Value ETF",
+    "group": "ETF",
+    "independentName": "BNY Mellon Dynamic Value ETF",
+    "providerName": "BNY Mellon Dynamic Value ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/bny-mellon-core-bond-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/BKDV/"
+  },
   "BKE": {
     "currency": "USD",
     "file": "company-6411c6b187552908b94c.svg",
@@ -12455,6 +12771,28 @@
     "source": "https://s3-symbol-logo.tradingview.com/bny-mellon-core-bond-etf--big.svg",
     "venue": "NYSE Arca"
   },
+  "BKHY": {
+    "currency": "USD",
+    "file": "company-9bfbd5c5d4a1e1e8f4bf.svg",
+    "fullName": "BNY Mellon High Yield ETF",
+    "group": "ETF",
+    "independentName": "BNY Mellon High Yield ETF",
+    "providerName": "BNY Mellon High Yield ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/bny-mellon-core-bond-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/BKHY/"
+  },
+  "BKIE": {
+    "currency": "USD",
+    "file": "company-9bfbd5c5d4a1e1e8f4bf.svg",
+    "fullName": "BNY Mellon International Equity ETF",
+    "group": "ETF",
+    "independentName": "BNY Mellon International Equity ETF",
+    "providerName": "BNY Mellon International Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/bny-mellon-core-bond-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/BKIE/"
+  },
   "BKKT": {
     "currency": "USD",
     "file": "company-999375893844c0f708a5.svg",
@@ -12472,6 +12810,39 @@
     "fullName": "Invesco Senior Loan ETF",
     "group": "ETF",
     "venue": "NYSE Arca"
+  },
+  "BKMC": {
+    "currency": "USD",
+    "file": "company-9bfbd5c5d4a1e1e8f4bf.svg",
+    "fullName": "BNY Mellon US Mid Cap Core Equity ETF",
+    "group": "ETF",
+    "independentName": "BNY Mellon US Mid Cap Core Equity ETF",
+    "providerName": "BNY Mellon US Mid Cap Core Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/bny-mellon-core-bond-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/BKMC/"
+  },
+  "BKMI": {
+    "currency": "USD",
+    "file": "company-9bfbd5c5d4a1e1e8f4bf.svg",
+    "fullName": "BNY Mellon Municipal Intermediate ETF",
+    "group": "ETF",
+    "independentName": "BNY Mellon Municipal Intermediate ETF",
+    "providerName": "BNY Mellon Municipal Intermediate ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/bny-mellon-core-bond-etf--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/BKMI/"
+  },
+  "BKMS": {
+    "currency": "USD",
+    "file": "company-9bfbd5c5d4a1e1e8f4bf.svg",
+    "fullName": "BNY Mellon Municipal Short Duration ETF",
+    "group": "ETF",
+    "independentName": "BNY Mellon Municipal Short Duration ETF",
+    "providerName": "BNY Mellon Municipal Short Duration ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/bny-mellon-core-bond-etf--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/BKMS/"
   },
   "BKNG": {
     "currency": "USD",
@@ -12519,6 +12890,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/bankunited--big.svg",
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/BKU/"
+  },
+  "BKUI": {
+    "currency": "USD",
+    "file": "company-9bfbd5c5d4a1e1e8f4bf.svg",
+    "fullName": "BNY Mellon Ultra Short Income ETF",
+    "group": "ETF",
+    "independentName": "BNY Mellon Ultra Short Income ETF",
+    "providerName": "BNY Mellon Ultra Short Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/bny-mellon-core-bond-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/BKUI/"
   },
   "BL": {
     "currency": "USD",
@@ -12775,6 +13157,17 @@
     "providerName": "Bank of Montreal",
     "source": "https://s3-symbol-logo.tradingview.com/bank-of-montreal--big.svg",
     "venue": "NYSE"
+  },
+  "BMOP": {
+    "currency": "USD",
+    "file": "company-9bfbd5c5d4a1e1e8f4bf.svg",
+    "fullName": "BNY Mellon Municipal Opportunities ETF",
+    "group": "ETF",
+    "independentName": "BNY Mellon Municipal Opportunities ETF",
+    "providerName": "BNY Mellon Municipal Opportunities ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/bny-mellon-core-bond-etf--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/BMOP/"
   },
   "BMR": {
     "currency": "USD",
@@ -13840,6 +14233,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/peabody-energy--big.svg",
     "venue": "NYSE"
   },
+  "BUCK": {
+    "currency": "USD",
+    "file": "company-9dd6ecb4fb863fb047ba.svg",
+    "fullName": "Simplify Treasury Option Income ETF",
+    "group": "ETF",
+    "independentName": "Simplify Treasury Option Income ETF",
+    "providerName": "Simplify Treasury Option Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/simplify-exchange-traded-funds--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/BUCK/"
+  },
   "BUD": {
     "currency": "USD",
     "file": "company-9881d0ea0b42999a1e76.svg",
@@ -13857,6 +14261,28 @@
     "providerName": "Buda Juice, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/buda-juice--big.svg",
     "venue": "NYSE American"
+  },
+  "BUFC": {
+    "currency": "USD",
+    "file": "company-3eee47822910c2c86d48.svg",
+    "fullName": "AB Conservative Buffer ETF",
+    "group": "ETF",
+    "independentName": "AB Conservative Buffer ETF",
+    "providerName": "AB Conservative Buffer ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/alliancebernstein-holding--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/BUFC/"
+  },
+  "BUFM": {
+    "currency": "USD",
+    "file": "company-3eee47822910c2c86d48.svg",
+    "fullName": "AB Moderate Buffer ETF",
+    "group": "ETF",
+    "independentName": "AB Moderate Buffer ETF",
+    "providerName": "AB Moderate Buffer ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/alliancebernstein-holding--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/BUFM/"
   },
   "BUG": {
     "currency": "USD",
@@ -14352,6 +14778,17 @@
     "providerName": "Callaway Golf Company",
     "source": "https://s3-symbol-logo.tradingview.com/callaway-golf-company--big.svg",
     "venue": "NYSE"
+  },
+  "CAM": {
+    "currency": "USD",
+    "file": "company-3eee47822910c2c86d48.svg",
+    "fullName": "AB California Intermediate Municipal ETF",
+    "group": "ETF",
+    "independentName": "AB California Intermediate Municipal ETF",
+    "providerName": "AB California Intermediate Municipal ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/alliancebernstein-holding--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/CAM/"
   },
   "CAMP": {
     "currency": "USD",
@@ -14891,6 +15328,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/codere-online-luxembourg-sa--big.svg",
     "venue": "NASDAQ"
   },
+  "CDX": {
+    "currency": "USD",
+    "file": "company-9dd6ecb4fb863fb047ba.svg",
+    "fullName": "Simplify High Yield ETF",
+    "group": "ETF",
+    "independentName": "Simplify High Yield ETF",
+    "providerName": "Simplify High Yield ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/simplify-exchange-traded-funds--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/CDX/"
+  },
   "CDXS": {
     "currency": "USD",
     "file": "company-9b7e4a2acc50c8610f05.svg",
@@ -15152,6 +15600,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/carlyle-secured-lending--big.svg",
     "venue": "NASDAQ"
   },
+  "CGBL": {
+    "currency": "USD",
+    "file": "company-0cd0a65d69c75ae6da6f.svg",
+    "fullName": "Capital Group Core Balanced ETF",
+    "group": "ETF",
+    "independentName": "Capital Group Core Balanced ETF",
+    "providerName": "Capital Group Core Balanced ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/capital-core-equity-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/CGBL/"
+  },
   "CGC": {
     "currency": "USD",
     "file": "company-1e1680e4b3b96d967062.svg",
@@ -15160,6 +15619,61 @@
     "providerName": "Canopy Growth Corporation",
     "source": "https://s3-symbol-logo.tradingview.com/canopy-growth--big.svg",
     "venue": "NASDAQ"
+  },
+  "CGCB": {
+    "currency": "USD",
+    "file": "company-0cd0a65d69c75ae6da6f.svg",
+    "fullName": "Capital Group Core Bond ETF",
+    "group": "ETF",
+    "independentName": "Capital Group Core Bond ETF",
+    "providerName": "Capital Group Core Bond ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/capital-core-equity-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/CGCB/"
+  },
+  "CGCP": {
+    "currency": "USD",
+    "file": "company-0cd0a65d69c75ae6da6f.svg",
+    "fullName": "Capital Group Core Plus Income ETF",
+    "group": "ETF",
+    "independentName": "Capital Group Core Plus Income ETF",
+    "providerName": "Capital Group Core Plus Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/capital-core-equity-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/CGCP/"
+  },
+  "CGCV": {
+    "currency": "USD",
+    "file": "company-0cd0a65d69c75ae6da6f.svg",
+    "fullName": "Capital Group Conservative Equity ETF",
+    "group": "ETF",
+    "independentName": "Capital Group Conservative Equity ETF",
+    "providerName": "Capital Group Conservative Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/capital-core-equity-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/CGCV/"
+  },
+  "CGDG": {
+    "currency": "USD",
+    "file": "company-0cd0a65d69c75ae6da6f.svg",
+    "fullName": "Capital Group Dividend Growers ETF",
+    "group": "ETF",
+    "independentName": "Capital Group Dividend Growers ETF",
+    "providerName": "Capital Group Dividend Growers ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/capital-core-equity-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/CGDG/"
+  },
+  "CGDV": {
+    "currency": "USD",
+    "file": "company-0cd0a65d69c75ae6da6f.svg",
+    "fullName": "Capital Group Dividend Value ETF",
+    "group": "ETF",
+    "independentName": "Capital Group Dividend Value ETF",
+    "providerName": "Capital Group Dividend Value ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/capital-core-equity-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/CGDV/"
   },
   "CGEN": {
     "currency": "USD",
@@ -15172,6 +15686,83 @@
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/CGEN/"
   },
+  "CGGE": {
+    "currency": "USD",
+    "file": "company-0cd0a65d69c75ae6da6f.svg",
+    "fullName": "Capital Group Global Equity ETF",
+    "group": "ETF",
+    "independentName": "Capital Group Global Equity ETF",
+    "providerName": "Capital Group Global Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/capital-core-equity-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/CGGE/"
+  },
+  "CGGG": {
+    "currency": "USD",
+    "file": "company-0cd0a65d69c75ae6da6f.svg",
+    "fullName": "Capital Group U.S. Large Growth ETF",
+    "group": "ETF",
+    "independentName": "Capital Group U.S. Large Growth ETF",
+    "providerName": "Capital Group U.S. Large Growth ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/capital-core-equity-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/CGGG/"
+  },
+  "CGGO": {
+    "currency": "USD",
+    "file": "company-0cd0a65d69c75ae6da6f.svg",
+    "fullName": "Capital Group Global Growth Equity ETF",
+    "group": "ETF",
+    "independentName": "Capital Group Global Growth Equity ETF",
+    "providerName": "Capital Group Global Growth Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/capital-core-equity-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/CGGO/"
+  },
+  "CGGR": {
+    "currency": "USD",
+    "file": "company-0cd0a65d69c75ae6da6f.svg",
+    "fullName": "Capital Group Growth ETF",
+    "group": "ETF",
+    "independentName": "Capital Group Growth ETF",
+    "providerName": "Capital Group Growth ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/capital-core-equity-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/CGGR/"
+  },
+  "CGHM": {
+    "currency": "USD",
+    "file": "company-0cd0a65d69c75ae6da6f.svg",
+    "fullName": "Capital Group Municipal High-Income ETF",
+    "group": "ETF",
+    "independentName": "Capital Group Municipal High-Income ETF",
+    "providerName": "Capital Group Municipal High-Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/capital-core-equity-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/CGHM/"
+  },
+  "CGHY": {
+    "currency": "USD",
+    "file": "company-0cd0a65d69c75ae6da6f.svg",
+    "fullName": "Capital Group High Yield Bond ETF",
+    "group": "ETF",
+    "independentName": "Capital Group High Yield Bond ETF",
+    "providerName": "Capital Group High Yield Bond ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/capital-core-equity-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/CGHY/"
+  },
+  "CGIB": {
+    "currency": "USD",
+    "file": "company-0cd0a65d69c75ae6da6f.svg",
+    "fullName": "Capital Group International Bond ETF (USD-Hedged)",
+    "group": "ETF",
+    "independentName": "Capital Group International Bond ETF (USD-Hedged)",
+    "providerName": "Capital Group International Bond ETF (USD-Hedged)",
+    "source": "https://s3-symbol-logo.tradingview.com/capital-core-equity-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/CGIB/"
+  },
   "CGIC": {
     "currency": "USD",
     "file": "company-b70a841ee4b23b026481.svg",
@@ -15180,6 +15771,61 @@
     "providerName": "Capital Group International Core Equity ETF",
     "source": "https://s3-symbol-logo.tradingview.com/capital-core-equity-etf--big.svg",
     "venue": "NYSE Arca"
+  },
+  "CGIE": {
+    "currency": "USD",
+    "file": "company-0cd0a65d69c75ae6da6f.svg",
+    "fullName": "Capital Group International Equity ETF",
+    "group": "ETF",
+    "independentName": "Capital Group International Equity ETF",
+    "providerName": "Capital Group International Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/capital-core-equity-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/CGIE/"
+  },
+  "CGMM": {
+    "currency": "USD",
+    "file": "company-0cd0a65d69c75ae6da6f.svg",
+    "fullName": "Capital Group U.S. Small and Mid Cap ETF",
+    "group": "ETF",
+    "independentName": "Capital Group U.S. Small and Mid Cap ETF",
+    "providerName": "Capital Group U.S. Small and Mid Cap ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/capital-core-equity-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/CGMM/"
+  },
+  "CGMS": {
+    "currency": "USD",
+    "file": "company-0cd0a65d69c75ae6da6f.svg",
+    "fullName": "Capital Group U.S. Multi-Sector Income ETF",
+    "group": "ETF",
+    "independentName": "Capital Group U.S. Multi-Sector Income ETF",
+    "providerName": "Capital Group U.S. Multi-Sector Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/capital-core-equity-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/CGMS/"
+  },
+  "CGMU": {
+    "currency": "USD",
+    "file": "company-0cd0a65d69c75ae6da6f.svg",
+    "fullName": "Capital Group Municipal Income ETF",
+    "group": "ETF",
+    "independentName": "Capital Group Municipal Income ETF",
+    "providerName": "Capital Group Municipal Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/capital-core-equity-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/CGMU/"
+  },
+  "CGNG": {
+    "currency": "USD",
+    "file": "company-0cd0a65d69c75ae6da6f.svg",
+    "fullName": "Capital Group New Geography Equity ETF",
+    "group": "ETF",
+    "independentName": "Capital Group New Geography Equity ETF",
+    "providerName": "Capital Group New Geography Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/capital-core-equity-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/CGNG/"
   },
   "CGNT": {
     "currency": "USD",
@@ -15212,6 +15858,28 @@
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/CGON/"
   },
+  "CGSD": {
+    "currency": "USD",
+    "file": "company-0cd0a65d69c75ae6da6f.svg",
+    "fullName": "Capital Group Short Duration Income ETF",
+    "group": "ETF",
+    "independentName": "Capital Group Short Duration Income ETF",
+    "providerName": "Capital Group Short Duration Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/capital-core-equity-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/CGSD/"
+  },
+  "CGSM": {
+    "currency": "USD",
+    "file": "company-0cd0a65d69c75ae6da6f.svg",
+    "fullName": "Capital Group Short Duration Municipal Income ETF",
+    "group": "ETF",
+    "independentName": "Capital Group Short Duration Municipal Income ETF",
+    "providerName": "Capital Group Short Duration Municipal Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/capital-core-equity-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/CGSM/"
+  },
   "CGTL": {
     "currency": "USD",
     "file": "company-dc56c9dd86801a12766b.svg",
@@ -15229,6 +15897,17 @@
     "providerName": "Cognition Therapeutics, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/cognition-therapeutics--big.svg",
     "venue": "NASDAQ"
+  },
+  "CGUI": {
+    "currency": "USD",
+    "file": "company-0cd0a65d69c75ae6da6f.svg",
+    "fullName": "Capital Group Ultra Short Income ETF",
+    "group": "ETF",
+    "independentName": "Capital Group Ultra Short Income ETF",
+    "providerName": "Capital Group Ultra Short Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/capital-core-equity-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/CGUI/"
   },
   "CGUS": {
     "currency": "USD",
@@ -15248,12 +15927,34 @@
     "source": "https://s3-symbol-logo.tradingview.com/conductor-fund--big.svg",
     "venue": "NYSE"
   },
+  "CGVV": {
+    "currency": "USD",
+    "file": "company-0cd0a65d69c75ae6da6f.svg",
+    "fullName": "Capital Group U.S. Large Value ETF",
+    "group": "ETF",
+    "independentName": "Capital Group U.S. Large Value ETF",
+    "providerName": "Capital Group U.S. Large Value ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/capital-core-equity-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/CGVV/"
+  },
   "CGW": {
     "currency": "USD",
     "file": "company-6990ef6401b6329e8f0b.svg",
     "fullName": "Invesco S&P Global Water Index ETF",
     "group": "ETF",
     "venue": "NYSE Arca"
+  },
+  "CGXU": {
+    "currency": "USD",
+    "file": "company-0cd0a65d69c75ae6da6f.svg",
+    "fullName": "Capital Group International Focus Equity ETF",
+    "group": "ETF",
+    "independentName": "Capital Group International Focus Equity ETF",
+    "providerName": "Capital Group International Focus Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/capital-core-equity-etf--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/CGXU/"
   },
   "CHA": {
     "currency": "USD",
@@ -15417,6 +16118,17 @@
     "providerName": "ChampionsGate Acquisition Corp. Class A",
     "source": "https://s3-symbol-logo.tradingview.com/championsgate-acquisition--big.svg",
     "venue": "NASDAQ"
+  },
+  "CHPS": {
+    "currency": "USD",
+    "file": "company-9991c39aa431e9ca4577.svg",
+    "fullName": "Xtrackers Semiconductor Select Equity ETF",
+    "group": "ETF",
+    "independentName": "Xtrackers Semiconductor Select Equity ETF",
+    "providerName": "Xtrackers Semiconductor Select Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dws--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/CHPS/"
   },
   "CHPT": {
     "currency": "USD",
@@ -16667,6 +17379,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/global-x--big.svg",
     "venue": "NYSE Arca"
   },
+  "CORB": {
+    "currency": "USD",
+    "file": "company-3eee47822910c2c86d48.svg",
+    "fullName": "AB Core Bond ETF",
+    "group": "ETF",
+    "independentName": "AB Core Bond ETF",
+    "providerName": "AB Core Bond ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/alliancebernstein-holding--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/CORB/"
+  },
   "CORD": {
     "currency": "USD",
     "file": "company-f4e7755a53505a1ede85.svg",
@@ -16788,6 +17511,17 @@
     "providerName": "Chesapeake Utilities Corporation",
     "source": "https://s3-symbol-logo.tradingview.com/chesapeake-utilities--big.svg",
     "venue": "NYSE"
+  },
+  "CPLS": {
+    "currency": "USD",
+    "file": "company-3eee47822910c2c86d48.svg",
+    "fullName": "AB Core Plus Bond ETF",
+    "group": "ETF",
+    "independentName": "AB Core Plus Bond ETF",
+    "providerName": "AB Core Plus Bond ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/alliancebernstein-holding--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/CPLS/"
   },
   "CPNG": {
     "currency": "USD",
@@ -17374,6 +18108,28 @@
     "providerName": "Capital Southwest Corporation",
     "source": "https://s3-symbol-logo.tradingview.com/capital-southwest-corporation--big.svg",
     "venue": "NASDAQ"
+  },
+  "CTA": {
+    "currency": "USD",
+    "file": "company-9dd6ecb4fb863fb047ba.svg",
+    "fullName": "Simplify Managed Futures Strategy ETF",
+    "group": "ETF",
+    "independentName": "Simplify Managed Futures Strategy ETF",
+    "providerName": "Simplify Managed Futures Strategy ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/simplify-exchange-traded-funds--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/CTA/"
+  },
+  "CTAP": {
+    "currency": "USD",
+    "file": "company-9dd6ecb4fb863fb047ba.svg",
+    "fullName": "Simplify US Equity PLUS Managed Futures Strategy ETF",
+    "group": "ETF",
+    "independentName": "Simplify US Equity PLUS Managed Futures Strategy ETF",
+    "providerName": "Simplify US Equity PLUS Managed Futures Strategy ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/simplify-exchange-traded-funds--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/CTAP/"
   },
   "CTAS": {
     "currency": "USD",
@@ -18158,6 +18914,17 @@
     "group": "美股",
     "venue": "NYSE"
   },
+  "DBAW": {
+    "currency": "USD",
+    "file": "company-9991c39aa431e9ca4577.svg",
+    "fullName": "Xtrackers MSCI All World ex US Hedged Equity ETF",
+    "group": "ETF",
+    "independentName": "Xtrackers MSCI All World ex US Hedged Equity ETF",
+    "providerName": "Xtrackers MSCI All World ex US Hedged Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dws--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/DBAW/"
+  },
   "DBD": {
     "currency": "USD",
     "file": "company-fc1b1a1a072d60a5aeb9.svg",
@@ -18166,6 +18933,28 @@
     "providerName": "Diebold Nixdorf Inc",
     "source": "https://s3-symbol-logo.tradingview.com/diebold-nixdorf-incorporated--big.svg",
     "venue": "NYSE"
+  },
+  "DBEF": {
+    "currency": "USD",
+    "file": "company-9991c39aa431e9ca4577.svg",
+    "fullName": "Xtrackers MSCI EAFE Hedged Equity ETF",
+    "group": "ETF",
+    "independentName": "Xtrackers MSCI EAFE Hedged Equity ETF",
+    "providerName": "Xtrackers MSCI EAFE Hedged Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dws--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/DBEF/"
+  },
+  "DBEU": {
+    "currency": "USD",
+    "file": "company-9991c39aa431e9ca4577.svg",
+    "fullName": "Xtrackers MSCI Europe Hedged Equity ETF",
+    "group": "ETF",
+    "independentName": "Xtrackers MSCI Europe Hedged Equity ETF",
+    "providerName": "Xtrackers MSCI Europe Hedged Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dws--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/DBEU/"
   },
   "DBGI": {
     "currency": "USD",
@@ -18184,6 +18973,17 @@
     "providerName": "Designer Brands Inc. Class A",
     "source": "https://s3-symbol-logo.tradingview.com/designer-brands--big.svg",
     "venue": "NYSE"
+  },
+  "DBJP": {
+    "currency": "USD",
+    "file": "company-9991c39aa431e9ca4577.svg",
+    "fullName": "Xtrackers MSCI Japan Hedged Equity ETF",
+    "group": "ETF",
+    "independentName": "Xtrackers MSCI Japan Hedged Equity ETF",
+    "providerName": "Xtrackers MSCI Japan Hedged Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dws--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/DBJP/"
   },
   "DBMF": {
     "currency": "USD",
@@ -18429,6 +19229,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/first-trust--big.svg",
     "venue": "NYSE Arca"
   },
+  "DEHP": {
+    "currency": "USD",
+    "file": "company-77d9c443427353496ff8.svg",
+    "fullName": "Dimensional Emerging Markets High Profitability ETF",
+    "group": "ETF",
+    "independentName": "Dimensional Emerging Markets High Profitability ETF",
+    "providerName": "Dimensional Emerging Markets High Profitability ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dimensional-emerging-core--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/DEHP/"
+  },
   "DEI": {
     "currency": "USD",
     "file": "company-a6a8c7659cb5f4dacb90.svg",
@@ -18485,6 +19296,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/liberty-defense-ltd--big.svg",
     "venue": "NASDAQ"
   },
+  "DEUS": {
+    "currency": "USD",
+    "file": "company-9991c39aa431e9ca4577.svg",
+    "fullName": "Xtrackers Russell US Multifactor ETF",
+    "group": "ETF",
+    "independentName": "Xtrackers Russell US Multifactor ETF",
+    "providerName": "Xtrackers Russell US Multifactor ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dws--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/DEUS/"
+  },
   "DEXC": {
     "currency": "USD",
     "file": "company-90a450f7d685428edd6b.svg",
@@ -18502,6 +19324,72 @@
     "providerName": "Dimensional Emerging Core Equity Market ETF",
     "source": "https://s3-symbol-logo.tradingview.com/dimensional-emerging-core--big.svg",
     "venue": "NYSE Arca"
+  },
+  "DFAI": {
+    "currency": "USD",
+    "file": "company-77d9c443427353496ff8.svg",
+    "fullName": "Dimensional International Core Equity Market ETF",
+    "group": "ETF",
+    "independentName": "Dimensional International Core Equity Market ETF",
+    "providerName": "Dimensional International Core Equity Market ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dimensional-emerging-core--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/DFAI/"
+  },
+  "DFAU": {
+    "currency": "USD",
+    "file": "company-77d9c443427353496ff8.svg",
+    "fullName": "Dimensional US Core Equity Market ETF",
+    "group": "ETF",
+    "independentName": "Dimensional US Core Equity Market ETF",
+    "providerName": "Dimensional US Core Equity Market ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dimensional-emerging-core--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/DFAU/"
+  },
+  "DFAW": {
+    "currency": "USD",
+    "file": "company-77d9c443427353496ff8.svg",
+    "fullName": "Dimensional World Equity ETF",
+    "group": "ETF",
+    "independentName": "Dimensional World Equity ETF",
+    "providerName": "Dimensional World Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dimensional-emerging-core--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/DFAW/"
+  },
+  "DFAX": {
+    "currency": "USD",
+    "file": "company-77d9c443427353496ff8.svg",
+    "fullName": "Dimensional World ex U.S. Core Equity 2 ETF",
+    "group": "ETF",
+    "independentName": "Dimensional World ex U.S. Core Equity 2 ETF",
+    "providerName": "Dimensional World ex U.S. Core Equity 2 ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dimensional-emerging-core--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/DFAX/"
+  },
+  "DFCA": {
+    "currency": "USD",
+    "file": "company-77d9c443427353496ff8.svg",
+    "fullName": "Dimensional California Municipal Bond ETF",
+    "group": "ETF",
+    "independentName": "Dimensional California Municipal Bond ETF",
+    "providerName": "Dimensional California Municipal Bond ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dimensional-emerging-core--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/DFCA/"
+  },
+  "DFCF": {
+    "currency": "USD",
+    "file": "company-77d9c443427353496ff8.svg",
+    "fullName": "Dimensional Core Fixed Income ETF",
+    "group": "ETF",
+    "independentName": "Dimensional Core Fixed Income ETF",
+    "providerName": "Dimensional Core Fixed Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dimensional-emerging-core--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/DFCF/"
   },
   "DFEM": {
     "currency": "USD",
@@ -18521,6 +19409,50 @@
     "source": "https://s3-symbol-logo.tradingview.com/direxion--big.svg",
     "venue": "NYSE Arca"
   },
+  "DFEV": {
+    "currency": "USD",
+    "file": "company-77d9c443427353496ff8.svg",
+    "fullName": "Dimensional Emerging Markets Value ETF",
+    "group": "ETF",
+    "independentName": "Dimensional Emerging Markets Value ETF",
+    "providerName": "Dimensional Emerging Markets Value ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dimensional-emerging-core--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/DFEV/"
+  },
+  "DFGP": {
+    "currency": "USD",
+    "file": "company-77d9c443427353496ff8.svg",
+    "fullName": "Dimensional Global Core Plus Fixed Income ETF",
+    "group": "ETF",
+    "independentName": "Dimensional Global Core Plus Fixed Income ETF",
+    "providerName": "Dimensional Global Core Plus Fixed Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dimensional-emerging-core--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/DFGP/"
+  },
+  "DFGR": {
+    "currency": "USD",
+    "file": "company-77d9c443427353496ff8.svg",
+    "fullName": "Dimensional Global Real Estate ETF",
+    "group": "ETF",
+    "independentName": "Dimensional Global Real Estate ETF",
+    "providerName": "Dimensional Global Real Estate ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dimensional-emerging-core--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/DFGR/"
+  },
+  "DFGX": {
+    "currency": "USD",
+    "file": "company-77d9c443427353496ff8.svg",
+    "fullName": "Dimensional International Core Fixed Income ETF",
+    "group": "ETF",
+    "independentName": "Dimensional International Core Fixed Income ETF",
+    "providerName": "Dimensional International Core Fixed Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dimensional-emerging-core--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/DFGX/"
+  },
   "DFH": {
     "currency": "USD",
     "file": "company-3fd64aa471b395c61a18.svg",
@@ -18538,6 +19470,28 @@
     "providerName": "Donnelley Financial Solutions, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/donnelley-financial-solutions--big.svg",
     "venue": "NYSE"
+  },
+  "DFIP": {
+    "currency": "USD",
+    "file": "company-77d9c443427353496ff8.svg",
+    "fullName": "Dimensional Inflation-Protected Securities ETF",
+    "group": "ETF",
+    "independentName": "Dimensional Inflation-Protected Securities ETF",
+    "providerName": "Dimensional Inflation-Protected Securities ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dimensional-emerging-core--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/DFIP/"
+  },
+  "DFIV": {
+    "currency": "USD",
+    "file": "company-77d9c443427353496ff8.svg",
+    "fullName": "Dimensional International Value ETF",
+    "group": "ETF",
+    "independentName": "Dimensional International Value ETF",
+    "providerName": "Dimensional International Value ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dimensional-emerging-core--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/DFIV/"
   },
   "DFJ": {
     "currency": "USD",
@@ -18557,6 +19511,50 @@
     "source": "https://s3-symbol-logo.tradingview.com/dragonfly-energy--big.svg",
     "venue": "NASDAQ"
   },
+  "DFLV": {
+    "currency": "USD",
+    "file": "company-77d9c443427353496ff8.svg",
+    "fullName": "Dimensional US Large Cap Value ETF",
+    "group": "ETF",
+    "independentName": "Dimensional US Large Cap Value ETF",
+    "providerName": "Dimensional US Large Cap Value ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dimensional-emerging-core--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/DFLV/"
+  },
+  "DFNM": {
+    "currency": "USD",
+    "file": "company-77d9c443427353496ff8.svg",
+    "fullName": "Dimensional National Municipal Bond ETF",
+    "group": "ETF",
+    "independentName": "Dimensional National Municipal Bond ETF",
+    "providerName": "Dimensional National Municipal Bond ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dimensional-emerging-core--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/DFNM/"
+  },
+  "DFSB": {
+    "currency": "USD",
+    "file": "company-77d9c443427353496ff8.svg",
+    "fullName": "Dimensional Global Sustainability Fixed Income ETF",
+    "group": "ETF",
+    "independentName": "Dimensional Global Sustainability Fixed Income ETF",
+    "providerName": "Dimensional Global Sustainability Fixed Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dimensional-emerging-core--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/DFSB/"
+  },
+  "DFSD": {
+    "currency": "USD",
+    "file": "company-77d9c443427353496ff8.svg",
+    "fullName": "Dimensional Short-Duration Fixed Income ETF",
+    "group": "ETF",
+    "independentName": "Dimensional Short-Duration Fixed Income ETF",
+    "providerName": "Dimensional Short-Duration Fixed Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dimensional-emerging-core--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/DFSD/"
+  },
   "DFSE": {
     "currency": "USD",
     "file": "company-90a450f7d685428edd6b.svg",
@@ -18566,6 +19564,61 @@
     "source": "https://s3-symbol-logo.tradingview.com/dimensional-emerging-core--big.svg",
     "venue": "NYSE Arca"
   },
+  "DFSI": {
+    "currency": "USD",
+    "file": "company-77d9c443427353496ff8.svg",
+    "fullName": "Dimensional International Sustainability Core 1 ETF",
+    "group": "ETF",
+    "independentName": "Dimensional International Sustainability Core 1 ETF",
+    "providerName": "Dimensional International Sustainability Core 1 ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dimensional-emerging-core--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/DFSI/"
+  },
+  "DFSU": {
+    "currency": "USD",
+    "file": "company-77d9c443427353496ff8.svg",
+    "fullName": "Dimensional US Sustainability Core 1 ETF",
+    "group": "ETF",
+    "independentName": "Dimensional US Sustainability Core 1 ETF",
+    "providerName": "Dimensional US Sustainability Core 1 ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dimensional-emerging-core--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/DFSU/"
+  },
+  "DFUS": {
+    "currency": "USD",
+    "file": "company-77d9c443427353496ff8.svg",
+    "fullName": "Dimensional U.S. Equity Market ETF",
+    "group": "ETF",
+    "independentName": "Dimensional U.S. Equity Market ETF",
+    "providerName": "Dimensional U.S. Equity Market ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dimensional-emerging-core--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/DFUS/"
+  },
+  "DFUV": {
+    "currency": "USD",
+    "file": "company-77d9c443427353496ff8.svg",
+    "fullName": "Dimensional US Marketwide Value ETF",
+    "group": "ETF",
+    "independentName": "Dimensional US Marketwide Value ETF",
+    "providerName": "Dimensional US Marketwide Value ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dimensional-emerging-core--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/DFUV/"
+  },
+  "DFVX": {
+    "currency": "USD",
+    "file": "company-77d9c443427353496ff8.svg",
+    "fullName": "Dimensional US Large Cap Vector ETF",
+    "group": "ETF",
+    "independentName": "Dimensional US Large Cap Vector ETF",
+    "providerName": "Dimensional US Large Cap Vector ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dimensional-emerging-core--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/DFVX/"
+  },
   "DG": {
     "currency": "USD",
     "file": "company-1e463689d9742fef2c90.svg",
@@ -18574,6 +19627,17 @@
     "providerName": "Dollar General Corporation",
     "source": "https://s3-symbol-logo.tradingview.com/dollar-general--big.svg",
     "venue": "NYSE"
+  },
+  "DGCB": {
+    "currency": "USD",
+    "file": "company-77d9c443427353496ff8.svg",
+    "fullName": "Dimensional Global Credit ETF",
+    "group": "ETF",
+    "independentName": "Dimensional Global Credit ETF",
+    "providerName": "Dimensional Global Credit ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dimensional-emerging-core--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/DGCB/"
   },
   "DGICA": {
     "currency": "USD",
@@ -18740,6 +19804,17 @@
     "providerName": "1stdibs.com, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/1stdibs--big.svg",
     "venue": "NASDAQ"
+  },
+  "DIEM": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin Emerging Market Core Dividend Tilt Index ETF",
+    "group": "ETF",
+    "independentName": "Franklin Emerging Market Core Dividend Tilt Index ETF",
+    "providerName": "Franklin Emerging Market Core Dividend Tilt Index ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/DIEM/"
   },
   "DIG": {
     "currency": "USD",
@@ -19568,6 +20643,17 @@
     "providerName": "Duos Technologies Group Inc",
     "source": "https://s3-symbol-logo.tradingview.com/duos-technologies--big.svg",
     "venue": "NASDAQ"
+  },
+  "DUSB": {
+    "currency": "USD",
+    "file": "company-77d9c443427353496ff8.svg",
+    "fullName": "Dimensional Ultrashort Fixed Income ETF",
+    "group": "ETF",
+    "independentName": "Dimensional Ultrashort Fixed Income ETF",
+    "providerName": "Dimensional Ultrashort Fixed Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dimensional-emerging-core--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/DUSB/"
   },
   "DUSL": {
     "currency": "USD",
@@ -20653,6 +21739,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/vaneck--big.svg",
     "venue": "NYSE Arca"
   },
+  "EMCR": {
+    "currency": "USD",
+    "file": "company-9991c39aa431e9ca4577.svg",
+    "fullName": "Xtrackers Emerging Markets Carbon Reduction and Climate Improvers ETF",
+    "group": "ETF",
+    "independentName": "Xtrackers Emerging Markets Carbon Reduction and Climate Improvers ETF",
+    "providerName": "Xtrackers Emerging Markets Carbon Reduction and Climate Improvers ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dws--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/EMCR/"
+  },
   "EME": {
     "currency": "USD",
     "file": "company-db8dac2358c89d8cdca1.svg",
@@ -20776,6 +21873,17 @@
     "providerName": "PIMCO Enhanced Short Maturity Active ESG and Bond ETF",
     "source": "https://s3-symbol-logo.tradingview.com/pimco--big.svg",
     "venue": "NYSE Arca"
+  },
+  "EMOP": {
+    "currency": "USD",
+    "file": "company-3eee47822910c2c86d48.svg",
+    "fullName": "AB Emerging Markets Opportunities ETF",
+    "group": "ETF",
+    "independentName": "AB Emerging Markets Opportunities ETF",
+    "providerName": "AB Emerging Markets Opportunities ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/alliancebernstein-holding--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/EMOP/"
   },
   "EMR": {
     "currency": "USD",
@@ -22233,6 +23341,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/first-advantage--big.svg",
     "venue": "NASDAQ"
   },
+  "FAAA": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity AAA CLO ETF",
+    "group": "ETF",
+    "independentName": "Fidelity AAA CLO ETF",
+    "providerName": "Fidelity AAA CLO ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/FAAA/"
+  },
   "FAAR": {
     "currency": "USD",
     "file": "company-3ac6067593b47629b067.svg",
@@ -22387,6 +23506,28 @@
     "source": "https://s3-symbol-logo.tradingview.com/first-bancorp--big.svg",
     "venue": "NASDAQ"
   },
+  "FBND": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity Total Bond ETF",
+    "group": "ETF",
+    "independentName": "Fidelity Total Bond ETF",
+    "providerName": "Fidelity Total Bond ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FBND/"
+  },
+  "FBOT": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity Disruptive Automation ETF",
+    "group": "ETF",
+    "independentName": "Fidelity Disruptive Automation ETF",
+    "providerName": "Fidelity Disruptive Automation ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/FBOT/"
+  },
   "FC": {
     "currency": "USD",
     "file": "company-6cc83d9ad84be9d8f2f3.svg",
@@ -22488,6 +23629,28 @@
     "source": "https://s3-symbol-logo.tradingview.com/first-citizens-bancshares--big.svg",
     "venue": "NASDAQ"
   },
+  "FCOM": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity MSCI Communication Services Index ETF",
+    "group": "ETF",
+    "independentName": "Fidelity MSCI Communication Services Index ETF",
+    "providerName": "Fidelity MSCI Communication Services Index ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FCOM/"
+  },
+  "FCOR": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity Corporate Bond ETF",
+    "group": "ETF",
+    "independentName": "Fidelity Corporate Bond ETF",
+    "providerName": "Fidelity Corporate Bond ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FCOR/"
+  },
   "FCPT": {
     "currency": "USD",
     "file": "company-c291a98879816a473442.svg",
@@ -22551,6 +23714,39 @@
     "source": "https://s3-symbol-logo.tradingview.com/first-trust--big.svg",
     "venue": "NYSE Arca"
   },
+  "FDHY": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity Enhanced High Yield ETF",
+    "group": "ETF",
+    "independentName": "Fidelity Enhanced High Yield ETF",
+    "providerName": "Fidelity Enhanced High Yield ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FDHY/"
+  },
+  "FDIG": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity Crypto Industry and Digital Payments ETF",
+    "group": "ETF",
+    "independentName": "Fidelity Crypto Industry and Digital Payments ETF",
+    "providerName": "Fidelity Crypto Industry and Digital Payments ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/FDIG/"
+  },
+  "FDIS": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity MSCI Consumer Discretionary Index ETF",
+    "group": "ETF",
+    "independentName": "Fidelity MSCI Consumer Discretionary Index ETF",
+    "providerName": "Fidelity MSCI Consumer Discretionary Index ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FDIS/"
+  },
   "FDIV": {
     "currency": "USD",
     "file": "company-7860cf9815b0e4f25c7b.svg",
@@ -22569,6 +23765,28 @@
     "source": "https://s3-symbol-logo.tradingview.com/first-trust--big.svg",
     "venue": "NYSE Arca"
   },
+  "FDLO": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity Low Volatility Factor ETF",
+    "group": "ETF",
+    "independentName": "Fidelity Low Volatility Factor ETF",
+    "providerName": "Fidelity Low Volatility Factor ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FDLO/"
+  },
+  "FDMO": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity Momentum Factor ETF",
+    "group": "ETF",
+    "independentName": "Fidelity Momentum Factor ETF",
+    "providerName": "Fidelity Momentum Factor ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FDMO/"
+  },
   "FDMT": {
     "currency": "USD",
     "file": "company-4ad33d0fe342798b84e1.svg",
@@ -22586,6 +23804,17 @@
     "providerName": "First Trust Dow Jones International Internet ETF",
     "source": "https://s3-symbol-logo.tradingview.com/first-trust--big.svg",
     "venue": "NASDAQ"
+  },
+  "FDRR": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity Dividend ETF for Rising Rates",
+    "group": "ETF",
+    "independentName": "Fidelity Dividend ETF for Rising Rates",
+    "providerName": "Fidelity Dividend ETF for Rising Rates",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FDRR/"
   },
   "FDRS": {
     "currency": "USD",
@@ -22623,6 +23852,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/first-trust--big.svg",
     "venue": "NASDAQ"
   },
+  "FDTX": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity Disruptive Technology ETF",
+    "group": "ETF",
+    "independentName": "Fidelity Disruptive Technology ETF",
+    "providerName": "Fidelity Disruptive Technology ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/FDTX/"
+  },
   "FDUS": {
     "currency": "USD",
     "file": "company-3e8d781d4735d4aa6606.svg",
@@ -22640,6 +23880,17 @@
     "providerName": "Federated Hermes U.S. Strategic Dividend ETF",
     "source": "https://s3-symbol-logo.tradingview.com/federated-hermes--big.svg",
     "venue": "NYSE Arca"
+  },
+  "FDVV": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity High Dividend ETF",
+    "group": "ETF",
+    "independentName": "Fidelity High Dividend ETF",
+    "providerName": "Fidelity High Dividend ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FDVV/"
   },
   "FDX": {
     "currency": "USD",
@@ -22690,6 +23941,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/frequency-electronics--big.svg",
     "venue": "NASDAQ"
   },
+  "FELC": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity Enhanced Large Cap Core ETF",
+    "group": "ETF",
+    "independentName": "Fidelity Enhanced Large Cap Core ETF",
+    "providerName": "Fidelity Enhanced Large Cap Core ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FELC/"
+  },
   "FELE": {
     "currency": "USD",
     "file": "company-48fa01395a66b15af217.svg",
@@ -22698,6 +23960,28 @@
     "providerName": "Franklin Electric Co., Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/franklin-electric--big.svg",
     "venue": "NASDAQ"
+  },
+  "FELG": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity Enhanced Large Cap Growth ETF",
+    "group": "ETF",
+    "independentName": "Fidelity Enhanced Large Cap Growth ETF",
+    "providerName": "Fidelity Enhanced Large Cap Growth ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FELG/"
+  },
+  "FELV": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity Enhanced Large Cap Value ETF",
+    "group": "ETF",
+    "independentName": "Fidelity Enhanced Large Cap Value ETF",
+    "providerName": "Fidelity Enhanced Large Cap Value ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FELV/"
   },
   "FEM": {
     "currency": "USD",
@@ -22734,6 +24018,28 @@
     "providerName": "Fennec Pharmaceuticals Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/fennec-pharmaceuticals--big.svg",
     "venue": "NASDAQ"
+  },
+  "FENI": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity Enhanced International ETF",
+    "group": "ETF",
+    "independentName": "Fidelity Enhanced International ETF",
+    "providerName": "Fidelity Enhanced International ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FENI/"
+  },
+  "FENY": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity MSCI Energy Index ETF",
+    "group": "ETF",
+    "independentName": "Fidelity MSCI Energy Index ETF",
+    "providerName": "Fidelity MSCI Energy Index ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FENY/"
   },
   "FEP": {
     "currency": "USD",
@@ -22781,6 +24087,17 @@
     "providerName": "Ferguson Enterprises Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/ferguson--big.svg",
     "venue": "NYSE"
+  },
+  "FESM": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity Enhanced Small Cap Core ETF",
+    "group": "ETF",
+    "independentName": "Fidelity Enhanced Small Cap Core ETF",
+    "providerName": "Fidelity Enhanced Small Cap Core ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FESM/"
   },
   "FET": {
     "currency": "USD",
@@ -22928,6 +24245,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/federated-hermes--big.svg",
     "venue": "NYSE"
   },
+  "FHLC": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity MSCI Health Care Index ETF",
+    "group": "ETF",
+    "independentName": "Fidelity MSCI Health Care Index ETF",
+    "providerName": "Fidelity MSCI Health Care Index ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FHLC/"
+  },
   "FHN": {
     "currency": "USD",
     "file": "company-9b5765cce6a08aed5076.svg",
@@ -23000,12 +24328,34 @@
     "source": "https://s3-symbol-logo.tradingview.com/first-trust--big.svg",
     "venue": "NASDAQ"
   },
+  "FIDI": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity International High Dividend ETF",
+    "group": "ETF",
+    "independentName": "Fidelity International High Dividend ETF",
+    "providerName": "Fidelity International High Dividend ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FIDI/"
+  },
   "FIG": {
     "currency": "USD",
     "file": "company-0096198cd65b777be1f4.svg",
     "fullName": "Figma, Inc. Class A Common Stock",
     "group": "美股",
     "venue": "NYSE"
+  },
+  "FIGB": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity Investment Grade Bond ETF",
+    "group": "ETF",
+    "independentName": "Fidelity Investment Grade Bond ETF",
+    "providerName": "Fidelity Investment Grade Bond ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FIGB/"
   },
   "FIGS": {
     "currency": "USD",
@@ -23104,6 +24454,17 @@
     "group": "ETF",
     "venue": "NYSE Arca"
   },
+  "FIVA": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity International Value Factor ETF",
+    "group": "ETF",
+    "independentName": "Fidelity International Value Factor ETF",
+    "providerName": "Fidelity International Value Factor ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FIVA/"
+  },
   "FIVE": {
     "currency": "USD",
     "file": "company-421a8838092633f86daf.svg",
@@ -23187,6 +24548,50 @@
     "source": "https://s3-symbol-logo.tradingview.com/first-trust--big.svg",
     "venue": "NASDAQ"
   },
+  "FLAU": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin FTSE Australia ETF",
+    "group": "ETF",
+    "independentName": "Franklin FTSE Australia ETF",
+    "providerName": "Franklin FTSE Australia ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FLAU/"
+  },
+  "FLBR": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin FTSE Brazil ETF",
+    "group": "ETF",
+    "independentName": "Franklin FTSE Brazil ETF",
+    "providerName": "Franklin FTSE Brazil ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FLBR/"
+  },
+  "FLCA": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin FTSE Canada ETF",
+    "group": "ETF",
+    "independentName": "Franklin FTSE Canada ETF",
+    "providerName": "Franklin FTSE Canada ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FLCA/"
+  },
+  "FLCB": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin U.S. Core Bond ETF",
+    "group": "ETF",
+    "independentName": "Franklin U.S. Core Bond ETF",
+    "providerName": "Franklin U.S Core Bond ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FLCB/"
+  },
   "FLCC": {
     "currency": "USD",
     "file": "company-c8a86e181a16f927fdab.svg",
@@ -23205,6 +24610,28 @@
     "source": "https://s3-symbol-logo.tradingview.com/federated-hermes--big.svg",
     "venue": "NYSE Arca"
   },
+  "FLCH": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin FTSE China ETF",
+    "group": "ETF",
+    "independentName": "Franklin FTSE China ETF",
+    "providerName": "Franklin FTSE China ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FLCH/"
+  },
+  "FLCO": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin Investment Grade Corporate ETF",
+    "group": "ETF",
+    "independentName": "Franklin Investment Grade Corporate ETF",
+    "providerName": "Franklin Investment Grade Corporate ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FLCO/"
+  },
   "FLCV": {
     "currency": "USD",
     "file": "company-c8a86e181a16f927fdab.svg",
@@ -23214,6 +24641,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/federated-hermes--big.svg",
     "venue": "NYSE Arca"
   },
+  "FLGB": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin FTSE United Kingdom ETF",
+    "group": "ETF",
+    "independentName": "Franklin FTSE United Kingdom ETF",
+    "providerName": "Franklin FTSE United Kingdom ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FLGB/"
+  },
   "FLGT": {
     "currency": "USD",
     "file": "company-9082b2d11c37d6cdfad6.svg",
@@ -23222,6 +24660,39 @@
     "providerName": "Fulgent Genetics, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/fulgent-genetics--big.svg",
     "venue": "NASDAQ"
+  },
+  "FLGV": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin U.S. Treasury Bond ETF",
+    "group": "ETF",
+    "independentName": "Franklin U.S. Treasury Bond ETF",
+    "providerName": "Franklin U.S. Treasury Bond ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FLGV/"
+  },
+  "FLIN": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin FTSE India ETF",
+    "group": "ETF",
+    "independentName": "Franklin FTSE India ETF",
+    "providerName": "Franklin FTSE India ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FLIN/"
+  },
+  "FLJH": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin FTSE Japan Hedged ETF",
+    "group": "ETF",
+    "independentName": "Franklin FTSE Japan Hedged ETF",
+    "providerName": "Franklin FTSE Japan Hedged ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FLJH/"
   },
   "FLJJ": {
     "currency": "USD",
@@ -23234,6 +24705,28 @@
     "venue": "Cboe BZX",
     "verificationUrl": "https://finance.yahoo.com/quote/FLJJ/"
   },
+  "FLJP": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin FTSE Japan ETF",
+    "group": "ETF",
+    "independentName": "Franklin FTSE Japan ETF",
+    "providerName": "Franklin FTSE Japan ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FLJP/"
+  },
+  "FLKR": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin FTSE South Korea ETF",
+    "group": "ETF",
+    "independentName": "Franklin FTSE South Korea ETF",
+    "providerName": "Franklin FTSE South Korea ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FLKR/"
+  },
   "FLL": {
     "currency": "USD",
     "file": "company-4162fb4b0c42bf2978f4.svg",
@@ -23242,6 +24735,50 @@
     "providerName": "Full House Resorts, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/full-house-resorts--big.svg",
     "venue": "NASDAQ"
+  },
+  "FLLA": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin FTSE Latin America ETF",
+    "group": "ETF",
+    "independentName": "Franklin FTSE Latin America ETF",
+    "providerName": "Franklin FTSE Latin America ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FLLA/"
+  },
+  "FLMB": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin Municipal Green Bond ETF",
+    "group": "ETF",
+    "independentName": "Franklin Municipal Green Bond ETF",
+    "providerName": "Franklin Municipal Green Bond ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FLMB/"
+  },
+  "FLMI": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin Dynamic Municipal Bond ETF",
+    "group": "ETF",
+    "independentName": "Franklin Dynamic Municipal Bond ETF",
+    "providerName": "Franklin Dynamic Municipal Bond ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FLMI/"
+  },
+  "FLMX": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin FTSE Mexico ETF",
+    "group": "ETF",
+    "independentName": "Franklin FTSE Mexico ETF",
+    "providerName": "Franklin FTSE Mexico ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FLMX/"
   },
   "FLN": {
     "currency": "USD",
@@ -23310,6 +24847,17 @@
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/FLR/"
   },
+  "FLRG": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity U.S. Multifactor ETF",
+    "group": "ETF",
+    "independentName": "Fidelity U.S. Multifactor ETF",
+    "providerName": "Fidelity U.S. Multifactor ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FLRG/"
+  },
   "FLRN": {
     "currency": "USD",
     "file": "company-debc220e9b78fa0da661.svg",
@@ -23328,6 +24876,28 @@
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/FLS/"
   },
+  "FLSP": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin Systematic Style Premia ETF",
+    "group": "ETF",
+    "independentName": "Franklin Systematic Style Premia ETF",
+    "providerName": "Franklin Systematic Style Premia ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FLSP/"
+  },
+  "FLTB": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity Limited Term Bond ETF",
+    "group": "ETF",
+    "independentName": "Fidelity Limited Term Bond ETF",
+    "providerName": "Fidelity Limited Term Bond ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FLTB/"
+  },
   "FLTR": {
     "currency": "USD",
     "file": "company-efb71fe341cc33713da5.svg",
@@ -23336,6 +24906,28 @@
     "providerName": "VanEck IG Floating Rate ETF",
     "source": "https://s3-symbol-logo.tradingview.com/vaneck--big.svg",
     "venue": "NYSE Arca"
+  },
+  "FLTW": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin FTSE Taiwan ETF",
+    "group": "ETF",
+    "independentName": "Franklin FTSE Taiwan ETF",
+    "providerName": "Franklin FTSE Taiwan ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FLTW/"
+  },
+  "FLUD": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin Ultra Short Bond ETF",
+    "group": "ETF",
+    "independentName": "Franklin Ultra Short Bond ETF",
+    "providerName": "Franklin Ultra Short Bond ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FLUD/"
   },
   "FLUT": {
     "currency": "USD",
@@ -23424,6 +25016,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/farmers-and-merchants-bancorp--big.svg",
     "venue": "NASDAQ"
   },
+  "FMAT": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity MSCI Materials Index ETF",
+    "group": "ETF",
+    "independentName": "Fidelity MSCI Materials Index ETF",
+    "providerName": "Fidelity MSCI Materials Index ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FMAT/"
+  },
   "FMB": {
     "currency": "USD",
     "file": "company-3ac6067593b47629b067.svg",
@@ -23441,6 +25044,17 @@
     "providerName": "First Mid Bancshares, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/first-mid-bancshares--big.svg",
     "venue": "NASDAQ"
+  },
+  "FMDE": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity Enhanced Mid Cap Core ETF",
+    "group": "ETF",
+    "independentName": "Fidelity Enhanced Mid Cap Core ETF",
+    "providerName": "Fidelity Enhanced Mid Cap Core ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FMDE/"
   },
   "FMF": {
     "currency": "USD",
@@ -23505,6 +25119,28 @@
     "source": "https://s3-symbol-logo.tradingview.com/marketdesk--big.svg",
     "venue": "NASDAQ"
   },
+  "FMUB": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity Municipal Bond Opportunities ETF",
+    "group": "ETF",
+    "independentName": "Fidelity Municipal Bond Opportunities ETF",
+    "providerName": "Fidelity Municipal Bond Opportunities ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/FMUB/"
+  },
+  "FMUN": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity Systematic Municipal Bond Index ETF",
+    "group": "ETF",
+    "independentName": "Fidelity Systematic Municipal Bond Index ETF",
+    "providerName": "Fidelity Systematic Municipal Bond Index ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/FMUN/"
+  },
   "FN": {
     "currency": "USD",
     "file": "company-7f0304c9482f64b1a66b.svg",
@@ -23515,6 +25151,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/fabrinet--big.svg",
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/FN/"
+  },
+  "FNCL": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity MSCI Financials Index ETF",
+    "group": "ETF",
+    "independentName": "Fidelity MSCI Financials Index ETF",
+    "providerName": "Fidelity MSCI Financials Index ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FNCL/"
   },
   "FND": {
     "currency": "USD",
@@ -23764,6 +25411,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/foxx-development--big.svg",
     "venue": "NASDAQ"
   },
+  "FOXY": {
+    "currency": "USD",
+    "file": "company-9dd6ecb4fb863fb047ba.svg",
+    "fullName": "Simplify Currency Strategy ETF",
+    "group": "ETF",
+    "independentName": "Simplify Currency Strategy ETF",
+    "providerName": "Simplify Currency Strategy ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/simplify-exchange-traded-funds--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FOXY/"
+  },
   "FPA": {
     "currency": "USD",
     "file": "company-3ac6067593b47629b067.svg",
@@ -23836,6 +25494,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/first-trust--big.svg",
     "venue": "NYSE Arca"
   },
+  "FQAL": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity Quality Factor ETF",
+    "group": "ETF",
+    "independentName": "Fidelity Quality Factor ETF",
+    "providerName": "Fidelity Quality Factor ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FQAL/"
+  },
   "FR": {
     "currency": "USD",
     "file": "company-c74324b4895b3c463b24.svg",
@@ -23880,6 +25549,17 @@
     "providerName": "Freedom 100 Emerging Markets ETF",
     "source": "https://s3-symbol-logo.tradingview.com/freedom-100-emerging-markets-etf--big.svg",
     "venue": "Cboe BZX"
+  },
+  "FREL": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity MSCI Real Estate Index ETF",
+    "group": "ETF",
+    "independentName": "Fidelity MSCI Real Estate Index ETF",
+    "providerName": "Fidelity MSCI Real Estate Index ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FREL/"
   },
   "FRI": {
     "currency": "USD",
@@ -24033,6 +25713,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/federated-hermes--big.svg",
     "venue": "NYSE Arca"
   },
+  "FSEC": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity Investment Grade Securitized ETF",
+    "group": "ETF",
+    "independentName": "Fidelity Investment Grade Securitized ETF",
+    "providerName": "Fidelity Investment Grade Securitized ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FSEC/"
+  },
   "FSI": {
     "currency": "USD",
     "file": "company-630f092dd6ff5cb1bfe4.svg",
@@ -24085,6 +25776,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/first-trust--big.svg",
     "venue": "NYSE Arca"
   },
+  "FSMD": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity Small-Mid Multifactor ETF",
+    "group": "ETF",
+    "independentName": "Fidelity Small-Mid Multifactor ETF",
+    "providerName": "Fidelity Small-Mid Multifactor ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FSMD/"
+  },
   "FSS": {
     "currency": "USD",
     "file": "company-90ca51d43d4d1638319f.svg",
@@ -24093,6 +25795,17 @@
     "providerName": "Federal Signal Corporation",
     "source": "https://s3-symbol-logo.tradingview.com/federal-signal--big.svg",
     "venue": "NYSE"
+  },
+  "FSTA": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity MSCI Consumer Staples Index ETF",
+    "group": "ETF",
+    "independentName": "Fidelity MSCI Consumer Staples Index ETF",
+    "providerName": "Fidelity MSCI Consumer Staples Index ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FSTA/"
   },
   "FSTR": {
     "currency": "USD",
@@ -24125,6 +25838,17 @@
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/FSV/"
   },
+  "FSYD": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity Sustainable High Yield ETF",
+    "group": "ETF",
+    "independentName": "Fidelity Sustainable High Yield ETF",
+    "providerName": "Fidelity Sustainable High Yield ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FSYD/"
+  },
   "FTA": {
     "currency": "USD",
     "file": "company-3ac6067593b47629b067.svg",
@@ -24142,6 +25866,17 @@
     "providerName": "First Trust Large Cap Growth AlphaDEX Fund",
     "source": "https://s3-symbol-logo.tradingview.com/first-trust--big.svg",
     "venue": "NASDAQ"
+  },
+  "FTCA": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin California Municipal Income ETF",
+    "group": "ETF",
+    "independentName": "Franklin California Municipal Income ETF",
+    "providerName": "Franklin California Municipal Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FTCA/"
   },
   "FTCB": {
     "currency": "USD",
@@ -24282,12 +26017,100 @@
     "source": "https://s3-symbol-logo.tradingview.com/first-trust--big.svg",
     "venue": "NYSE Arca"
   },
+  "FTMH": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin Municipal High Yield ETF",
+    "group": "ETF",
+    "independentName": "Franklin Municipal High Yield ETF",
+    "providerName": "Franklin Municipal High Yield ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FTMH/"
+  },
+  "FTMN": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin Minnesota Municipal Income ETF",
+    "group": "ETF",
+    "independentName": "Franklin Minnesota Municipal Income ETF",
+    "providerName": "Franklin Minnesota Municipal Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FTMN/"
+  },
+  "FTMS": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin Short-Term Municipal Income ETF",
+    "group": "ETF",
+    "independentName": "Franklin Short-Term Municipal Income ETF",
+    "providerName": "Franklin Short-Term Municipal Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FTMS/"
+  },
+  "FTMU": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin Municipal Income ETF",
+    "group": "ETF",
+    "independentName": "Franklin Municipal Income ETF",
+    "providerName": "Franklin Municipal Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FTMU/"
+  },
+  "FTNJ": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin New Jersey Municipal Income ETF",
+    "group": "ETF",
+    "independentName": "Franklin New Jersey Municipal Income ETF",
+    "providerName": "Franklin New Jersey Municipal Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FTNJ/"
+  },
   "FTNT": {
     "currency": "USD",
     "file": "company-85ff901de34906d60ee2.svg",
     "fullName": "Fortinet, Inc. - Common Stock",
     "group": "美股",
     "venue": "NASDAQ"
+  },
+  "FTNY": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin New York Municipal Income ETF",
+    "group": "ETF",
+    "independentName": "Franklin New York Municipal Income ETF",
+    "providerName": "Franklin New York Municipal Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FTNY/"
+  },
+  "FTOH": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin Ohio Municipal Income ETF",
+    "group": "ETF",
+    "independentName": "Franklin Ohio Municipal Income ETF",
+    "providerName": "Franklin Ohio Municipal Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FTOH/"
+  },
+  "FTPA": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin Pennsylvania Municipal Income ETF",
+    "group": "ETF",
+    "independentName": "Franklin Pennsylvania Municipal Income ETF",
+    "providerName": "Franklin Pennsylvania Municipal Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FTPA/"
   },
   "FTQI": {
     "currency": "USD",
@@ -24337,6 +26160,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/fortis--big.svg",
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/FTS/"
+  },
+  "FTSD": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin Short Duration U.S. Government ETF",
+    "group": "ETF",
+    "independentName": "Franklin Short Duration U.S. Government ETF",
+    "providerName": "Franklin Short Duration U.S. Government ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FTSD/"
   },
   "FTSL": {
     "currency": "USD",
@@ -24521,6 +26355,17 @@
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/FUTU/"
   },
+  "FUTY": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity MSCI Utilities Index ETF",
+    "group": "ETF",
+    "independentName": "Fidelity MSCI Utilities Index ETF",
+    "providerName": "Fidelity MSCI Utilities Index ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FUTY/"
+  },
   "FV": {
     "currency": "USD",
     "file": "company-3ac6067593b47629b067.svg",
@@ -24529,6 +26374,17 @@
     "providerName": "First Trust Dorsey Wright Focus 5 ETF",
     "source": "https://s3-symbol-logo.tradingview.com/first-trust--big.svg",
     "venue": "NASDAQ"
+  },
+  "FVAL": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity Value Factor ETF",
+    "group": "ETF",
+    "independentName": "Fidelity Value Factor ETF",
+    "providerName": "Fidelity Value Factor ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FVAL/"
   },
   "FVAV": {
     "currency": "USD",
@@ -24576,6 +26432,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/fiverr--big.svg",
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/FVRR/"
+  },
+  "FWD": {
+    "currency": "USD",
+    "file": "company-3eee47822910c2c86d48.svg",
+    "fullName": "AB Disruptors ETF",
+    "group": "ETF",
+    "independentName": "AB Disruptors ETF",
+    "providerName": "AB Disruptors ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/alliancebernstein-holding--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/FWD/"
   },
   "FWONA": {
     "currency": "USD",
@@ -24749,6 +26616,17 @@
     "providerName": "German American Bancorp, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/german-american-bancorp--big.svg",
     "venue": "NASDAQ"
+  },
+  "GAEM": {
+    "currency": "USD",
+    "file": "company-9dd6ecb4fb863fb047ba.svg",
+    "fullName": "Simplify Gamma Emerging Market Bond ETF",
+    "group": "ETF",
+    "independentName": "Simplify Gamma Emerging Market Bond ETF",
+    "providerName": "Simplify Gamma Emerging Market Bond ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/simplify-exchange-traded-funds--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/GAEM/"
   },
   "GAIN": {
     "currency": "USD",
@@ -26782,6 +28660,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/vaneck--big.svg",
     "venue": "NYSE Arca"
   },
+  "HARD": {
+    "currency": "USD",
+    "file": "company-9dd6ecb4fb863fb047ba.svg",
+    "fullName": "Simplify Commodities Strategy No K-1 ETF",
+    "group": "ETF",
+    "independentName": "Simplify Commodities Strategy No K-1 ETF",
+    "providerName": "Simplify Commodities Strategy No K-1 ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/simplify-exchange-traded-funds--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/HARD/"
+  },
   "HAS": {
     "currency": "USD",
     "file": "company-da4a480d35d44b38dc8e.svg",
@@ -26792,6 +28681,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/hasbro--big.svg",
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/HAS/"
+  },
+  "HAUZ": {
+    "currency": "USD",
+    "file": "company-9991c39aa431e9ca4577.svg",
+    "fullName": "Xtrackers International Real Estate ETF",
+    "group": "ETF",
+    "independentName": "Xtrackers International Real Estate ETF",
+    "providerName": "Xtrackers International Real Estate ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dws--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/HAUZ/"
   },
   "HAWK": {
     "currency": "USD",
@@ -26980,6 +28880,17 @@
     "group": "美股",
     "venue": "NYSE"
   },
+  "HDEF": {
+    "currency": "USD",
+    "file": "company-9991c39aa431e9ca4577.svg",
+    "fullName": "Xtrackers MSCI EAFE High Dividend Yield Equity ETF",
+    "group": "ETF",
+    "independentName": "Xtrackers MSCI EAFE High Dividend Yield Equity ETF",
+    "providerName": "Xtrackers MSCI EAFE High Dividend Yield Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dws--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/HDEF/"
+  },
   "HDRN": {
     "currency": "USD",
     "file": "company-02b1f8232ab68ce8cab4.svg",
@@ -27090,6 +29001,17 @@
     "fullName": "JPMorgan Hedged Equity Laddered Overlay ETF",
     "group": "ETF",
     "venue": "NYSE Arca"
+  },
+  "HEQT": {
+    "currency": "USD",
+    "file": "company-9dd6ecb4fb863fb047ba.svg",
+    "fullName": "Simplify Hedged Equity ETF",
+    "group": "ETF",
+    "independentName": "Simplify Hedged Equity ETF",
+    "providerName": "Simplify Hedged Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/simplify-exchange-traded-funds--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/HEQT/"
   },
   "HERO": {
     "currency": "USD",
@@ -27235,6 +29157,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/alpha-architect--big.svg",
     "venue": "NASDAQ"
   },
+  "HIDV": {
+    "currency": "USD",
+    "file": "company-3eee47822910c2c86d48.svg",
+    "fullName": "AB US High Dividend ETF",
+    "group": "ETF",
+    "independentName": "AB US High Dividend ETF",
+    "providerName": "AB US High Dividend ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/alliancebernstein-holding--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/HIDV/"
+  },
   "HIFS": {
     "currency": "USD",
     "file": "company-f59b0457ce4a4079bb91.svg",
@@ -27243,6 +29176,17 @@
     "providerName": "Hingham Institution for Savings",
     "source": "https://s3-symbol-logo.tradingview.com/hingham-institution--big.svg",
     "venue": "NASDAQ"
+  },
+  "HIGH": {
+    "currency": "USD",
+    "file": "company-9dd6ecb4fb863fb047ba.svg",
+    "fullName": "Simplify Enhanced Income ETF",
+    "group": "ETF",
+    "independentName": "Simplify Enhanced Income ETF",
+    "providerName": "Simplify Enhanced Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/simplify-exchange-traded-funds--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/HIGH/"
   },
   "HII": {
     "currency": "USD",
@@ -28118,6 +30062,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/vaneck--big.svg",
     "venue": "NYSE Arca"
   },
+  "HYFI": {
+    "currency": "USD",
+    "file": "company-3eee47822910c2c86d48.svg",
+    "fullName": "AB High Yield ETF",
+    "group": "ETF",
+    "independentName": "AB High Yield ETF",
+    "providerName": "AB High Yield ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/alliancebernstein-holding--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/HYFI/"
+  },
   "HYFM": {
     "currency": "USD",
     "file": "company-1f3383219bce53213b06.svg",
@@ -28176,6 +30131,17 @@
     "providerName": "WisdomTree Private Credit and Alternative Income Fund",
     "source": "https://s3-symbol-logo.tradingview.com/wisdomtree--big.svg",
     "venue": "Cboe BZX"
+  },
+  "HYLB": {
+    "currency": "USD",
+    "file": "company-9991c39aa431e9ca4577.svg",
+    "fullName": "Xtrackers USD High Yield Corporate Bond ETF",
+    "group": "ETF",
+    "independentName": "Xtrackers USD High Yield Corporate Bond ETF",
+    "providerName": "Xtrackers USD High Yield Corporate Bond ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dws--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/HYLB/"
   },
   "HYLN": {
     "currency": "USD",
@@ -29531,6 +31497,17 @@
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/ILMN/"
   },
+  "ILOW": {
+    "currency": "USD",
+    "file": "company-3eee47822910c2c86d48.svg",
+    "fullName": "AB International Low Volatility Equity ETF",
+    "group": "ETF",
+    "independentName": "AB International Low Volatility Equity ETF",
+    "providerName": "AB International Low Volatility Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/alliancebernstein-holding--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/ILOW/"
+  },
   "ILTB": {
     "currency": "USD",
     "file": "company-659c0fa48961d603d1fa.svg",
@@ -29793,6 +31770,17 @@
     "providerName": "Inhibrx Biosciences, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/inhibrx-biosciences--big.svg",
     "venue": "NASDAQ"
+  },
+  "INCE": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin Income Equity Focus ETF",
+    "group": "ETF",
+    "independentName": "Franklin Income Equity Focus ETF",
+    "providerName": "Franklin Income Equity Focus ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/INCE/"
   },
   "INCY": {
     "currency": "USD",
@@ -32516,6 +34504,17 @@
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/KN/"
   },
+  "KNRG": {
+    "currency": "USD",
+    "file": "company-9dd6ecb4fb863fb047ba.svg",
+    "fullName": "Simplify Kayne Anderson Energy and Infrastructure Credit ETF",
+    "group": "ETF",
+    "independentName": "Simplify Kayne Anderson Energy and Infrastructure Credit ETF",
+    "providerName": "Simplify Kayne Anderson Energy and Infrastructure Credit ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/simplify-exchange-traded-funds--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/KNRG/"
+  },
   "KNSA": {
     "currency": "USD",
     "file": "company-5851f46d0ece69a17cda.svg",
@@ -34142,6 +36141,17 @@
     "group": "ETF",
     "venue": "Cboe BZX"
   },
+  "LRGC": {
+    "currency": "USD",
+    "file": "company-3eee47822910c2c86d48.svg",
+    "fullName": "AB US Large Cap Strategic Equities ETF",
+    "group": "ETF",
+    "independentName": "AB US Large Cap Strategic Equities ETF",
+    "providerName": "AB US Large Cap Strategic Equities ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/alliancebernstein-holding--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/LRGC/"
+  },
   "LRGF": {
     "currency": "USD",
     "file": "company-57c7c0f3b71371522fee.svg",
@@ -34392,6 +36402,17 @@
     "fullName": "Southwest Airlines Company Common Stock",
     "group": "美股",
     "venue": "NYSE"
+  },
+  "LVHD": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin U.S. Low Volatility High Dividend Index ETF",
+    "group": "ETF",
+    "independentName": "Franklin U.S. Low Volatility High Dividend Index ETF",
+    "providerName": "Franklin U.S. Low Volatility High Dividend Index ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/LVHD/"
   },
   "LVLU": {
     "currency": "USD",
@@ -34826,6 +36847,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/mediaalpha--big.svg",
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/MAX/"
+  },
+  "MAXI": {
+    "currency": "USD",
+    "file": "company-9dd6ecb4fb863fb047ba.svg",
+    "fullName": "Simplify Bitcoin Strategy ETF",
+    "group": "ETF",
+    "independentName": "Simplify Bitcoin Strategy ETF",
+    "providerName": "Simplify Bitcoin Strategy ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/simplify-exchange-traded-funds--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/MAXI/"
   },
   "MAXJ": {
     "currency": "USD",
@@ -36770,6 +38802,17 @@
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/MTB/"
   },
+  "MTBA": {
+    "currency": "USD",
+    "file": "company-9dd6ecb4fb863fb047ba.svg",
+    "fullName": "Simplify MBS ETF",
+    "group": "ETF",
+    "independentName": "Simplify MBS ETF",
+    "providerName": "Simplify MBS ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/simplify-exchange-traded-funds--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/MTBA/"
+  },
   "MTC": {
     "currency": "USD",
     "file": "company-811bd4e453ca3e5ce86f.svg",
@@ -37445,6 +39488,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/norwegian-cruise-line--big.svg",
     "venue": "NYSE"
   },
+  "NCLO": {
+    "currency": "USD",
+    "file": "company-d80eaec678a73e8f68f9.svg",
+    "fullName": "Nuveen AA-BBB CLO ETF",
+    "group": "ETF",
+    "independentName": "Nuveen AA-BBB CLO ETF",
+    "providerName": "Nuveen AA-BBB CLO ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/nuveen-dividend-growth--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/NCLO/"
+  },
   "NCMI": {
     "currency": "USD",
     "file": "company-6b9bd5f8d8920f258913.svg",
@@ -37846,6 +39900,28 @@
     "providerName": "National Health Investors, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/national-health-investors--big.svg",
     "venue": "NYSE"
+  },
+  "NHYB": {
+    "currency": "USD",
+    "file": "company-d80eaec678a73e8f68f9.svg",
+    "fullName": "Nuveen High Yield Corporate Bond ETF",
+    "group": "ETF",
+    "independentName": "Nuveen High Yield Corporate Bond ETF",
+    "providerName": "Nuveen High Yield Corporate Bond ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/nuveen-dividend-growth--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/NHYB/"
+  },
+  "NHYM": {
+    "currency": "USD",
+    "file": "company-d80eaec678a73e8f68f9.svg",
+    "fullName": "Nuveen High Yield Municipal Income ETF",
+    "group": "ETF",
+    "independentName": "Nuveen High Yield Municipal Income ETF",
+    "providerName": "Nuveen High Yield Municipal Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/nuveen-dividend-growth--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/NHYM/"
   },
   "NI": {
     "currency": "USD",
@@ -38375,6 +40451,17 @@
     "group": "美股",
     "venue": "NYSE"
   },
+  "NSCI": {
+    "currency": "USD",
+    "file": "company-d80eaec678a73e8f68f9.svg",
+    "fullName": "Nuveen Securitized Income ETF",
+    "group": "ETF",
+    "independentName": "Nuveen Securitized Income ETF",
+    "providerName": "Nuveen Securitized Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/nuveen-dividend-growth--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/NSCI/"
+  },
   "NSIT": {
     "currency": "USD",
     "file": "company-9ac64e843a9da6c0675a.svg",
@@ -38625,6 +40712,28 @@
     "source": "https://s3-symbol-logo.tradingview.com/netsol-technologies--big.svg",
     "venue": "NASDAQ"
   },
+  "NUAG": {
+    "currency": "USD",
+    "file": "company-d80eaec678a73e8f68f9.svg",
+    "fullName": "Nuveen Enhanced Yield U.S. Aggregate Bond ETF",
+    "group": "ETF",
+    "independentName": "Nuveen Enhanced Yield U.S. Aggregate Bond ETF",
+    "providerName": "Nuveen Enhanced Yield U.S. Aggregate Bond ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/nuveen-dividend-growth--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/NUAG/"
+  },
+  "NUBD": {
+    "currency": "USD",
+    "file": "company-d80eaec678a73e8f68f9.svg",
+    "fullName": "Nuveen ESG U.S. Aggregate Bond ETF",
+    "group": "ETF",
+    "independentName": "Nuveen ESG U.S. Aggregate Bond ETF",
+    "providerName": "Nuveen ESG U.S. Aggregate Bond ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/nuveen-dividend-growth--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/NUBD/"
+  },
   "NUCL": {
     "currency": "USD",
     "file": "company-399674222b8e544f1c48.svg",
@@ -38645,6 +40754,17 @@
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/NUE/"
   },
+  "NUGO": {
+    "currency": "USD",
+    "file": "company-d80eaec678a73e8f68f9.svg",
+    "fullName": "Nuveen Growth Opportunities ETF",
+    "group": "ETF",
+    "independentName": "Nuveen Growth Opportunities ETF",
+    "providerName": "Nuveen Growth Opportunities ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/nuveen-dividend-growth--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/NUGO/"
+  },
   "NUGT": {
     "currency": "USD",
     "file": "company-b863ba2e47bdc9ad5d2a.svg",
@@ -38662,6 +40782,17 @@
     "providerName": "GraniteShares YieldBOOST Gold Miners ETF",
     "source": "https://s3-symbol-logo.tradingview.com/graniteshares--big.svg",
     "venue": "NASDAQ"
+  },
+  "NUHY": {
+    "currency": "USD",
+    "file": "company-d80eaec678a73e8f68f9.svg",
+    "fullName": "Nuveen ESG High Yield Corporate Bond ETF",
+    "group": "ETF",
+    "independentName": "Nuveen ESG High Yield Corporate Bond ETF",
+    "providerName": "Nuveen ESG High Yield Corporate Bond ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/nuveen-dividend-growth--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/NUHY/"
   },
   "NUS": {
     "currency": "USD",
@@ -39023,6 +41154,17 @@
     "fullName": "iShares New York Muni Bond ETF",
     "group": "ETF",
     "venue": "NYSE Arca"
+  },
+  "NYM": {
+    "currency": "USD",
+    "file": "company-3eee47822910c2c86d48.svg",
+    "fullName": "AB New York Intermediate Municipal ETF",
+    "group": "ETF",
+    "independentName": "AB New York Intermediate Municipal ETF",
+    "providerName": "AB New York Intermediate Municipal ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/alliancebernstein-holding--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/NYM/"
   },
   "NYT": {
     "currency": "USD",
@@ -39560,6 +41702,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/oneconstruction-limited--big.svg",
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/ONEG/"
+  },
+  "ONEQ": {
+    "currency": "USD",
+    "file": "company-dbcd8cbb09e8fd6f985f.svg",
+    "fullName": "Fidelity Nasdaq Composite Index ETF",
+    "group": "ETF",
+    "independentName": "Fidelity Nasdaq Composite Index ETF",
+    "providerName": "Fidelity Nasdaq Composite Index ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fidelity-advantage--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/ONEQ/"
   },
   "ONEV": {
     "currency": "USD",
@@ -41011,6 +43164,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/peoples-financial-services--big.svg",
     "venue": "NASDAQ"
   },
+  "PFIX": {
+    "currency": "USD",
+    "file": "company-9dd6ecb4fb863fb047ba.svg",
+    "fullName": "Simplify Interest Rate Hedge ETF",
+    "group": "ETF",
+    "independentName": "Simplify Interest Rate Hedge ETF",
+    "providerName": "Simplify Interest Rate Hedge ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/simplify-exchange-traded-funds--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/PFIX/"
+  },
   "PFLD": {
     "currency": "USD",
     "file": "company-e36120cebc39ee491361.svg",
@@ -41359,6 +43523,17 @@
     "providerName": "Alpine Income Property Trust, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/alpine-income-property-trust--big.svg",
     "venue": "NYSE"
+  },
+  "PINK": {
+    "currency": "USD",
+    "file": "company-9dd6ecb4fb863fb047ba.svg",
+    "fullName": "Simplify Health Care ETF",
+    "group": "ETF",
+    "independentName": "Simplify Health Care ETF",
+    "providerName": "Simplify Health Care ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/simplify-exchange-traded-funds--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/PINK/"
   },
   "PINS": {
     "currency": "USD",
@@ -45200,6 +47375,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/graniteshares--big.svg",
     "venue": "NASDAQ"
   },
+  "RVNU": {
+    "currency": "USD",
+    "file": "company-9991c39aa431e9ca4577.svg",
+    "fullName": "Xtrackers Municipal Infrastructure Revenue Bond Active ETF",
+    "group": "ETF",
+    "independentName": "Xtrackers Municipal Infrastructure Revenue Bond Active ETF",
+    "providerName": "Xtrackers Municipal Infrastructure Revenue Bond Active ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dws--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/RVNU/"
+  },
   "RVSB": {
     "currency": "USD",
     "file": "company-daa572381e794bbdacc9.svg",
@@ -45619,6 +47805,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/sba-communications--big.svg",
     "venue": "NASDAQ"
   },
+  "SBAR": {
+    "currency": "USD",
+    "file": "company-9dd6ecb4fb863fb047ba.svg",
+    "fullName": "Simplify Barrier Income ETF",
+    "group": "ETF",
+    "independentName": "Simplify Barrier Income ETF",
+    "providerName": "Simplify Barrier Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/simplify-exchange-traded-funds--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/SBAR/"
+  },
   "SBB": {
     "currency": "USD",
     "file": "company-ad35f566c86b5d1bcdec.svg",
@@ -45656,6 +47853,17 @@
     "providerName": "Sally Beauty Holdings, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/sally-beauty--big.svg",
     "venue": "NYSE"
+  },
+  "SBIL": {
+    "currency": "USD",
+    "file": "company-9dd6ecb4fb863fb047ba.svg",
+    "fullName": "Simplify Government Money Market ETF",
+    "group": "ETF",
+    "independentName": "Simplify Government Money Market ETF",
+    "providerName": "Simplify Government Money Market ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/simplify-exchange-traded-funds--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/SBIL/"
   },
   "SBIT": {
     "currency": "USD",
@@ -46120,6 +48328,17 @@
     "providerName": "Stablecoin Development Corporation",
     "source": "https://s3-symbol-logo.tradingview.com/stablecoin-development-corp--big.svg",
     "venue": "NYSE American"
+  },
+  "SDFI": {
+    "currency": "USD",
+    "file": "company-3eee47822910c2c86d48.svg",
+    "fullName": "AB Short Duration Income ETF",
+    "group": "ETF",
+    "independentName": "AB Short Duration Income ETF",
+    "providerName": "AB Short Duration Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/alliancebernstein-holding--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/SDFI/"
   },
   "SDHC": {
     "currency": "USD",
@@ -46821,6 +49040,17 @@
     "fullName": "iShares 0-5 Year High Yield Corporate Bond ETF",
     "group": "ETF",
     "venue": "NYSE Arca"
+  },
+  "SHYL": {
+    "currency": "USD",
+    "file": "company-9991c39aa431e9ca4577.svg",
+    "fullName": "Xtrackers Short Duration High Yield Bond ETF",
+    "group": "ETF",
+    "independentName": "Xtrackers Short Duration High Yield Bond ETF",
+    "providerName": "Xtrackers Short Duration High Yield Bond ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dws--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/SHYL/"
   },
   "SHYM": {
     "currency": "USD",
@@ -47834,6 +50064,17 @@
     "providerName": "T-REX 2X Long SNOW Daily Target ETF",
     "source": "https://s3-symbol-logo.tradingview.com/t-rex--big.svg",
     "venue": "Cboe BZX"
+  },
+  "SNPE": {
+    "currency": "USD",
+    "file": "company-9991c39aa431e9ca4577.svg",
+    "fullName": "Xtrackers S&P 500 Scored & Screened ETF",
+    "group": "ETF",
+    "independentName": "Xtrackers S&P 500 Scored & Screened ETF",
+    "providerName": "Xtrackers S&P 500 Scored & Screened ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dws--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/SNPE/"
   },
   "SNSR": {
     "currency": "USD",
@@ -49308,6 +51549,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/grupo-supervielle--big.svg",
     "venue": "NYSE"
   },
+  "SURI": {
+    "currency": "USD",
+    "file": "company-9dd6ecb4fb863fb047ba.svg",
+    "fullName": "Simplify Propel Opportunities ETF",
+    "group": "ETF",
+    "independentName": "Simplify Propel Opportunities ETF",
+    "providerName": "Simplify Propel Opportunities ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/simplify-exchange-traded-funds--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/SURI/"
+  },
   "SUSA": {
     "currency": "USD",
     "file": "company-e6faf558bb18d310cfd4.svg",
@@ -49391,6 +51643,17 @@
     "providerName": "Silvercorp Metals Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/silvercorp-metals--big.svg",
     "venue": "NYSE American"
+  },
+  "SVOL": {
+    "currency": "USD",
+    "file": "company-9dd6ecb4fb863fb047ba.svg",
+    "fullName": "Simplify Volatility Premium ETF",
+    "group": "ETF",
+    "independentName": "Simplify Volatility Premium ETF",
+    "providerName": "Simplify Volatility Premium ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/simplify-exchange-traded-funds--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/SVOL/"
   },
   "SVRA": {
     "currency": "USD",
@@ -49591,6 +51854,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/synchrony--big.svg",
     "venue": "NYSE"
   },
+  "SYFI": {
+    "currency": "USD",
+    "file": "company-3eee47822910c2c86d48.svg",
+    "fullName": "AB Short Duration High Yield ETF",
+    "group": "ETF",
+    "independentName": "AB Short Duration High Yield ETF",
+    "providerName": "AB Short Duration High Yield ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/alliancebernstein-holding--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/SYFI/"
+  },
   "SYK": {
     "currency": "USD",
     "file": "company-f6fa872652b64e7a2395.svg",
@@ -49706,6 +51980,28 @@
     "providerName": "TransAct Technologies Incorporated",
     "source": "https://s3-symbol-logo.tradingview.com/transact-technologies-incorporated--big.svg",
     "venue": "NASDAQ"
+  },
+  "TAFI": {
+    "currency": "USD",
+    "file": "company-3eee47822910c2c86d48.svg",
+    "fullName": "AB Tax-Aware Short Duration Municipal ETF",
+    "group": "ETF",
+    "independentName": "AB Tax-Aware Short Duration Municipal ETF",
+    "providerName": "AB Tax-Aware Short Duration Municipal ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/alliancebernstein-holding--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/TAFI/"
+  },
+  "TAFM": {
+    "currency": "USD",
+    "file": "company-3eee47822910c2c86d48.svg",
+    "fullName": "AB Tax-Aware Intermediate Municipal ETF",
+    "group": "ETF",
+    "independentName": "AB Tax-Aware Intermediate Municipal ETF",
+    "providerName": "AB Tax-Aware Intermediate Municipal ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/alliancebernstein-holding--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/TAFM/"
   },
   "TAGG": {
     "currency": "USD",
@@ -52033,6 +54329,17 @@
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/TU/"
   },
+  "TUA": {
+    "currency": "USD",
+    "file": "company-9dd6ecb4fb863fb047ba.svg",
+    "fullName": "Simplify Short Term Treasury Futures Strategy ETF",
+    "group": "ETF",
+    "independentName": "Simplify Short Term Treasury Futures Strategy ETF",
+    "providerName": "Simplify Short Term Treasury Futures Strategy ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/simplify-exchange-traded-funds--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/TUA/"
+  },
   "TUR": {
     "currency": "USD",
     "file": "company-7a582ae144b39e29c4e0.svg",
@@ -52961,6 +55268,17 @@
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/USB/"
   },
+  "USCA": {
+    "currency": "USD",
+    "file": "company-9991c39aa431e9ca4577.svg",
+    "fullName": "Xtrackers MSCI USA Climate Action Equity ETF",
+    "group": "ETF",
+    "independentName": "Xtrackers MSCI USA Climate Action Equity ETF",
+    "providerName": "Xtrackers MSCI USA Climate Action Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dws--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/USCA/"
+  },
   "USCB": {
     "currency": "USD",
     "file": "company-9bf6db2820da03652d8e.svg",
@@ -53114,12 +55432,34 @@
     "source": "https://s3-symbol-logo.tradingview.com/us-physical-therapy--big.svg",
     "venue": "NYSE"
   },
+  "USPX": {
+    "currency": "USD",
+    "file": "company-4e62f3f15bf4cfe1695f.svg",
+    "fullName": "Franklin U.S. Equity Index ETF",
+    "group": "ETF",
+    "independentName": "Franklin U.S. Equity Index ETF",
+    "providerName": "Franklin U.S. Equity Index ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/franklin-templeton--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/USPX/"
+  },
   "USRT": {
     "currency": "USD",
     "file": "company-07dd74c65a778343cc00.svg",
     "fullName": "iShares Core U.S. REIT ETF",
     "group": "ETF",
     "venue": "NYSE Arca"
+  },
+  "USSG": {
+    "currency": "USD",
+    "file": "company-9991c39aa431e9ca4577.svg",
+    "fullName": "Xtrackers MSCI USA Selection Equity ETF",
+    "group": "ETF",
+    "independentName": "Xtrackers MSCI USA Selection Equity ETF",
+    "providerName": "Xtrackers MSCI USA Selection Equity ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/dws--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/USSG/"
   },
   "UST": {
     "currency": "USD",
@@ -56412,6 +58752,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/bondbloxx--big.svg",
     "venue": "NYSE Arca"
   },
+  "XV": {
+    "currency": "USD",
+    "file": "company-9dd6ecb4fb863fb047ba.svg",
+    "fullName": "Simplify Target 15 Distribution ETF",
+    "group": "ETF",
+    "independentName": "Simplify Target 15 Distribution ETF",
+    "providerName": "Simplify Target 15 Distribution ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/simplify-exchange-traded-funds--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/XV/"
+  },
   "XVV": {
     "currency": "USD",
     "file": "company-e48b2155c3dbcc3510f3.svg",
@@ -56438,6 +58789,17 @@
     "providerName": "22nd Century Group, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/22nd-century--big.svg",
     "venue": "NASDAQ"
+  },
+  "XXV": {
+    "currency": "USD",
+    "file": "company-9dd6ecb4fb863fb047ba.svg",
+    "fullName": "Simplify Ancorato Target 25 Distribution ETF",
+    "group": "ETF",
+    "independentName": "Simplify Ancorato Target 25 Distribution ETF",
+    "providerName": "Simplify Ancorato Target 25 Distribution ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/simplify-exchange-traded-funds--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/XXV/"
   },
   "XYF": {
     "currency": "USD",
@@ -56568,6 +58930,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/one-and-one-green-technologies--big.svg",
     "venue": "NASDAQ"
   },
+  "YEAR": {
+    "currency": "USD",
+    "file": "company-3eee47822910c2c86d48.svg",
+    "fullName": "AB Ultra Short Income ETF",
+    "group": "ETF",
+    "independentName": "AB Ultra Short Income ETF",
+    "providerName": "AB Ultra Short Income ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/alliancebernstein-holding--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/YEAR/"
+  },
   "YELP": {
     "currency": "USD",
     "file": "company-4c512f4196dca362b13d.svg",
@@ -56600,6 +58973,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/yext--big.svg",
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/YEXT/"
+  },
+  "YGLD": {
+    "currency": "USD",
+    "file": "company-9dd6ecb4fb863fb047ba.svg",
+    "fullName": "Simplify Gold Strategy ETF",
+    "group": "ETF",
+    "independentName": "Simplify Gold Strategy ETF",
+    "providerName": "Simplify Gold Strategy ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/simplify-exchange-traded-funds--big.svg",
+    "venue": "NYSE Arca",
+    "verificationUrl": "https://finance.yahoo.com/quote/YGLD/"
   },
   "YIBO": {
     "currency": "USD",
