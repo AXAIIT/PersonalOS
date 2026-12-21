@@ -4503,6 +4503,34 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/1952.HK/"
   },
+  "1953": {
+    "currency": "HKD",
+    "file": "company-c6d2bb8b18b17933eefa.png",
+    "fullName": "SFQ GLOBAL",
+    "group": "港股",
+    "independentName": "SFQ Global Limited",
+    "providerName": "SFQ Global Limited",
+    "providerFormat": "pdf-page-crop-to-png",
+    "providerSha256": "fe13c42911137103de506161cb258b46ab7a405632250a8bafc07f74eb4e8975",
+    "sha256": "c6d2bb8b18b17933eefa31204a7b6671744e5d36bc862f68465d9a465abf27ec",
+    "source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0902/2026090202312_c.pdf#page=2",
+    "venue": "HKEX",
+    "verificationUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0902/2026090202312_c.pdf"
+  },
+  "1956": {
+    "currency": "HKD",
+    "file": "company-004e3eb7cbb24d6c0ca2.png",
+    "fullName": "WENGE AI-50",
+    "group": "港股",
+    "independentName": "Beijing Zhongke WengeAI Science and Technology Co., Ltd.",
+    "providerName": "Beijing Zhongke WengeAI Science and Technology Co., Ltd.",
+    "providerFormat": "pdf-page-crop-to-png",
+    "providerSha256": "164f49d5902b1778455b4971795c218e343ae00f1b087282879ea9fc7ce3c5b3",
+    "sha256": "004e3eb7cbb24d6c0ca27ae683b4afa888155922b76bae1ae3db68fba4d632e5",
+    "source": "https://ir.wenge.com/media/ey3be1rr/interim-report-2026-en.pdf",
+    "venue": "HKEX",
+    "verificationUrl": "https://ir.wenge.com/media/ey3be1rr/interim-report-2026-en.pdf"
+  },
   "1958": {
     "currency": "HKD",
     "file": "company-7c375a5e7d8554453314.svg",
@@ -4720,6 +4748,20 @@
     "source": "https://s3-symbol-logo.tradingview.com/china-intl-marine-containers--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/2039.HK/"
+  },
+  "2041": {
+    "currency": "HKD",
+    "file": "company-8ee83d2f04b9b7d1eb4d.png",
+    "fullName": "MEDCAPTAIN",
+    "group": "港股",
+    "independentName": "Medcaptain Medical Technology Co., Ltd.",
+    "providerName": "Medcaptain Medical Technology Co., Ltd.",
+    "providerFormat": "official-png-crop-to-png",
+    "providerSha256": "a0777bab7cc7744f937eac522c6dcd844f0c8e3ecbb78d0469aaf99c0c3901ea",
+    "sha256": "8ee83d2f04b9b7d1eb4da4c03f487a320a33bd972d8c61cedc9e98f14c376570",
+    "source": "https://www.medcaptain.com/uploads/Productfmt/pro/pc/en/logo_black_en0.png",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.medcaptain.com/api/v1/archiveEns"
   },
   "2050": {
     "currency": "HKD",
@@ -5602,6 +5644,20 @@
     "source": "https://s3-symbol-logo.tradingview.com/xxf-limited--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/2473.HK/"
+  },
+  "2475": {
+    "currency": "HKD",
+    "file": "company-6234795ad52c91eb633c.png",
+    "fullName": "LUXSHARE ICT",
+    "group": "港股",
+    "independentName": "Luxshare Precision Industry Co., Ltd.",
+    "providerName": "Luxshare Precision Industry Co., Ltd.",
+    "providerFormat": "pdf-page-crop-to-png",
+    "providerSha256": "a0d0079339bd6bc3ace0111698c5e1ec3ed7ee2d11d902c627cfe15111a99293",
+    "sha256": "6234795ad52c91eb633c108774fbba770f4be5bcb8294748b7aea095af6efc55",
+    "source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1011/2026101100119.pdf",
+    "venue": "HKEX",
+    "verificationUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1011/2026101100119.pdf"
   },
   "2476": {
     "currency": "HKD",
