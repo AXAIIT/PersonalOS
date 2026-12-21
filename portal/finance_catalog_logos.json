@@ -3291,6 +3291,20 @@
     "source": "https://s3-symbol-logo.tradingview.com/shanghai-fudan-microelectronics-company-ltd--big.svg",
     "venue": "HKEX"
   },
+  "1392": {
+    "currency": "HKD",
+    "file": "company-b9e8fa02c3f3c31e45ed.png",
+    "fullName": "HQVT",
+    "group": "港股",
+    "independentName": "Shenzhen HQVT Technology Co., Ltd.",
+    "providerName": "Shenzhen HQVT Technology Co., Ltd.",
+    "providerFormat": "official-white-logo-on-dark-tile",
+    "providerSha256": "7daf7741fd5db26a67000252946ab055d0e14aa105aa87276cf91d5ef6a5259f",
+    "sha256": "b9e8fa02c3f3c31e45ed3e2e408d21d94707fcacfafda8285880e52b89d30546",
+    "source": "https://www.hqvt.com/logo.png",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.hqvt.com/en/walkIn/"
+  },
   "1396": {
     "currency": "HKD",
     "file": "company-5027a94b020f3ccc8e38.svg",
@@ -3720,6 +3734,20 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/1658.HK/"
   },
+  "1660": {
+    "currency": "HKD",
+    "file": "company-d1a1a0e21e5c71f411c2.png",
+    "fullName": "SEVEN ELEMENTS",
+    "group": "港股",
+    "independentName": "Seven Elements Investment Holdings Limited",
+    "providerName": "Seven Elements Investment Holdings Limited",
+    "providerFormat": "pdf-page-crop-to-png",
+    "providerSha256": "37723b8980c3bff8dacce7e0d4fb7de721cc8a67706598dd8dd0e49e48c68130",
+    "sha256": "d1a1a0e21e5c71f411c2aab8e9a36650152013c75bddad222a26886ed36d2032",
+    "source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1209/2026120900231.pdf",
+    "venue": "HKEX",
+    "verificationUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1209/2026120900231.pdf"
+  },
   "1666": {
     "currency": "HKD",
     "file": "company-244daa9bf76a378e58ec.svg",
@@ -3911,6 +3939,20 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/1768.HK/"
   },
+  "1770": {
+    "currency": "HKD",
+    "file": "company-73712b7fc9d30a1350ca.png",
+    "fullName": "DKE",
+    "group": "港股",
+    "independentName": "DKE Holding Company Limited",
+    "providerName": "DKE Holding Company Limited",
+    "providerFormat": "pdf-page-crop-to-png",
+    "providerSha256": "3405309e42d0605bfd9f8bcd396a49c1824b1c733053f116c58db155008da2d2",
+    "sha256": "73712b7fc9d30a1350ca1a4afe89548f52eb2320efe69bf8622bf4df6a0b20a2",
+    "source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0916/2026091601238_c.pdf",
+    "venue": "HKEX",
+    "verificationUrl": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0916/2026091601238_c.pdf"
+  },
   "1772": {
     "currency": "HKD",
     "file": "company-dcff44ff33a7c83206dc.svg",
@@ -4068,6 +4110,20 @@
     "source": "https://s3-symbol-logo.tradingview.com/cgn-power-co-ltd--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/1811.HK/"
+  },
+  "1815": {
+    "currency": "HKD",
+    "file": "company-9e7b605083df7a6fd49c.png",
+    "fullName": "EVEREST GOLD",
+    "group": "港股",
+    "independentName": "Mount Everest Gold Group Company Limited",
+    "providerName": "Mount Everest Gold Group Company Limited",
+    "providerFormat": "pdf-page-crop-to-png",
+    "providerSha256": "78e0a8e71c1106f8244f42dabdfacab0cb84e24cd6cf5e0d463c0ae690dcd9cc",
+    "sha256": "9e7b605083df7a6fd49c6a6f9d9485974df2dbb7ca44354f392e8bbb80135bf4",
+    "source": "https://www.hkexnews.hk/listedco/listconews/sehk/2025/0926/2025092600781.pdf",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.hkexnews.hk/listedco/listconews/sehk/2025/0926/2025092600781.pdf"
   },
   "1816": {
     "currency": "HKD",
