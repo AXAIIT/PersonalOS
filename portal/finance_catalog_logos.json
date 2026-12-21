@@ -8572,6 +8572,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/aardvark-therapeutics--big.svg",
     "venue": "NASDAQ"
   },
+  "AAT": {
+    "currency": "USD",
+    "file": "company-6cb5f9b2143ddb7fb989.svg",
+    "fullName": "American Assets Trust, Inc. Common Stock",
+    "group": "美股",
+    "independentName": "American Assets Trust, Inc.",
+    "providerName": "American Assets Trust, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/american-assets-trust--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/AAT/"
+  },
   "AAUC": {
     "currency": "USD",
     "file": "company-731ba3e1403d14cef214.svg",
@@ -9232,6 +9243,17 @@
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/ADSK/"
   },
+  "ADT": {
+    "currency": "USD",
+    "file": "company-65d118b82be36d2719da.svg",
+    "fullName": "ADT Inc. Common Stock",
+    "group": "美股",
+    "independentName": "ADT Inc.",
+    "providerName": "ADT, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/adt--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/ADT/"
+  },
   "ADTN": {
     "currency": "USD",
     "file": "company-53ceb755108195fbe4bb.svg",
@@ -9546,6 +9568,17 @@
     "providerName": "First Majestic Silver Corp.",
     "source": "https://s3-symbol-logo.tradingview.com/first-majestic-silver--big.svg",
     "venue": "NYSE"
+  },
+  "AGBK": {
+    "currency": "USD",
+    "file": "company-779d899393df865a5c9a.svg",
+    "fullName": "AGI Inc Class A Common Shares",
+    "group": "美股",
+    "independentName": "AGI Inc",
+    "providerName": "AGI Inc Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/agi--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/AGBK/"
   },
   "AGCC": {
     "currency": "USD",
@@ -9932,6 +9965,17 @@
     "providerName": "Global X Artificial Intelligence & Technology ETF",
     "source": "https://s3-symbol-logo.tradingview.com/global-x--big.svg",
     "venue": "NASDAQ"
+  },
+  "AIR": {
+    "currency": "USD",
+    "file": "company-65ebf0301437c48e39e9.svg",
+    "fullName": "AAR Corp. Common Stock",
+    "group": "美股",
+    "independentName": "AAR Corp.",
+    "providerName": "AAR CORP.",
+    "source": "https://s3-symbol-logo.tradingview.com/aar--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/AIR/"
   },
   "AIRG": {
     "currency": "USD",
@@ -11186,6 +11230,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/angel-oak-mortgage-reit--big.svg",
     "venue": "NYSE"
   },
+  "AON": {
+    "currency": "USD",
+    "file": "company-c6f5498f84e3fc491980.svg",
+    "fullName": "Aon plc Class A Ordinary Shares (Ireland)",
+    "group": "美股",
+    "independentName": "Aon plc",
+    "providerName": "Aon Plc Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/aon--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/AON/"
+  },
   "AOR": {
     "currency": "USD",
     "file": "company-29d42af7e4da0d3ed8ff.svg",
@@ -11243,6 +11298,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/ampco-pittsburgh-series-a--big.svg",
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/AP/"
+  },
+  "APA": {
+    "currency": "USD",
+    "file": "company-12a9af6e84f0cd868ff7.svg",
+    "fullName": "APA Corporation - Common Stock",
+    "group": "美股",
+    "independentName": "APA Corporation",
+    "providerName": "APA Corporation",
+    "source": "https://s3-symbol-logo.tradingview.com/apa-corporation--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/APA/"
   },
   "APC": {
     "currency": "USD",
@@ -11395,6 +11461,17 @@
     "providerName": "Alpha Pro Tech, Ltd.",
     "source": "https://s3-symbol-logo.tradingview.com/alpha-pro-tech--big.svg",
     "venue": "NYSE American"
+  },
+  "APTV": {
+    "currency": "USD",
+    "file": "company-3838090a22a541dd0f6e.svg",
+    "fullName": "Aptiv PLC Ordinary Shares",
+    "group": "美股",
+    "independentName": "Aptiv PLC",
+    "providerName": "Aptiv PLC",
+    "source": "https://s3-symbol-logo.tradingview.com/aptiv--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/APTV/"
   },
   "APVO": {
     "currency": "USD",
@@ -11624,6 +11701,17 @@
     "fullName": "ARK Innovation ETF",
     "group": "ETF",
     "venue": "Cboe BZX"
+  },
+  "ARKO": {
+    "currency": "USD",
+    "file": "company-3db56e7ed842e1815dd0.svg",
+    "fullName": "ARKO Corp. - Common Stock",
+    "group": "美股",
+    "independentName": "ARKO Corp.",
+    "providerName": "ARKO Corp",
+    "source": "https://s3-symbol-logo.tradingview.com/arkorp--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/ARKO/"
   },
   "ARKQ": {
     "currency": "USD",
@@ -12265,6 +12353,17 @@
     "providerName": "Atmus Filtration Technologies, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/atmus-filtration-technologies--big.svg",
     "venue": "NYSE"
+  },
+  "ATNI": {
+    "currency": "USD",
+    "file": "company-f93bc2afc298b909fcb6.svg",
+    "fullName": "ATN International, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "ATN International, Inc.",
+    "providerName": "ATN International, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/atn-international--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/ATNI/"
   },
   "ATNM": {
     "currency": "USD",
@@ -13190,6 +13289,17 @@
     "group": "美股",
     "venue": "NYSE"
   },
+  "AZZ": {
+    "currency": "USD",
+    "file": "company-d5ac39ea26ce6f16e72c.svg",
+    "fullName": "AZZ Inc.",
+    "group": "美股",
+    "independentName": "AZZ Inc.",
+    "providerName": "AZZ Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/azz--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/AZZ/"
+  },
   "BA": {
     "currency": "USD",
     "file": "company-f6a1693d359e345655c0.svg",
@@ -13678,6 +13788,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/best-buy--big.svg",
     "venue": "NYSE"
   },
+  "BC": {
+    "currency": "USD",
+    "file": "company-d883a92705688297c394.svg",
+    "fullName": "Brunswick Corporation Common Stock",
+    "group": "美股",
+    "independentName": "Brunswick Corporation",
+    "providerName": "Brunswick Corporation",
+    "source": "https://s3-symbol-logo.tradingview.com/brunswick--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/BC/"
+  },
   "BCAX": {
     "currency": "USD",
     "file": "company-0362a01d52b8136c8aa9.svg",
@@ -13733,6 +13854,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/biocardia--big.svg",
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/BCDA/"
+  },
+  "BCE": {
+    "currency": "USD",
+    "file": "company-d6e260b6ac4881ecc05f.svg",
+    "fullName": "BCE, Inc. Common Stock",
+    "group": "美股",
+    "independentName": "BCE, Inc.",
+    "providerName": "BCE Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/bce--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/BCE/"
   },
   "BCG": {
     "currency": "USD",
@@ -13791,6 +13923,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/baycom--big.svg",
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/BCML/"
+  },
+  "BCO": {
+    "currency": "USD",
+    "file": "company-3e9aebba2263ff20af91.svg",
+    "fullName": "Brinks Company (The) Common Stock",
+    "group": "美股",
+    "independentName": "Brinks Company (The)",
+    "providerName": "Brink's Company",
+    "source": "https://s3-symbol-logo.tradingview.com/brink-s--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/BCO/"
   },
   "BCPC": {
     "currency": "USD",
@@ -14382,6 +14525,17 @@
     "group": "美股",
     "venue": "NASDAQ"
   },
+  "BILL": {
+    "currency": "USD",
+    "file": "company-aa59432b47b1c892bd79.svg",
+    "fullName": "BILL Holdings, Inc. Common Stock",
+    "group": "美股",
+    "independentName": "BILL Holdings, Inc.",
+    "providerName": "BILL Holdings, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/bill-com--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/BILL/"
+  },
   "BILS": {
     "currency": "USD",
     "file": "company-d8b04fb1e3c59d909054.svg",
@@ -14767,6 +14921,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/bny-mellon-core-bond-etf--big.svg",
     "venue": "NYSE Arca",
     "verificationUrl": "https://finance.yahoo.com/quote/BKUI/"
+  },
+  "BKV": {
+    "currency": "USD",
+    "file": "company-52dbb758b8a5f0c42cf1.svg",
+    "fullName": "BKV Corporation Common Stock",
+    "group": "美股",
+    "independentName": "BKV Corporation",
+    "providerName": "BKV Corporation",
+    "source": "https://s3-symbol-logo.tradingview.com/bkv--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/BKV/"
   },
   "BL": {
     "currency": "USD",
@@ -15453,6 +15618,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/global-x--big.svg",
     "venue": "NASDAQ"
   },
+  "BOX": {
+    "currency": "USD",
+    "file": "company-43a45661bbbced4e9ee6.svg",
+    "fullName": "Box, Inc. Class A Common Stock",
+    "group": "美股",
+    "independentName": "Box, Inc.",
+    "providerName": "Box, Inc. Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/box--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/BOX/"
+  },
   "BOXL": {
     "currency": "USD",
     "file": "company-eaf01a7f682024ee1960.svg",
@@ -15557,6 +15733,17 @@
     "providerName": "Black Rock Coffee Bar, Inc. Class A",
     "source": "https://s3-symbol-logo.tradingview.com/black-rock-coffee-bar--big.svg",
     "venue": "NASDAQ"
+  },
+  "BRCC": {
+    "currency": "USD",
+    "file": "company-51595649b5f70e9d6e9f.svg",
+    "fullName": "BRC Inc. Class A Common Stock",
+    "group": "美股",
+    "independentName": "BRC Inc.",
+    "providerName": "BRC Inc Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/brc--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/BRCC/"
   },
   "BRFH": {
     "currency": "USD",
@@ -16464,6 +16651,17 @@
     "venue": "NYSE Arca",
     "verificationUrl": "https://finance.yahoo.com/quote/BVAL/"
   },
+  "BVFL": {
+    "currency": "USD",
+    "file": "company-29721bb54fbda35d69b8.svg",
+    "fullName": "BV Financial, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "BV Financial, Inc.",
+    "providerName": "BV Financial, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/bv-financial--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/BVFL/"
+  },
   "BVS": {
     "currency": "USD",
     "file": "company-665dd0b4eb5f2bf2f693.svg",
@@ -16523,6 +16721,17 @@
     "providerName": "Bankwell Financial Group, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/bankwell-financial--big.svg",
     "venue": "NASDAQ"
+  },
+  "BWLP": {
+    "currency": "USD",
+    "file": "company-124e4891a68c3c4ba61e.svg",
+    "fullName": "BW LPG Limited Common Shares",
+    "group": "美股",
+    "independentName": "BW LPG Limited",
+    "providerName": "BW LPG Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/bw-lpg-ltd--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/BWLP/"
   },
   "BWMX": {
     "currency": "USD",
@@ -16781,6 +16990,17 @@
     "providerName": "Candel Therapeutics, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/candel-therapeutics--big.svg",
     "venue": "NASDAQ"
+  },
+  "CAE": {
+    "currency": "USD",
+    "file": "company-7aaa5a20fe1f5435a34f.svg",
+    "fullName": "CAE Inc - Common Shares",
+    "group": "美股",
+    "independentName": "CAE Inc",
+    "providerName": "CAE Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/cae--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/CAE/"
   },
   "CAG": {
     "currency": "USD",
@@ -17042,6 +17262,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/freecast-class-a--big.svg",
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/CAST/"
+  },
+  "CASY": {
+    "currency": "USD",
+    "file": "company-b5dcf7e0de4c0ebfb899.svg",
+    "fullName": "Caseys General Stores, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "Caseys General Stores, Inc.",
+    "providerName": "Casey's General Stores, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/casey-s-general-stores--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/CASY/"
   },
   "CATH": {
     "currency": "USD",
@@ -17398,6 +17629,17 @@
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/CDLR/"
   },
+  "CDNA": {
+    "currency": "USD",
+    "file": "company-d54ec4a9a31e67d8dde1.svg",
+    "fullName": "CareDx, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "CareDx, Inc.",
+    "providerName": "CareDx, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/caredx--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/CDNA/"
+  },
   "CDNL": {
     "currency": "USD",
     "file": "company-702a19464b2ec1670b8b.svg",
@@ -17435,6 +17677,17 @@
     "providerName": "Codere Online Luxembourg, S.A.",
     "source": "https://s3-symbol-logo.tradingview.com/codere-online-luxembourg-sa--big.svg",
     "venue": "NASDAQ"
+  },
+  "CDW": {
+    "currency": "USD",
+    "file": "company-e01eb1fa84195d5067a9.svg",
+    "fullName": "CDW Corporation - Common Stock",
+    "group": "美股",
+    "independentName": "CDW Corporation",
+    "providerName": "CDW Corporation",
+    "source": "https://s3-symbol-logo.tradingview.com/cdw--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/CDW/"
   },
   "CDX": {
     "currency": "USD",
@@ -17692,6 +17945,17 @@
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/CFBK/"
   },
+  "CFFN": {
+    "currency": "USD",
+    "file": "company-9d72edcf7d30da39a44b.svg",
+    "fullName": "Capitol Federal Financial, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "Capitol Federal Financial, Inc.",
+    "providerName": "Capitol Federal Financial, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/capitol-federal-financial-new--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/CFFN/"
+  },
   "CFG": {
     "currency": "USD",
     "file": "company-668027974634dbdb5130.svg",
@@ -17700,6 +17964,17 @@
     "providerName": "Citizens Financial Group, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/citizens-financial-group--big.svg",
     "venue": "NYSE"
+  },
+  "CFND": {
+    "currency": "USD",
+    "file": "company-d4da8bc337af4d8f0fee.svg",
+    "fullName": "C1 Fund Inc. Common Stock",
+    "group": "美股",
+    "independentName": "C1 Fund Inc.",
+    "providerName": "C1 Fund, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/c1-fund--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/CFND/"
   },
   "CG": {
     "currency": "USD",
@@ -18879,6 +19154,17 @@
     "group": "ETF",
     "venue": "NYSE Arca"
   },
+  "CME": {
+    "currency": "USD",
+    "file": "company-0e4f142e72db5a399fcf.svg",
+    "fullName": "CME Group Inc. - Class A Common Stock",
+    "group": "美股",
+    "independentName": "CME Group Inc.",
+    "providerName": "CME Group Inc. Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/cme--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/CME/"
+  },
   "CMF": {
     "currency": "USD",
     "file": "company-29106e81012962bc7f81.svg",
@@ -19625,6 +19911,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/leverage-shares--big.svg",
     "venue": "NASDAQ"
   },
+  "COTY": {
+    "currency": "USD",
+    "file": "company-c464d72e9d56b1963071.svg",
+    "fullName": "Coty Inc. Class A Common Stock",
+    "group": "美股",
+    "independentName": "Coty Inc.",
+    "providerName": "Coty Inc. Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/coty--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/COTY/"
+  },
   "COUR": {
     "currency": "USD",
     "file": "company-64612ab5e1e17ba1edd5.svg",
@@ -19812,6 +20109,17 @@
     "providerName": "Crown Reserve Acquisition Corp. I Class A",
     "source": "https://s3-symbol-logo.tradingview.com/crown-reserve-acquisition-i--big.svg",
     "venue": "NASDAQ"
+  },
+  "CRAI": {
+    "currency": "USD",
+    "file": "company-38686d32226215dade3d.svg",
+    "fullName": "CRA International,Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "CRA International,Inc.",
+    "providerName": "CRA International, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/cra-international--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/CRAI/"
   },
   "CRAK": {
     "currency": "USD",
@@ -20291,6 +20599,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/cohen-and-steers--big.svg",
     "venue": "NYSE Arca"
   },
+  "CSPI": {
+    "currency": "USD",
+    "file": "company-cf9f4888846e69e32061.svg",
+    "fullName": "CSP Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "CSP Inc.",
+    "providerName": "CSP Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/csp--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/CSPI/"
+  },
   "CSTE": {
     "currency": "USD",
     "file": "company-0878d842bf7738bb2987.svg",
@@ -20348,6 +20667,17 @@
     "providerName": "Capital Southwest Corporation",
     "source": "https://s3-symbol-logo.tradingview.com/capital-southwest-corporation--big.svg",
     "venue": "NASDAQ"
+  },
+  "CSX": {
+    "currency": "USD",
+    "file": "company-5640b366082f2261164f.svg",
+    "fullName": "CSX Corporation - Common Stock",
+    "group": "美股",
+    "independentName": "CSX Corporation",
+    "providerName": "CSX Corporation",
+    "source": "https://s3-symbol-logo.tradingview.com/csx--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/CSX/"
   },
   "CTA": {
     "currency": "USD",
@@ -20485,6 +20815,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/citi-trends--big.svg",
     "venue": "NASDAQ"
   },
+  "CTS": {
+    "currency": "USD",
+    "file": "company-98f4baa6beb950d3892c.svg",
+    "fullName": "CTS Corporation Common Stock",
+    "group": "美股",
+    "independentName": "CTS Corporation",
+    "providerName": "CTS Corporation",
+    "source": "https://s3-symbol-logo.tradingview.com/cts--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/CTS/"
+  },
   "CTSH": {
     "currency": "USD",
     "file": "company-05538e436f3ec8697ed7.svg",
@@ -20493,6 +20834,28 @@
     "providerName": "Cognizant Technology Solutions Corporation Class A",
     "source": "https://s3-symbol-logo.tradingview.com/cognizant--big.svg",
     "venue": "NASDAQ"
+  },
+  "CTVA": {
+    "currency": "USD",
+    "file": "company-9665e7957ee647ca48ed.svg",
+    "fullName": "Corteva, Inc. Common Stock",
+    "group": "美股",
+    "independentName": "Corteva, Inc.",
+    "providerName": "Corteva Inc",
+    "source": "https://s3-symbol-logo.tradingview.com/corteva--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/CTVA/"
+  },
+  "CUB": {
+    "currency": "USD",
+    "file": "company-1ae9197ba42676fce6e0.svg",
+    "fullName": "Lionheart Holdings - Class A Ordinary Shares",
+    "group": "美股",
+    "independentName": "Lionheart Holdings",
+    "providerName": "Lionheart Holdings Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/lionheart--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/CUB/"
   },
   "CUBE": {
     "currency": "USD",
@@ -21664,6 +22027,17 @@
     "venue": "NYSE Arca",
     "verificationUrl": "https://finance.yahoo.com/quote/DFCF/"
   },
+  "DFDV": {
+    "currency": "USD",
+    "file": "company-1c9188d0abe749eefb09.svg",
+    "fullName": "DeFi Development Corp. - Common Stock",
+    "group": "美股",
+    "independentName": "DeFi Development Corp.",
+    "providerName": "DeFi Development Corporation",
+    "source": "https://s3-symbol-logo.tradingview.com/defidevcorp--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/DFDV/"
+  },
   "DFEB": {
     "currency": "USD",
     "file": "company-3ac6067593b47629b067.svg",
@@ -22108,6 +22482,28 @@
     "source": "https://s3-symbol-logo.tradingview.com/wisdomtree--big.svg",
     "venue": "NYSE Arca"
   },
+  "DHT": {
+    "currency": "USD",
+    "file": "company-c624582ead377e3126b2.svg",
+    "fullName": "DHT Holdings, Inc.",
+    "group": "美股",
+    "independentName": "DHT Holdings, Inc.",
+    "providerName": "DHT Holdings, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/dht--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/DHT/"
+  },
+  "DHX": {
+    "currency": "USD",
+    "file": "company-c538db14a9d39895bee7.svg",
+    "fullName": "DHI Group, Inc. Common Stock",
+    "group": "美股",
+    "independentName": "DHI Group, Inc.",
+    "providerName": "DHI Group, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/dhi-group--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/DHX/"
+  },
   "DIA": {
     "currency": "USD",
     "file": "company-a6378c8855f0bcde0126.svg",
@@ -22163,6 +22559,28 @@
     "source": "https://s3-symbol-logo.tradingview.com/dimensional-emerging-core--big.svg",
     "venue": "Cboe BZX",
     "verificationUrl": "https://finance.yahoo.com/quote/DIHP/"
+  },
+  "DIN": {
+    "currency": "USD",
+    "file": "company-9248b754dc5fe9c09abf.svg",
+    "fullName": "Dine Brands Global, Inc. Common Stock",
+    "group": "美股",
+    "independentName": "Dine Brands Global, Inc. Common",
+    "providerName": "Dine Brands Global, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/dineequity--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/DIN/"
+  },
+  "DINO": {
+    "currency": "USD",
+    "file": "company-3c0b51ddcbf909f0e6ba.svg",
+    "fullName": "HF Sinclair Corporation Common Stock",
+    "group": "美股",
+    "independentName": "HF Sinclair Corporation",
+    "providerName": "HF Sinclair Corporation",
+    "source": "https://s3-symbol-logo.tradingview.com/hf-sinclair--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/DINO/"
   },
   "DIOD": {
     "currency": "USD",
@@ -22301,6 +22719,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/delek-us-holdings--big.svg",
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/DK/"
+  },
+  "DKS": {
+    "currency": "USD",
+    "file": "company-dadde38d61eb8c0dc149.svg",
+    "fullName": "Dick's Sporting Goods Inc Common Stock",
+    "group": "美股",
+    "independentName": "Dick's Sporting Goods Inc",
+    "providerName": "Dick's Sporting Goods, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/dicks-sporting-goods--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/DKS/"
   },
   "DLB": {
     "currency": "USD",
@@ -22649,6 +23078,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/wisdomtree--big.svg",
     "venue": "NYSE Arca"
   },
+  "DOO": {
+    "currency": "USD",
+    "file": "company-b1f8b53851d33fa9ab6d.svg",
+    "fullName": "BRP Inc. - Common Subordinate Voting Shares",
+    "group": "美股",
+    "independentName": "BRP Inc.",
+    "providerName": "BRP, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/brp--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/DOO/"
+  },
   "DORM": {
     "currency": "USD",
     "file": "company-39a890aeda11423394bd.svg",
@@ -22677,6 +23117,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/dover--big.svg",
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/DOV/"
+  },
+  "DOW": {
+    "currency": "USD",
+    "file": "company-63eb658278531e761681.svg",
+    "fullName": "Dow Inc. Common Stock",
+    "group": "美股",
+    "independentName": "Dow Inc.",
+    "providerName": "Dow, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/dow--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/DOW/"
   },
   "DOX": {
     "currency": "USD",
@@ -22784,6 +23235,17 @@
     "fullName": "Darden Restaurants, Inc. Common Stock",
     "group": "美股",
     "venue": "NYSE"
+  },
+  "DRIO": {
+    "currency": "USD",
+    "file": "company-1f3a52e42c89d598767a.svg",
+    "fullName": "DarioHealth Corp. - Common Stock",
+    "group": "美股",
+    "independentName": "DarioHealth Corp.",
+    "providerName": "DarioHealth Corp.",
+    "source": "https://s3-symbol-logo.tradingview.com/dariohealth--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/DRIO/"
   },
   "DRIP": {
     "currency": "USD",
@@ -23904,6 +24366,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/egh-acquisition--big.svg",
     "venue": "NASDAQ"
   },
+  "EGHT": {
+    "currency": "USD",
+    "file": "company-143101320aaefda24af5.svg",
+    "fullName": "8x8 Inc - Common stock",
+    "group": "美股",
+    "independentName": "8x8 Inc",
+    "providerName": "8x8, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/8x8-new--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/EGHT/"
+  },
   "EGO": {
     "currency": "USD",
     "file": "company-37f8029b02a4710f7867.svg",
@@ -24402,6 +24875,17 @@
     "providerName": "enGene Therapeutics Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/engene-therapeutics--big.svg",
     "venue": "NASDAQ"
+  },
+  "ENGS": {
+    "currency": "USD",
+    "file": "company-1de999b06deba5563f3c.svg",
+    "fullName": "Energys Group Limited - Ordinary Shares",
+    "group": "美股",
+    "independentName": "Energys Group Limited",
+    "providerName": "Energys Group Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/energys-limited--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/ENGS/"
   },
   "ENIC": {
     "currency": "USD",
@@ -25296,6 +25780,17 @@
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/EVER/"
   },
+  "EVEX": {
+    "currency": "USD",
+    "file": "company-59715516d009502f6080.svg",
+    "fullName": "Eve Holding, Inc. Common Stock",
+    "group": "美股",
+    "independentName": "Eve Holding, Inc.",
+    "providerName": "Eve Holding, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/eve--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/EVEX/"
+  },
   "EVGO": {
     "currency": "USD",
     "file": "company-d118ef4f1514981967da.svg",
@@ -25449,6 +25944,17 @@
     "providerName": "Eaton Vance Short Duration Municipal Income ETF",
     "source": "https://s3-symbol-logo.tradingview.com/eaton-vance--big.svg",
     "venue": "NYSE Arca"
+  },
+  "EVTC": {
+    "currency": "USD",
+    "file": "company-7dfaa2e58d0601c30e66.svg",
+    "fullName": "Evertec, Inc. Common Stock",
+    "group": "美股",
+    "independentName": "Evertec, Inc.",
+    "providerName": "EVERTEC, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/evertec-inc--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/EVTC/"
   },
   "EVTL": {
     "currency": "USD",
@@ -25873,6 +26379,17 @@
     "providerName": "FACT II Acquisition Corp. Class A",
     "source": "https://s3-symbol-logo.tradingview.com/fact-ii-acquisition--big.svg",
     "venue": "NASDAQ"
+  },
+  "FAF": {
+    "currency": "USD",
+    "file": "company-5554424a73df62625b59.svg",
+    "fullName": "First American Corporation (New) Common Stock",
+    "group": "美股",
+    "independentName": "First American Financial Corporation",
+    "providerName": "First American Financial Corporation",
+    "source": "https://s3-symbol-logo.tradingview.com/first-american--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/FAF/"
   },
   "FALN": {
     "currency": "USD",
@@ -27797,6 +28314,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/firefly-aerospace--big.svg",
     "venue": "NASDAQ"
   },
+  "FLYE": {
+    "currency": "USD",
+    "file": "company-47c68798420b7f5dff0a.svg",
+    "fullName": "Fly-E Group, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "Fly-E Group, Inc.",
+    "providerName": "Fly-E Group, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/fly-e--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/FLYE/"
+  },
   "FLYT": {
     "currency": "USD",
     "file": "company-6a17c464c3c79dd4ebe8.svg",
@@ -27900,6 +28428,17 @@
     "providerName": "First Mid Bancshares, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/first-mid-bancshares--big.svg",
     "venue": "NASDAQ"
+  },
+  "FMC": {
+    "currency": "USD",
+    "file": "company-3789bc5aba36d5f72c44.svg",
+    "fullName": "FMC Corporation Common Stock",
+    "group": "美股",
+    "independentName": "FMC Corporation",
+    "providerName": "FMC Corporation",
+    "source": "https://s3-symbol-logo.tradingview.com/fmc--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/FMC/"
   },
   "FMDE": {
     "currency": "USD",
@@ -28271,6 +28810,28 @@
     "source": "https://s3-symbol-logo.tradingview.com/shift4-payments--big.svg",
     "venue": "NYSE"
   },
+  "FOX": {
+    "currency": "USD",
+    "file": "company-e97206a7710e05b97ed3.svg",
+    "fullName": "Fox Corporation - Class B Common Stock",
+    "group": "美股",
+    "independentName": "Fox Corporation",
+    "providerName": "Fox Corporation Class B",
+    "source": "https://s3-symbol-logo.tradingview.com/fox-corporation--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/FOX/"
+  },
+  "FOXA": {
+    "currency": "USD",
+    "file": "company-e97206a7710e05b97ed3.svg",
+    "fullName": "Fox Corporation - Class A Common Stock",
+    "group": "美股",
+    "independentName": "Fox Corporation",
+    "providerName": "Fox Corporation Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/fox-corporation--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/FOXA/"
+  },
   "FOXF": {
     "currency": "USD",
     "file": "company-addd2c040432f609d314.svg",
@@ -28496,6 +29057,17 @@
     "fullName": "JFrog Ltd. - Ordinary shares",
     "group": "美股",
     "venue": "NASDAQ"
+  },
+  "FRPH": {
+    "currency": "USD",
+    "file": "company-d956a76cc1ae9f9c365a.svg",
+    "fullName": "FRP Holdings, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "FRP Holdings, Inc.",
+    "providerName": "FRP Holdings Inc",
+    "source": "https://s3-symbol-logo.tradingview.com/frp--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/FRPH/"
   },
   "FRPT": {
     "currency": "USD",
@@ -29293,6 +29865,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/first-trust--big.svg",
     "venue": "NASDAQ"
   },
+  "FVCB": {
+    "currency": "USD",
+    "file": "company-952b8427ecca55b198b0.svg",
+    "fullName": "FVCBankcorp, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "FVCBankcorp, Inc.",
+    "providerName": "FVCBankcorp, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/fvcbankcorp--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/FVCB/"
+  },
   "FVD": {
     "currency": "USD",
     "file": "company-3ac6067593b47629b067.svg",
@@ -29539,6 +30122,17 @@
     "venue": "NYSE Arca",
     "verificationUrl": "https://finance.yahoo.com/quote/GAEM/"
   },
+  "GAIA": {
+    "currency": "USD",
+    "file": "company-47ee48b7f510b805aa11.svg",
+    "fullName": "Gaia, Inc. - Class A Common Stock",
+    "group": "美股",
+    "independentName": "Gaia, Inc.",
+    "providerName": "Gaia, Inc. Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/gaia-new--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/GAIA/"
+  },
   "GAIN": {
     "currency": "USD",
     "file": "company-9bcf833af2518e3646d5.svg",
@@ -29572,6 +30166,17 @@
     "providerName": "Gain Therapeutics, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/gain-therapeutics--big.svg",
     "venue": "NASDAQ"
+  },
+  "GAP": {
+    "currency": "USD",
+    "file": "company-1c4533d144f3b1df7340.svg",
+    "fullName": "Gap, Inc. (The) Common Stock",
+    "group": "美股",
+    "independentName": "Gap, Inc. (The)",
+    "providerName": "Gap, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/gap--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/GAP/"
   },
   "GAPR": {
     "currency": "USD",
@@ -29959,6 +30564,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/gen-restaurant--big.svg",
     "venue": "NASDAQ"
   },
+  "GEO": {
+    "currency": "USD",
+    "file": "company-eeb3e104e6542d22632c.svg",
+    "fullName": "The GEO Group, Inc. Common Stock",
+    "group": "美股",
+    "independentName": "The GEO Group, Inc.",
+    "providerName": "GEO Group Inc",
+    "source": "https://s3-symbol-logo.tradingview.com/geo-the--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/GEO/"
+  },
   "GEOS": {
     "currency": "USD",
     "file": "company-0400a3b38b1ead15184a.svg",
@@ -30190,6 +30806,17 @@
     "fullName": "iShares US & Intl High Yield Corp Bond ETF",
     "group": "ETF",
     "venue": "Cboe BZX"
+  },
+  "GIB": {
+    "currency": "USD",
+    "file": "company-a400201070aff9f51d46.svg",
+    "fullName": "CGI Inc. Common Stock",
+    "group": "美股",
+    "independentName": "CGI Inc.",
+    "providerName": "CGI Inc. Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/cgi--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/GIB/"
   },
   "GIBO": {
     "currency": "USD",
@@ -30446,6 +31073,17 @@
     "providerName": "Golar LNG Limited",
     "source": "https://s3-symbol-logo.tradingview.com/golar-lng-limited--big.svg",
     "venue": "NASDAQ"
+  },
+  "GLOB": {
+    "currency": "USD",
+    "file": "company-d02e6dbca70dfca7d0c9.svg",
+    "fullName": "Globant S.A. Common Shares",
+    "group": "美股",
+    "independentName": "Globant S.A.",
+    "providerName": "Globant SA",
+    "source": "https://s3-symbol-logo.tradingview.com/globant--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/GLOB/"
   },
   "GLOF": {
     "currency": "USD",
@@ -32023,6 +32661,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/happy-city-limited--big.svg",
     "venue": "NASDAQ"
   },
+  "HCI": {
+    "currency": "USD",
+    "file": "company-9614a45e5584fa8c1042.svg",
+    "fullName": "HCI Group, Inc. Common Stock",
+    "group": "美股",
+    "independentName": "HCI Group, Inc.",
+    "providerName": "HCI Group, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/hci-group--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/HCI/"
+  },
   "HCIC": {
     "currency": "USD",
     "file": "company-e0e02e133c0700cc7c4b.svg",
@@ -32604,6 +33253,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/honda--big.svg",
     "venue": "NYSE"
   },
+  "HMH": {
+    "currency": "USD",
+    "file": "company-72fd31c127148aeadfa8.svg",
+    "fullName": "HMH Holding Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "HMH Holding Inc.",
+    "providerName": "HMH Holding, Inc. Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/hmh-class-a--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/HMH/"
+  },
   "HMN": {
     "currency": "USD",
     "file": "company-1268a8ab5387e5ba2426.svg",
@@ -32650,6 +33310,17 @@
     "providerName": "Hinge Health, Inc. Class A",
     "source": "https://s3-symbol-logo.tradingview.com/hinge-health--big.svg",
     "venue": "NYSE"
+  },
+  "HNI": {
+    "currency": "USD",
+    "file": "company-acc001e8384cb311d476.svg",
+    "fullName": "HNI Corporation Common Stock",
+    "group": "美股",
+    "independentName": "HNI Corporation",
+    "providerName": "HNI Corporation",
+    "source": "https://s3-symbol-logo.tradingview.com/hni--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/HNI/"
   },
   "HNNA": {
     "currency": "USD",
@@ -33160,6 +33831,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/hubbell--big.svg",
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/HUBB/"
+  },
+  "HUBG": {
+    "currency": "USD",
+    "file": "company-14b7e7ca141cde9014cc.svg",
+    "fullName": "Hub Group, Inc. - Class A Common Stock",
+    "group": "美股",
+    "independentName": "Hub Group, Inc.",
+    "providerName": "Hub Group, Inc. Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/hub-group--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/HUBG/"
   },
   "HUBS": {
     "currency": "USD",
@@ -33896,6 +34578,17 @@
     "group": "ETF",
     "venue": "NYSE Arca"
   },
+  "IBIO": {
+    "currency": "USD",
+    "file": "company-864b8d68737e8d88189d.svg",
+    "fullName": "iBio, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "iBio, Inc.",
+    "providerName": "iBio, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/ibio--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/IBIO/"
+  },
   "IBLC": {
     "currency": "USD",
     "file": "company-481e59006c140c910350.svg",
@@ -34099,6 +34792,17 @@
     "fullName": "iShares Select U.S. REIT ETF",
     "group": "ETF",
     "venue": "Cboe BZX"
+  },
+  "ICFI": {
+    "currency": "USD",
+    "file": "company-71ec4a35dd571629c007.svg",
+    "fullName": "ICF International, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "ICF International, Inc.",
+    "providerName": "ICF International, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/icf-international--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/ICFI/"
   },
   "ICG": {
     "currency": "USD",
@@ -34322,6 +35026,17 @@
     "group": "ETF",
     "venue": "NYSE Arca"
   },
+  "IDT": {
+    "currency": "USD",
+    "file": "company-36e21d8ba3b898df7856.svg",
+    "fullName": "IDT Corporation Class B Common Stock",
+    "group": "美股",
+    "independentName": "IDT Corporation",
+    "providerName": "IDT Corporation Class B",
+    "source": "https://s3-symbol-logo.tradingview.com/idt-corporation--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/IDT/"
+  },
   "IDU": {
     "currency": "USD",
     "file": "company-22c732aed7d8aef16a3d.svg",
@@ -34424,6 +35139,17 @@
     "fullName": "iShares U.S. Oil & Gas Exploration & Production ETF",
     "group": "ETF",
     "venue": "Cboe BZX"
+  },
+  "IESC": {
+    "currency": "USD",
+    "file": "company-efdc1802987c47488757.svg",
+    "fullName": "IES Holdings, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "IES Holdings, Inc.",
+    "providerName": "IES Holdings, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/ies--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/IESC/"
   },
   "IETC": {
     "currency": "USD",
@@ -34721,6 +35447,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/iheartmedia--big.svg",
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/IHRT/"
+  },
+  "IHS": {
+    "currency": "USD",
+    "file": "company-8d8d7fef486d37f111f4.svg",
+    "fullName": "IHS Holding Limited Ordinary Shares",
+    "group": "美股",
+    "independentName": "IHS Holding Limited",
+    "providerName": "IHS Holding Ltd.",
+    "source": "https://s3-symbol-logo.tradingview.com/ihs-holding--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/IHS/"
   },
   "IHY": {
     "currency": "USD",
@@ -35268,6 +36005,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/infleqtion--big.svg",
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/INFQ/"
+  },
+  "INFU": {
+    "currency": "USD",
+    "file": "company-4154c2191bf1ad943db9.svg",
+    "fullName": "InfuSystems Holdings, Inc. Common Stock",
+    "group": "美股",
+    "independentName": "InfuSystems Holdings, Inc.",
+    "providerName": "InfuSystem Holdings, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/infusystems--big.svg",
+    "venue": "NYSE American",
+    "verificationUrl": "https://finance.yahoo.com/quote/INFU/"
   },
   "INFY": {
     "currency": "USD",
@@ -36236,6 +36984,17 @@
     "providerName": "Ituran Location and Control Ltd.",
     "source": "https://s3-symbol-logo.tradingview.com/ituran-location-and-control-ltd--big.svg",
     "venue": "NASDAQ"
+  },
+  "ITT": {
+    "currency": "USD",
+    "file": "company-925f01c6253231a3eb54.svg",
+    "fullName": "ITT Inc. Common Stock",
+    "group": "美股",
+    "independentName": "ITT Inc.",
+    "providerName": "ITT, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/itt--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/ITT/"
   },
   "ITUB": {
     "currency": "USD",
@@ -37240,6 +37999,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/joby-aviation--big.svg",
     "venue": "NYSE"
   },
+  "JOE": {
+    "currency": "USD",
+    "file": "company-e04e2e903e07bde384cc.svg",
+    "fullName": "St. Joe Company (The) Common Stock",
+    "group": "美股",
+    "independentName": "St. Joe Company (The)",
+    "providerName": "St. Joe Company",
+    "source": "https://s3-symbol-logo.tradingview.com/the-st-joe-company--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/JOE/"
+  },
   "JOUT": {
     "currency": "USD",
     "file": "company-e3bc942a0fa77a0a069f.svg",
@@ -37527,6 +38297,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/kensington-credit-opportunities-etf--big.svg",
     "venue": "Cboe BZX"
   },
+  "KARO": {
+    "currency": "USD",
+    "file": "company-6d4156be7bc5e4d62ec8.svg",
+    "fullName": "Karooooo Ltd. - Ordinary shares",
+    "group": "美股",
+    "independentName": "Karooooo Ltd.",
+    "providerName": "Karooooo Ltd.",
+    "source": "https://s3-symbol-logo.tradingview.com/karooooo-ltd--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/KARO/"
+  },
   "KARS": {
     "currency": "USD",
     "file": "company-7ee749835041de97b7ad.svg",
@@ -37591,6 +38372,28 @@
     "providerName": "Karbon Capital Partners Corp. Class A",
     "source": "https://s3-symbol-logo.tradingview.com/karbon-capital-partners-units--big.svg",
     "venue": "NASDAQ"
+  },
+  "KBR": {
+    "currency": "USD",
+    "file": "company-c268948f8270ea48fcc7.svg",
+    "fullName": "KBR, Inc. Common Stock",
+    "group": "美股",
+    "independentName": "KBR, Inc.",
+    "providerName": "KBR, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/kbr--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/KBR/"
+  },
+  "KBSX": {
+    "currency": "USD",
+    "file": "company-b0e64fe92b2a767c1e4d.svg",
+    "fullName": "FST Corp. - Ordinary Shares",
+    "group": "美股",
+    "independentName": "FST Corp.",
+    "providerName": "FST Corp.",
+    "source": "https://s3-symbol-logo.tradingview.com/fst--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/KBSX/"
   },
   "KBWB": {
     "currency": "USD",
@@ -37898,6 +38701,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/nauticus-robotics--big.svg",
     "venue": "NASDAQ"
   },
+  "KKR": {
+    "currency": "USD",
+    "file": "company-102bfeb150ec7a4e21f0.svg",
+    "fullName": "KKR & Co. Inc. Common Stock",
+    "group": "美股",
+    "independentName": "KKR & Co. Inc.",
+    "providerName": "KKR & Co Inc",
+    "source": "https://s3-symbol-logo.tradingview.com/kkr--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/KKR/"
+  },
   "KLAG": {
     "currency": "USD",
     "file": "company-f831b3be51799c8af4a2.svg",
@@ -37995,6 +38809,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/kimberly-clark--big.svg",
     "venue": "NASDAQ"
   },
+  "KMDA": {
+    "currency": "USD",
+    "file": "company-7ce6c1e59dcfe972aee7.svg",
+    "fullName": "Kamada Ltd. - Ordinary Shares",
+    "group": "美股",
+    "independentName": "Kamada Ltd.",
+    "providerName": "Kamada Ltd",
+    "source": "https://s3-symbol-logo.tradingview.com/kamada--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/KMDA/"
+  },
   "KMI": {
     "currency": "USD",
     "file": "company-063719b94fd4d1f65d0a.svg",
@@ -38032,6 +38857,17 @@
     "providerName": "K-Tech Solutions Company Limited Class A",
     "source": "https://s3-symbol-logo.tradingview.com/k-tech-solutions-company-limited--big.svg",
     "venue": "NASDAQ"
+  },
+  "KMT": {
+    "currency": "USD",
+    "file": "company-d5f97824d3b7e06b5682.svg",
+    "fullName": "Kennametal Inc. Common Stock",
+    "group": "美股",
+    "independentName": "Kennametal Inc.",
+    "providerName": "Kennametal Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/kennametal--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/KMT/"
   },
   "KMTS": {
     "currency": "USD",
@@ -38360,6 +39196,17 @@
     "group": "ETF",
     "venue": "NYSE Arca"
   },
+  "KSCP": {
+    "currency": "USD",
+    "file": "company-3152399bb2eb230666aa.svg",
+    "fullName": "Knightscope, Inc. - Class A Common Stock",
+    "group": "美股",
+    "independentName": "Knightscope, Inc.",
+    "providerName": "Knightscope, Inc. Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/knightscope--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/KSCP/"
+  },
   "KSPY": {
     "currency": "USD",
     "file": "company-7ee749835041de97b7ad.svg",
@@ -38368,6 +39215,17 @@
     "providerName": "KraneShares Hedgeye Hedged Equity Index ETF",
     "source": "https://s3-symbol-logo.tradingview.com/kraneshares--big.svg",
     "venue": "NYSE Arca"
+  },
+  "KSS": {
+    "currency": "USD",
+    "file": "company-d55615caf0ed8a2599f3.svg",
+    "fullName": "Kohl's Corporation Common Stock",
+    "group": "美股",
+    "independentName": "Kohl's Corporation",
+    "providerName": "Kohl's Corporation",
+    "source": "https://s3-symbol-logo.tradingview.com/kohls--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/KSS/"
   },
   "KTB": {
     "currency": "USD",
@@ -38474,6 +39332,17 @@
     "providerName": "KraneShares Value Line Dynamic Dividend Equity Index ETF",
     "source": "https://s3-symbol-logo.tradingview.com/kraneshares--big.svg",
     "venue": "NYSE Arca"
+  },
+  "KVYO": {
+    "currency": "USD",
+    "file": "company-633d951cdff576bf789b.svg",
+    "fullName": "Klaviyo, Inc. Series A Common Stock",
+    "group": "美股",
+    "independentName": "Klaviyo, Inc.",
+    "providerName": "Klaviyo, Inc. Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/klaviyo--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/KVYO/"
   },
   "KWEB": {
     "currency": "USD",
@@ -39119,6 +39988,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/lgi-homes--big.svg",
     "venue": "NASDAQ"
   },
+  "LGL": {
+    "currency": "USD",
+    "file": "company-4ac7ca333ae5b0e6fd22.svg",
+    "fullName": "LGL Group, Inc. (The) Common Stock",
+    "group": "美股",
+    "independentName": "LGL Group, Inc. (The)",
+    "providerName": "LGL Group, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/lgl-the--big.svg",
+    "venue": "NYSE American",
+    "verificationUrl": "https://finance.yahoo.com/quote/LGL/"
+  },
   "LGLV": {
     "currency": "USD",
     "file": "company-3ea7f9db2303c6705305.svg",
@@ -39374,6 +40254,17 @@
     "providerName": "Lakeland Financial Corporation",
     "source": "https://s3-symbol-logo.tradingview.com/lakeland-financial--big.svg",
     "venue": "NASDAQ"
+  },
+  "LKQ": {
+    "currency": "USD",
+    "file": "company-d3f465c262d7899f3ae0.svg",
+    "fullName": "LKQ Corporation - Common Stock",
+    "group": "美股",
+    "independentName": "LKQ Corporation",
+    "providerName": "LKQ Corporation",
+    "source": "https://s3-symbol-logo.tradingview.com/lkq--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/LKQ/"
   },
   "LMAT": {
     "currency": "USD",
@@ -40261,6 +41152,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/legalzoom--big.svg",
     "venue": "NASDAQ"
   },
+  "LZB": {
+    "currency": "USD",
+    "file": "company-e1699173f435d9678397.svg",
+    "fullName": "La-Z-Boy Incorporated Common Stock",
+    "group": "美股",
+    "independentName": "La-Z-Boy Incorporated",
+    "providerName": "La-Z-Boy Incorporated",
+    "source": "https://s3-symbol-logo.tradingview.com/la-z-boy--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/LZB/"
+  },
   "LZM": {
     "currency": "USD",
     "file": "company-f70ec785c95165e31650.svg",
@@ -40389,6 +41291,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/mako-mining--big.svg",
     "venue": "NASDAQ"
   },
+  "MAMA": {
+    "currency": "USD",
+    "file": "company-31a393b1209b128fc2d1.svg",
+    "fullName": "Mama's Creations, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "Mama's Creations, Inc.",
+    "providerName": "Mama's Creations, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/mamamancini-s--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/MAMA/"
+  },
   "MAMB": {
     "currency": "USD",
     "file": "company-96307fdc3bfdd67b5ba9.svg",
@@ -40428,6 +41341,17 @@
     "providerName": "Manhattan Associates, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/manhattan-associates--big.svg",
     "venue": "NASDAQ"
+  },
+  "MANU": {
+    "currency": "USD",
+    "file": "company-8ce96166034e25926d52.svg",
+    "fullName": "Manchester United Ltd. Class A Ordinary Shares",
+    "group": "美股",
+    "independentName": "Manchester United plc",
+    "providerName": "Manchester United Plc Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/manchester-united-plc-new--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/MANU/"
   },
   "MAR": {
     "currency": "USD",
@@ -43091,6 +44015,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/myriad-genetics--big.svg",
     "venue": "NASDAQ"
   },
+  "MYRG": {
+    "currency": "USD",
+    "file": "company-6e06da77f08c1ef9acf1.svg",
+    "fullName": "MYR Group, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "MYR Group, Inc.",
+    "providerName": "MYR Group Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/myr-group--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/MYRG/"
+  },
   "MYY": {
     "currency": "USD",
     "file": "company-ad35f566c86b5d1bcdec.svg",
@@ -43247,6 +44182,17 @@
     "providerName": "NioCorp Developments Ltd.",
     "source": "https://s3-symbol-logo.tradingview.com/niocorp-developments-ltd--big.svg",
     "venue": "NASDAQ"
+  },
+  "NBBK": {
+    "currency": "USD",
+    "file": "company-6eb646a044878cd49c97.svg",
+    "fullName": "NB Bancorp, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "NB Bancorp, Inc.",
+    "providerName": "NB Bancorp, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/nb-bancorp--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/NBBK/"
   },
   "NBCM": {
     "currency": "USD",
@@ -44030,6 +44976,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/niu--big.svg",
     "venue": "NASDAQ"
   },
+  "NIVF": {
+    "currency": "USD",
+    "file": "company-00cbada6f124cd036d6a.svg",
+    "fullName": "NewGenIvf Group Limited - Class A Ordinary Shares",
+    "group": "美股",
+    "independentName": "NewGenIvf Group Limited",
+    "providerName": "NewGenIvf Group Limited Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/newgenivf-limited--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/NIVF/"
+  },
   "NKLR": {
     "currency": "USD",
     "file": "company-fd26f1b01d3603d248a5.svg",
@@ -44114,6 +45071,17 @@
     "providerName": "Nouveau Monde Graphite Inc",
     "source": "https://s3-symbol-logo.tradingview.com/nouveau-monde-graphite--big.svg",
     "venue": "NYSE"
+  },
+  "NMIH": {
+    "currency": "USD",
+    "file": "company-ba350a48ce06b2b2c195.svg",
+    "fullName": "NMI Holdings Inc - Common Stock",
+    "group": "美股",
+    "independentName": "NMI Holdings Inc",
+    "providerName": "NMI Holdings, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/nmi-holdings--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/NMIH/"
   },
   "NMR": {
     "currency": "USD",
@@ -45040,6 +46008,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/t-rex--big.svg",
     "venue": "Cboe BZX"
   },
+  "NVEC": {
+    "currency": "USD",
+    "file": "company-f0929d7ca8383bb7fba3.svg",
+    "fullName": "NVE Corporation - Common Stock",
+    "group": "美股",
+    "independentName": "NVE Corporation",
+    "providerName": "NVE Corporation",
+    "source": "https://s3-symbol-logo.tradingview.com/nve--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/NVEC/"
+  },
   "NVGS": {
     "currency": "USD",
     "file": "company-0d36452bcfa54bcb1a61.svg",
@@ -45088,6 +46067,17 @@
     "providerName": "Novo Nordisk A/S Sponsored ADR Class B",
     "source": "https://s3-symbol-logo.tradingview.com/novo-nordisk--big.svg",
     "venue": "NYSE"
+  },
+  "NVR": {
+    "currency": "USD",
+    "file": "company-f699bc97fba59aed2ac0.svg",
+    "fullName": "NVR, Inc. Common Stock",
+    "group": "美股",
+    "independentName": "NVR, Inc.",
+    "providerName": "NVR, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/nvr--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/NVR/"
   },
   "NVS": {
     "currency": "USD",
@@ -46232,6 +47222,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/orion-digital--big.svg",
     "venue": "NASDAQ"
   },
+  "ORLY": {
+    "currency": "USD",
+    "file": "company-a1930b23613d663e8639.svg",
+    "fullName": "O'Reilly Automotive, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "O'Reilly Automotive, Inc.",
+    "providerName": "O'Reilly Automotive, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/o-reilly-auto--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/ORLY/"
+  },
   "ORMP": {
     "currency": "USD",
     "file": "company-dbdb6612bcaa227a11f1.svg",
@@ -46486,6 +47487,17 @@
     "providerName": "Oak Valley Bancorp",
     "source": "https://s3-symbol-logo.tradingview.com/oak-valley-bancorp-ca--big.svg",
     "venue": "NASDAQ"
+  },
+  "OVV": {
+    "currency": "USD",
+    "file": "company-cd53056c3aa7f5a09035.svg",
+    "fullName": "Ovintiv Inc. (DE)",
+    "group": "美股",
+    "independentName": "Ovintiv Inc. (DE)",
+    "providerName": "Ovintiv Inc",
+    "source": "https://s3-symbol-logo.tradingview.com/ovintiv--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/OVV/"
   },
   "OWL": {
     "currency": "USD",
@@ -46806,6 +47818,17 @@
     "providerName": "Patria Investments Ltd. Class A",
     "source": "https://s3-symbol-logo.tradingview.com/patria-investments-limited--big.svg",
     "venue": "NASDAQ"
+  },
+  "PAY": {
+    "currency": "USD",
+    "file": "company-115e1da3e6d5cc81f897.svg",
+    "fullName": "Paymentus Holdings, Inc. Class A Common Stock",
+    "group": "美股",
+    "independentName": "Paymentus Holdings, Inc.",
+    "providerName": "Paymentus Holdings, Inc Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/paymentus--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/PAY/"
   },
   "PAYC": {
     "currency": "USD",
@@ -48579,6 +49602,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/permian-resources--big.svg",
     "venue": "NYSE"
   },
+  "PRAA": {
+    "currency": "USD",
+    "file": "company-c45266c6d3f9c5a0c1dd.svg",
+    "fullName": "PRA Group, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "PRA Group, Inc.",
+    "providerName": "PRA Group, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/pra-group--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/PRAA/"
+  },
   "PRAX": {
     "currency": "USD",
     "file": "company-ec9bdc9030004a083afb.svg",
@@ -49066,6 +50100,17 @@
     "group": "美股",
     "venue": "NYSE"
   },
+  "PTC": {
+    "currency": "USD",
+    "file": "company-45f9ac435eabd7b934b4.svg",
+    "fullName": "PTC Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "PTC Inc.",
+    "providerName": "PTC Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/ptc--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/PTC/"
+  },
   "PTCT": {
     "currency": "USD",
     "file": "company-da3413d710a880e80e5c.svg",
@@ -49271,6 +50316,17 @@
     "venue": "NYSE Arca",
     "verificationUrl": "https://finance.yahoo.com/quote/PUSH/"
   },
+  "PVH": {
+    "currency": "USD",
+    "file": "company-7aefccd12a79886af817.svg",
+    "fullName": "PVH Corp. Common Stock",
+    "group": "美股",
+    "independentName": "PVH Corp.",
+    "providerName": "PVH Corp.",
+    "source": "https://s3-symbol-logo.tradingview.com/pvh--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/PVH/"
+  },
   "PWB": {
     "currency": "USD",
     "file": "company-6990ef6401b6329e8f0b.svg",
@@ -49452,6 +50508,17 @@
     "fullName": "Invesco New York AMT-Free Municipal Bond ETF",
     "group": "ETF",
     "venue": "NYSE Arca"
+  },
+  "PZZA": {
+    "currency": "USD",
+    "file": "company-5c8a0f6709f61043e573.svg",
+    "fullName": "Papa John's International, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "Papa John's International, Inc.",
+    "providerName": "Papa John's International, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/papa-johns-international--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/PZZA/"
   },
   "Q": {
     "currency": "USD",
@@ -49645,6 +50712,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/first-trust--big.svg",
     "venue": "Cboe BZX",
     "verificationUrl": "https://finance.yahoo.com/quote/QCOC/"
+  },
+  "QCRH": {
+    "currency": "USD",
+    "file": "company-f32cf88fc5f54286fefe.svg",
+    "fullName": "QCR Holdings, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "QCR Holdings, Inc.",
+    "providerName": "QCR Holdings, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/qcr--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/QCRH/"
   },
   "QDEC": {
     "currency": "USD",
@@ -50270,6 +51348,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/alpha-architect--big.svg",
     "venue": "NASDAQ"
   },
+  "QXO": {
+    "currency": "USD",
+    "file": "company-c857ea9f87aa2696a471.svg",
+    "fullName": "QXO, Inc. Common Stock",
+    "group": "美股",
+    "independentName": "QXO, Inc.",
+    "providerName": "QXO, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/qxo--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/QXO/"
+  },
   "QYLD": {
     "currency": "USD",
     "file": "company-74c604d18f0fbf60edd8.svg",
@@ -50527,6 +51616,17 @@
     "providerName": "AVITA Medical Inc",
     "source": "https://s3-symbol-logo.tradingview.com/avita-medical--big.svg",
     "venue": "NASDAQ"
+  },
+  "RCI": {
+    "currency": "USD",
+    "file": "company-a20038d1a72cd7f8e359.svg",
+    "fullName": "Rogers Communication, Inc. Common Stock",
+    "group": "美股",
+    "independentName": "Rogers Communication, Inc.",
+    "providerName": "Rogers Communications Inc. Class B",
+    "source": "https://s3-symbol-logo.tradingview.com/rogers-communications--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/RCI/"
   },
   "RCKT": {
     "currency": "USD",
@@ -50964,6 +52064,17 @@
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/RERE/"
   },
+  "RES": {
+    "currency": "USD",
+    "file": "company-47ceaf4f2f31963c52ed.svg",
+    "fullName": "RPC, Inc. Common Stock",
+    "group": "美股",
+    "independentName": "RPC, Inc.",
+    "providerName": "RPC, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/rpc--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/RES/"
+  },
   "RETL": {
     "currency": "USD",
     "file": "company-b863ba2e47bdc9ad5d2a.svg",
@@ -51080,6 +52191,17 @@
     "fullName": "Invesco S&P MidCap 400 Pure Growth ETF",
     "group": "ETF",
     "venue": "NYSE Arca"
+  },
+  "RFIL": {
+    "currency": "USD",
+    "file": "company-ed9c5a53207556659d8b.svg",
+    "fullName": "RF Industries, Ltd. - Common Stock",
+    "group": "美股",
+    "independentName": "RF Industries, Ltd.",
+    "providerName": "RF Industries, Ltd.",
+    "source": "https://s3-symbol-logo.tradingview.com/rf-industries-ltd--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/RFIL/"
   },
   "RFIX": {
     "currency": "USD",
@@ -51385,6 +52507,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/radiant-logistics--big.svg",
     "venue": "NYSE American"
   },
+  "RLI": {
+    "currency": "USD",
+    "file": "company-03cf6c073e3502e8eaa9.svg",
+    "fullName": "RLI Corp. Common Stock (DE)",
+    "group": "美股",
+    "independentName": "RLI Corp.",
+    "providerName": "RLI Corp.",
+    "source": "https://s3-symbol-logo.tradingview.com/rli--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/RLI/"
+  },
   "RLJ": {
     "currency": "USD",
     "file": "company-6f887ca4ba248f887a22.svg",
@@ -51487,6 +52620,17 @@
     "providerName": "Rimini Street Inc Class A",
     "source": "https://s3-symbol-logo.tradingview.com/rimini-street--big.svg",
     "venue": "NASDAQ"
+  },
+  "RMR": {
+    "currency": "USD",
+    "file": "company-959aae982891adb135cd.svg",
+    "fullName": "The RMR Group Inc. - Class A Common Stock",
+    "group": "美股",
+    "independentName": "The RMR Group Inc.",
+    "providerName": "RMR Group, Inc. Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/the-rmr-group--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/RMR/"
   },
   "RMSG": {
     "currency": "USD",
@@ -51812,6 +52956,17 @@
     "providerName": "Republic Power Group Limited Class A",
     "source": "https://s3-symbol-logo.tradingview.com/republic-power-limited-class-a--big.svg",
     "venue": "NASDAQ"
+  },
+  "RPM": {
+    "currency": "USD",
+    "file": "company-891ef72f035b2f85105e.svg",
+    "fullName": "RPM International Inc. Common Stock",
+    "group": "美股",
+    "independentName": "RPM International Inc.",
+    "providerName": "RPM International Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/rpm-international--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/RPM/"
   },
   "RPRX": {
     "currency": "USD",
@@ -52275,6 +53430,17 @@
     "providerName": "ProShares UltraShort Health Care",
     "source": "https://s3-symbol-logo.tradingview.com/proshares--big.svg",
     "venue": "NYSE Arca"
+  },
+  "RXO": {
+    "currency": "USD",
+    "file": "company-ae08e114eb76d90349b1.svg",
+    "fullName": "RXO, Inc. Common Stock",
+    "group": "美股",
+    "independentName": "RXO, Inc.",
+    "providerName": "RXO, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/rxo--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/RXO/"
   },
   "RXRX": {
     "currency": "USD",
@@ -53165,6 +54331,17 @@
     "venue": "NYSE Arca",
     "verificationUrl": "https://finance.yahoo.com/quote/SDFI/"
   },
+  "SDGR": {
+    "currency": "USD",
+    "file": "company-d56056a5829c2e658ae5.svg",
+    "fullName": "Schrodinger, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "Schrodinger, Inc.",
+    "providerName": "Schrodinger, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/schrodinger--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/SDGR/"
+  },
   "SDHC": {
     "currency": "USD",
     "file": "company-d156082ca89e46c5725b.svg",
@@ -53441,6 +54618,17 @@
     "providerName": "Serve Robotics Inc",
     "source": "https://s3-symbol-logo.tradingview.com/serve-robotics--big.svg",
     "venue": "NASDAQ"
+  },
+  "SES": {
+    "currency": "USD",
+    "file": "company-a56daba4a37a2503a5ab.svg",
+    "fullName": "SES AI Corporation Class A Common Stock",
+    "group": "美股",
+    "independentName": "SES AI Corporation",
+    "providerName": "SES AI Corporation Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/ses-ai--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/SES/"
   },
   "SETH": {
     "currency": "USD",
@@ -53823,6 +55011,17 @@
     "fullName": "State Street SPDR Nuveen ICE Short Term Municipal Bond ETF",
     "group": "ETF",
     "venue": "NYSE Arca"
+  },
+  "SHMD": {
+    "currency": "USD",
+    "file": "company-78bd0ae98b1afe7403c0.svg",
+    "fullName": "SCHMID Group N.V. - Class A Ordinary Shares",
+    "group": "美股",
+    "independentName": "SCHMID Group N.V.",
+    "providerName": "SCHMID Group N.V. Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/schmid-nv--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/SHMD/"
   },
   "SHO": {
     "currency": "USD",
@@ -54378,6 +55577,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/amplify--big.svg",
     "venue": "NYSE Arca"
   },
+  "SLM": {
+    "currency": "USD",
+    "file": "company-6699515b8f80f0082087.svg",
+    "fullName": "SLM Corporation - Common Stock",
+    "group": "美股",
+    "independentName": "SLM Corporation",
+    "providerName": "SLM Corp",
+    "source": "https://s3-symbol-logo.tradingview.com/slm--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/SLM/"
+  },
   "SLN": {
     "currency": "USD",
     "file": "company-8f8259e28fdfc3bde8af.svg",
@@ -54517,6 +55727,17 @@
     "fullName": "State Street SPDR S&P 600 Small Cap Value ETF",
     "group": "ETF",
     "venue": "NYSE Arca"
+  },
+  "SM": {
+    "currency": "USD",
+    "file": "company-62353f945e373e8e5dbe.svg",
+    "fullName": "SM Energy Company Common Stock",
+    "group": "美股",
+    "independentName": "SM Energy Company",
+    "providerName": "SM Energy Company",
+    "source": "https://s3-symbol-logo.tradingview.com/sm-energy-company--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/SM/"
   },
   "SMAX": {
     "currency": "USD",
@@ -54679,6 +55900,17 @@
     "providerName": "Zacks Small/Mid Cap ETF",
     "source": "https://s3-symbol-logo.tradingview.com/zacks-trust-zacks--big.svg",
     "venue": "NYSE Arca"
+  },
+  "SMJF": {
+    "currency": "USD",
+    "file": "company-fbf733e1f50df240e2a8.svg",
+    "fullName": "SMJ International Holdings Inc. Class A Ordinary Shares",
+    "group": "美股",
+    "independentName": "SMJ International Holdings Inc.",
+    "providerName": "SMJ International Holdings Inc. Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/smj-international--big.svg",
+    "venue": "NYSE American",
+    "verificationUrl": "https://finance.yahoo.com/quote/SMJF/"
   },
   "SMLF": {
     "currency": "USD",
@@ -55191,6 +56423,17 @@
     "providerName": "SOPHiA GENETICS SA",
     "source": "https://s3-symbol-logo.tradingview.com/sophia-genetics-sa--big.svg",
     "venue": "NASDAQ"
+  },
+  "SOS": {
+    "currency": "USD",
+    "file": "company-43131b68189cb7ede11e.svg",
+    "fullName": "SOS Limited Class A Ordinary Shares",
+    "group": "美股",
+    "independentName": "SOS Limited",
+    "providerName": "SOS Limited Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/sos-limited--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/SOS/"
   },
   "SOTK": {
     "currency": "USD",
@@ -56472,6 +57715,17 @@
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/STUB/"
   },
+  "STVN": {
+    "currency": "USD",
+    "file": "company-a0cbb5b7c3a8874b5435.svg",
+    "fullName": "Stevanato Group S.p.A. Ordinary Shares",
+    "group": "美股",
+    "independentName": "Stevanato Group S.p.A.",
+    "providerName": "Stevanato Group SpA",
+    "source": "https://s3-symbol-logo.tradingview.com/stevanato-group--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/STVN/"
+  },
   "STWD": {
     "currency": "USD",
     "file": "company-310f665f64d9c4205546.svg",
@@ -57494,6 +58748,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/touchstone--big.svg",
     "venue": "NASDAQ"
   },
+  "TDIC": {
+    "currency": "USD",
+    "file": "company-d38f0a1b97abfab7cc8f.svg",
+    "fullName": "Dreamland Limited - Class A Ordinary Shares",
+    "group": "美股",
+    "independentName": "Dreamland Limited",
+    "providerName": "Dreamland Limited Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/dreamland-limited-class-a--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/TDIC/"
+  },
   "TDIV": {
     "currency": "USD",
     "file": "company-3ac6067593b47629b067.svg",
@@ -57765,6 +59030,17 @@
     "fullName": "State Street SPDR Nuveen ICE Municipal Bond ETF",
     "group": "ETF",
     "venue": "NYSE Arca"
+  },
+  "TFII": {
+    "currency": "USD",
+    "file": "company-1d98a53627b47619b065.svg",
+    "fullName": "TFI International Inc. Common Shares",
+    "group": "美股",
+    "independentName": "TFI International Inc.",
+    "providerName": "TFI International Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/tfi-international--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/TFII/"
   },
   "TFLO": {
     "currency": "USD",
@@ -58616,6 +59892,17 @@
     "venue": "NYSE Arca",
     "verificationUrl": "https://finance.yahoo.com/quote/TOV/"
   },
+  "TOWN": {
+    "currency": "USD",
+    "file": "company-1d2828829171f490bc19.svg",
+    "fullName": "Towne Bank - Common Stock",
+    "group": "美股",
+    "independentName": "Towne Bank",
+    "providerName": "TowneBank",
+    "source": "https://s3-symbol-logo.tradingview.com/townebank--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/TOWN/"
+  },
   "TOXR": {
     "currency": "USD",
     "file": "company-9dcecba1ac99d2ec1bc8.svg",
@@ -58956,6 +60243,17 @@
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/TROX/"
   },
+  "TRP": {
+    "currency": "USD",
+    "file": "company-cfef6ffeaef0078e4200.svg",
+    "fullName": "TC Energy Corporation Common Stock",
+    "group": "美股",
+    "independentName": "TC Energy Corporation",
+    "providerName": "TC Energy Corporation",
+    "source": "https://s3-symbol-logo.tradingview.com/tc-energy--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/TRP/"
+  },
   "TRPA": {
     "currency": "USD",
     "file": "company-888cfe8d2de2d7526785.svg",
@@ -59035,6 +60333,17 @@
     "providerName": "VanEck Consumer Discretionary TruSector ETF",
     "source": "https://s3-symbol-logo.tradingview.com/vaneck--big.svg",
     "venue": "NASDAQ"
+  },
+  "TRUG": {
+    "currency": "USD",
+    "file": "company-5c985645f9aee2bc731c.svg",
+    "fullName": "TruGolf Holdings, Inc. - Class A Common Stock",
+    "group": "美股",
+    "independentName": "TruGolf Holdings, Inc.",
+    "providerName": "TruGolf Holdings, Inc. Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/trugolf-class-a--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/TRUG/"
   },
   "TRUP": {
     "currency": "USD",
@@ -59329,6 +60638,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/townsquare-media--big.svg",
     "venue": "NYSE"
   },
+  "TSSI": {
+    "currency": "USD",
+    "file": "company-c516f9372d0faa9606a1.svg",
+    "fullName": "TSS, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "TSS, Inc.",
+    "providerName": "TSS, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/tss--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/TSSI/"
+  },
   "TSUI": {
     "currency": "USD",
     "file": "company-9dcecba1ac99d2ec1bc8.svg",
@@ -59467,6 +60787,17 @@
     "providerName": "T. Rowe Price Technology ETF",
     "source": "https://s3-symbol-logo.tradingview.com/rowe-price--big.svg",
     "venue": "NASDAQ"
+  },
+  "TTGT": {
+    "currency": "USD",
+    "file": "company-35dd6812e9db621d9f92.svg",
+    "fullName": "TechTarget, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "TechTarget, Inc.",
+    "providerName": "TechTarget, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/techtarget--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/TTGT/"
   },
   "TTI": {
     "currency": "USD",
@@ -59797,6 +61128,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/direxion--big.svg",
     "venue": "NYSE Arca"
   },
+  "TYRA": {
+    "currency": "USD",
+    "file": "company-0e1ec52ee7e5dd34994f.svg",
+    "fullName": "Tyra Biosciences, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "Tyra Biosciences, Inc.",
+    "providerName": "Tyra Bioscience, Inc",
+    "source": "https://s3-symbol-logo.tradingview.com/tyra-biosciences--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/TYRA/"
+  },
   "TZOO": {
     "currency": "USD",
     "file": "company-3aad26b7a24944956f44.svg",
@@ -59912,6 +61254,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/graniteshares--big.svg",
     "venue": "NASDAQ"
   },
+  "UBS": {
+    "currency": "USD",
+    "file": "company-b5b92f27880b5bc2beab.svg",
+    "fullName": "UBS Group AG Registered Ordinary Shares",
+    "group": "美股",
+    "independentName": "UBS Group AG Registered",
+    "providerName": "UBS Group AG",
+    "source": "https://s3-symbol-logo.tradingview.com/ubs-group--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/UBS/"
+  },
   "UBSI": {
     "currency": "USD",
     "file": "company-1b2b0df2101cbb68c4fd.svg",
@@ -59975,6 +61328,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/proshares--big.svg",
     "venue": "NYSE Arca"
   },
+  "UDR": {
+    "currency": "USD",
+    "file": "company-41fd196a16ca438ae3b9.svg",
+    "fullName": "UDR, Inc. Common Stock",
+    "group": "美股",
+    "independentName": "UDR, Inc.",
+    "providerName": "UDR, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/udr--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/UDR/"
+  },
   "UE": {
     "currency": "USD",
     "file": "company-d619433614255ac5c08c.svg",
@@ -60011,6 +61375,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/united-fire--big.svg",
     "venue": "NASDAQ"
   },
+  "UFI": {
+    "currency": "USD",
+    "file": "company-26a5eb9cd362494c3702.svg",
+    "fullName": "Unifi, Inc. New Common Stock",
+    "group": "美股",
+    "independentName": "Unifi, Inc. New",
+    "providerName": "Unifi, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/unifi-new--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/UFI/"
+  },
   "UFPT": {
     "currency": "USD",
     "file": "company-e894d5ed1140ae0964a9.svg",
@@ -60037,6 +61412,17 @@
     "providerName": "ProShares Ultra Consumer Staples",
     "source": "https://s3-symbol-logo.tradingview.com/proshares--big.svg",
     "venue": "NYSE Arca"
+  },
+  "UGI": {
+    "currency": "USD",
+    "file": "company-ab47a14b8d393b512db4.svg",
+    "fullName": "UGI Corporation Common Stock",
+    "group": "美股",
+    "independentName": "UGI Corporation",
+    "providerName": "UGI Corporation",
+    "source": "https://s3-symbol-logo.tradingview.com/ugi--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/UGI/"
   },
   "UGP": {
     "currency": "USD",
@@ -60071,6 +61457,17 @@
     "fullName": "Ubiquiti Inc. Common Stock",
     "group": "美股",
     "venue": "NYSE"
+  },
+  "UIS": {
+    "currency": "USD",
+    "file": "company-f93e4fba72f2663624d1.svg",
+    "fullName": "Unisys Corporation New Common Stock",
+    "group": "美股",
+    "independentName": "Unisys Corporation New",
+    "providerName": "Unisys Corporation",
+    "source": "https://s3-symbol-logo.tradingview.com/unisys-new--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/UIS/"
   },
   "UITB": {
     "currency": "USD",
@@ -60183,6 +61580,17 @@
     "providerName": "UMB Financial Corporation",
     "source": "https://s3-symbol-logo.tradingview.com/umb-financial--big.svg",
     "venue": "NASDAQ"
+  },
+  "UMH": {
+    "currency": "USD",
+    "file": "company-0bcb5d81ed2984c2e0e2.svg",
+    "fullName": "UMH Properties, Inc. Common Stock",
+    "group": "美股",
+    "independentName": "UMH Properties, Inc.",
+    "providerName": "UMH Properties, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/umh-prop--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/UMH/"
   },
   "UMI": {
     "currency": "USD",
@@ -60420,6 +61828,17 @@
     "providerName": "Urban Outfitters, Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/urban-outfitters--big.svg",
     "venue": "NASDAQ"
+  },
+  "URG": {
+    "currency": "USD",
+    "file": "company-ad5c02c681634b387a87.svg",
+    "fullName": "Ur Energy Inc Common Shares (Canada)",
+    "group": "美股",
+    "independentName": "Ur Energy Inc",
+    "providerName": "Ur-Energy Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/ur-energy--big.svg",
+    "venue": "NYSE American",
+    "verificationUrl": "https://finance.yahoo.com/quote/URG/"
   },
   "URGN": {
     "currency": "USD",
@@ -60843,6 +62262,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/univest-financial--big.svg",
     "venue": "NASDAQ"
   },
+  "UVV": {
+    "currency": "USD",
+    "file": "company-d2f201ec8dadf2c74696.svg",
+    "fullName": "Universal Corporation Common Stock",
+    "group": "美股",
+    "independentName": "Universal Corporation",
+    "providerName": "Universal Corp",
+    "source": "https://s3-symbol-logo.tradingview.com/universal--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/UVV/"
+  },
   "UWM": {
     "currency": "USD",
     "file": "company-ad35f566c86b5d1bcdec.svg",
@@ -60851,6 +62281,17 @@
     "providerName": "ProShares Ultra Russell2000",
     "source": "https://s3-symbol-logo.tradingview.com/proshares--big.svg",
     "venue": "NYSE Arca"
+  },
+  "UWMC": {
+    "currency": "USD",
+    "file": "company-ff8c86bfe005d4812fb1.svg",
+    "fullName": "UWM Holdings Corporation Class A Common Stock",
+    "group": "美股",
+    "independentName": "UWM Holdings Corporation",
+    "providerName": "UWM Holdings Corp. Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/uwm-holdings--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/UWMC/"
   },
   "UXIN": {
     "currency": "USD",
@@ -62274,6 +63715,17 @@
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/VRTX/"
   },
+  "VS": {
+    "currency": "USD",
+    "file": "company-04096a0791985163813a.svg",
+    "fullName": "Versus Systems Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "Versus Systems Inc.",
+    "providerName": "Versus System Inc",
+    "source": "https://s3-symbol-logo.tradingview.com/versus-systems--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/VS/"
+  },
   "VSAT": {
     "currency": "USD",
     "file": "company-a2b406b33dfb47193fde.svg",
@@ -62311,6 +63763,17 @@
     "providerName": "Vanguard Short Duration Tax-Exempt Bond ETF",
     "source": "https://s3-symbol-logo.tradingview.com/vanguard--big.svg",
     "venue": "Cboe BZX"
+  },
+  "VSEC": {
+    "currency": "USD",
+    "file": "company-f3af9730d686b650e44d.svg",
+    "fullName": "VSE Corporation - Common Stock",
+    "group": "美股",
+    "independentName": "VSE Corporation",
+    "providerName": "VSE Corporation",
+    "source": "https://s3-symbol-logo.tradingview.com/vse--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/VSEC/"
   },
   "VSGX": {
     "currency": "USD",
@@ -62398,6 +63861,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/vestis--big.svg",
     "venue": "NYSE",
     "verificationUrl": "https://finance.yahoo.com/quote/VSTS/"
+  },
+  "VSXY": {
+    "currency": "USD",
+    "file": "company-6903b872068c93e30c68.svg",
+    "fullName": "Victorias Secret & Co. Common Stock",
+    "group": "美股",
+    "independentName": "Victorias Secret & Co.",
+    "providerName": "Victoria's Secret & Company",
+    "source": "https://s3-symbol-logo.tradingview.com/victorias-secret--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/VSXY/"
   },
   "VT": {
     "currency": "USD",
@@ -63145,6 +64619,17 @@
     "providerName": "Wetouch Technology Inc.",
     "source": "https://s3-symbol-logo.tradingview.com/wetouch-technology--big.svg",
     "venue": "NASDAQ"
+  },
+  "WEX": {
+    "currency": "USD",
+    "file": "company-2d4a7a122751c51aabb0.svg",
+    "fullName": "WEX Inc. common stock",
+    "group": "美股",
+    "independentName": "WEX Inc.",
+    "providerName": "WEX Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/wex--big.svg",
+    "venue": "NYSE",
+    "verificationUrl": "https://finance.yahoo.com/quote/WEX/"
   },
   "WEYS": {
     "currency": "USD",
@@ -64146,6 +65631,17 @@
     "venue": "Cboe BZX",
     "verificationUrl": "https://finance.yahoo.com/quote/XDTE/"
   },
+  "XE": {
+    "currency": "USD",
+    "file": "company-a0598dde86c21a9990fe.svg",
+    "fullName": "X-Energy, Inc. - Class A Common Stock",
+    "group": "美股",
+    "independentName": "X-Energy, Inc.",
+    "providerName": "X-Energy, Inc. Class A",
+    "source": "https://s3-symbol-logo.tradingview.com/x-energy-class-a--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/XE/"
+  },
   "XEL": {
     "currency": "USD",
     "file": "company-fd1b63656cd8271221ff.svg",
@@ -64253,6 +65749,17 @@
     "providerName": "XChange TEC.INC Sponsored ADR",
     "source": "https://s3-symbol-logo.tradingview.com/xchange-tec--big.svg",
     "venue": "NASDAQ"
+  },
+  "XHLD": {
+    "currency": "USD",
+    "file": "company-fd829996508506e79924.svg",
+    "fullName": "TEN Holdings, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "TEN Holdings, Inc.",
+    "providerName": "TEN Holdings, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/ten--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/XHLD/"
   },
   "XHLF": {
     "currency": "USD",
@@ -64576,6 +66083,17 @@
     "fullName": "State Street SPDR S&P Oil & Gas Exploration & Production ETF",
     "group": "ETF",
     "venue": "NYSE Arca"
+  },
+  "XOS": {
+    "currency": "USD",
+    "file": "company-b0f371766bd786933ddf.svg",
+    "fullName": "Xos, Inc. - Common Stock",
+    "group": "美股",
+    "independentName": "Xos, Inc.",
+    "providerName": "Xos, Inc.",
+    "source": "https://s3-symbol-logo.tradingview.com/xos--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/XOS/"
   },
   "XPAY": {
     "currency": "USD",
@@ -65096,6 +66614,17 @@
     "source": "https://s3-symbol-logo.tradingview.com/first-trust--big.svg",
     "venue": "Cboe BZX",
     "verificationUrl": "https://finance.yahoo.com/quote/YDEC/"
+  },
+  "YDES": {
+    "currency": "USD",
+    "file": "company-ae07aae1148b4d09ce64.svg",
+    "fullName": "YD Bio Limited - Ordinary Shares",
+    "group": "美股",
+    "independentName": "YD Bio Limited",
+    "providerName": "YD Bio Limited",
+    "source": "https://s3-symbol-logo.tradingview.com/yd-bio-limited--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/YDES/"
   },
   "YEAR": {
     "currency": "USD",
@@ -65674,5 +67203,16 @@
     "source": "https://s3-symbol-logo.tradingview.com/zymeworks--big.svg",
     "venue": "NASDAQ",
     "verificationUrl": "https://finance.yahoo.com/quote/ZYME/"
+  },
+  "ZYN": {
+    "currency": "USD",
+    "file": "company-233f6f39b5077e32d2ce.svg",
+    "fullName": "PTL LTD - Class A Ordinary Shares",
+    "group": "美股",
+    "independentName": "PTL LTD",
+    "providerName": "PTL LTD",
+    "source": "https://s3-symbol-logo.tradingview.com/ptl-limited-class-a--big.svg",
+    "venue": "NASDAQ",
+    "verificationUrl": "https://finance.yahoo.com/quote/ZYN/"
   }
 }
