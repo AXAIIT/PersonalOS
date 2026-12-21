@@ -1434,6 +1434,16 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/0805.HK/"
   },
+  "0806": {
+    "currency": "HKD",
+    "file": "company-e308329689ae38d0487d.png",
+    "fullName": "VALUE PARTNERS",
+    "group": "港股",
+    "providerName": "Value Partners Group Limited",
+    "source": "https://www.valuepartners-group.com/favicon-96x96.png",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0401/2026040103858.pdf"
+  },
   "0808": {
     "currency": "HKD",
     "file": "company-53cb866c786128df91d6.svg",
@@ -5375,6 +5385,16 @@
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/3010.HK/"
   },
+  "3031": {
+    "currency": "HKD",
+    "file": "company-eac582116979042bb747.svg",
+    "fullName": "FG HS HIGHDIV",
+    "group": "ETF",
+    "providerName": "Fullgoal Hang Seng HK High Dividend ETF",
+    "source": "https://s3-symbol-logo.tradingview.com/fullgoal-fund-management-co--big.svg",
+    "venue": "HKEX",
+    "verificationUrl": "https://www.fullgoal.com.hk/enfundDetail/HKHighDividendETF/index.html"
+  },
   "3032": {
     "currency": "HKD",
     "file": "company-50952460322e9ebe814b.svg",
@@ -5473,6 +5493,16 @@
     "source": "https://s3-symbol-logo.tradingview.com/ishares--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/3074.HK/"
+  },
+  "3081": {
+    "currency": "HKD",
+    "file": "company-e308329689ae38d0487d.png",
+    "fullName": "VALUEGOLD ETF",
+    "group": "ETF",
+    "providerName": "Value Gold ETF",
+    "source": "https://www.valuepartners-group.com/favicon-96x96.png",
+    "venue": "HKEX",
+    "verificationUrl": "https://etf.valuepartners-group.com/en/etfs/value-gold-etf"
   },
   "3086": {
     "currency": "HKD",
@@ -6140,6 +6170,16 @@
     "source": "https://s3-symbol-logo.tradingview.com/e-fund--big.svg",
     "venue": "HKEX",
     "verificationUrl": "https://finance.yahoo.com/quote/3486.HK/"
+  },
+  "3488": {
+    "currency": "HKD",
+    "file": "company-e308329689ae38d0487d.png",
+    "fullName": "VP DIV LO VOL",
+    "group": "ETF",
+    "providerName": "Value Partners HK-US Dividend Low Volatility ETF",
+    "source": "https://www.valuepartners-group.com/favicon-96x96.png",
+    "venue": "HKEX",
+    "verificationUrl": "https://etf.valuepartners-group.com/en/etfs/hk-us-dividend-low-volatility-etf"
   },
   "3489": {
     "currency": "HKD",
