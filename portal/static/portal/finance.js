@@ -278,6 +278,18 @@
     const age = Date.now() - trade.quotedAt;
     return trade.session === "recent" && age >= 0 && age < 60000;
   }
+  function printMarker(trade) {
+    if (Date.now() - trade.quotedAt >= 86400000) {
+      const hk = ["xhkg", "yahoo_hk"].includes(trade.feed);
+      const date = new Date(trade.quotedAt).toLocaleDateString("zh-CN", {
+        timeZone: hk ? "Asia/Hong_Kong" : "America/New_York",
+        year: "2-digit", month: "2-digit", day: "2-digit"
+      });
+      return "上次 " + date;
+    }
+    return ["yahoo_hk", "delayed_sip"].includes(trade.feed) ? "延迟" :
+      freshPrint(trade) ? trade.feed.toUpperCase() : "上次";
+  }
   function printLabel(trade) {
     const hk = ["xhkg", "yahoo_hk"].includes(trade.feed);
     const stamp = new Date(trade.quotedAt).toLocaleString("zh-CN", {
@@ -482,9 +494,16 @@
       if (original && item.currency && current != null) {
         const unit = document.createElement("span");
         unit.className = "finance-pair-name";
-        unit.textContent = item.currency + (trade ? " · " +
-          (["yahoo_hk", "delayed_sip"].includes(trade.feed) ? "延迟" : freshPrint(trade) ? trade.feed.toUpperCase() : "上次") : "");
+        const marker = trade ? printMarker(trade) : "";
+        const oldDate = marker.startsWith("上次 ") ? marker.slice(3) : "";
+        unit.textContent = item.currency + (trade ? " · " + (oldDate ? "上次" : marker) : "");
         item.price.append(unit);
+        if (oldDate) {
+          const date = document.createElement("span");
+          date.className = "finance-pair-name";
+          date.textContent = oldDate;
+          item.price.append(date);
+        }
       }
       item.change.textContent = changeText(value?.change);
       item.change.className = value?.change != null ? up(value.change) : "";
