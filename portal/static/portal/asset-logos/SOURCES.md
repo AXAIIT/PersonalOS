@@ -6,4 +6,4 @@
 - ASML、SK 海力士和伯克希尔·哈撒韦的 PNG 使用 Wikimedia Commons 的标志预览图，来源分别为 [ASML](https://commons.wikimedia.org/wiki/File:ASML_Holding_N.V._logo.svg)、[SK 海力士](https://commons.wikimedia.org/wiki/File:SK_Hynix.svg) 和 [伯克希尔·哈撒韦](https://commons.wikimedia.org/wiki/File:Berkshire.png)。
 - company 图标来自 [LogoAPI 证券图标包](https://logoapi.sh/ticker/bundle/all.json)，按代码和发行人名称匹配美股目录，证券市场、币种和名称变动时不再沿用原映射。ETF 使用发行方标志，图标库许可证见同目录声明。
 - 部分美股和港股 company 图标来自 [TradingView 证券图标](https://s3-symbol-logo.tradingview.com/hsbc--big.svg)，按交易所代码、币种、证券类别和名称核对后收录，逐条来源和发行人全称保留在映射文件。
-- 新增部分港股图标时，分别核对 TradingView 及 Yahoo Finance 的交易所代码、币种、证券类型和英文名称，交叉核对链接记录在映射文件中。
+- 新增部分美股和港股图标时，分别核对 TradingView 及 Yahoo Finance 的交易所代码、币种、证券类型和英文名称，交叉核对链接记录在映射文件中。
