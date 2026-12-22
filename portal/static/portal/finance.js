@@ -868,7 +868,7 @@
     const spotPanes = [...root.querySelectorAll("[data-instrument-pane]")];
     let spotStats, statsRequest, statsReadAt = 0, statsAttemptAt = 0, selectedTab = "quote";
     let profileRequest, profileReadAt = 0, squareRequest, squareKind = "latest", squareData = [], squareShown = 0, squareNext = null;
-    let flowRequest, flowReadAt = 0;
+    let flowRequest, flowReadAt = 0, flowPeriod = "DAY_1";
     const watchStatus = find("[data-watch-status]");
     const fallback = find("[data-market-fallback]");
     const chartRoot = find("[data-chart]");
@@ -1278,25 +1278,42 @@
       if (squareShown < squareData.length) appendSquarePosts();
       else if (squareNext != null) refreshSquare(squareNext);
     });
+    const flowSizes = {big: "大单", medium: "中单", small: "小单", total: "合计"};
+    function drawFlowBuckets(flow) {
+      const rows = flow?.rows || [], total = rows.find(row => row.size === "total");
+      for (const el of root.querySelectorAll("[data-flow]")) {
+        const value = total?.[el.dataset.flow];
+        el.textContent = value == null ? empty : compactVolume.format(value);
+        el.title = value == null ? "" : decimalDisplay(value);
+        el.className = value == null ? "" : el.dataset.flow === "sell" ? "finance-down" : up(value);
+      }
+      const volume = Number(total?.buy) + Number(total?.sell);
+      find("[data-buy-bar]").style.width = volume > 0 ? Number(total.buy) / volume * 100 + "%" : "0%";
+      find("[data-sell-bar]").style.width = volume > 0 ? Number(total.sell) / volume * 100 + "%" : "0%";
+      const table = find("[data-flow-buckets]");
+      table.replaceChildren();
+      for (const item of rows) {
+        const row = table.insertRow();
+        cell(row, flowSizes[item.size]);
+        cell(row, decimalDisplay(item.buy), "finance-up");
+        cell(row, decimalDisplay(item.sell), "finance-down");
+        cell(row, decimalDisplay(item.net), up(item.net));
+      }
+    }
     async function refreshSpotFlow() {
       if (!symbol || flowRequest || Date.now() - flowReadAt < 30000) return;
-      const controller = new AbortController(); flowRequest = controller;
+      const controller = new AbortController();
+      flowRequest = controller;
       flowReadAt = Date.now();
-      const status = find("[data-flow-status]"), code = symbol;
+      const status = find("[data-flow-status]"), code = symbol, period = flowPeriod;
+      const historyStatus = find("[data-flow-history-status]");
       status.textContent = "正在读取资金流向…";
       try {
-        const result = await read("market/spot/" + encodeURIComponent(code) + "/?part=flow", controller.signal);
-        if (code !== symbol || controller.signal.aborted) return;
-        const rows = result.flow.data || [], today = rows.find(row => row.time === utcDay());
-        find("[data-flow-unit]").textContent = "当日 UTC · " + (pair?.base || "");
-        for (const el of root.querySelectorAll("[data-flow]")) {
-          const value = today?.[el.dataset.flow];
-          el.textContent = value == null ? empty : compactVolume.format(value);
-          el.className = value == null ? "" : el.dataset.flow === "sell" ? "finance-down" : up(value);
-        }
-        const total = Number(today?.buy) + Number(today?.sell);
-        find("[data-buy-bar]").style.width = total > 0 ? Number(today.buy) / total * 100 + "%" : "0%";
-        find("[data-sell-bar]").style.width = total > 0 ? Number(today.sell) / total * 100 + "%" : "0%";
+        const result = await read("market/spot/" + encodeURIComponent(code) + "/?part=flow&period=" + period, controller.signal);
+        if (code !== symbol || period !== flowPeriod || controller.signal.aborted) return;
+        const flow = result.capitalFlow, rows = result.flow.data || [];
+        find("[data-flow-unit]").textContent = pair?.base || "";
+        drawFlowBuckets(flow);
         const table = find("[data-flow-rows]");
         table.replaceChildren();
         for (const item of [...rows].reverse()) {
@@ -1306,13 +1323,27 @@
           cell(row, decimalDisplay(item.sell), "finance-down");
           cell(row, decimalDisplay(item.net), up(item.net));
         }
-        status.textContent = rows.length ? "按主动成交方向统计，订单大小分档暂缺。" : "资金流向暂不可用";
-        flowReadAt = Date.now();
+        status.textContent = flow ? (flow.stale ? "上次可用数据 · " : "") + "更新于 " + squareDate(flow.time) :
+          "该周期暂未取得订单分档数据。";
+        historyStatus.textContent = rows.length ? (result.flow.stale ? "上次可用日线数据" : "") : "日线统计暂不可用。";
       } catch {
         if (!controller.signal.aborted) status.textContent = "资金流向暂不可用";
       } finally {
         if (flowRequest === controller) flowRequest = undefined;
       }
+    }
+    for (const button of root.querySelectorAll("[data-flow-period]")) {
+      button.addEventListener("click", () => {
+        const period = button.dataset.flowPeriod;
+        if (flowPeriod === period && flowRequest) return;
+        if (flowPeriod !== period) drawFlowBuckets(null);
+        flowPeriod = period;
+        for (const item of root.querySelectorAll("[data-flow-period]")) item.setAttribute("aria-pressed", String(item === button));
+        flowRequest?.abort();
+        flowRequest = undefined;
+        flowReadAt = 0;
+        refreshSpotFlow();
+      });
     }
     function drawSpotData() {
       const row = currentDailyCandle();

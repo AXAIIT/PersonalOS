@@ -790,6 +790,10 @@ def detail_api(request, market, symbol):
             return JsonResponse({"error": "帖子暂不可读取"}, status=503)
         return JsonResponse({"post": post})
     if part == "flow":
+        period = request.GET.get("period", "DAY_1")
+        if period not in finance_spot_content.CAPITAL_FLOW_PERIODS:
+            return JsonResponse({"error": "不支持的资金流向周期"}, status=400)
+
         def normalize(rows):
             result = []
             for row in rows:
@@ -800,7 +804,7 @@ def detail_api(request, market, symbol):
                                "sell": format(volume - bought, "f"), "net": format(bought * 2 - volume, "f")})
             return result
         flow = snapshot("klines", {"symbol": symbol, "interval": "1d", "limit": 7}, 15, normalize, market="spot")
-        return JsonResponse({"flow": flow})
+        return JsonResponse({"flow": flow, "capitalFlow": finance_spot_content.capital_flow(symbol, period)})
     result = detail_snapshot(symbol, interval, market, part)
     return JsonResponse({"pair": pair, "interval": interval, **result})
 

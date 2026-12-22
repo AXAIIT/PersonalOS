@@ -282,11 +282,23 @@
     </section>
     <section class="finance-instrument-pane" id="spot-pane-data" role="tabpanel" aria-labelledby="spot-tab-data" data-instrument-pane="data" hidden>
       <article class="finance-panel finance-information-card finance-info-wide">
-        <header class="finance-card-head"><h2>资金流向</h2><span class="finance-panel-state" data-flow-unit></span></header>
+        <header class="finance-card-head">
+          <h2>资金流向</h2>
+          <div class="finance-content-subnav" aria-label="资金流向周期">
+            <button type="button" data-flow-period="MINUTE_15" aria-pressed="false">15 分钟</button>
+            <button type="button" data-flow-period="HOUR_1" aria-pressed="false">1 小时</button>
+            <button type="button" data-flow-period="HOUR_4" aria-pressed="false">4 小时</button>
+            <button type="button" data-flow-period="DAY_1" aria-pressed="true">1 日</button>
+          </div>
+        </header>
+        <p class="finance-panel-state" data-flow-unit></p>
         <div class="finance-flow-metrics"><div><span>主动买入</span><strong data-flow="buy">—</strong></div><div><span>主动卖出</span><strong data-flow="sell">—</strong></div><div><span>净流入</span><strong data-flow="net">—</strong></div></div>
         <div class="finance-flow-bar" aria-hidden="true"><span data-buy-bar></span><span data-sell-bar></span></div>
-        <div class="finance-data-scroll"><table class="finance-table finance-flow-table"><thead><tr><th>日期（UTC）</th><th>买入量</th><th>卖出量</th><th>净流入</th></tr></thead><tbody data-flow-rows></tbody></table></div>
+        <div class="finance-data-scroll" tabindex="0" role="region" aria-label="按订单大小统计的资金流向"><table class="finance-table finance-flow-table"><thead><tr><th scope="col">订单大小</th><th scope="col">买入量</th><th scope="col">卖出量</th><th scope="col">净流入</th></tr></thead><tbody data-flow-buckets></tbody></table></div>
         <p class="finance-panel-state" data-flow-status role="status"></p>
+        <h3>最近七日日线统计（UTC）</h3>
+        <div class="finance-data-scroll" tabindex="0" role="region" aria-label="最近七日主动成交量"><table class="finance-table finance-flow-table"><thead><tr><th>日期（UTC）</th><th>买入量</th><th>卖出量</th><th>净流入</th></tr></thead><tbody data-flow-rows></tbody></table></div>
+        <p class="finance-panel-state" data-flow-history-status role="status"></p>
       </article>
       <article class="finance-panel finance-information-card">
         <header class="finance-card-head"><h2>当日交易数据（UTC）</h2></header>

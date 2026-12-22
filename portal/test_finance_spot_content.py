@@ -8,6 +8,22 @@ from . import finance_spot_content as content
 class SpotContentTests(SimpleTestCase):
     pair = {"symbol": "BTCUSDT", "base": "BTC", "quote": "USDT", "name": "Bitcoin"}
 
+    @patch.object(content, "_cached")
+    def test_capital_flow_preserves_binance_buckets_and_rejects_wrong_period(self, cached):
+        data = {"symbol": "BTCUSDT", "capitalFlowPeriod": "HOUR_1", "updateTimestamp": 1797912852000,
+                "totalBuyTakerFlow": "7.5", "totalBuyMakerFlow": "6.25", "totalNetInflow": "1.25"}
+        for label, buy, sell, net in (("Big", "5.0", "4.25", "0.75"), ("Medium", "2.5", "2.0", "0.5"),
+                                       ("Small", "0", "0", "0")):
+            data.update({f"buyTaker{label}Volume": buy, f"buyMaker{label}Volume": sell,
+                         f"{label.lower()}VolumeNetInflow": net})
+        cached.return_value = (data, "time", True)
+        flow = content.capital_flow("BTCUSDT", "HOUR_1")
+        self.assertEqual([row["size"] for row in flow["rows"]], ["big", "medium", "small", "total"])
+        self.assertEqual(flow["rows"][0], {"size": "big", "buy": "5.0", "sell": "4.25", "net": "0.75"})
+        self.assertTrue(flow["stale"])
+        self.assertIsNone(content.capital_flow("BTCUSDT", "DAY_1"))
+        self.assertIsNone(content.capital_flow("ETHUSDT", "HOUR_1"))
+
     @patch.object(content, "_cmc_markets_page")
     def test_cmc_identity_uses_binance_pair_not_ambiguous_symbol(self, page):
         page.return_value = ({"slug": "binance", "numMarketPairs": 3, "marketPairs": [

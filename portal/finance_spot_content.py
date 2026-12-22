@@ -14,6 +14,8 @@ from django.core.cache import cache
 
 BINANCE_WEB = "https://www.binance.com/bapi/"
 CMC_WEB = "https://api.coinmarketcap.com/data-api/v3/"
+CAPITAL_FLOW = BINANCE_WEB + "earn/v1/public/indicator/capital-flow/info"
+CAPITAL_FLOW_PERIODS = ("MINUTE_15", "HOUR_1", "HOUR_4", "DAY_1")
 _locks = tuple(Lock() for _ in range(32))
 _workers = ThreadPoolExecutor(max_workers=6, thread_name_prefix="spot-content")
 
@@ -24,7 +26,7 @@ def _read(url, params):
     response.raise_for_status()
     if response.status_code != 200 or len(response.content) > 8 * 1024 * 1024:
         raise ValueError("Unexpected public data response")
-    body = response.json()
+    body = response.json(parse_float=Decimal) if url == CAPITAL_FLOW else response.json()
     if url.startswith(BINANCE_WEB) and body.get("success") is not True:
         raise ValueError("Binance public data unavailable")
     if url.startswith(CMC_WEB) and body.get("status", {}).get("error_code") not in (None, 0, "0"):
@@ -59,6 +61,29 @@ def _number(value):
         return format(result, "f") if result.is_finite() else None
     except (InvalidOperation, ValueError):
         return None
+
+
+def capital_flow(symbol, period):
+    """Return Binance's order-size buckets for the requested spot market."""
+    data, _, stale = _cached(f"capital-flow:{symbol}:{period}", CAPITAL_FLOW,
+                             {"symbol": symbol, "period": period}, 30)
+    if (not isinstance(data, dict) or data.get("symbol") != symbol or
+            data.get("capitalFlowPeriod") != period or type(data.get("updateTimestamp")) is not int
+            or data["updateTimestamp"] <= 0):
+        return None
+    buckets = (
+        ("big", "buyTakerBigVolume", "buyMakerBigVolume", "bigVolumeNetInflow"),
+        ("medium", "buyTakerMediumVolume", "buyMakerMediumVolume", "mediumVolumeNetInflow"),
+        ("small", "buyTakerSmallVolume", "buyMakerSmallVolume", "smallVolumeNetInflow"),
+        ("total", "totalBuyTakerFlow", "totalBuyMakerFlow", "totalNetInflow"),
+    )
+    rows = []
+    for size, *fields in buckets:
+        buy, sell, net = (_number(data.get(field)) for field in fields)
+        if None in (buy, sell, net) or Decimal(buy) < 0 or Decimal(sell) < 0:
+            return None
+        rows.append({"size": size, "buy": buy, "sell": sell, "net": net})
+    return {"period": period, "time": data["updateTimestamp"], "stale": stale, "rows": rows}
 
 
 def _products():
