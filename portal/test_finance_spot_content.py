@@ -24,6 +24,17 @@ class SpotContentTests(SimpleTestCase):
         self.assertIsNone(content.capital_flow("BTCUSDT", "DAY_1"))
         self.assertIsNone(content.capital_flow("ETHUSDT", "HOUR_1"))
 
+    @patch.object(content, "_cached")
+    def test_chinese_description_validates_asset_and_language(self, cached):
+        detail = {"id": 404, "slug": "bitcoin", "symbol": "BTC", "description": "Bitcoin"}
+        data = {"id": "bitcoin", "symbol": "btc", "description": {"zh": "比特币的中文介绍。"}}
+        cached.return_value = (data, "time", False)
+        self.assertEqual(content._chinese_intro(detail), "比特币的中文介绍。")
+        data["symbol"] = "bch"
+        self.assertEqual(content._chinese_intro(detail), "")
+        data["symbol"], data["description"]["zh"] = "btc", "English only"
+        self.assertEqual(content._chinese_intro(detail), "")
+
     @patch.object(content, "_cmc_markets_page")
     def test_cmc_identity_uses_binance_pair_not_ambiguous_symbol(self, page):
         page.return_value = ({"slug": "binance", "numMarketPairs": 3, "marketPairs": [
@@ -41,13 +52,13 @@ class SpotContentTests(SimpleTestCase):
         cached.return_value = ({"id": 1, "name": "Bitcoin", "symbol": "BTC",
                                 "statistics": {"marketCap": 100, "volume24h": 25, "circulatingSupply": 20,
                                                "maxSupply": 21, "totalSupply": 20, "rank": 1},
-                                "description": "## Overview\n\nBitcoin is digital money.\n\n## Other\nIrrelevant text."},
+                                "description": "## 概览\n\n比特币是一种数字货币。\n\n## 其他\n无关内容。"},
                                "time", False)
         profile = content.asset_profile(self.pair)
         self.assertEqual(profile["marketCap"], "100")
         self.assertEqual(profile["volumeRatio"], "25.00")
         self.assertEqual(profile["circulating"], "20")
-        self.assertEqual(profile["introduction"], "Bitcoin is digital money.")
+        self.assertEqual(profile["introduction"], "比特币是一种数字货币。")
 
     @patch.object(content, "_products", return_value=([], None, False))
     @patch.object(content, "_square_page")

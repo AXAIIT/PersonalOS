@@ -1126,7 +1126,7 @@
         }
         const supply = Number(profile.circulating), maximum = Number(profile.maxSupply ?? profile.totalSupply);
         find("[data-supply-meter]").style.width = maximum > 0 && supply > 0 ? Math.min(supply / maximum * 100, 100) + "%" : "0%";
-        find("[data-profile-intro]").textContent = profile.introduction || "暂无可用项目介绍";
+        find("[data-profile-intro]").textContent = profile.introduction || "暂无已核对的中文介绍";
         status.textContent = profile.stale ? "上次可用数据" : profile.marketCap == null ? "部分资料暂不可用" :
           profile.time ? "更新于 " + new Date(profile.time).toLocaleString("zh-CN", {hour12: false}) : "";
         profileReadAt = Date.now();
@@ -1278,6 +1278,7 @@
       if (squareShown < squareData.length) appendSquarePosts();
       else if (squareNext != null) refreshSquare(squareNext);
     });
+    const flowPeriods = {MINUTE_15: "15 分钟", HOUR_1: "1 小时", HOUR_4: "4 小时", DAY_1: "日线"};
     const flowSizes = {big: "大单", medium: "中单", small: "小单", total: "合计"};
     function drawFlowBuckets(flow) {
       const rows = flow?.rows || [], total = rows.find(row => row.size === "total");
@@ -1307,7 +1308,7 @@
       flowReadAt = Date.now();
       const status = find("[data-flow-status]"), code = symbol, period = flowPeriod;
       const historyStatus = find("[data-flow-history-status]");
-      status.textContent = "正在读取资金流向…";
+      if (!find("[data-flow-buckets]").rows.length) status.textContent = "正在读取资金流向…";
       try {
         const result = await read("market/spot/" + encodeURIComponent(code) + "/?part=flow&period=" + period, controller.signal);
         if (code !== symbol || period !== flowPeriod || controller.signal.aborted) return;
@@ -1318,14 +1319,14 @@
         table.replaceChildren();
         for (const item of [...rows].reverse()) {
           const row = table.insertRow();
-          cell(row, new Date(item.time).toISOString().slice(0, 10));
+          cell(row, new Date(item.time).toISOString().slice(0, period === "DAY_1" ? 10 : 16).replace("T", " "));
           cell(row, decimalDisplay(item.buy), "finance-up");
           cell(row, decimalDisplay(item.sell), "finance-down");
           cell(row, decimalDisplay(item.net), up(item.net));
         }
         status.textContent = flow ? (flow.stale ? "上次可用数据 · " : "") + "更新于 " + squareDate(flow.time) :
           "该周期暂未取得订单分档数据。";
-        historyStatus.textContent = rows.length ? (result.flow.stale ? "上次可用日线数据" : "") : "日线统计暂不可用。";
+        historyStatus.textContent = rows.length ? (result.flow.stale ? "上次可用周期数据" : "") : "该周期的历史统计暂不可用。";
       } catch {
         if (!controller.signal.aborted) status.textContent = "资金流向暂不可用";
       } finally {
@@ -1336,7 +1337,12 @@
       button.addEventListener("click", () => {
         const period = button.dataset.flowPeriod;
         if (flowPeriod === period && flowRequest) return;
-        if (flowPeriod !== period) drawFlowBuckets(null);
+        if (flowPeriod !== period) {
+          drawFlowBuckets(null);
+          find("[data-flow-rows]").replaceChildren();
+          find("[data-flow-history-status]").textContent = "";
+        }
+        find("[data-flow-history-title]").textContent = "最近 7 根" + flowPeriods[period] + " K 线统计（UTC）";
         flowPeriod = period;
         for (const item of root.querySelectorAll("[data-flow-period]")) item.setAttribute("aria-pressed", String(item === button));
         flowRequest?.abort();
@@ -1880,9 +1886,6 @@
       for (const button of periodMenu.querySelectorAll("[data-period]")) {
         button.setAttribute("aria-pressed", button.dataset.period === interval.value);
       }
-      for (const button of root.querySelectorAll("[data-quick-period]")) {
-        button.setAttribute("aria-pressed", button.dataset.quickPeriod === interval.value);
-      }
     }
     function setAvailablePeriods(periods) {
       const valid = new Set(periods);
@@ -2286,13 +2289,6 @@
         periodMenu.querySelector("summary").focus();
         if (interval.value === button.dataset.period) return;
         interval.value = button.dataset.period;
-        interval.dispatchEvent(new Event("change"));
-      });
-    }
-    for (const button of root.querySelectorAll("[data-quick-period]")) {
-      button.addEventListener("click", () => {
-        if (interval.value === button.dataset.quickPeriod) return;
-        interval.value = button.dataset.quickPeriod;
         interval.dispatchEvent(new Event("change"));
       });
     }

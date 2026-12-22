@@ -1,4 +1,10 @@
 {% extends "portal/finance.html" %}
+{% load static ui_icons %}
+
+{% block page_assets %}
+  {{ block.super }}
+  <script defer src="{% static 'portal/finance-market.js' %}"></script>
+{% endblock %}
 
 {% block title %}市场 · 金融{% endblock %}
 {% block crumbs %}
@@ -7,8 +13,29 @@
 {% endblock %}
 
 {% block finance_market_home %}
-  <section class="finance-panel finance-market-home" aria-labelledby="finance-market-home-title">
-    <header class="finance-card-head"><h2 id="finance-market-home-title">市场</h2></header>
-    <p class="finance-panel-state">暂无内容</p>
+  <section class="finance-market-home" data-market-board data-endpoint="{% url 'finance-api-markets' %}?market=spot" aria-labelledby="finance-market-home-title">
+    <header class="finance-board-toolbar">
+      <div><h2 id="finance-market-home-title">现货市场总览</h2><p class="finance-panel-state" data-board-status role="status">正在读取币安现货行情…</p></div>
+      <label>计价币 <span class="finance-select"><select data-board-quote><option value="USDT">USDT</option></select>{% icon "chevron-down" %}</span></label>
+    </header>
+    <div class="finance-board-rankings">
+      <section class="finance-panel"><h3>领涨榜</h3><ol data-board-rank="gainers"></ol></section>
+      <section class="finance-panel"><h3>领跌榜</h3><ol data-board-rank="losers"></ol></section>
+      <section class="finance-panel"><h3>24h 成交额榜</h3><ol data-board-rank="volume"></ol></section>
+    </div>
+    <section class="finance-panel finance-board-list" aria-label="现货交易对行情">
+      <header class="finance-board-toolbar">
+        <label class="search-field">{% icon "search" %}<span class="sr-only">搜索交易对</span><input type="search" data-board-search placeholder="搜索交易对" autocomplete="off"></label>
+        <span class="finance-panel-state" data-board-count></span>
+      </header>
+      <div class="finance-board-table-wrap" tabindex="0" role="region" aria-label="现货市场行情">
+        <table class="finance-table finance-board-table">
+          <thead><tr><th scope="col">交易对</th><th scope="col"><button type="button" data-board-sort="price">最新价</button></th><th scope="col"><button type="button" data-board-sort="change">当日涨跌（UTC）</button></th><th scope="col">24h 最高</th><th scope="col">24h 最低</th><th scope="col" aria-sort="descending"><button type="button" data-board-sort="value">24h 成交额</button></th></tr></thead>
+          <tbody data-board-rows></tbody>
+        </table>
+      </div>
+      <p class="finance-panel-state" data-board-empty hidden></p>
+      <button class="button" data-board-more type="button" hidden>加载更多</button>
+    </section>
   </section>
 {% endblock %}

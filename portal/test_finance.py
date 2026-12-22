@@ -264,6 +264,21 @@ class FinanceTest(SimpleTestCase):
         self.assertEqual(result["days"], records[-3:])
         daily.assert_called_once_with("spot", "BTCUSDT", 367)
 
+    @patch("portal.finance.finance_spot_content.capital_flow")
+    @patch("portal.finance.snapshot")
+    @patch("portal.finance.market_context")
+    def test_spot_flow_history_uses_the_selected_period(self, context, snapshot, capital):
+        context.return_value = ({"symbol": "BTCUSDT"}, {"state": "ok"})
+        capital.return_value = None
+        snapshot.return_value = {"state": "ok", "data": []}
+        url = "/finance/api/v1/market/spot/BTCUSDT/?part=flow"
+        for period, interval in (("MINUTE_15", "15m"), ("HOUR_1", "1h"), ("HOUR_4", "4h"), ("DAY_1", "1d")):
+            response = self.client.get(url + "&period=" + period)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(snapshot.call_args.args[1]["interval"], interval)
+            capital.assert_called_with("BTCUSDT", period)
+        self.assertEqual(self.client.get(url + "&period=bad").status_code, 400)
+
     def test_retired_finance_routes_are_unavailable(self):
         for path in ("/finance/services/", "/finance/account/", "/finance/api/v1/account/balances/"):
             self.assertEqual(self.client.get(path).status_code, 404)

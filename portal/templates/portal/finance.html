@@ -165,13 +165,6 @@
       <article class="finance-panel finance-chart-panel" id="finance-chart-panel" data-panel="chart">
         <header class="finance-card-head">
           <h3 data-chart-heading>K 线</h3>
-          {% if spot_detail %}<div class="finance-quick-periods" aria-label="常用图表周期">
-            <button type="button" data-quick-period="1h" aria-pressed="false">1 小时</button>
-            <button type="button" data-quick-period="4h" aria-pressed="false">4 小时</button>
-            <button type="button" data-quick-period="1d" aria-pressed="true">日线</button>
-            <button type="button" data-quick-period="1w" aria-pressed="false">周线</button>
-            <button type="button" data-quick-period="1M" aria-pressed="false">月线</button>
-          </div>{% endif %}
           <div class="finance-chart-controls">
             <details class="finance-menu">
               <summary>主图指标 {% icon "chevron-down" %}</summary>
@@ -254,8 +247,8 @@
           </dl>
         </article>
         <article class="finance-panel finance-information-card">
-          <header class="finance-card-head"><h2>项目介绍</h2></header>
-          <div class="finance-project-intro" data-profile-intro>正在读取项目介绍…</div>
+          <header class="finance-card-head"><h2>介绍</h2></header>
+          <div class="finance-project-intro" data-profile-intro>正在读取介绍…</div>
           <dl class="finance-info-grid finance-project-resources">
             <div><dt>项目官网</dt><dd data-profile="website">—</dd></div>
             <div><dt>白皮书</dt><dd data-profile="whitepaper">—</dd></div>
@@ -296,8 +289,8 @@
         <div class="finance-flow-bar" aria-hidden="true"><span data-buy-bar></span><span data-sell-bar></span></div>
         <div class="finance-data-scroll" tabindex="0" role="region" aria-label="按订单大小统计的资金流向"><table class="finance-table finance-flow-table"><thead><tr><th scope="col">订单大小</th><th scope="col">买入量</th><th scope="col">卖出量</th><th scope="col">净流入</th></tr></thead><tbody data-flow-buckets></tbody></table></div>
         <p class="finance-panel-state" data-flow-status role="status"></p>
-        <h3>最近七日日线统计（UTC）</h3>
-        <div class="finance-data-scroll" tabindex="0" role="region" aria-label="最近七日主动成交量"><table class="finance-table finance-flow-table"><thead><tr><th>日期（UTC）</th><th>买入量</th><th>卖出量</th><th>净流入</th></tr></thead><tbody data-flow-rows></tbody></table></div>
+        <h3 data-flow-history-title>最近 7 根日线统计（UTC）</h3>
+        <div class="finance-data-scroll" tabindex="0" role="region" aria-label="近期主动成交量"><table class="finance-table finance-flow-table"><thead><tr><th>开盘时间（UTC）</th><th>买入量</th><th>卖出量</th><th>净流入</th></tr></thead><tbody data-flow-rows></tbody></table></div>
         <p class="finance-panel-state" data-flow-history-status role="status"></p>
       </article>
       <article class="finance-panel finance-information-card">

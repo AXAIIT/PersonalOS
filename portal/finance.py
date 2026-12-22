@@ -222,9 +222,7 @@ def decimal_text(value):
 def ticker(row, summary=False):
     fields = {"price": "lastPrice", "change": "priceChangePercent", "value": "quoteVolume",
               "high": "highPrice", "low": "lowPrice"}
-    if summary:
-        del fields["high"], fields["low"]
-    else:
+    if not summary:
         fields["volume"] = "volume"
     result = {**{key: decimal_text(row[source]) for key, source in fields.items() if row.get(source) is not None},
               "time": row.get("closeTime")}
@@ -791,7 +789,7 @@ def detail_api(request, market, symbol):
         return JsonResponse({"post": post})
     if part == "flow":
         period = request.GET.get("period", "DAY_1")
-        if period not in finance_spot_content.CAPITAL_FLOW_PERIODS:
+        if period not in finance_spot_content.CAPITAL_FLOW_INTERVALS:
             return JsonResponse({"error": "不支持的资金流向周期"}, status=400)
 
         def normalize(rows):
@@ -803,7 +801,7 @@ def detail_api(request, market, symbol):
                 result.append({"time": opened, "buy": format(bought, "f"),
                                "sell": format(volume - bought, "f"), "net": format(bought * 2 - volume, "f")})
             return result
-        flow = snapshot("klines", {"symbol": symbol, "interval": "1d", "limit": 7}, 15, normalize, market="spot")
+        flow = snapshot("klines", {"symbol": symbol, "interval": finance_spot_content.CAPITAL_FLOW_INTERVALS[period], "limit": 7}, 15, normalize, market="spot")
         return JsonResponse({"flow": flow, "capitalFlow": finance_spot_content.capital_flow(symbol, period)})
     result = detail_snapshot(symbol, interval, market, part)
     return JsonResponse({"pair": pair, "interval": interval, **result})

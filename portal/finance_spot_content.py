@@ -1,5 +1,6 @@
 """Read-only asset information and public Square content for spot markets."""
 
+import json
 import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
@@ -9,13 +10,16 @@ from time import time
 from urllib.parse import urlsplit
 
 import requests
+from bs4 import BeautifulSoup
 from django.core.cache import cache
 
 
 BINANCE_WEB = "https://www.binance.com/bapi/"
 CMC_WEB = "https://api.coinmarketcap.com/data-api/v3/"
+CMC_ZH = "https://coinmarketcap.com/zh/currencies/"
+COINGECKO = "https://api.coingecko.com/api/v3/"
 CAPITAL_FLOW = BINANCE_WEB + "earn/v1/public/indicator/capital-flow/info"
-CAPITAL_FLOW_PERIODS = ("MINUTE_15", "HOUR_1", "HOUR_4", "DAY_1")
+CAPITAL_FLOW_INTERVALS = {"MINUTE_15": "15m", "HOUR_1": "1h", "HOUR_4": "4h", "DAY_1": "1d"}
 _locks = tuple(Lock() for _ in range(32))
 _workers = ThreadPoolExecutor(max_workers=6, thread_name_prefix="spot-content")
 
@@ -26,12 +30,22 @@ def _read(url, params):
     response.raise_for_status()
     if response.status_code != 200 or len(response.content) > 8 * 1024 * 1024:
         raise ValueError("Unexpected public data response")
+    if url.startswith(CMC_ZH):
+        page = BeautifulSoup(response.content, "html.parser", from_encoding="utf-8")
+        payload = json.loads(page.select_one("#__NEXT_DATA__").string)
+        identity = payload["props"]["pageProps"]["detailRes"]["detail"]["id"]
+        for section in page.select(".faq-content-wrapper"):
+            heading = section.parent.find_previous_sibling()
+            title = heading.get_text(" ", strip=True) if heading else ""
+            if title.startswith(("什么是", "什麼是")) or title.rstrip("？?").endswith(("是什么", "是什麼")):
+                return {"id": identity, "intro": section.get_text("", strip=True)}
+        return {"id": identity, "intro": ""}
     body = response.json(parse_float=Decimal) if url == CAPITAL_FLOW else response.json()
     if url.startswith(BINANCE_WEB) and body.get("success") is not True:
         raise ValueError("Binance public data unavailable")
     if url.startswith(CMC_WEB) and body.get("status", {}).get("error_code") not in (None, 0, "0"):
         raise ValueError("CMC public data unavailable")
-    data = body.get("data")
+    data = body if url.startswith(COINGECKO) else body.get("data")
     if data is None:
         raise ValueError("Missing public data")
     return data
@@ -49,7 +63,7 @@ def _cached(key, url, params, ttl):
             captured = datetime.now(UTC).isoformat(timespec="seconds")
             result = (data, captured, False)
             cache.set(key, (now + ttl, *result), 86400)
-        except (requests.RequestException, ValueError, TypeError, KeyError, AttributeError):
+        except (requests.RequestException, ValueError, TypeError, KeyError, AttributeError, IndexError):
             result = (stored[1], stored[2], True) if stored and stored[1] is not None else (None, None, True)
             cache.set(key, (now + 60, *result), 86400)
         return result
@@ -139,6 +153,43 @@ def _intro(text):
     return "\n\n".join(paragraphs)[:1200]
 
 
+# Chinese summaries aligned with Binance Academy's project introductions.
+_BINANCE_INTROS_ZH = {
+    1: "比特币（BTC）是一种去中心化的点对点数字货币。中本聪于 2008 年发表白皮书，网络于 2009 年启动。"
+       "交易由公开网络共同验证，用户无需经由银行即可转账。按协议，比特币的总发行量上限为 2,100 万枚。",
+    1027: "以太坊是一个支持智能合约的开源区块链平台。开发者可以用它运行去中心化应用。"
+          "以太币（ETH）是网络的原生资产，可用来支付手续费，也可通过质押参与网络的安全维护。",
+    1839: "BNB 于 2017 年发行，最初用于币安交易手续费折扣，后来成为 BNB Chain 生态的原生效用代币。"
+          "它可用于支付链上手续费、质押和参与生态应用。BNB 的定期销毁机制会减少供应量。",
+    5426: "Solana 是一条面向高吞吐量和低交易费用的公有区块链。它采用权益证明，并通过历史证明为交易排序，"
+          "支持并行执行。SOL 是网络的原生代币，可用于支付交易手续费以及质押。",
+}
+
+
+def _chinese_intro(detail):
+    original = _intro(detail.get("description"))
+    if re.search(r"[\u3400-\u9fff]", original):
+        return original
+    identity, slug, symbol = detail.get("id"), detail.get("slug"), detail.get("symbol")
+    if identity in _BINANCE_INTROS_ZH:
+        return _BINANCE_INTROS_ZH[identity]
+    if not isinstance(symbol, str) or not isinstance(slug, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,80}", slug):
+        return ""
+    localized, _, _ = _cached(f"cmc-intro-zh:{slug}", CMC_ZH + slug + "/", {}, 21600)
+    if isinstance(localized, dict) and localized.get("id") == identity:
+        intro = _intro(localized.get("intro"))
+        if re.search(r"[\u3400-\u9fff]", intro):
+            return intro
+    params = {"localization": "true", "tickers": "false", "market_data": "false",
+              "community_data": "false", "developer_data": "false", "sparkline": "false"}
+    data, _, _ = _cached(f"coin-intro-zh:{slug}", COINGECKO + "coins/" + slug, params, 21600)
+    if not isinstance(data, dict) or data.get("id") != slug or str(data.get("symbol", "")).casefold() != symbol.casefold():
+        return ""
+    descriptions = data.get("description") or {}
+    intro = _intro(descriptions.get("zh") or descriptions.get("zh-tw"))
+    return intro if re.search(r"[\u3400-\u9fff]", intro) else ""
+
+
 def asset_profile(pair):
     products, product_time, product_stale = _products()
     product = next((row for row in (products if isinstance(products, list) else []) if row.get("s") == pair["symbol"]
@@ -155,7 +206,7 @@ def asset_profile(pair):
     stats = detail.get("statistics") or {}
     profile.update(name=detail.get("name") or profile["name"], unit=detail.get("symbol") or pair["base"],
                    time=detail.get("latestUpdateTime") or captured, stale=stale,
-                   introduction=_intro(detail.get("description")))
+                   introduction=_chinese_intro(detail))
     fields = {"rank": "rank", "marketCap": "marketCap", "fullyDiluted": "fullyDilutedMarketCap",
               "dominance": "marketCapDominance", "volume": "volume24h", "circulating": "circulatingSupply",
               "maxSupply": "maxSupply", "totalSupply": "totalSupply", "high": "highAllTime", "low": "lowAllTime"}

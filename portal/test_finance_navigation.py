@@ -31,17 +31,20 @@ class FinanceSubmoduleTests(TestCase):
             self.assertContains(page, f'data-instrument-pane="{tab}"')
         self.assertNotContains(page, 'class="finance-back"')
         self.assertNotContains(page, 'class="finance-nav"')
+        self.assertNotContains(page, 'data-quick-period')
+        self.assertContains(page, 'data-period-menu')
         self.assertNotContains(page, 'data-spot-resource')
         self.assertNotContains(page, 'data-square-link')
         self.assertContains(page, 'data-profile="marketCap"')
         self.assertContains(page, 'data-square-feed')
         self.assertContains(self.client.get("/finance/?market=spot"), 'class="finance-nav"')
 
-    def test_market_placeholder_does_not_read_catalog_or_load_market_scripts(self):
+    def test_market_page_loads_its_board_without_blocking_on_catalog(self):
         with patch.object(finance.tradfi, "visible_catalog") as tradfi, patch.object(finance, "catalog") as spot:
             response = self.client.get(reverse("finance-market-home"))
             self.assertContains(response, 'aria-current="page">市场</a>')
-            self.assertContains(response, '暂无内容')
+            self.assertContains(response, 'data-market-board')
+            self.assertContains(response, 'portal/finance-market.js')
             self.assertNotContains(response, 'data-markets')
             self.assertNotContains(response, 'portal/finance.js')
             self.assertNotContains(response, '打开币安官网')
