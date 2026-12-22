@@ -16,7 +16,7 @@ from django.conf import settings
 from django.http import Http404
 
 from .finance_admission import admitted_instruments, load_evidence
-from . import finance_hk_roster, finance_us_labels, finance_us_names, finance_us_roster
+from . import finance_hk_names, finance_hk_roster, finance_us_labels, finance_us_names, finance_us_roster
 from .finance_history import DAY, bucket_start
 from .finance_tradfi_order import ranked_symbols
 
@@ -275,7 +275,12 @@ def original_preview_series(symbol=None, *, local_preview=False, available=None,
     return result
 
 
-def instrument_names(symbol, entry, *, local_preview=False, release_preview=False, local_labels=None):
+def instrument_names(symbol, entry, *, local_preview=False, release_preview=False, local_labels=None, hk_labels=None):
+    if (entry.get("venue"), entry.get("currency"), entry.get("timezone")) == (
+            "HKEX", "HKD", "Asia/Hong_Kong"):
+        if hk_labels is None:
+            hk_labels = finance_hk_names.load_labels() if local_preview or release_preview else {}
+        return finance_hk_names.metadata(symbol, entry, roster=HK_ROSTER, labels=hk_labels)
     if local_labels is None:
         if local_preview:
             local_labels = finance_us_labels.owner_labels()
@@ -286,7 +291,7 @@ def instrument_names(symbol, entry, *, local_preview=False, release_preview=Fals
 
 
 def instrument(symbol, available, *, stored_periods=None, local_preview=False, release_preview=False,
-               local_labels=None):
+               local_labels=None, hk_labels=None):
     entry = INSTRUMENTS[symbol]
     daily = available.get((symbol, "1d"), {})
     periods = (list(stored_periods) if stored_periods is not None else
@@ -294,7 +299,7 @@ def instrument(symbol, available, *, stored_periods=None, local_preview=False, r
     if daily:
         periods += ["1w", "1M", "3M"]
     names = instrument_names(symbol, entry, local_preview=local_preview, release_preview=release_preview,
-                             local_labels=local_labels)
+                             local_labels=local_labels, hk_labels=hk_labels)
     return {key: value for key, value in entry.items() if key != "legacy"} | names | {
         "symbol": symbol, "base": entry.get("displaySymbol", symbol), "periods": periods,
         "coverage": daily.get("coverage"),
@@ -339,9 +344,10 @@ def market_data(catalog_only=False, *, local_preview=False, release_preview=Fals
     # alone cannot express the public directory's presentation order.
     local_labels = (finance_us_labels.owner_labels() if local_preview else
                     finance_us_labels.release_labels() if release_preview else None)
+    hk_labels = finance_hk_names.load_labels() if local_preview or release_preview else {}
     pairs = {symbol: instrument(symbol, available, stored_periods=periods.get(symbol, ()),
                                 local_preview=local_preview, release_preview=release_preview,
-                                local_labels=local_labels) | order
+                                local_labels=local_labels, hk_labels=hk_labels) | order
              for symbol, order in directory_order(visible).items()}
     prices = {code: row["ticker"] for (code, period), row in available.items() if period == "1d" and code in pairs}
     if HK_ROSTER:

@@ -201,8 +201,11 @@ class USSecurityNameIntegrationTests(TestCase):
         etf = self.client.get("/finance/market/tradfi/QQQ/")
         for text in ("原始全名", "简称", "中文名", "Invesco QQQ Trust, Series 1", "Invesco QQQ", "纳斯达克 100 ETF"):
             self.assertContains(etf, text)
-        for target in ("/finance/?market=tradfi", "/finance/market/tradfi/0700/", "/finance/market/spot/BTCUSDT/"):
+        for target in ("/finance/?market=tradfi", "/finance/market/spot/BTCUSDT/"):
             self.assertNotContains(self.client.get(target), "data-instrument-names")
+        hong_kong = self.client.get("/finance/market/tradfi/0700/")
+        self.assertContains(hong_kong, "data-instrument-names")
+        self.assertContains(hong_kong, "原始全名")
 
     def test_optional_labels_are_loopback_owner_only_in_list_chart_and_details(self):
         root = Path(self.enterContext(TemporaryDirectory()))
@@ -237,9 +240,10 @@ class USSecurityNameIntegrationTests(TestCase):
         self.client.logout()
         check(False)
 
-    def test_hong_kong_catalog_keeps_its_prior_name_payload(self):
+    def test_hong_kong_catalog_without_local_hkex_snapshot_has_no_invented_chinese_name(self):
         pair = self.client.get("/finance/api/v1/markets/",
             {"market": "tradfi", "region": "hk", "type": "stock", "catalog": "1"}).json()["catalog"]["data"]["0700"]
         self.assertEqual(pair["name"], tradfi.BASE_INSTRUMENTS["0700"]["name"])
-        self.assertNotIn("displayName", pair)
-        self.assertNotIn("fullName", pair)
+        self.assertEqual(pair["displayName"], "")
+        self.assertEqual(pair["chineseName"], "")
+        self.assertEqual(pair["fullName"], pair["name"])
