@@ -1,9 +1,12 @@
 import hashlib
+from io import BytesIO
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
+
+from PIL import Image
 
 from scripts import import_tradfi_logos as logos
 
@@ -114,6 +117,44 @@ class OfficialLogoTest(TestCase):
                         {"rightsUrl": "https://www.tencent.com/"}):
             with self.subTest(changed=changed), self.assertRaisesRegex(ValueError, "local personal-use approval"):
                 logos.official_entry("0700", {**logos.TENCENT_LOCAL, **changed}, catalog, profile_local=True)
+
+    def test_owner_approved_display_entry_is_exactly_classified_and_profile_local(self):
+        row = {key: value for key, value in ROW.items() if key != "rightsUrl"}
+        row.update(kind="user-approved-local", file="tradfi-qqq-local.svg",
+               verificationUrl="https://www.invesco.com/qqq-etf/en/home.html",
+               approvalBasis=logos.LOCAL_APPROVAL_BASIS,
+               classification="provider-ticker-mark")
+        logos.official_entry("QQQ", row, CATALOG, profile_local=True)
+        with self.assertRaisesRegex(ValueError, "owner approval"):
+            logos.official_entry("QQQ", row, CATALOG)
+        with self.assertRaisesRegex(ValueError, "owner approval"):
+            logos.official_entry("QQQ", {**row, "approvalBasis": "redistribution-rights"}, CATALOG, profile_local=True)
+        with self.assertRaisesRegex(ValueError, "classification"):
+            logos.official_entry("QQQ", {**row, "classification": "official-issuer-logo"}, CATALOG, profile_local=True)
+        with self.assertRaisesRegex(ValueError, "identity"):
+            logos.official_entry("QQQ", row, {"QQQ": {**CATALOG["QQQ"], "currency": "HKD"}}, profile_local=True)
+        with self.assertRaises(ValueError):
+            logos.stage({"QQQ": row}, CATALOG)
+
+    def test_static_gif_and_inert_text_svg_are_supported_but_animation_is_not(self):
+        gif = BytesIO()
+        Image.new("RGB", (16, 12), "white").save(gif, format="GIF")
+        self.assertEqual(logos.inspect_image(gif.getvalue()), "gif")
+        animated = BytesIO()
+        Image.new("RGB", (16, 12), "white").save(animated, format="GIF", save_all=True,
+                                                       append_images=[Image.new("RGB", (16, 12), "black")], duration=100)
+        with self.assertRaisesRegex(ValueError, "raster"):
+            logos.inspect_image(animated.getvalue())
+        text_svg = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 30"><text x="2" y="20" font-family="Arial" font-size="16" font-weight="700">Stock</text></svg>'
+        self.assertEqual(logos.inspect_image(text_svg), "svg")
+        unsafe_text_svg = text_svg.replace(b'font-family="Arial"', b'font-family="url(https://evil.test/font)"')
+        with self.assertRaisesRegex(ValueError, "attribute"):
+            logos.inspect_image(unsafe_text_svg)
+        inline_fill = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path style="fill:#fff;stroke:#000" d="M0 0H10V10Z"/></svg>'
+        self.assertEqual(logos.inspect_image(inline_fill), "svg")
+        inline_external = inline_fill.replace(b"fill:#fff", b"fill:url(https://evil.test/fill.svg)")
+        with self.assertRaisesRegex(ValueError, "attribute"):
+            logos.inspect_image(inline_external)
 
     def test_rejects_active_svg_and_data_not_image(self):
         for thing in (

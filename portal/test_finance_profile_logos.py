@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from django.core.management import call_command, CommandError
 from django.test import TestCase
+from PIL import Image
 
 from . import finance
 from scripts import import_tradfi_logos as logos
@@ -31,7 +32,8 @@ class ProfileLogoAccessTests(TestCase):
         self.owner = self.enterContext(patch.object(finance, "is_owner", return_value=True))
         directory = directory / "tradfi-official-logos"
         directory.mkdir()
-        (directory / "approved.json").write_text(json.dumps({"QQQ": ENTRY}), encoding="utf-8")
+        self.approved = directory / "approved.json"
+        self.approved.write_text(json.dumps({"QQQ": ENTRY}), encoding="utf-8")
         self.file = directory / ENTRY["file"]
         self.file.write_bytes(IMAGE)
 
@@ -46,6 +48,22 @@ class ProfileLogoAccessTests(TestCase):
         self.assertIn("sandbox", result["Content-Security-Policy"])
         self.file.write_bytes(IMAGE + b" ")
         self.assertEqual(self.request().status_code, 404)
+
+    def test_local_static_gif_uses_gif_content_type(self):
+        image = BytesIO()
+        Image.new("RGB", (12, 12), "white").save(image, format="GIF")
+        content = image.getvalue()
+        entry = {key: value for key, value in ENTRY.items() if key != "rightsUrl"}
+        entry.update(kind="user-approved-local", file="tradfi-qqq-local.gif",
+                 sourceUrl="https://www.invesco.com/fixture/icon.gif",
+                 verificationUrl="https://www.invesco.com/fixture/identity",
+                 approvalBasis=logos.LOCAL_APPROVAL_BASIS, classification="issuer-site-icon",
+                 sha256=sha256(content).hexdigest())
+        (self.approved.parent / "approved.json").write_text(json.dumps({"QQQ": entry}), encoding="utf-8")
+        (self.approved.parent / entry["file"]).write_bytes(content)
+        result = self.request()
+        self.assertEqual((result.status_code, result.content), (200, content))
+        self.assertEqual(result["Content-Type"], "image/gif")
 
     def test_logo_is_not_exposed_remotely_anonymously_or_on_peer(self):
         self.assertEqual(self.request(HTTP_X_FORWARDED_FOR="192.0.2.9").status_code, 404)
@@ -122,11 +140,11 @@ class OfflineLogoImportTests(TestCase):
         self.assertNotIn("0388", finance.tradfi.BASE_INSTRUMENTS)
         with patch.object(logos, "download") as get:
             self.run_import({"QQQ": ENTRY})
-            self.assertIn("新登记 1 个标的，写入 1 个原图文件", self.run_import({"0388": HK_ENTRY}))
+            self.assertIn("新登记 1 个标的，写入 1 个本地图片文件", self.run_import({"0388": HK_ENTRY}))
             final = self.approved.stat().st_mtime_ns
             self.assertEqual(json.loads(self.approved.read_text()), {"0388": HK_ENTRY, "QQQ": ENTRY})
             self.assertEqual((self.approved.parent / HK_ENTRY["file"]).read_bytes(), HK_IMAGE)
-            self.assertIn("新登记 0 个标的，写入 0 个原图文件", self.run_import({"0388": HK_ENTRY}, image=None))
+            self.assertIn("新登记 0 个标的，写入 0 个本地图片文件", self.run_import({"0388": HK_ENTRY}, image=None))
             self.assertEqual(self.approved.stat().st_mtime_ns, final)
             get.assert_not_called()
 
@@ -169,7 +187,7 @@ class OfflineLogoImportTests(TestCase):
         before = self.approved.read_bytes()
         impostor = {**HK_ENTRY, "sha256": ENTRY["sha256"]}
         with (patch.object(logos, "COMMONS", {"0388": impostor}),
-              self.assertRaisesRegex(CommandError, "原字节相同")):
+              self.assertRaisesRegex(CommandError, "图片字节相同")):
             self.run_import({"0388": impostor}, image=IMAGE)
         self.assertEqual(self.approved.read_bytes(), before)
 

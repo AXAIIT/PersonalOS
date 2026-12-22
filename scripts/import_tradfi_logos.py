@@ -1,4 +1,4 @@
-"""Audit or stage reviewed, exact Traditional Finance logos without changing mappings."""
+"""Audit or stage reviewed Traditional Finance identity images without changing mappings."""
 
 import argparse
 import hashlib
@@ -31,13 +31,15 @@ DIGEST = re.compile(r"[0-9a-f]{64}")
 FRAGMENT = r"#[a-zA-Z_][a-zA-Z_0-9.-]*"
 COLOR = r"(?:none|currentColor|#[0-9A-Fa-f]{3,8}|[a-zA-Z]{1,20})"
 CSS_RULES = re.compile(r"(?:\.[a-zA-Z_][\w-]*\s*\{\s*(?:(?:fill|stroke)\s*:\s*" + COLOR + r"\s*;\s*)+\}\s*)+")
-TAGS = set("svg g path rect circle ellipse line polyline polygon defs clipPath mask linearGradient radialGradient stop "
+INLINE_STYLE = re.compile(r"(?:(?:fill|stroke)\s*:\s*" + COLOR + r"\s*;?\s*)+")
+TAGS = set("svg g path rect circle ellipse line polyline polygon text tspan defs clipPath mask linearGradient radialGradient stop "
            "title desc style use symbol".split())
 SVG_TAGS = {SVG + name for name in TAGS}
 ATTRIBUTES = set("id class version viewBox width height preserveAspectRatio x y x1 y1 x2 y2 cx cy r rx ry fx fy fr d "
                  "points transform fill fill-rule fill-opacity stroke stroke-width stroke-opacity stroke-linejoin "
                  "stroke-linecap stroke-miterlimit stroke-dasharray stroke-dashoffset clip-path clip-rule clipPathUnits "
                  "mask maskUnits maskContentUnits gradientUnits gradientTransform spreadMethod stop-color stop-opacity "
+                 "font-family font-size font-weight text-anchor dominant-baseline letter-spacing "
                  "offset opacity type role aria-hidden aria-label overflow".split())
 # Deliberately narrow; adding another issuer requires a reviewed host and
 # exact instrument, not just a DNS suffix match or a guessed URL.
@@ -82,6 +84,11 @@ FIGMA_LOCAL = {
 FIGMA_ARCHIVE_SHA256 = "79615c11b3a407d978753ce79359a7f1f765cd3332066a61f49ea637031298a0"
 FIGMA_MEMBER = "Figma Brand Assets/Figma Icon (Full-color)/Figma Icon (Full-color).svg"
 REVIEWED_LOCAL = {"0700": TENCENT_LOCAL, "MRK": MERCK_LOCAL, "FIG": FIGMA_LOCAL}
+LOCAL_APPROVAL_BASIS = "owner-approved-local-display-only"
+LOCAL_CLASSIFICATIONS = {
+    "issuer-site-icon", "issuer-brand-image", "issuer-image-checked-against-filing",
+    "provider-ticker-mark", "generated-name-label",
+}
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -100,8 +107,13 @@ def hostname(url):
 
 
 def official_entry(symbol, row, catalog, *, profile_local=False):
-    expected = {"venue", "group", "currency", "issuer", "kind", "issuerUrl", "sourceUrl", "sha256", "file", "rightsUrl"}
-    if not isinstance(row, dict) or row.keys() != expected or not all(isinstance(x, str) for x in row.values()):
+    common = {"venue", "group", "currency", "issuer", "kind", "issuerUrl", "sourceUrl", "sha256", "file"}
+    if not isinstance(row, dict) or not all(isinstance(x, str) for x in row.values()):
+        raise ValueError("Invalid logo manifest entry")
+    local_approved = row.get("kind") == "user-approved-local"
+    expected = (common | {"verificationUrl", "approvalBasis", "classification"}
+                if local_approved else common | {"rightsUrl"})
+    if row.keys() != expected:
         raise ValueError("Invalid logo manifest entry")
     if not SYMBOL.fullmatch(symbol) or symbol not in catalog or not row["issuer"].strip():
         raise ValueError("Unknown listed security")
@@ -109,7 +121,12 @@ def official_entry(symbol, row, catalog, *, profile_local=False):
     if any(row[field] != identity[field] for field in ("venue", "group", "currency")):
         raise ValueError("Logo and listing identity do not match")
     evidence, image = hostname(row["issuerUrl"]), hostname(row["sourceUrl"])
-    if row["kind"] == "issuer":
+    if local_approved:
+        if (not profile_local or row["approvalBasis"] != LOCAL_APPROVAL_BASIS
+                or row["classification"] not in LOCAL_CLASSIFICATIONS):
+            raise ValueError("Local display requires the exact owner approval and a clear asset classification")
+        hostname(row["verificationUrl"])
+    elif row["kind"] == "issuer":
         if symbol != "FIG" and (evidence not in ISSUERS.get(symbol, ()) or image != evidence):
             raise ValueError("Source is not allowlisted for this exact issuer/listing")
         if symbol in REVIEWED_LOCAL and (not profile_local or row != REVIEWED_LOCAL[symbol]):
@@ -133,11 +150,13 @@ def official_entry(symbol, row, catalog, *, profile_local=False):
         raise ValueError("Unknown official source type")
     # A separate recorded rights decision is required. The origin link and
     # a hash alone prove neither permission nor a sponsorship relationship.
-    if not hostname(row["rightsUrl"]) or row["rightsUrl"] in {row["issuerUrl"], row["sourceUrl"]}:
+    if not local_approved and (not hostname(row["rightsUrl"])
+                               or row["rightsUrl"] in {row["issuerUrl"], row["sourceUrl"]}):
         raise ValueError("Record separate rights evidence before approving a logo")
     if not DIGEST.fullmatch(row["sha256"]):
         raise ValueError("Missing reviewed SHA-256 of original bytes")
-    if not re.fullmatch(r"tradfi-" + re.escape(symbol.lower()) + r"-original\.(?:svg|png|jpg)", row["file"]):
+    suffix = "local" if local_approved else "original"
+    if not re.fullmatch(r"tradfi-" + re.escape(symbol.lower()) + r"-" + suffix + r"\.(?:svg|png|jpg|gif)", row["file"]):
         raise ValueError("Invalid reviewed filename")
 
 
@@ -180,13 +199,15 @@ def read_manifest(path):
 def inspect_image(content, *, max_dimension=2048):
     if not content or len(content) > MAX_BYTES:
         raise ValueError("Unsupported image size")
-    if content.startswith(b"\x89PNG\r\n\x1a\n") or content.startswith(b"\xff\xd8\xff"):
+    if (content.startswith(b"\x89PNG\r\n\x1a\n") or content.startswith(b"\xff\xd8\xff")
+            or content.startswith((b"GIF87a", b"GIF89a"))):
         try:
             with Image.open(io.BytesIO(content)) as image:
-                if (image.format not in {"PNG", "JPEG"} or not 1 <= image.width <= max_dimension or not 1 <= image.height <= max_dimension
-                        or getattr(image, "is_animated", False)):
+                if (image.format not in {"PNG", "JPEG", "GIF"}
+                        or not 1 <= image.width <= max_dimension or not 1 <= image.height <= max_dimension
+                        or getattr(image, "is_animated", False) or getattr(image, "n_frames", 1) != 1):
                     raise ValueError("Unsupported raster logo")
-                ext = "png" if image.format == "PNG" else "jpg"
+                ext = {"PNG": "png", "JPEG": "jpg", "GIF": "gif"}[image.format]
                 image.verify()
         except (Image.DecompressionBombError, SyntaxError) as error:
             raise ValueError("Unsupported raster logo") from error
@@ -211,6 +232,8 @@ def inspect_image(content, *, max_dimension=2048):
                 if element.tag != SVG + "use" or not re.fullmatch(FRAGMENT, value):
                     raise ValueError("SVG external references are not allowed")
             elif attr == "style" and element.tag == SVG + "mask" and value.strip() in {"mask-type:luminance", "mask-type:alpha"}:
+                continue
+            elif attr == "style" and INLINE_STYLE.fullmatch(value.strip()):
                 continue
             elif (attr not in ATTRIBUTES or "\\" in value or "@" in value
                   or ("url" in value.lower() and not re.fullmatch(r"url\(" + FRAGMENT + r"\)", value))):

@@ -16,20 +16,20 @@ def validate(entries, catalog):
         try:
             official_entry(code, row, catalog, profile_local=True)
         except ValueError as error:
-            raise ValueError(f"原图审批清单与此配置的标的身份不匹配：{error}") from None
+            raise ValueError(f"图片审批清单与此配置的标的身份不匹配：{error}") from None
 
 
 def install(entries, source, root, catalog):
     validate(entries, catalog)
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     if root.is_symlink() or root.is_junction():
-        raise ValueError("本机原图目录不能是链接。")
+        raise ValueError("本机图片目录不能是链接。")
     lock = root / ".logo-import.lock"
     try:
         with lock.open("xb"):
             pass
     except FileExistsError:
-        raise ValueError("原图导入已锁定；请先确认没有其他原图导入正在运行。") from None
+        raise ValueError("图片导入已锁定；请先确认没有其他图片导入正在运行。") from None
     try:
         return install_locked(entries, source, root, catalog)
     finally:
@@ -47,14 +47,14 @@ def install_locked(entries, source, root, catalog):
     merged = {**previous, **entries}
     for code in entries.keys() & previous.keys():
         if entries[code] != previous[code]:
-            raise ValueError(f"{code} 已有不同的原图审批，不会覆盖。")
+            raise ValueError(f"{code} 已有不同的图片审批，不会覆盖。")
     matched = {}
     for code, row in merged.items():
         if code in catalog:
             matched.setdefault(row["sha256"], set()).add(code)
     for code, row in entries.items():
         if len(matched[row["sha256"]]) > 1:
-            raise ValueError(f"{code} 与其他标的图像原字节相同，不会把共用图登记为原图。")
+            raise ValueError(f"{code} 与其他标的图片字节相同，不会把共用图登记为多个标的图片。")
     updated = (json.dumps(merged, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n").encode()
     if len(updated) > MAX_MANIFEST_BYTES:
         raise ValueError("合并后的审批清单超出大小上限。")
@@ -76,7 +76,7 @@ def install_locked(entries, source, root, catalog):
                 else:
                     verify_bytes(row, content)
             except (OSError, ValueError) as error:
-                raise ValueError(f"{code} 的审核原图缺失、内容校验失败或与现有文件冲突；没有替换文件。") from error
+                raise ValueError(f"{code} 的审核图片缺失、内容校验失败或与现有文件冲突；没有替换文件。") from error
 
         created = []
         try:
@@ -97,7 +97,7 @@ def install_locked(entries, source, root, catalog):
 
 
 class Command(BaseCommand):
-    help = "导入已核准原图；默认离线。使用 --reviewed 从发行方下载固定版本，不覆盖已有文件。"
+    help = "导入已核准图片；默认离线。使用 --reviewed 从发行方下载固定版本，不覆盖已有文件。"
 
     def add_arguments(self, parser):
         mode = parser.add_mutually_exclusive_group(required=True)
@@ -108,7 +108,7 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         if not store.local_profile():
-            raise CommandError("原图仅限 local 或 test 本机配置，不能导入同步站。")
+            raise CommandError("图片仅限 local 或 test 本机配置，不能导入同步站。")
         if options["reviewed"]:
             if options["source_dir"]:
                 raise CommandError("--reviewed 不与 --source-dir 同用。")
@@ -123,7 +123,7 @@ class Command(BaseCommand):
             files, logos = install(entries, options["source_dir"], store.approved_root(), finance_tradfi.INSTRUMENTS)
         except (OSError, ValueError) as error:
             raise CommandError(str(error)) from error
-        self.stdout.write(f"新登记 {logos} 个标的，写入 {files} 个原图文件；已有核准原图未被替换。")
+        self.stdout.write(f"新登记 {logos} 个标的，写入 {files} 个本地图片文件；已有核准图片未被替换。")
 
     def install_reviewed(self, symbols):
         catalog = finance_tradfi.visible_catalog()

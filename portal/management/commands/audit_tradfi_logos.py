@@ -96,7 +96,7 @@ def tsv_cell(value):
 
 
 class Command(BaseCommand):
-    help = "只读审核本机传统金融美股／港股的股票和 ETF 原图覆盖，不联网，也不修改文件。"
+    help = "只读审核本机传统金融美股／港股股票和 ETF 的已批准图片覆盖，不联网，也不修改文件。"
 
     def add_arguments(self, parser):
         parser.add_argument("--format", choices=("text", "tsv"), default="text", help="tsv 只输出待补、无效及重复明细")
