@@ -24,6 +24,7 @@ from urllib3.util import Retry
 
 from .access import is_owner
 from .catalog import enabled
+from .finance_tradfi_issuer import issuer_profile
 from . import finance_alpaca, finance_intraday, finance_latest, finance_live, finance_logo_store, finance_spot_content, finance_tradfi as tradfi
 from .finance_history import (DAY, DERIVED, PERIODS, WINDOW_BARS, archived_daily, bucket_start, candle_rows,
                               daily_boundary, display_rows, history_window, load_daily_catalog, save_daily_archive,
@@ -520,6 +521,7 @@ def market_template(request, market, symbol="", *, instrument_page=False):
         "display_symbol": display_symbol,
         "instrument_page": instrument_page, "spot_detail": instrument_page and not original,
         "instrument_names": instrument_names, "instrument_identity": identity,
+        "issuer_profile": issuer_profile(symbol, identity) if identity and tradfi.asset_type(identity) == "stock" else None,
         "instrument_kind": TRADFI_SECURITY_TYPES.get(tradfi.asset_type(identity), identity.get("group")) if identity else "",
         "quote_access": quote_access, "alpaca_only": quote_access == "ready" and not is_owner(request.user),
         "asset_logos": logos,

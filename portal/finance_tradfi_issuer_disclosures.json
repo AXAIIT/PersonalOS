@@ -1,0 +1,165 @@
+{
+  "AAPL": {
+    "identity": [
+      ["苹果"],
+      "NASDAQ",
+      "USD"
+    ],
+    "intro": "苹果设计和销售 iPhone、Mac、iPad 以及可穿戴设备，并开发适用于自有设备的操作系统。服务业务包括应用分发、音乐订阅、云存储和支付。",
+    "intro_source": "https://www.apple.com.cn/newsroom/2026/11/apple-reports-fourth-quarter-results/",
+    "outstanding": {
+      "value": 14532182000,
+      "as_of": "2026-10-23",
+      "published": "2026-11-03",
+      "source": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm"
+    },
+    "valuation_close": {
+      "price": "347.73",
+      "date": "2026-10-23",
+      "source": "https://finance.yahoo.com/quote/AAPL/history/?fr=sycsrp_catchall"
+    },
+    "nonaffiliate_value": {
+      "value": 3647099000000,
+      "as_of": "2026-03-27",
+      "published": "2026-11-03",
+      "source": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm"
+    },
+    "holdings": [
+      {
+        "name": "Vanguard Capital Management LLC",
+        "shares": 955227784,
+        "as_of": "2026-09-30",
+        "published": "2026-11-13",
+        "source": "https://www.sec.gov/Archives/edgar/data/2100119/000210011926001711/xslForm13F_X02/13F_0002100119_20260930.xml",
+        "basis": "SEC 13F 普通股"
+      }
+    ],
+    "nonaffiliate_close": {
+      "price": "248.80",
+      "date": "2026-03-27",
+      "round_to": "1E7",
+      "source": "https://finance.yahoo.com/quote/AAPL/history/"
+    }
+  },
+  "NVDA": {
+    "identity": [
+      ["英伟达"],
+      "NASDAQ",
+      "USD"
+    ],
+    "intro": "英伟达开发 GPU、网络设备和加速计算软件。其硬件和 CUDA 软件平台用于数据中心的 AI 训练与推理，也用于游戏图形、工业仿真和自动驾驶。",
+    "intro_source": "https://www.nvidia.cn/about-nvidia/",
+    "outstanding": {
+      "value": 24000000000,
+      "as_of": "2026-12-07",
+      "published": "2026-12-09",
+      "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
+      "approximate": true
+    },
+    "valuation_close": {
+      "price": "130.87",
+      "date": "2026-12-07",
+      "source": "https://www.statmuse.com/money/ask/nvidia-stock-price-history-dec-7-2026"
+    },
+    "nonaffiliate_value": {
+      "value": 4000000000000,
+      "as_of": "2025-07-25",
+      "published": "2026-02-25",
+      "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm",
+      "approximate": true
+    },
+    "holdings": [
+      {
+        "name": "Vanguard Capital Management LLC",
+        "shares": 1540600742,
+        "as_of": "2026-09-30",
+        "published": "2026-11-13",
+        "source": "https://www.sec.gov/Archives/edgar/data/2100119/000210011926001711/xslForm13F_X02/13F_0002100119_20260930.xml",
+        "basis": "SEC 13F 普通股"
+      }
+    ],
+    "nonaffiliate_close": {
+      "price": "173.50",
+      "date": "2025-07-25",
+      "round_to": "1E9",
+      "source": "https://www.financecharts.com/stocks/NVDA/summary/price"
+    }
+  },
+  "0700": {
+    "identity": [
+      ["TENCENT", "腾讯控股"],
+      "HKEX",
+      "HKD"
+    ],
+    "intro": "腾讯经营微信和 QQ 等通信与社交平台，开发和发行游戏。其他业务包括线上广告、支付、云计算，以及面向企业的技术服务。",
+    "intro_source": "https://www.tencent.com/zh-cn/",
+    "outstanding": {
+      "value": 9090558139,
+      "as_of": "2026-11-30",
+      "published": "2026-12-04",
+      "source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1204/2026120401692.pdf#page=3"
+    },
+    "valuation_close": {
+      "price": "359.20",
+      "date": "2026-11-30",
+      "source": "https://stockanalysis.com/quote/hkg/0700/history/"
+    },
+    "float_threshold": {
+      "value": "25%",
+      "as_of": "2026-11-30",
+      "published": "2026-12-04",
+      "source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1204/2026120401692.pdf#page=5"
+    },
+    "holdings": [
+      {
+        "name": "Prosus",
+        "percentage": "22.5%",
+        "as_of": "2026-09-30",
+        "published": "2026-11-25",
+        "source": "https://www.prosus.com/~/media/Files/P/prosus-corp-v2/results-reports-and-events-archive/latest-results/hy2027/hy2027-consolidated-financial-statements.pdf#page=29",
+        "basis": "股东财报披露的持股比例"
+      }
+    ]
+  },
+  "0388": {
+    "identity": [
+      ["HKEX", "香港交易所"],
+      "HKEX",
+      "HKD"
+    ],
+    "intro": "香港交易所集团经营香港的证券和衍生品市场及配套结算服务，旗下包括联交所、香港期货交易所和伦敦金属交易所。",
+    "intro_source": "https://www.hkexgroup.com/About-HKEX/Organisation/Principal-Subsidiaries?sc_lang=zh-CN",
+    "outstanding": {
+      "value": 1267836895,
+      "as_of": "2025-12-31",
+      "published": "2026-03-16",
+      "source": "https://www.hkexgroup.com/-/media/HKEX-Group-Site/ssd/Investor-Relations/Regulatory-Reports/documents/2026/260316ar_e_WCAG.pdf#page=233"
+    },
+    "market_cap": {
+      "value": 517000000000,
+      "as_of": "2025-12-31",
+      "published": "2026-03-16",
+      "source": "https://www.hkexgroup.com/-/media/HKEX-Group-Site/ssd/Investor-Relations/Regulatory-Reports/documents/2026/260316ar_e_WCAG.pdf#page=233",
+      "approximate": true
+    },
+    "public_float": {
+      "value": 1264891344,
+      "as_of": "2025-12-31",
+      "published": "2026-03-16",
+      "source": "https://www.hkexgroup.com/-/media/HKEX-Group-Site/ssd/Investor-Relations/Regulatory-Reports/documents/2026/260316ar_e_WCAG.pdf#page=234",
+      "percentage": "99.77%",
+      "note": "年报公眾股东类别合计"
+    },
+    "holdings": [
+      {
+        "name": "香港特区政府（外汇基金账户）",
+        "shares": 78172780,
+        "percentage": "6.17%",
+        "as_of": "2025-12-31",
+        "published": "2026-03-16",
+        "source": "https://www.hkexgroup.com/-/media/HKEX-Group-Site/ssd/Investor-Relations/Regulatory-Reports/documents/2026/260316ar_e_WCAG.pdf#page=234",
+        "basis": "年报股权结构披露"
+      }
+    ]
+  }
+}

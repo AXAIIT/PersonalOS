@@ -487,3 +487,10 @@
 
 .finance-project-resources { border-top: 1px solid var(--line); padding-top: .8rem; }
 .finance-project-resources dd { font-size: .88rem; font-weight: 500; user-select: text; }
+
+[data-issuer-profile] .finance-project-intro { margin: 0; line-height: 1.7; }
+.finance-info-grid .finance-issuer-meta { color: var(--muted); font-size: .8rem; font-weight: 400; }
+.finance-issuer-holdings { min-width: 40rem; }
+.finance-issuer-holdings :is(td, th) { white-space: nowrap; }
+.finance-issuer-holdings tbody th { text-align: start; }
+.finance-issuer-sources ul { display: flex; flex-wrap: wrap; gap: .3rem 1rem; padding-inline-start: 1.1rem; }

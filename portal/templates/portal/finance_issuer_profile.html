@@ -1,0 +1,59 @@
+<article class="finance-panel finance-information-card finance-info-wide" data-issuer-profile>
+  <header class="finance-card-head"><h2>公司介绍</h2></header>
+  <p class="finance-project-intro">{{ issuer_profile.intro|default:"暂无已核实的中文公司介绍。" }}</p>
+</article>
+<article class="finance-panel finance-information-card finance-info-wide">
+  <header class="finance-card-head"><h2>市值与股本</h2></header>
+  <dl class="finance-info-grid">
+    {% include "portal/finance_issuer_fact.html" with label="总市值" fact=issuer_profile.market_cap field="market-cap" unit=instrument_identity.currency missing="暂无已核实的市值" only %}
+    {% include "portal/finance_issuer_fact.html" with label="已发行股本" fact=issuer_profile.outstanding field="outstanding" unit="股" missing="暂无已核实的股数" only %}
+    {% include "portal/finance_issuer_fact.html" with label="流通股本" fact=issuer_profile.public_float field="public-float" unit="股" missing="暂无已核实的实际流通股数" only %}
+    {% if issuer_profile.float_estimate %}
+    {% include "portal/finance_issuer_fact.html" with label="非关联方持股估算" fact=issuer_profile.float_estimate field="nonaffiliate" unit="股" only %}
+    {% endif %}
+    {% if issuer_profile.float_threshold %}
+    <div><dt>公眾持股合规门槛</dt><dd>达到 {{ issuer_profile.float_threshold.value }}</dd>
+      <dd class="finance-issuer-meta">截至 <time datetime="{{ issuer_profile.float_threshold.as_of }}">{{ issuer_profile.float_threshold.as_of }}</time> · 披露 <time datetime="{{ issuer_profile.float_threshold.published }}">{{ issuer_profile.float_threshold.published }}</time></dd>
+    </div>
+    {% endif %}
+  </dl>
+</article>
+<article class="finance-panel finance-information-card finance-info-wide">
+  <header class="finance-card-head"><h2>机构及主要法人持仓</h2></header>
+  {% if issuer_profile.holdings %}
+  <p class="finance-panel-state">仅列已核对的申报方和披露口径。全市场机构持仓占比暂无。</p>
+  <div class="finance-data-scroll" tabindex="0" role="region" aria-label="持仓披露">
+    <table class="finance-table finance-issuer-holdings">
+      <thead><tr><th scope="col">申报方</th><th scope="col">持股数</th><th scope="col">持股比例</th><th scope="col">截止日</th><th scope="col">披露日</th><th scope="col">口径</th></tr></thead>
+      <tbody>
+        {% for holder in issuer_profile.holdings %}
+        <tr>
+          <th scope="row">{{ holder.name }}</th>
+          <td>{{ holder.shares_text }}</td>
+          <td>{{ holder.percentage|default:"—" }}</td>
+          <td><time datetime="{{ holder.as_of }}">{{ holder.as_of }}</time></td>
+          <td><time datetime="{{ holder.published }}">{{ holder.published }}</time></td>
+          <td>{{ holder.basis }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="finance-panel-state">暂无已核实的持仓披露。</p>
+  {% endif %}
+  {% if issuer_profile %}
+  <details class="finance-daily-audit finance-issuer-sources">
+    <summary>核对资料</summary>
+    <ul>
+      <li><a href="{{ issuer_profile.intro_source }}" target="_blank" rel="noopener noreferrer">公司资料</a></li>
+      <li><a href="{{ issuer_profile.outstanding.source }}" target="_blank" rel="noopener noreferrer">股本披露</a></li>
+      {% if issuer_profile.market_cap.price_source %}<li><a href="{{ issuer_profile.market_cap.price_source }}" target="_blank" rel="noopener noreferrer">市值估算用收盘价</a></li>{% endif %}
+      {% if issuer_profile.public_float %}<li><a href="{{ issuer_profile.public_float.source }}" target="_blank" rel="noopener noreferrer">公眾持股披露</a></li>{% endif %}
+      {% if issuer_profile.float_threshold %}<li><a href="{{ issuer_profile.float_threshold.source }}" target="_blank" rel="noopener noreferrer">公眾持股合规确认</a></li>{% endif %}
+      {% if issuer_profile.float_estimate %}<li><a href="{{ issuer_profile.float_estimate.source }}" target="_blank" rel="noopener noreferrer">非关联方持股市值</a> · <a href="{{ issuer_profile.float_estimate.price_source }}" target="_blank" rel="noopener noreferrer">同期收盘价</a></li>{% endif %}
+      {% for holder in issuer_profile.holdings %}<li><a href="{{ holder.source }}" target="_blank" rel="noopener noreferrer">{{ holder.name }}持仓披露</a></li>{% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+</article>

@@ -47,6 +47,27 @@ class FinanceSubmoduleTests(TestCase):
         self.assertContains(page, 'data-square-feed')
         self.assertContains(self.client.get("/finance/?market=spot"), 'class="finance-nav"')
 
+    def test_traditional_stock_details_render_dated_issuer_disclosures(self):
+        # The deployment's HK roster supplies 0388. Give the isolated fixture
+        # the same issuer identity when its local roster is absent.
+        if "0388" not in finance.tradfi.INSTRUMENTS:
+            hkex = {**finance.tradfi.INSTRUMENTS["0700"], "name": "HKEX"}
+            self.enterContext(patch.dict(finance.tradfi.INSTRUMENTS, {"0388": hkex}))
+        for symbol, values in (
+            ("AAPL", ("14,532,182,000", "955,227,784", "14,660,000,000", "2026-10-23")),
+            ("NVDA", ("24,000,000,000", "1,540,600,742", "31,409 亿 USD", "2026-12-09")),
+            ("0700", ("9,090,558,139", "22.5%", "达到 25%", "2026-11-30", 'data-issuer-fact="public-float">—')),
+            ("0388", ("1,264,891,344", "99.77%", "5,170 亿 HKD", "6.17%")),
+        ):
+            with self.subTest(symbol=symbol):
+                page = self.client.get(f"/finance/market/tradfi/{symbol}/")
+                for value in values:
+                    self.assertContains(page, value)
+                self.assertContains(page, "核对资料")
+        other_stock = self.client.get("/finance/market/tradfi/MSFT/")
+        self.assertContains(other_stock, "暂无已核实的中文公司介绍")
+        self.assertNotContains(self.client.get("/finance/market/tradfi/QQQ/"), "data-issuer-profile")
+
     def test_market_page_loads_its_board_without_blocking_on_catalog(self):
         with patch.object(finance.tradfi, "visible_catalog") as tradfi, patch.object(finance, "catalog") as spot:
             response = self.client.get(reverse("finance-market-home"))

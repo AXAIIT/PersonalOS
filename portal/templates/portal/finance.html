@@ -326,6 +326,9 @@
     </dl>
     {% endif %}
       </article>
+      {% if instrument_kind == "股票" %}
+      {% include "portal/finance_issuer_profile.html" %}
+      {% endif %}
     </section>
     <section class="finance-instrument-pane" id="spot-pane-data" role="tabpanel" aria-labelledby="spot-tab-data" data-instrument-pane="data" hidden>
       <article class="finance-panel finance-information-card finance-info-wide">

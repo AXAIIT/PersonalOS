@@ -1,0 +1,11 @@
+<div>
+  <dt>{{ label }}</dt>
+  {% if fact %}
+  <dd data-issuer-fact="{{ field }}">{% if fact.approximate %}约 {% endif %}{{ fact.display }} {% if field == "market-cap" %}亿 {% endif %}{{ unit }}{% if fact.percentage %}（{{ fact.percentage }}）{% endif %}</dd>
+  <dd class="finance-issuer-meta">截至 <time datetime="{{ fact.as_of }}">{{ fact.as_of }}</time><span> · 披露 <time datetime="{{ fact.published }}">{{ fact.published }}</time></span></dd>
+  {% if fact.note %}<dd class="finance-issuer-meta">{{ fact.note }}</dd>{% endif %}
+  {% else %}
+  <dd data-issuer-fact="{{ field }}">—</dd>
+  {% if missing %}<dd class="finance-issuer-meta">{{ missing }}</dd>{% endif %}
+  {% endif %}
+</div>
