@@ -182,7 +182,8 @@ def series_rows(symbol=None, *, visible=None, include_bars=False):
                         clean["coverage"].update(rows=count, missingVolume=missing)
                     if info != clean:
                         continue
-                    found[code, "1d"] = {**clean, **({"_bars": bars} if include_bars else {})}
+                    found[code, "1d"] = {**clean, "ticker": {**clean["ticker"], "sessionOpen": bars[-1][1]},
+                                         **({"_bars": bars} if include_bars else {})}
                 except FAILURE:
                     continue
     except FAILURE:

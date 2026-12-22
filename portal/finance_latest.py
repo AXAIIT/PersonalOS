@@ -129,9 +129,9 @@ def download(symbol, instrument, key):
                                    and time() - stamp < 180) else "delayed"
     if change is None and len(rows) > 1:
         change = str((Decimal(rows[-1][4]) / Decimal(rows[-2][4]) - 1) * 100)
-    day, _, high, low, close, volume = rows[-1]
+    day, opening, high, low, close, volume = rows[-1]
     return {"state": "ok", "session": session, "quotedAt": quoted_at, "rows": rows,
-            "ticker": {"price": close, "high": high, "low": low, "value": volume, "time": day, "change": change}}
+            "ticker": {"price": close, "high": high, "low": low, "value": volume, "time": day, "change": change, "sessionOpen": opening}}
 
 
 KRX_SOURCE = "韩国金融委员会（KRX 日线）"
@@ -260,9 +260,9 @@ def _imported_daily(symbol, instrument, interval, local_preview):
     if result["state"] != "ok":
         return {**context, "state": result["state"], "source": source}
     rows = result["rows"]
-    day, _, high, low, close, volume = rows[-1]
+    day, opening, high, low, close, volume = rows[-1]
     change = str((Decimal(close) / Decimal(rows[-2][4]) - 1) * 100) if len(rows) > 1 else None
-    ticker = {"price": close, "high": high, "low": low, "value": volume, "time": day, "change": change}
+    ticker = {"price": close, "high": high, "low": low, "value": volume, "time": day, "change": change, "sessionOpen": opening}
     return {**context, "state": "ok", "source": source, "feed": feed, "historyFeed": feed,
             "session": "eod", "quotedAt": None, "ticker": ticker, "chart": "extended",
             "data": rows if interval == "1d" else tradfi.aggregate(rows, interval), "chartThrough": day}

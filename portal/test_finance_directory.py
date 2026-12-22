@@ -66,4 +66,5 @@ class TradfiDirectoryTests(TestCase):
         self.assertEqual(self.client.get("/finance/strategy/").status_code, 200)
         self.assertEqual(self.client.get("/finance/market/tradfi/2956/").status_code, 200)
         detail = self.client.get("/finance/market/tradfi/2800/")
-        self.assertContains(detail, 'href="/finance/?market=tradfi&amp;region=hk&amp;type=etf"')
+        self.assertContains(detail, 'data-symbol="2800"')
+        self.assertNotContains(detail, 'class="finance-back"')

@@ -89,12 +89,12 @@ def _parse(content, symbol, start, end):
         bars[stamp] = ([stamp, *values], str(Decimal(change)) if change is not None else None)
 
     rows = [bars[stamp][0] for stamp in sorted(bars)]
-    day, _, high, low, close, volume = rows[-1]
+    day, opening, high, low, close, volume = rows[-1]
     path = ETFS if symbol in ETF_ISINS else STOCKS
     return {"source": "KRX / 韩国金融委员会公共数据", "sourceUrl": SOURCE_URLS[path], "feed": "krx-eod",
             "state": "ok", "session": "eod", "quotedAt": None, "rows": rows,
             "ticker": {"price": close, "high": high, "low": low, "value": volume,
-                       "time": day, "change": bars[day][1]}}
+                       "time": day, "change": bars[day][1], "sessionOpen": opening}}
 
 
 def _throttle(path):

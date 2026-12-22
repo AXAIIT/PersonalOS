@@ -47,7 +47,7 @@ class KRXDailyTest(TestCase):
         self.assertEqual(data["rows"], [[day - 86400000, "100", "104", "99", "102", "450"],
                                         [day, "100", "104", "99", "102", "450"]])
         self.assertEqual(data["ticker"], {"price": "102", "value": "450", "high": "104",
-                                          "low": "99", "time": day, "change": "0.47"})
+                                          "low": "99", "time": day, "change": "0.47", "sessionOpen": "100"})
         data.pop("rows")
         self.assertIn("rows", self.fetch())
         self.connect.assert_called_once_with("apis.data.go.kr", timeout=5)
@@ -140,7 +140,7 @@ class KRXETFTest(TestCase):
         stamp = int(datetime(2026, 6, 11, tzinfo=UTC).timestamp() * 1000)
         self.assertEqual(value["rows"], [[stamp, "41700", "42600", "41600", "42100", "45100"]])
         self.assertEqual(value["ticker"], {"price": "42100", "time": stamp, "high": "42600",
-                                           "low": "41600", "value": "45100", "change": "1.05"})
+                                           "low": "41600", "value": "45100", "change": "1.05", "sessionOpen": "41700"})
         self.assertEqual((value["session"], value["feed"], value["quotedAt"]), ("eod", "krx-eod", None))
         self.assertEqual(value["sourceUrl"], "https://www.data.go.kr/data/15094806/openapi.do")
         self.assertEqual(self.fetch(), value)

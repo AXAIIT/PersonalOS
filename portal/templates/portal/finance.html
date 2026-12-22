@@ -1,7 +1,7 @@
 {% extends "portal/base.html" %}
 {% load static ui_icons %}
-{% block title %}{% if symbol %}{% firstof display_symbol symbol %} · {% endif %}币安 · 金融{% endblock %}
-{% block crumbs %}<a href="{% url 'finance' %}">金融</a><span aria-hidden="true">/</span><span aria-current="page">币安</span>{% endblock %}
+{% block title %}{% if symbol %}{% firstof display_symbol symbol %} · {% endif %}{% if market == "tradfi" %}传统金融{% else %}币安{% endif %} · 金融{% endblock %}
+{% block crumbs %}<a href="{% url 'finance' %}">金融</a><span aria-hidden="true">/</span><span aria-current="page">{% if market == "tradfi" %}传统金融{% else %}币安{% endif %}</span>{% endblock %}
 {% block page_assets %}
 <link rel="stylesheet" href="{% static 'portal/finance.css' %}">
 {% if finance_page == 'market' %}
@@ -11,14 +11,14 @@
 {% endblock %}
 {% block content %}
 <section class="finance theme-finance" data-finance="{{ finance_page }}" data-market="{{ market }}" data-symbol="{{ symbol }}"{% if display_symbol %} data-display-symbol="{{ display_symbol }}"{% endif %}{% if directory_region %} data-directory-region="{{ directory_region }}" data-directory-type="{{ directory_type }}"{% endif %}{% if instrument_page %} data-instrument-page{% endif %} aria-labelledby="finance-title">
-  {% if spot_detail %}
+  {% if instrument_page %}
   <header class="finance-instrument-heading">
     <div class="finance-pair">
-      <h1 id="finance-title"><span data-pair-logo></span><span id="finance-pair-title" data-pair-title>{{ symbol }}</span></h1>
+      <h1 id="finance-title"><span data-pair-logo></span><span id="finance-pair-title" data-pair-title>{% firstof display_symbol symbol %}</span></h1>
       <button type="button" class="button finance-favorite" data-favorite aria-pressed="false" hidden>{% icon "bookmark" %}<span>自选</span></button>
     </div>
   </header>
-  <nav class="finance-instrument-tabs" role="tablist" aria-label="交易对详情">
+  <nav class="finance-instrument-tabs" role="tablist" aria-label="标的详情">
     <button id="spot-tab-quote" data-instrument-tab="quote" type="button" role="tab" aria-selected="true" aria-controls="spot-pane-quote">报价</button>
     <button id="spot-tab-info" data-instrument-tab="info" type="button" role="tab" aria-selected="false" aria-controls="spot-pane-info" tabindex="-1">信息</button>
     <button id="spot-tab-data" data-instrument-tab="data" type="button" role="tab" aria-selected="false" aria-controls="spot-pane-data" tabindex="-1">数据</button>
@@ -34,7 +34,7 @@
   </header>
   <nav class="finance-nav" aria-label="金融导航">
     <a href="{% url 'finance' %}"{% if finance_page == 'market' %} aria-current="page"{% endif %}>币安</a>
-    <a href="{% url 'finance-market-home' %}"{% if finance_page == 'market-home' %} aria-current="page"{% endif %}>市场</a>
+    <a href="{% url 'finance-market-home' %}{% if market == 'tradfi' %}?market=tradfi{% endif %}"{% if finance_page == 'market-home' %} aria-current="page"{% endif %}>市场</a>
     <a href="{% url 'finance-strategy' %}"{% if finance_page == 'strategy' %} aria-current="{% if strategy_entry %}true{% else %}page{% endif %}"{% endif %}>投资策略</a>
     <a href="{% url 'finance-paper-trading' %}"{% if finance_page == 'paper-trading' %} aria-current="page"{% endif %}>模拟交易</a>
   </nav>
@@ -44,9 +44,7 @@
     <template data-asset-logo-root data-url="{% static 'portal/asset-logos/' %}"></template>
     <template data-check-icon>{% icon "check" "finance-check-mark" %}</template>
     {% if market == 'tradfi' %}{{ original_aliases|json_script:"finance-original-aliases" }}{% endif %}
-    {% if instrument_page %}
-    {% if not spot_detail %}<div class="finance-market-bar"><a class="finance-back" href="{{ directory_back }}"><span aria-hidden="true">←</span> 返回{{ market_title }}</a></div>{% endif %}
-    {% else %}
+    {% if not instrument_page %}
     <div class="finance-market-bar">
       <nav class="finance-markets" aria-label="市场类别">
         {% for key, title in markets %}<a href="{% url 'finance' %}?market={{ key }}"{% if key == market %} aria-current="page"{% endif %}>{{ title }}</a>{% endfor %}
@@ -69,7 +67,7 @@
     {% endif %}
     {% endif %}
     <noscript><p>站内行情需启用 JavaScript。</p></noscript>
-    <div class="finance-workspace"{% if spot_detail %} id="spot-pane-quote" role="tabpanel" aria-labelledby="spot-tab-quote" data-instrument-pane="quote"{% endif %}>
+    <div class="finance-workspace"{% if instrument_page %} id="spot-pane-quote" role="tabpanel" aria-labelledby="spot-tab-quote" data-instrument-pane="quote"{% endif %}>
     {% if not instrument_page %}
     <section class="finance-market-list finance-panel" aria-labelledby="finance-market-title">
     <header class="finance-card-head">
@@ -92,7 +90,7 @@
           <button type="button" data-sort-key="turnover">成交额</button>
         </div></th>
         <th scope="col"><button type="button" data-sort-key="price">最新价格</button></th>
-        <th scope="col"><button type="button" data-sort-key="change">{% if market == 'spot' %}当日涨跌（UTC）{% else %}涨跌幅 (%){% endif %}</button></th>
+        <th scope="col"><button type="button" data-sort-key="change">{% if market == 'spot' %}当日涨跌（UTC）{% else %}交易日涨跌{% endif %}</button></th>
       </tr></thead>
       <tbody data-markets></tbody>
     </table></div>
@@ -101,12 +99,12 @@
     </section>
     {% endif %}
     <section class="finance-summary finance-panel" aria-labelledby="finance-pair-title">
-      {% if not spot_detail %}<div class="finance-pair">
+      {% if not instrument_page %}<div class="finance-pair">
         <h2 id="finance-pair-title"><span data-pair-logo></span><span data-pair-title>{% firstof display_symbol symbol "看盘" %}</span></h2>
         <button type="button" class="button finance-favorite" data-favorite aria-pressed="false" hidden>{% icon "bookmark" %}<span>自选</span></button>
       </div>{% endif %}
     <dl class="finance-stats finance-stats-primary" data-watch-stats hidden>
-      <div><dt data-price-kind>{% if market == 'tradfi' %}最新/参考价{% else %}最新价{% endif %}</dt><dd data-stat="price">—</dd></div><div><dt>{% if market == 'tradfi' %}日涨跌{% else %}当日涨跌（UTC）{% endif %}</dt><dd data-stat="change">—</dd></div>
+      <div><dt data-price-kind>{% if market == 'tradfi' %}最新/参考价{% else %}最新价{% endif %}</dt><dd data-stat="price">—</dd></div><div><dt>{% if market == 'tradfi' %}交易日涨跌{% else %}当日涨跌（UTC）{% endif %}</dt><dd data-stat="change">—</dd></div>
       <div><dt>{% if market == 'tradfi' %}当日最高{% else %}24h 最高{% endif %}</dt><dd data-stat="high">—</dd></div><div><dt>{% if market == 'tradfi' %}当日最低{% else %}24h 最低{% endif %}</dt><dd data-stat="low">—</dd></div>
       {% if spot_detail %}<div><dt>24h 成交量 <span data-base-unit></span></dt><dd data-stat="volume">—</dd></div>{% endif %}
       <div><dt>{% if market == 'tradfi' %}当日成交量{% else %}24h 成交额{% endif %}</dt><dd data-stat="value">—</dd></div>
@@ -138,21 +136,6 @@
         <p class="finance-watch-status" data-market-fallback hidden>{% if spot_detail %}交易对行情暂不可用{% else %}<a href="{{ official_market }}" target="_blank" rel="noopener noreferrer">在币安查看{{ market_title }} {% icon "external-link" %}</a>{% endif %}</p>
         {% endif %}
       </div>
-    {% if instrument_names %}
-    <dl class="finance-stats finance-instrument-names" aria-label="证券名称" data-instrument-names>
-      <div><dt>原始全名</dt><dd>{{ instrument_names.fullName|default:"暂无可靠来源" }}</dd></div>
-      <div><dt>简称</dt><dd>{{ instrument_names.shortName|default:"暂无可靠来源" }}</dd></div>
-      <div>
-        <dt>{% if instrument_names.chineseNameType == "译名" %}中文参考译名{% else %}中文名{% endif %}</dt>
-        <dd>{{ instrument_names.chineseName|default:"暂无可靠来源" }}</dd>
-        {% if instrument_names.chineseNameSourceUrl %}
-        <dd><small>{{ instrument_names.chineseNameSource }} · <a href="{{ instrument_names.chineseNameSourceUrl }}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">{% if instrument_names.chineseNameType == "译名" %}原文依据{% else %}名称来源{% endif %}</a></small></dd>
-        {% elif instrument_names.chineseNameSource %}
-        <dd><small>{{ instrument_names.chineseNameSource }}</small></dd>
-        {% endif %}
-      </div>
-    </dl>
-    {% endif %}
     <dl class="finance-stats finance-stats-extra" data-extra hidden></dl>
     </section>
     <section class="finance-watch" aria-labelledby="finance-pair-title" data-watch-body hidden>
@@ -189,8 +172,8 @@
         <p class="finance-panel-state" data-state="candles"></p>
         <div data-chart class="finance-chart" aria-label="价格 K 线与成交量"></div>
         <p class="finance-panel-state" role="status" data-history-status></p>
-        {% if spot_detail %}<div class="finance-performance" aria-label="历史涨跌">
-          <dl><div><dt>今日</dt><dd data-return="0">—</dd></div><div><dt>7 天</dt><dd data-return="7">—</dd></div><div><dt>30 天</dt><dd data-return="30">—</dd></div><div><dt>90 天</dt><dd data-return="90">—</dd></div><div><dt>180 天</dt><dd data-return="180">—</dd></div><div><dt>1 年</dt><dd data-return="365">—</dd></div></dl>
+        {% if instrument_page %}<div class="finance-performance" aria-label="历史涨跌">
+          <dl><div><dt>{% if market == "tradfi" %}交易日{% else %}今日{% endif %}</dt><dd data-return="0">—</dd></div><div><dt>7 天</dt><dd data-return="7">—</dd></div><div><dt>30 天</dt><dd data-return="30">—</dd></div><div><dt>90 天</dt><dd data-return="90">—</dd></div><div><dt>180 天</dt><dd data-return="180">—</dd></div><div><dt>1 年</dt><dd data-return="365">—</dd></div></dl>
           <p class="finance-panel-state" data-statistics-status role="status"></p>
         </div>{% endif %}
         <div class="finance-chart-footer">
@@ -320,12 +303,71 @@
         <div class="finance-data-scroll" tabindex="0" role="region" aria-label="历史日线数据"><table class="finance-table finance-daily-table"><thead><tr><th>日期（UTC）</th><th>开盘</th><th>最高</th><th>最低</th><th>收盘</th><th>成交量</th><th>涨跌</th></tr></thead><tbody data-daily-rows></tbody></table></div>
       </article>
     </section>
+    {% elif instrument_page %}
+    <section class="finance-instrument-pane" id="spot-pane-info" role="tabpanel" aria-labelledby="spot-tab-info" data-instrument-pane="info" hidden>
+      <article class="finance-panel finance-information-card finance-info-wide">
+        <header class="finance-card-head"><h2>证券资料</h2></header>
+        <dl class="finance-info-grid">
+          <div><dt>标的代码</dt><dd>{{ display_symbol }}</dd></div>
+          <div><dt>证券类型</dt><dd>{{ instrument_kind }}</dd></div>
+          <div><dt>交易所</dt><dd>{{ instrument_identity.venue }}</dd></div>
+          <div><dt>计价货币</dt><dd>{{ instrument_identity.currency }}</dd></div>
+          <div><dt>上市日期</dt><dd>{{ instrument_identity.listed|default:"—" }}</dd></div>
+          <div><dt>交易所时区</dt><dd>{{ instrument_identity.timezone }}</dd></div>
+        </dl>
+    {% if instrument_names %}
+    <dl class="finance-stats finance-instrument-names" aria-label="证券名称" data-instrument-names>
+      <div><dt>原始全名</dt><dd>{{ instrument_names.fullName|default:"暂无可靠来源" }}</dd></div>
+      <div><dt>简称</dt><dd>{{ instrument_names.shortName|default:"暂无可靠来源" }}</dd></div>
+      <div>
+        <dt>{% if instrument_names.chineseNameType == "译名" %}中文参考译名{% else %}中文名{% endif %}</dt>
+        <dd>{{ instrument_names.chineseName|default:"暂无可靠来源" }}</dd>
+      </div>
+    </dl>
+    {% endif %}
+      </article>
+    </section>
+    <section class="finance-instrument-pane" id="spot-pane-data" role="tabpanel" aria-labelledby="spot-tab-data" data-instrument-pane="data" hidden>
+      <article class="finance-panel finance-information-card finance-info-wide">
+        <header class="finance-card-head"><h2>最近交易日</h2><span class="finance-panel-state" data-session-date></span></header>
+        <dl class="finance-info-grid">
+          <div><dt>开盘</dt><dd data-session-value="1">—</dd></div><div><dt>最高</dt><dd data-session-value="2">—</dd></div>
+          <div><dt>最低</dt><dd data-session-value="3">—</dd></div><div><dt>收盘</dt><dd data-session-value="4">—</dd></div>
+          <div><dt>成交量</dt><dd data-session-value="5">—</dd></div><div><dt>交易日涨跌</dt><dd data-return="0">—</dd></div>
+        </dl>
+      </article>
+      <article class="finance-panel finance-information-card finance-info-wide">
+        <header class="finance-card-head"><h2>价格表现</h2></header>
+        <div class="finance-performance"><dl><div><dt>交易日</dt><dd data-return="0">—</dd></div><div><dt>7 天</dt><dd data-return="7">—</dd></div><div><dt>30 天</dt><dd data-return="30">—</dd></div><div><dt>90 天</dt><dd data-return="90">—</dd></div><div><dt>180 天</dt><dd data-return="180">—</dd></div><div><dt>1 年</dt><dd data-return="365">—</dd></div></dl></div>
+        <p class="finance-panel-state">交易日涨跌以日 K 的开盘价为基准。跨周期涨跌用目标日期当日或之前最近的可用收盘价计算。</p>
+      </article>
+      <article class="finance-panel finance-information-card finance-info-wide">
+        <header class="finance-card-head"><h2>历史日线</h2>
+          <div class="finance-content-subnav" aria-label="历史日线范围">
+            <button type="button" data-session-range="7" aria-pressed="false">7 个交易日</button>
+            <button type="button" data-session-range="30" aria-pressed="true">30 个交易日</button>
+            <button type="button" data-session-range="90" aria-pressed="false">90 个交易日</button>
+          </div>
+        </header>
+        <div class="finance-data-scroll" tabindex="0" role="region" aria-label="最近交易日日线">
+          <table class="finance-table finance-daily-table"><thead><tr><th>交易日</th><th>开盘</th><th>最高</th><th>最低</th><th>收盘</th><th>成交量</th><th>涨跌</th></tr></thead><tbody data-session-rows></tbody></table>
+        </div>
+        <p class="finance-panel-state" data-session-status role="status"></p>
+      </article>
+    </section>
+    {% endif %}
+    {% if instrument_page %}
     <section class="finance-instrument-pane" id="spot-pane-square" role="tabpanel" aria-labelledby="spot-tab-square" data-instrument-pane="square" hidden>
-      <div class="finance-info-wide finance-square-heading"><h2>币安广场</h2>
+      <div class="finance-info-wide finance-square-heading"><h2>{% if market == "tradfi" %}传统金融资讯{% else %}币安广场{% endif %}</h2>
         <div class="finance-content-subnav" aria-label="广场排序">
           <button type="button" data-square-kind="latest" aria-pressed="true">最新</button>
+          {% if market == "tradfi" %}
+          <button type="button" data-square-kind="us" aria-pressed="false">美国</button>
+          <button type="button" data-square-kind="hk" aria-pressed="false">香港</button>
+          {% else %}
           <button type="button" data-square-kind="hot" aria-pressed="false">热门</button>
           <button type="button" data-square-kind="news" aria-pressed="false">资讯</button>
+          {% endif %}
         </div>
       </div>
       <div class="finance-info-wide finance-square-feed" data-square-feed></div>

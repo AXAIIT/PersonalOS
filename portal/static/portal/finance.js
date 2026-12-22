@@ -21,6 +21,9 @@
   const utcDay = () => Math.floor(Date.now() / 86400000) * 86400000;
   const dailyChange = (day, open, close) => day === utcDay() && Number(open) > 0 && Number(close) > 0
     ? (Number(close) - Number(open)) / Number(open) * 100 : null;
+  const barChange = (open, close) => Number(open) > 0 && Number(close) > 0
+    ? (Number(close) - Number(open)) / Number(open) * 100 : null;
+  const sessionChange = ticker => barChange(ticker?.sessionOpen, ticker?.price);
   const changeText = value => value == null ? empty : (Number(value) > 0 ? "+" : "") + Number(value).toFixed(2) + "%";
   const decimalDisplay = value => value == null ? empty : String(value).replace(/(\.\d*?[1-9])0+$|\.0+$/, "$1");
   const compactVolume = new Intl.NumberFormat("zh-CN", {notation: "compact", maximumFractionDigits: 1});
@@ -433,7 +436,7 @@
     }
     function listChange(symbol) {
       const value = prices[symbol];
-      if (original) return value?.change;
+      if (original) return sessionChange(value);
       const live = liveDaily.get(symbol);
       if (live?.day === utcDay() && Date.now() - live.time < 10000) return dailyChange(live.day, live.open, live.close);
       const close = value?.dailyClose ?? (value?.time >= utcDay() ? value.price : null);
@@ -899,6 +902,7 @@
     const sourceLink = find("[data-original-source]");
     const onlineSource = find("[data-online-source]");
     let onlineRows = [], archiveTicker, intradaySeries, hasOnlineDaily = false;
+    let sessionRows = [], sessionSource, onlineDailyRows = [], sessionRange = 30, sessionRequestedAt = 0;
     const originalCoverage = find("[data-original-coverage]");
     const dailyAudit = find("[data-daily-audit]");
     const dailySourceToggle = find("[data-daily-source-toggle]");
@@ -1048,6 +1052,7 @@
       for (const el of root.querySelectorAll("[data-stat]")) {
         const field = el.dataset.stat;
         let value = field === "price" && trade ? trade.price : store.ticker?.[field];
+        if (field === "change" && original) value = sessionChange(store.ticker);
         if (field === "change" && !original) {
           const row = currentDailyCandle();
           value = row ? dailyChange(row[0], row[1], row[4]) : null;
@@ -1064,9 +1069,14 @@
           el.title = "UTC 00:00 开盘至最新日 K 线收盘" +
             (store.ticker?.change != null ? " · 滚动24小时涨跌 " + changeText(store.ticker.change) : "");
         }
+        if (field === "change" && original && value != null) {
+          el.title = new Date(store.ticker.time).toISOString().slice(0, 10) + " · 日 K 开盘至收盘";
+        }
         el.className = field === "change" && value != null ? up(value) : "";
       }
-      if (spotTabs.length) {
+      if (original) {
+        if (spotTabs.length) drawSessionData();
+      } else if (spotTabs.length) {
         drawSpotData();
         if (selectedTab === "info" && !find('[data-coin-content="profile"]').hidden) refreshAssetProfile();
         if (selectedTab === "data") refreshSpotFlow();
@@ -1076,7 +1086,7 @@
       for (const el of root.querySelectorAll("[data-statistics-status]")) el.textContent = message;
     }
     function showSpotIdentity() {
-      if (!spotTabs.length || !pair) return;
+      if (original || !spotTabs.length || !pair) return;
       const rules = pair.rules || {};
       const values = {
         base: pair.base, name: pair.name, pair: pair.base + "/" + pair.quote,
@@ -1183,6 +1193,18 @@
       body.className = "finance-square-text";
       const preview = post.text?.length > 300 ? post.text.slice(0, 300) + "…" : post.text || "";
       body.textContent = preview;
+      if (original) {
+        if (preview) card.append(body);
+        if (post.url?.startsWith("https://")) {
+          const link = document.createElement("a");
+          link.href = post.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "查看原文";
+          card.append(link);
+        }
+        return card;
+      }
       pictures.className = "finance-square-image-row";
       appendSquareImages(pictures, post.images?.slice(0, 3));
       card.append(body, pictures);
@@ -1234,7 +1256,8 @@
       if (!feed) return;
       const status = find("[data-square-status]"), footer = find("[data-square-pagination]");
       const more = find("[data-square-more]");
-      const streams = new Map(), cacheKey = "personalos.finance.square.v1.";
+      const streams = new Map(), cacheKey = original ? "personalos.finance.tradfi-news.v1." : "personalos.finance.square.v1.";
+      const itemName = original ? "资讯" : "帖子";
       const buttons = [...root.querySelectorAll("[data-square-kind]")];
       const lifetime = 180000;
       let selected = "latest";
@@ -1266,8 +1289,8 @@
       }
       function update(stream) {
         status.textContent = stream.error
-          ? stream.seen.size ? "暂未取得新帖子，已保留现有内容。" : "广场暂不可用。"
-          : stream.seen.size ? "" : stream.loading ? "正在读取帖子…" : "暂无帖子";
+          ? stream.seen.size ? "暂未取得新" + itemName + "，已保留现有内容。" : "广场暂不可用。"
+          : stream.seen.size ? "" : stream.loading ? "正在读取" + itemName + "…" : "暂无" + itemName;
         footer.hidden = !stream.error && (stream.next == null || !stream.seen.size);
         more.textContent = stream.error ? "重试" : "加载更多";
         more.disabled = Boolean(stream.loading);
@@ -1282,7 +1305,7 @@
         if (page === 0) stream.attempted = Date.now();
         if (kind === selected && selectedTab === "square") update(stream);
         try {
-          const data = await read("square/?kind=" + kind + "&page=" + page);
+          const data = await read("square/?kind=" + kind + "&page=" + page + (original ? "&market=tradfi" : ""));
           if (data.state !== "ok" || !Array.isArray(data.posts)) throw new Error("Public feed unavailable");
           if (page === 0) {
             addPosts(stream, data.posts, true);
@@ -1412,6 +1435,67 @@
         refreshSpotFlow();
       });
     }
+    function drawSessionData() {
+      const target = find("[data-session-rows]");
+      if (!target) return;
+      const byDate = new Map(sessionRows.map(row => [row[0], row]));
+      for (const row of onlineDailyRows) byDate.set(row[0], row);
+      const rows = [...byDate.values()].sort((a, b) => b[0] - a[0]);
+      const latest = rows[0];
+      const ticker = store.ticker;
+      for (const el of root.querySelectorAll("[data-return]")) {
+        const days = Number(el.dataset.return);
+        const reference = days && latest && rows.find(row => row[0] <= latest[0] - days * 86400000);
+        const change = days ? barChange(reference?.[4], latest?.[4]) : sessionChange(ticker);
+        el.textContent = changeText(change);
+        el.className = change == null ? "" : up(change);
+      }
+      // Providers can have a more recent daily quote than the verified archive.
+      // Use a single source for each displayed OHLCV row.
+      const daily = ticker?.sessionOpen && (!latest || ticker.time >= latest[0])
+        ? [ticker.time, ticker.sessionOpen, ticker.high, ticker.low, ticker.price, ticker.value] : latest;
+      find("[data-session-date]").textContent = daily ? new Date(daily[0]).toISOString().slice(0, 10) : "";
+      for (const el of root.querySelectorAll("[data-session-value]")) {
+        el.textContent = decimalDisplay(daily?.[el.dataset.sessionValue]);
+      }
+      if (selectedTab !== "data") return;
+      target.replaceChildren();
+      for (const [date, open, high, low, close, volume] of rows.slice(0, sessionRange)) {
+        const row = target.insertRow();
+        cell(row, new Date(date).toISOString().slice(0, 10));
+        for (const value of [open, high, low, close, volume]) cell(row, decimalDisplay(value));
+        const change = barChange(open, close);
+        cell(row, changeText(change), change == null ? "" : up(change));
+      }
+      const status = find("[data-session-status]");
+      if (rows.length) status.textContent = [sessionSource, onlineDailyRows.length ? "含已核对的在线日线" : "",
+        rows.length < sessionRange ? "可用 " + rows.length + " 个交易日" : ""].filter(Boolean).join(" · ");
+    }
+    async function refreshSessionData() {
+      if (!symbol || Date.now() - sessionRequestedAt < 60000) return;
+      sessionRequestedAt = Date.now();
+      const status = find("[data-session-status]");
+      if (!sessionRows.length) status.textContent = "正在读取日线…";
+      try {
+        const data = await read("market/tradfi/" + encodeURIComponent(symbol) + "/?part=statistics");
+        if (!Array.isArray(data.rows)) throw new Error("Daily history unavailable");
+        sessionRows = data.rows;
+        sessionSource = data.source;
+        status.textContent = sessionRows.length || onlineDailyRows.length ? "" : "暂无可用日线。";
+        drawSessionData();
+      } catch {
+        status.textContent = sessionRows.length ? "日线暂未更新。" : "日线暂不可用，稍后重试。";
+      }
+    }
+    for (const button of root.querySelectorAll("[data-session-range]")) {
+      button.addEventListener("click", () => {
+        sessionRange = Number(button.dataset.sessionRange);
+        for (const option of root.querySelectorAll("[data-session-range]")) {
+          option.setAttribute("aria-pressed", String(option === button));
+        }
+        drawSessionData();
+      });
+    }
     function drawSpotData() {
       const row = currentDailyCandle();
       const reference = spotStats?.date === utcDay() ? spotStats.references : {};
@@ -1450,7 +1534,7 @@
     }
     async function refreshSpotStats() {
       const now = Date.now();
-      if (!spotTabs.length || !pair || statsRequest || now - statsAttemptAt < 30000 ||
+      if (original || !spotTabs.length || !pair || statsRequest || now - statsAttemptAt < 30000 ||
           (spotStats?.date === utcDay() && now - statsReadAt < 60000)) return;
       statsAttemptAt = now;
       const controller = new AbortController();
@@ -1472,7 +1556,7 @@
         if (statsRequest === controller) statsRequest = undefined;
       }
     }
-    function selectSpotTab(target) {
+    function selectInstrumentTab(target) {
       selectedTab = target.dataset.instrumentTab;
       for (const tab of spotTabs) {
         const selected = tab === target;
@@ -1480,23 +1564,26 @@
         tab.tabIndex = selected ? 0 : -1;
       }
       for (const pane of spotPanes) pane.hidden = pane.dataset.instrumentPane !== selectedTab;
-      if (selectedTab === "quote" || selectedTab === "data") {
+      if (original && (selectedTab === "quote" || selectedTab === "data")) {
+        drawSessionData();
+        refreshSessionData();
+      } else if (!original && (selectedTab === "quote" || selectedTab === "data")) {
         refreshSpotStats();
         if (selectedTab === "data") { drawSpotHistory(); refreshSpotFlow(); }
-      } else if (selectedTab === "info") {
+      } else if (!original && selectedTab === "info") {
         if (!find('[data-coin-content="profile"]').hidden) refreshAssetProfile();
       } else if (selectedTab === "square") {
         showSquare?.();
       }
     }
     for (const [index, tab] of spotTabs.entries()) {
-      tab.addEventListener("click", () => selectSpotTab(tab));
+      tab.addEventListener("click", () => selectInstrumentTab(tab));
       tab.addEventListener("keydown", event => {
         const next = {ArrowLeft: (index + spotTabs.length - 1) % spotTabs.length,
           ArrowRight: (index + 1) % spotTabs.length, Home: 0, End: spotTabs.length - 1}[event.key];
         if (next === undefined) return;
         event.preventDefault();
-        selectSpotTab(spotTabs[next]);
+        selectInstrumentTab(spotTabs[next]);
         spotTabs[next].focus();
       });
     }
@@ -2195,6 +2282,10 @@
             "https://www.data.go.kr/data/15094808/openapi.do";
           onlineSource.querySelector("a").href = url;
         }
+        if (spotTabs.length && interval.value === "1d" && latest.chart === "extended" && latest.data?.length) {
+          onlineDailyRows = latest.data;
+          drawSessionData();
+        }
         if (latest.chart === "extended") {
           if (!store.candles.size) {
             historyEnded = true;
@@ -2250,8 +2341,9 @@
               (!store.ticker.source && store.ticker.time === data.ticker.data.time))) store.ticker = data.ticker.data;
           if (!original && (!dailyLiveTime || !currentDailyCandle())) dailyCandle = data.dailyCandle;
           drawTicker();
-          refreshSpotStats();
-          if (spotTabs.length && selectedTab === "data") drawSpotHistory();
+          if (original && spotTabs.length) refreshSessionData();
+          else refreshSpotStats();
+          if (!original && spotTabs.length && selectedTab === "data") drawSpotHistory();
         }
         showPanelState("candles", data.candles);
         if (original) {

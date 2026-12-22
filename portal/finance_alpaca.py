@@ -241,11 +241,11 @@ def snapshot(symbol, instrument, *, include_history=True):
         if trade["state"] == "ok" and (not rows or trade["session"] == "recent" or trade["ticker"]["time"] > rows[-1][0]):
             quote = trade
         elif rows:
-            day, _, high, low, close, volume = rows[-1]
+            day, opening, high, low, close, volume = rows[-1]
             change = str((Decimal(close) / Decimal(rows[-2][4]) - 1) * 100) if len(rows) > 1 else None
             quote = {"state": "ok", "source": SOURCE, "feed": "sip", "session": "eod", "quotedAt": None,
                      "ticker": {"price": close, "high": high, "low": low, "time": day,
-                                "value": volume, "change": change}}
+                                "value": volume, "change": change, "sessionOpen": opening}}
         else:
             state = trade["state"]
             if state == "unavailable" and history.get("state") in {"limited", "restricted"}:

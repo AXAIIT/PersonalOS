@@ -382,7 +382,7 @@
 .finance-daily-audit summary { width: fit-content; max-width: 100%; cursor: pointer; color: var(--accent); }
 .finance-daily-audit p { margin: .3rem 0 0; }
 
-/* Independent spot instrument pages have their own compact navigation. */
+/* Independent instrument pages have their own compact navigation. */
 .finance-instrument-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem 1rem; }
 .finance-instrument-heading h1 { display: flex; align-items: center; gap: .5rem; font-size: clamp(1.4rem, 2.7vw, 2.15rem); overflow-wrap: anywhere; }
 .finance-instrument-heading .finance-asset-logo { width: 2.3rem; height: 2.3rem; }
@@ -401,6 +401,10 @@
 .finance[data-instrument-page][data-market="spot"] .finance-stats-primary > div:nth-child(6) { grid-area: 2 / 3; }
 .finance[data-instrument-page][data-market="spot"] [data-stat="price"] { font-size: clamp(1.75rem, 3vw, 2.8rem); line-height: 1.12; letter-spacing: -.02em; }
 .finance[data-instrument-page][data-market="spot"] [data-stat="change"] { font-size: 1.1rem; }
+.finance[data-instrument-page][data-market="tradfi"] [data-stat="price"] {
+  font-size: clamp(1.3rem, 2.45vw, 2.45rem);
+  line-height: 1.15;
+}
 .finance-performance { border-top: 1px solid var(--line); padding-top: .6rem; }
 .finance-performance dl { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .5rem; margin: 0; text-align: center; font-variant-numeric: tabular-nums; }
 .finance-performance dt { font-size: .78rem; color: var(--muted); }

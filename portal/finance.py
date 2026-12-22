@@ -491,18 +491,15 @@ def market_template(request, market, symbol="", *, instrument_page=False):
                  for code, label in PERIODS if not original or code in tradfi.PERIODS]
     logos = tradfi_asset_logos(request) if original else ASSET_LOGOS[market]
     aliases, regions, security_types = {}, (), ()
-    region, security, directory_back = "", "", reverse("finance") + "?market=" + market
+    region, security = "", ""
     display_symbol = symbol
-    instrument_names = {}
+    instrument_names, identity = {}, {}
     if original:
         visible = tradfi.visible_catalog()
         if instrument_page:
             identity = tradfi.INSTRUMENTS[symbol]
             instrument_names = tradfi.instrument_names(symbol, identity, local_preview=local_finance_preview(request),
                                                        release_preview=_finance_access(request) == "ready")
-            back_region = tradfi_directory_region(identity) or "us"
-            back_type = tradfi.asset_type(identity)
-            directory_back = tradfi_directory_url(back_region, back_type if back_type in TRADFI_SECURITY_TYPES else "stock")
             display = {symbol: identity}
         else:
             region, security = tradfi_directory_scope(request)
@@ -522,7 +519,8 @@ def market_template(request, market, symbol="", *, instrument_page=False):
         "active": "finance", "finance_page": "market", "market": market, "symbol": symbol,
         "display_symbol": display_symbol,
         "instrument_page": instrument_page, "spot_detail": instrument_page and not original,
-        "instrument_names": instrument_names,
+        "instrument_names": instrument_names, "instrument_identity": identity,
+        "instrument_kind": TRADFI_SECURITY_TYPES.get(tradfi.asset_type(identity), identity.get("group")) if identity else "",
         "quote_access": quote_access, "alpaca_only": quote_access == "ready" and not is_owner(request.user),
         "asset_logos": logos,
         "intervals": intervals, "default_period": "1d", "default_period_label": "1日",
@@ -532,7 +530,7 @@ def market_template(request, market, symbol="", *, instrument_page=False):
         "original_aliases": aliases,
         "markets": [(code, config[0]) for code, config in MARKETS.items()],
         "directory_regions": regions, "directory_types": security_types,
-        "directory_region": region, "directory_type": security, "directory_back": directory_back,
+        "directory_region": region, "directory_type": security,
         "directory_official_cn": (
             f"{BINANCE}/markets/tradfi-{'HK' if region == 'hk' else 'US'}-"
             f"{'ETFs' if security == 'etf' else 'Stocks'}" if region else ""
@@ -557,6 +555,7 @@ def market_home(request):
     check_enabled()
     return render(request, "portal/finance_market_home.html", {
         "active": "finance", "finance_page": "market-home",
+        "market": "tradfi" if request.GET.get("market") == "tradfi" else "spot",
     })
 
 
@@ -639,6 +638,22 @@ def markets_api(request):
     if market == "tradfi":
         result = tradfi.market_data(request.GET.get("catalog") == "1", local_preview=local_finance_preview(request),
                                     release_preview=_finance_access(request) == "ready")
+        if request.GET.get("board") == "1":
+            fields = ("symbol", "displaySymbol", "base", "name", "chineseName", "shortName", "currency")
+            prices = result["ticker"]["data"] if result["ticker"] else {}
+            result["catalog"]["data"] = {
+                code: {field: row[field] for field in fields if field in row}
+                for code, row in result["catalog"]["data"].items() if row["currency"] in {"USD", "HKD"}
+            }
+            if result["ticker"] is not None:
+                result["ticker"]["data"] = {
+                    code: {field: row[field] for field in ("price", "sessionOpen", "high", "low", "value", "time")
+                           if field in row}
+                    for code, row in prices.items() if code in result["catalog"]["data"]
+                }
+            response = JsonResponse(result)
+            response["Cache-Control"] = "private, no-store"
+            return response
         if "region" in request.GET or "type" in request.GET:
             region, security = tradfi_directory_scope(request)
             catalog_rows = result["catalog"]["data"]
@@ -719,12 +734,14 @@ def detail_api(request, market, symbol):
     if market == "tradfi":
         interval = request.GET.get("interval", "1d")
         part = request.GET.get("part", "")
-        if interval not in tradfi.PERIODS or part not in {"", "chart", "latest"}:
+        if interval not in tradfi.PERIODS or part not in {"", "chart", "latest", "statistics"}:
             return JsonResponse({"error": "原市场暂未提供该行情类型或周期"}, status=400)
         code = tradfi.resolve(symbol)
         owner = local_finance_preview(request)
         board = _alpaca_browser(request)
-        if part == "latest":
+        if part == "statistics":
+            result = tradfi.statistics_data(code, local_preview=owner)
+        elif part == "latest":
             if request.method != "GET":
                 raise Http404
             if board and interval in tradfi.INTRADAY_PERIODS and finance_intraday.eligible(code):
@@ -799,6 +816,15 @@ def detail_api(request, market, symbol):
 @gzip_page
 def square_api(request):
     check_enabled()
+    if request.GET.get("market") == "tradfi":
+        from .finance_tradfi_news import market_news
+        category = request.GET.get("kind", "latest")
+        if category not in {"latest", "us", "hk"}:
+            return JsonResponse({"error": "不支持的资讯分类"}, status=400)
+        page = request.GET.get("page", "0")
+        if page not in {str(value) for value in range(48)}:
+            return JsonResponse({"error": "无效资讯页码"}, status=400)
+        return JsonResponse(market_news(category, int(page)))
     if "post" in request.GET:
         identifier = request.GET["post"]
         if not identifier.isascii() or not identifier.isdigit() or len(identifier) > 20:

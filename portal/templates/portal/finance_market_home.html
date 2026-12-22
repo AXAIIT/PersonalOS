@@ -13,24 +13,32 @@
 {% endblock %}
 
 {% block finance_market_home %}
-  <section class="finance-market-home" data-market-board data-endpoint="{% url 'finance-api-markets' %}?market=spot" aria-labelledby="finance-market-home-title">
+  <nav class="finance-markets" aria-label="市场总览类别">
+    <a href="{% url 'finance-market-home' %}"{% if market == 'spot' %} aria-current="page"{% endif %}>加密货币（现货）</a>
+    <a href="{% url 'finance-market-home' %}?market=tradfi"{% if market == 'tradfi' %} aria-current="page"{% endif %}>传统金融</a>
+  </nav>
+  <section class="finance-market-home" data-market-board data-market="{{ market }}" data-endpoint="{% url 'finance-api-markets' %}?market={{ market }}{% if market == 'tradfi' %}&amp;board=1{% endif %}" aria-labelledby="finance-market-home-title">
     <header class="finance-board-toolbar">
-      <div><h2 id="finance-market-home-title">现货市场总览</h2><p class="finance-panel-state" data-board-status role="status">正在读取币安现货行情…</p></div>
+      <div><h2 id="finance-market-home-title">{% if market == "tradfi" %}传统金融总览{% else %}现货市场总览{% endif %}</h2><p class="finance-panel-state" data-board-status role="status">正在读取{% if market == "tradfi" %}原市场{% else %}币安现货{% endif %}行情…</p></div>
+      {% if market == "tradfi" %}
+      <label>市场 <span class="finance-select"><select data-board-quote><option value="USD">美股</option><option value="HKD">港股</option></select>{% icon "chevron-down" %}</span></label>
+      {% else %}
       <label>计价币 <span class="finance-select"><select data-board-quote><option value="USDT">USDT</option></select>{% icon "chevron-down" %}</span></label>
+      {% endif %}
     </header>
     <div class="finance-board-rankings">
       <section class="finance-panel"><h3>领涨榜</h3><ol data-board-rank="gainers"></ol></section>
       <section class="finance-panel"><h3>领跌榜</h3><ol data-board-rank="losers"></ol></section>
-      <section class="finance-panel"><h3>24h 成交额榜</h3><ol data-board-rank="volume"></ol></section>
+      <section class="finance-panel"><h3>{% if market == "tradfi" %}成交量榜{% else %}24h 成交额榜{% endif %}</h3><ol data-board-rank="volume"></ol></section>
     </div>
-    <section class="finance-panel finance-board-list" aria-label="现货交易对行情">
+    <section class="finance-panel finance-board-list" aria-label="市场行情">
       <header class="finance-board-toolbar">
-        <label class="search-field">{% icon "search" %}<span class="sr-only">搜索交易对</span><input type="search" data-board-search placeholder="搜索交易对" autocomplete="off"></label>
+        <label class="search-field">{% icon "search" %}<span class="sr-only">搜索代码或名称</span><input type="search" data-board-search placeholder="搜索代码或名称" autocomplete="off"></label>
         <span class="finance-panel-state" data-board-count></span>
       </header>
-      <div class="finance-board-table-wrap" tabindex="0" role="region" aria-label="现货市场行情">
+      <div class="finance-board-table-wrap" tabindex="0" role="region" aria-label="市场行情">
         <table class="finance-table finance-board-table">
-          <thead><tr><th scope="col">交易对</th><th scope="col"><button type="button" data-board-sort="price">最新价</button></th><th scope="col"><button type="button" data-board-sort="change">当日涨跌（UTC）</button></th><th scope="col">24h 最高</th><th scope="col">24h 最低</th><th scope="col" aria-sort="descending"><button type="button" data-board-sort="value">24h 成交额</button></th></tr></thead>
+          <thead><tr><th scope="col">{% if market == "tradfi" %}标的{% else %}交易对{% endif %}</th><th scope="col"><button type="button" data-board-sort="price">最新价</button></th><th scope="col"><button type="button" data-board-sort="change">{% if market == "tradfi" %}交易日涨跌{% else %}当日涨跌（UTC）{% endif %}</button></th><th scope="col">{% if market == "tradfi" %}日最高{% else %}24h 最高{% endif %}</th><th scope="col">{% if market == "tradfi" %}日最低{% else %}24h 最低{% endif %}</th><th scope="col" aria-sort="descending"><button type="button" data-board-sort="value">{% if market == "tradfi" %}成交量{% else %}24h 成交额{% endif %}</button></th></tr></thead>
           <tbody data-board-rows></tbody>
         </table>
       </div>

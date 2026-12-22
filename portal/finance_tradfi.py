@@ -220,11 +220,14 @@ def _archive_rows(path, symbol=None, *, reused=False):
                     if code in IDENTITY_TRANSITIONS and cutoff is None:
                         continue
                     floors = [v for v in (entry.get("listed"), cutoff and cutoff["since"]) if v]
-                    if reused or floors:
+                    if reused or floors or period == "1d":
                         filters = (code, period)
-                        lower = db.execute("SELECT opened FROM bars WHERE symbol=? AND period=? ORDER BY opened LIMIT 1",
+                        upper = db.execute("SELECT opened, close, open FROM bars WHERE symbol=? AND period=? ORDER BY opened DESC LIMIT 1",
                                            filters).fetchone()
-                        upper = db.execute("SELECT opened, close FROM bars WHERE symbol=? AND period=? ORDER BY opened DESC LIMIT 1",
+                        if period == "1d" and upper and upper[0] == last and Decimal(upper[1]) == Decimal(ticker["price"]):
+                            data = {**data, "ticker": {**ticker, "sessionOpen": upper[2]}}
+                    if reused or floors:
+                        lower = db.execute("SELECT opened FROM bars WHERE symbol=? AND period=? ORDER BY opened LIMIT 1",
                                            filters).fetchone()
                         if (lower != (first,) or not upper or upper[0] != last
                                 or Decimal(upper[1]) != Decimal(ticker["price"])):
@@ -430,6 +433,13 @@ def chart_data(symbol, interval, *, local_preview=False, release_preview=False):
                              "historySeries": history_series_token(symbol, interval, current),
                              "data": rows[-300:], "more": len(rows) > 300}
     return result
+
+
+def statistics_data(symbol, *, local_preview=False):
+    available = preview_series(symbol, local_preview=local_preview, include_bars=True)
+    daily = available.get((symbol, "1d"))
+    rows = chart_rows(symbol, "1d", daily, limit=400) if daily else None
+    return {"rows": rows or [], "source": daily["coverage"].get("source") if rows else None}
 
 
 def history_data(symbol, interval, before, *, local_preview=False, history_series=None):

@@ -195,9 +195,9 @@ class USSecurityNameIntegrationTests(TestCase):
 
     def test_details_render_name_fields_without_requiring_quote_or_js(self):
         detail = self.client.get("/finance/market/tradfi/AACI/")
-        for text in ("原始全名", "简称", "中文参考译名", AACI_FULL, "Armada Acquisition III", "阿马达收购三期A类",
-                     "原文依据", 'rel="noopener noreferrer"', 'referrerpolicy="no-referrer"'):
+        for text in ("原始全名", "简称", "中文参考译名", AACI_FULL, "Armada Acquisition III", "阿马达收购三期A类"):
             self.assertContains(detail, text)
+        self.assertNotContains(detail, "原文依据")
         etf = self.client.get("/finance/market/tradfi/QQQ/")
         for text in ("原始全名", "简称", "中文名", "Invesco QQQ Trust, Series 1", "Invesco QQQ", "纳斯达克 100 ETF"):
             self.assertContains(etf, text)
@@ -221,7 +221,9 @@ class USSecurityNameIntegrationTests(TestCase):
             self.assertContains(page, row["displayName"])
             for response in listing, chart, page:
                 self.assertIn("no-store", response["Cache-Control"])
+            for response in listing, chart:
                 self.assertEqual(b"https://example.org/private" in response.content, allowed)
+            self.assertNotContains(page, "https://example.org/private")
 
         check(False)
         self.client.force_login(get_user_model().objects.create_superuser("local-reader"))

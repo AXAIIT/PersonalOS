@@ -15,13 +15,21 @@ class FinanceSubmoduleTests(TestCase):
             with self.subTest(suffix=suffix):
                 page = self.client.get(reverse("finance") + suffix)
                 self.assertContains(page, 'aria-current="page">币安</a>')
-                self.assertContains(page, 'href="/finance/market/">市场</a>')
+                market_path = "/finance/market/?market=tradfi" if expected == "tradfi" else "/finance/market/"
+                self.assertContains(page, f'href="{market_path}">市场</a>')
                 self.assertContains(page, 'data-market="' + expected + '"')
                 self.assertContains(page, 'href="/finance/strategy/">投资策略</a>')
                 self.assertContains(page, 'href="/finance/paper-trading/">模拟交易</a>')
         bookmark = self.client.get(reverse("finance-market", args=["tradfi", "0700"]))
         self.assertContains(bookmark, 'data-symbol="0700"')
-        self.assertContains(bookmark, 'aria-current="page">币安</a>')
+        self.assertNotContains(bookmark, 'class="finance-nav"')
+        self.assertNotContains(bookmark, 'class="finance-back"')
+        for tab in ("quote", "info", "data", "square"):
+            self.assertContains(bookmark, f'data-instrument-tab="{tab}"')
+            self.assertContains(bookmark, f'data-instrument-pane="{tab}"')
+        self.assertContains(bookmark, 'data-session-rows')
+        self.assertContains(bookmark, 'data-square-kind="hk"')
+        self.assertNotContains(bookmark, 'data-profile="concentration"')
 
     def test_spot_detail_uses_instrument_navigation_only(self):
         page = self.client.get("/finance/market/spot/BTCUSDT/")
@@ -51,6 +59,23 @@ class FinanceSubmoduleTests(TestCase):
             self.assertContains(response, 'href="/finance/">币安</a>')
             tradfi.assert_not_called()
             spot.assert_not_called()
+
+    def test_traditional_market_summary_uses_the_original_market_endpoint(self):
+        page = self.client.get(reverse("finance-market-home"), {"market": "tradfi"})
+        self.assertContains(page, 'data-endpoint="/finance/api/v1/markets/?market=tradfi&amp;board=1"')
+        self.assertContains(page, "交易日涨跌")
+        self.assertContains(page, "成交量榜")
+
+    @patch("portal.finance_tradfi_news.market_news")
+    def test_traditional_news_routes_to_the_selected_market_and_validates_pagination(self, news):
+        api = reverse("finance-api-square")
+        news.return_value = {"state": "ok", "posts": [], "nextPage": None}
+        response = self.client.get(api, {"market": "tradfi", "kind": "hk", "page": "2"})
+        self.assertEqual(response.status_code, 200)
+        news.assert_called_once_with("hk", 2)
+        for query in ({"kind": "hot"}, {"page": "-1"}):
+            response = self.client.get(api, {"market": "tradfi", **query})
+            self.assertEqual(response.status_code, 400)
 
     def test_public_simplified_chinese_directory_link_matches_selected_group(self):
         for region in ("us", "hk"):
