@@ -361,7 +361,6 @@
 .finance-instrument-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem 1rem; }
 .finance-instrument-heading h1 { display: flex; align-items: center; gap: .5rem; font-size: clamp(1.4rem, 2.7vw, 2.15rem); overflow-wrap: anywhere; }
 .finance-instrument-heading .finance-asset-logo { width: 2.3rem; height: 2.3rem; }
-.finance-instrument-source { gap: .35rem; color: var(--muted); }
 .finance-instrument-tabs { display: flex; gap: 1.2rem; margin: .9rem 0 1rem; border-bottom: 1px solid var(--line); }
 .finance-instrument-tabs button { position: relative; color: var(--muted); padding: .65rem .3rem .8rem; background: transparent; border: 0; border-bottom: 3px solid transparent; font: inherit; cursor: pointer; }
 .finance-instrument-tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--link); font-weight: 650; }
@@ -391,7 +390,6 @@
 .finance-info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem 1.25rem; margin: 0; font-variant-numeric: tabular-nums; }
 .finance-info-grid dt { color: var(--muted); font-size: .8rem; }
 .finance-info-grid dd { margin: .2rem 0 0; font-weight: 600; overflow-wrap: anywhere; }
-.finance-source-link { display: inline-flex; align-items: center; gap: .4rem; color: var(--link); width: fit-content; }
 .finance-data-scroll { max-height: 27rem; overflow: auto; min-width: 0; }
 .finance-daily-table { min-width: 42rem; font-variant-numeric: tabular-nums; }
 .finance-daily-table :is(th, td) { white-space: nowrap; text-align: right; }
@@ -403,7 +401,6 @@
   .finance-instrument-tabs { margin-top: .65rem; gap: .75rem; }
   .finance-information-card { padding: var(--finance-pad); }
   .finance[data-instrument-page][data-market="spot"] .finance-stats-primary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem .8rem; }
-  .finance-instrument-heading .finance-instrument-source { display: none; }
   .finance[data-instrument-page][data-market="spot"] .finance-stats-primary > div:nth-child(1) { grid-area: 1 / 1 / 3 / 2; align-self: center; }
   .finance[data-instrument-page][data-market="spot"] .finance-stats-primary > div:nth-child(2) { grid-area: 3 / 1 / 5 / 2; align-self: center; }
   .finance[data-instrument-page][data-market="spot"] .finance-stats-primary > div:nth-child(3) { grid-area: 1 / 2; }
@@ -424,3 +421,42 @@
 @media (min-width: 78rem) {
   .finance[data-instrument-page][data-market="spot"] .finance-workspace { --finance-board-height: clamp(34rem, calc(100vh - 20rem), 44rem); }
 }
+
+.finance-content-subnav { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; border-bottom: 1px solid var(--line); }
+.finance-content-subnav button { padding: .5rem .85rem; border: 0; background: transparent; font: inherit; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; }
+.finance-content-subnav button[aria-pressed="true"] { color: var(--ink); font-weight: 650; border-bottom-color: var(--link); }
+.finance-profile-panels { display: grid; gap: var(--finance-gap); }
+.finance-profile-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 1.25rem; margin: 0; font-variant-numeric: tabular-nums; }
+.finance-profile-grid > div { min-width: 0; padding-bottom: .65rem; border-bottom: 1px solid var(--line); }
+.finance-profile-grid dt { color: var(--muted); font-size: .82rem; }
+.finance-profile-grid dd { margin: .3rem 0 0; font-size: 1rem; font-weight: 650; overflow-wrap: anywhere; }
+.finance-profile-grid small { color: var(--muted); font-size: .77rem; }
+.finance-supply-meter, .finance-flow-bar { display: flex; height: .4rem; border-radius: .35rem; background: var(--line); overflow: hidden; margin-top: .5rem; }
+.finance-supply-meter span { display: block; width: 0; background: var(--accent); }
+.finance-project-intro { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; }
+.finance-square-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.finance-square-heading h2 { font-size: 1.2rem; }
+.finance-square-feed { display: grid; gap: .75rem; max-width: 54rem; width: 100%; justify-self: center; }
+.finance-square-post { display: grid; gap: .7rem; padding: 1.05rem; }
+.finance-square-author { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .6rem; font-size: .9rem; }
+.finance-square-author time { color: var(--muted); font-size: .78rem; }
+.finance-square-post h3 { font-size: 1.03rem; overflow-wrap: anywhere; }
+.finance-square-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; font-size: .9rem; }
+.finance-square-image-row { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 9rem),1fr)); gap: .5rem; }
+.finance-square-image-row img { display: block; width: 100%; max-height: 22rem; object-fit: contain; border-radius: .5rem; background: var(--surface); }
+.finance-square-metrics { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1.1rem; color: var(--muted); font-size: .78rem; }
+.finance-square-metrics span { display: inline-flex; align-items: center; gap: .3rem; }
+.finance-square-expand { justify-self: start; color: var(--link); font: inherit; font-size: .85rem; }
+.finance-square-more { justify-self: center; grid-column: 1 / -1; }
+.finance-flow-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .55rem; }
+.finance-flow-metrics div { display: grid; gap: .3rem; }
+.finance-flow-metrics span { color: var(--muted); font-size: .8rem; }
+.finance-flow-metrics strong { overflow-wrap: anywhere; }
+.finance-flow-bar { height: .7rem; }
+.finance-flow-bar span:first-child { background: #16805b; }
+.finance-flow-bar span:last-child { background: #c34751; }
+.finance-flow-table { min-width: 21rem; }
+@media (max-width: 42rem) { .finance-profile-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .65rem .8rem; } .finance-square-post { padding: var(--finance-pad); } }
+
+.finance-project-resources { border-top: 1px solid var(--line); padding-top: .8rem; }
+.finance-project-resources dd { font-size: .88rem; font-weight: 500; user-select: text; }

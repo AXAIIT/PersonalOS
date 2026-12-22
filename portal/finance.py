@@ -24,7 +24,7 @@ from urllib3.util import Retry
 
 from .access import is_owner
 from .catalog import enabled
-from . import finance_alpaca, finance_intraday, finance_latest, finance_live, finance_logo_store, finance_tradfi as tradfi
+from . import finance_alpaca, finance_intraday, finance_latest, finance_live, finance_logo_store, finance_spot_content, finance_tradfi as tradfi
 from .finance_history import (DAY, DERIVED, PERIODS, WINDOW_BARS, archived_daily, bucket_start, candle_rows,
                               daily_boundary, display_rows, history_window, load_daily_catalog, save_daily_archive,
                               supported, window_start)
@@ -746,7 +746,7 @@ def detail_api(request, market, symbol):
     if not supported(market, interval):
         return JsonResponse({"error": "不支持的 K 线周期"}, status=400)
     part = request.GET.get("part", "")
-    if part not in {"", "chart", "activity", "statistics"}:
+    if part not in {"", "chart", "activity", "statistics", "info", "square", "square-post", "flow"}:
         return JsonResponse({"error": "不支持的行情分组"}, status=400)
     if request.GET.get("closed") == "1":
         if part != "chart" or DERIVED.get(interval, interval) != "1d" or not valid_symbol(symbol):
@@ -771,6 +771,36 @@ def detail_api(request, market, symbol):
         return JsonResponse({"catalog": info, "error": error.get(info["state"], "暂时无法核对交易对")}, status=503)
     if part == "statistics":
         return JsonResponse({"pair": pair, "statistics": spot_statistics(symbol)})
+    if part == "info":
+        return JsonResponse({"pair": pair, "profile": finance_spot_content.asset_profile(pair)})
+    if part == "square":
+        kind = request.GET.get("kind", "latest")
+        if kind not in {"latest", "hot", "news"}:
+            return JsonResponse({"error": "不支持的广场分类"}, status=400)
+        page = request.GET.get("page", "0")
+        if page not in {str(value) for value in range(8)}:
+            return JsonResponse({"error": "无效帖子页码"}, status=400)
+        return JsonResponse(finance_spot_content.square_posts(pair, kind, int(page)))
+    if part == "square-post":
+        identifier = request.GET.get("post", "")
+        if not identifier.isascii() or not identifier.isdigit() or len(identifier) > 20:
+            return JsonResponse({"error": "无效帖子编号"}, status=400)
+        post = finance_spot_content.square_post(identifier)
+        if post is None:
+            return JsonResponse({"error": "帖子暂不可读取"}, status=503)
+        return JsonResponse({"post": post})
+    if part == "flow":
+        def normalize(rows):
+            result = []
+            for row in rows:
+                opened, volume, bought = row[0], Decimal(decimal_text(row[5])), Decimal(decimal_text(row[9]))
+                if not 0 <= bought <= volume:
+                    raise ValueError("Inconsistent taker volume")
+                result.append({"time": opened, "buy": format(bought, "f"),
+                               "sell": format(volume - bought, "f"), "net": format(bought * 2 - volume, "f")})
+            return result
+        flow = snapshot("klines", {"symbol": symbol, "interval": "1d", "limit": 7}, 15, normalize, market="spot")
+        return JsonResponse({"flow": flow})
     result = detail_snapshot(symbol, interval, market, part)
     return JsonResponse({"pair": pair, "interval": interval, **result})
 

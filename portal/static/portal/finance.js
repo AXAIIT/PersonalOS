@@ -867,6 +867,8 @@
     const spotTabs = [...root.querySelectorAll("[data-instrument-tab]")];
     const spotPanes = [...root.querySelectorAll("[data-instrument-pane]")];
     let spotStats, statsRequest, statsReadAt = 0, statsAttemptAt = 0, selectedTab = "quote";
+    let profileRequest, profileReadAt = 0, squareRequest, squareKind = "latest", squareData = [], squareShown = 0, squareNext = null;
+    let flowRequest, flowReadAt = 0;
     const watchStatus = find("[data-watch-status]");
     const fallback = find("[data-market-fallback]");
     const chartRoot = find("[data-chart]");
@@ -940,6 +942,11 @@
       statsRequest?.abort();
       statsRequest = spotStats = undefined;
       statsReadAt = statsAttemptAt = 0;
+      profileRequest?.abort(); squareRequest?.abort(); flowRequest?.abort();
+      profileRequest = squareRequest = flowRequest = undefined;
+      profileReadAt = flowReadAt = squareShown = 0;
+      squareData = [];
+      squareNext = null;
       historyState = undefined;
       connected = centeredBook = false;
       store.trades = [];
@@ -977,7 +984,7 @@
       watchLogo.replaceChildren();
       watchBody.hidden = !next;
       watchStats.hidden = favorite.hidden = fallback.hidden = true;
-      if (!original) find("[data-original]").href = "https://www.binance.com/zh-CN";
+      if (!original && find("[data-original]")) find("[data-original]").href = "https://www.binance.com/zh-CN";
       syncFavorite();
       if (next) {
         watchNote("正在读取 " + display + " 行情…");
@@ -1061,7 +1068,11 @@
         }
         el.className = field === "change" && value != null ? up(value) : "";
       }
-      if (spotTabs.length) drawSpotData();
+      if (spotTabs.length) {
+        drawSpotData();
+        if (selectedTab === "info" && !find('[data-coin-content="profile"]').hidden) refreshAssetProfile();
+        if (selectedTab === "data") refreshSpotFlow();
+      }
     }
     function setSpotStatus(message) {
       for (const el of root.querySelectorAll("[data-statistics-status]")) el.textContent = message;
@@ -1080,10 +1091,228 @@
         el.textContent = value == null || value === "" ? empty : (typeof value === "string" && /^\d+\.\d+$/.test(value) ? decimalDisplay(value) : value);
       }
       find("[data-base-unit]").textContent = "(" + pair.base + ")";
-      const tradeUrl = "https://www.binance.com/zh-CN/trade/" + encodeURIComponent(pair.base + "_" + pair.quote);
-      for (const link of root.querySelectorAll("[data-spot-resource]")) link.href = tradeUrl;
       find("[data-square-topic]").textContent = "#" + pair.base;
-      find("[data-square-link]").href = "https://www.binance.com/zh-CN/square/hashtag/" + encodeURIComponent(pair.base.toLowerCase());
+    }
+    function profileValue(key, value, unit) {
+      if (value == null || value === "") return empty;
+      if (key.endsWith("Date")) return String(value).slice(0, 10);
+      if (key === "rank") return "No. " + value;
+      if (["dominance", "volumeRatio"].includes(key)) return Number(value).toFixed(key === "dominance" ? 4 : 2) + "%";
+      if (["marketCap", "fullyDiluted", "volume"].includes(key)) return "$" + compactVolume.format(value);
+      if (["circulating", "maxSupply", "totalSupply"].includes(key)) {
+        const grouped = decimalDisplay(value).replace(/^\d+/, integer => integer.replace(/\B(?=(\d{3})+(?!\d))/g, ","));
+        return grouped + " " + (unit || "");
+      }
+      if (["high", "low", "issuePrice"].includes(key)) return "$" + decimalDisplay(value);
+      return decimalDisplay(value);
+    }
+    async function refreshAssetProfile() {
+      if (!symbol || profileRequest || Date.now() - profileReadAt < 60000) return;
+      const controller = new AbortController();
+      profileRequest = controller;
+      profileReadAt = Date.now();
+      const code = symbol, status = find("[data-profile-status]");
+      status.textContent = "正在读取…";
+      try {
+        const data = await read("market/spot/" + encodeURIComponent(code) + "/?part=info", controller.signal);
+        if (code !== symbol || controller.signal.aborted) return;
+        const profile = data.profile;
+        find("[data-profile-name]").textContent = profile.name || data.pair.base;
+        for (const el of root.querySelectorAll("[data-profile]")) {
+          const value = profile[el.dataset.profile];
+          el.textContent = el.dataset.profile === "maxSupply" && profile.infiniteSupply ? "∞ " + profile.unit :
+            profileValue(el.dataset.profile, value, profile.unit);
+          el.title = value == null ? "" : String(value);
+        }
+        const supply = Number(profile.circulating), maximum = Number(profile.maxSupply ?? profile.totalSupply);
+        find("[data-supply-meter]").style.width = maximum > 0 && supply > 0 ? Math.min(supply / maximum * 100, 100) + "%" : "0%";
+        find("[data-profile-intro]").textContent = profile.introduction || "暂无可用项目介绍";
+        status.textContent = profile.stale ? "上次可用数据" : profile.marketCap == null ? "部分资料暂不可用" :
+          profile.time ? "更新于 " + new Date(profile.time).toLocaleString("zh-CN", {hour12: false}) : "";
+        profileReadAt = Date.now();
+      } catch {
+        if (!controller.signal.aborted) status.textContent = "资料暂不可用，切换页面后可重试。";
+      } finally {
+        if (profileRequest === controller) profileRequest = undefined;
+      }
+    }
+    for (const button of root.querySelectorAll("[data-coin-subtab]")) {
+      button.addEventListener("click", () => {
+        const selected = button.dataset.coinSubtab;
+        for (const item of root.querySelectorAll("[data-coin-subtab]")) item.setAttribute("aria-pressed", String(item === button));
+        for (const pane of root.querySelectorAll("[data-coin-content]")) pane.hidden = pane.dataset.coinContent !== selected;
+        if (selected === "profile") refreshAssetProfile();
+      });
+    }
+    function appendSquareImages(target, urls) {
+      target.replaceChildren();
+      for (const url of urls || []) {
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = "帖子附图";
+        img.loading = "lazy";
+        img.referrerPolicy = "no-referrer";
+        img.addEventListener("error", () => img.remove(), {once: true});
+        target.append(img);
+      }
+      target.hidden = !target.childElementCount;
+    }
+    function squareDate(value) {
+      if (!value) return "";
+      const date = new Date(Number(value) < 1e12 ? Number(value) * 1000 : Number(value));
+      return Number.isFinite(date.valueOf()) ? date.toLocaleString("zh-CN", {hour12: false}) : "";
+    }
+    function appendSquarePosts() {
+      const target = find("[data-square-feed]");
+      const end = Math.min(squareShown + 10, squareData.length);
+      for (const post of squareData.slice(squareShown, end)) {
+        const card = document.createElement("article"), author = document.createElement("div");
+        card.className = "finance-panel finance-square-post";
+        author.className = "finance-square-author";
+        const name = document.createElement("strong"), date = document.createElement("time");
+        name.textContent = post.author || "广场用户";
+        date.textContent = squareDate(post.date);
+        author.append(name);
+        if (post.verified) {
+          const verified = document.createElement("span");
+          verified.textContent = "已认证";
+          author.append(verified);
+        }
+        author.append(date);
+        card.append(author);
+        if (post.title) {
+          const title = document.createElement("h3");
+          title.textContent = post.title;
+          card.append(title);
+        }
+        const body = document.createElement("div"), pictures = document.createElement("div");
+        body.className = "finance-square-text";
+        const preview = post.text?.length > 300 ? post.text.slice(0, 300) + "…" : post.text || "";
+        body.textContent = preview;
+        pictures.className = "finance-square-image-row";
+        appendSquareImages(pictures, post.images?.slice(0, 3));
+        card.append(body, pictures);
+        const more = document.createElement("button");
+        more.type = "button";
+        more.className = "button finance-square-expand";
+        more.textContent = "查看全文";
+        let fullPost, expanded = false;
+        more.addEventListener("click", async () => {
+          if (expanded) {
+            body.textContent = preview;
+            appendSquareImages(pictures, post.images?.slice(0, 3));
+            more.textContent = "查看全文";
+            expanded = false;
+            return;
+          }
+          more.disabled = true;
+          more.textContent = "加载中…";
+          try {
+            if (!fullPost) {
+              const result = await read("market/spot/" + encodeURIComponent(symbol) + "/?part=square-post&post=" + encodeURIComponent(post.id));
+              fullPost = result.post;
+            }
+            body.textContent = fullPost.text || post.text || "暂无正文";
+            appendSquareImages(pictures, fullPost.images?.length ? fullPost.images : post.images);
+            more.textContent = "收起";
+            more.disabled = false;
+            expanded = true;
+          } catch {
+            more.textContent = "重新读取全文";
+            more.disabled = false;
+          }
+        });
+        card.append(more);
+        const metrics = document.createElement("div");
+        metrics.className = "finance-square-metrics";
+        for (const [label, key] of [["浏览", "views"], ["点赞", "likes"], ["评论", "comments"], ["分享", "shares"]]) {
+          if (post[key] == null) continue;
+          const item = document.createElement("span");
+          item.textContent = label + " " + compactVolume.format(post[key]);
+          metrics.append(item);
+        }
+        card.append(metrics);
+        target.append(card);
+      }
+      squareShown = end;
+      find("[data-square-more]").hidden = squareShown >= squareData.length && squareNext == null;
+    }
+    async function refreshSquare(page = 0) {
+      if (!symbol || squareRequest) return;
+      const controller = new AbortController();
+      squareRequest = controller;
+      const code = symbol, kind = squareKind, status = find("[data-square-status]");
+      status.textContent = "正在读取相关帖子…";
+      if (!page) {
+        find("[data-square-feed]").replaceChildren();
+        squareData = [];
+        squareShown = 0;
+        squareNext = null;
+      }
+      find("[data-square-more]").hidden = true;
+      try {
+        const data = await read("market/spot/" + encodeURIComponent(code) + "/?part=square&kind=" + kind + "&page=" + page, controller.signal);
+        if (code !== symbol || kind !== squareKind || controller.signal.aborted) return;
+        const seen = new Set(squareData.map(post => post.id));
+        squareData.push(...(data.posts || []).filter(post => !seen.has(post.id)));
+        squareNext = data.nextPage ?? null;
+        appendSquarePosts();
+        status.textContent = data.state !== "ok" ? "广场暂不可用" : squareData.length ?
+          (data.stale ? "上次可用帖子" : "") : "近期公开内容中暂无匹配的帖子。";
+      } catch {
+        if (!controller.signal.aborted) status.textContent = "广场暂不可用，切换分类后可重试。";
+      } finally {
+        if (squareRequest === controller) squareRequest = undefined;
+      }
+    }
+    for (const button of root.querySelectorAll("[data-square-kind]")) {
+      button.addEventListener("click", () => {
+        squareKind = button.dataset.squareKind;
+        for (const item of root.querySelectorAll("[data-square-kind]")) item.setAttribute("aria-pressed", String(item === button));
+        squareRequest?.abort();
+        squareRequest = undefined;
+        refreshSquare();
+      });
+    }
+    find("[data-square-more]")?.addEventListener("click", () => {
+      if (squareShown < squareData.length) appendSquarePosts();
+      else if (squareNext != null) refreshSquare(squareNext);
+    });
+    async function refreshSpotFlow() {
+      if (!symbol || flowRequest || Date.now() - flowReadAt < 30000) return;
+      const controller = new AbortController(); flowRequest = controller;
+      flowReadAt = Date.now();
+      const status = find("[data-flow-status]"), code = symbol;
+      status.textContent = "正在读取资金流向…";
+      try {
+        const result = await read("market/spot/" + encodeURIComponent(code) + "/?part=flow", controller.signal);
+        if (code !== symbol || controller.signal.aborted) return;
+        const rows = result.flow.data || [], today = rows.find(row => row.time === utcDay());
+        find("[data-flow-unit]").textContent = "当日 UTC · " + (pair?.base || "");
+        for (const el of root.querySelectorAll("[data-flow]")) {
+          const value = today?.[el.dataset.flow];
+          el.textContent = value == null ? empty : compactVolume.format(value);
+          el.className = value == null ? "" : el.dataset.flow === "sell" ? "finance-down" : up(value);
+        }
+        const total = Number(today?.buy) + Number(today?.sell);
+        find("[data-buy-bar]").style.width = total > 0 ? Number(today.buy) / total * 100 + "%" : "0%";
+        find("[data-sell-bar]").style.width = total > 0 ? Number(today.sell) / total * 100 + "%" : "0%";
+        const table = find("[data-flow-rows]");
+        table.replaceChildren();
+        for (const item of [...rows].reverse()) {
+          const row = table.insertRow();
+          cell(row, new Date(item.time).toISOString().slice(0, 10));
+          cell(row, decimalDisplay(item.buy), "finance-up");
+          cell(row, decimalDisplay(item.sell), "finance-down");
+          cell(row, decimalDisplay(item.net), up(item.net));
+        }
+        status.textContent = rows.length ? "按主动成交方向统计，订单大小分档暂缺。" : "资金流向暂不可用";
+        flowReadAt = Date.now();
+      } catch {
+        if (!controller.signal.aborted) status.textContent = "资金流向暂不可用";
+      } finally {
+        if (flowRequest === controller) flowRequest = undefined;
+      }
     }
     function drawSpotData() {
       const row = currentDailyCandle();
@@ -1155,7 +1384,11 @@
       for (const pane of spotPanes) pane.hidden = pane.dataset.instrumentPane !== selectedTab;
       if (selectedTab === "quote" || selectedTab === "data") {
         refreshSpotStats();
-        if (selectedTab === "data") drawSpotHistory();
+        if (selectedTab === "data") { drawSpotHistory(); refreshSpotFlow(); }
+      } else if (selectedTab === "info") {
+        if (!find('[data-coin-content="profile"]').hidden) refreshAssetProfile();
+      } else if (selectedTab === "square") {
+        refreshSquare();
       }
     }
     for (const [index, tab] of spotTabs.entries()) {
@@ -1912,7 +2145,7 @@
         const wasHidden = watchBody.hidden;
         watchBody.hidden = watchStats.hidden = favorite.hidden = false;
         fallback.hidden = true;
-        if (!original) find("[data-original]").href = "https://www.binance.com/zh-CN/trade/" +
+        if (!original && find("[data-original]")) find("[data-original]").href = "https://www.binance.com/zh-CN/trade/" +
           encodeURIComponent(pair.base + "_" + pair.quote);
         if (!closed) {
           last = data.ticker;

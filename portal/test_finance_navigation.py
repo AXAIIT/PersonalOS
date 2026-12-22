@@ -31,6 +31,10 @@ class FinanceSubmoduleTests(TestCase):
             self.assertContains(page, f'data-instrument-pane="{tab}"')
         self.assertNotContains(page, 'class="finance-back"')
         self.assertNotContains(page, 'class="finance-nav"')
+        self.assertNotContains(page, 'data-spot-resource')
+        self.assertNotContains(page, 'data-square-link')
+        self.assertContains(page, 'data-profile="marketCap"')
+        self.assertContains(page, 'data-square-feed')
         self.assertContains(self.client.get("/finance/?market=spot"), 'class="finance-nav"')
 
     def test_market_placeholder_does_not_read_catalog_or_load_market_scripts(self):
