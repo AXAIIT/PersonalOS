@@ -88,7 +88,7 @@ class Command(BaseCommand):
                 return {"symbol": symbol, "period": period, "state": "outside_range"}
             result = archive.archive_range(symbol, period, start, end, refresh=options["refresh"])
             return {**result, "start": start.isoformat(), "end": end.isoformat(),
-                    "state": "source_gaps" if result["missing"] else "saved"}
+                    "state": "error" if result["errors"] else "source_gaps" if result["missing"] else "saved"}
 
         def write_report():
             report.parent.mkdir(parents=True, exist_ok=True)

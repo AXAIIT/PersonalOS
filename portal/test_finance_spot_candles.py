@@ -72,6 +72,39 @@ class SpotCandleArchiveTest(SimpleTestCase):
             self.assertEqual(db.execute("SELECT timing_anomalies FROM candle_quality").fetchone(), (1,))
         self.assertEqual(archive.window("BTCUSDT", "1m", self.day, self.day + 60_000)["data"], [row[:6]])
 
+    def test_preserves_official_close_before_open_and_marks_anomaly(self):
+        day = archive.stamp(date(2020, 12, 21))
+        row = [1608559680000, "32.37300000", "32.37300000", "32.37300000", "32.37300000",
+               "0.00000000", 1608558440924, "0.00000000", 0, "0.00000000", "0.00000000", "0"]
+        archive.save_day("BNBUSDT", "1m", day, [row], "official", "digest")
+        with closing(archive.connection(readonly=True)) as db:
+            record = db.execute("SELECT count,first_open,last_open,body,digest FROM candle_days").fetchone()
+            self.assertEqual(archive.decode_day(record), [row])
+            self.assertEqual(db.execute("SELECT timing_anomalies FROM candle_quality").fetchone(), (1,))
+
+    def test_monthly_bad_day_does_not_prevent_next_day_and_rest_can_fill_gap(self):
+        tomorrow = self.day + 86_400_000
+        stream = io.BytesIO()
+        broken = self.row(self.day)
+        broken[2] = "1"
+        with zipfile.ZipFile(stream, "w") as result:
+            result.writestr("BTCUSDT-1m-2025-01.csv", "\n".join(",".join(map(str, row)) for row in
+                                                               (broken, self.row(tomorrow))))
+        payload = stream.getvalue()
+        with patch.object(archive, "download_zip", side_effect=[(payload, hashlib.sha256(payload).hexdigest()), None]), \
+                patch.object(archive, "rest_page", return_value=[self.row(self.day)]):
+            result = archive.archive_range("BTCUSDT", "1m", date(2025, 1, 2), date(2025, 1, 4))
+        self.assertEqual(result["saved"], 2)
+        self.assertEqual(result["errors"], {})
+
+    def test_corrupt_source_and_empty_rest_does_not_mark_day_covered(self):
+        with patch.object(archive, "download_zip", side_effect=ValueError("checksum mismatch")), \
+                patch.object(archive, "rest_page", return_value=[]):
+            result = archive.archive_range("BTCUSDT", "1m", date(2025, 1, 2), date(2025, 1, 3))
+        self.assertIn("2025-01-02", result["errors"])
+        self.assertEqual(result["missing"], [])
+        self.assertEqual(archive.coverage_count("BTCUSDT", "1m", self.day, self.day + 86_400_000), 0)
+
     def test_resumable_all_command_reuses_completed_symbol(self):
         start = date(2025, 1, 2)
         end = date(2025, 1, 3)

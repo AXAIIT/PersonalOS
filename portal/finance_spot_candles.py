@@ -54,7 +54,7 @@ def connection(*, readonly=False):
     return db
 
 
-def full_row(row, period, day):
+def full_row(row, day):
     """Validate all twelve source columns and normalize microsecond ZIP timestamps."""
     if len(row) != 12:
         raise ValueError("Expected 12 Binance Kline columns")
@@ -62,10 +62,9 @@ def full_row(row, period, day):
     # Spot export files switched to microseconds in January 2025. REST defaults to ms.
     if opened >= 10**15:
         opened, closed = opened // 1000, closed // 1000
-    width = duration(period)
     # Early official records sometimes have shortened/unaligned candles during venue interruptions.
     # Preserve their actual opening and closing times and count those anomalies separately.
-    if not day <= opened < day + DAY or not opened <= closed < day + DAY + width:
+    if not day <= opened < day + DAY:
         raise ValueError("Unexpected Kline boundary")
     values = [str(value) for value in row[1:6]]
     opening, high, low, close, volume = map(Decimal, values)
@@ -83,7 +82,7 @@ def full_row(row, period, day):
 def save_day(symbol, period, day, rows, source, checksum):
     if day % DAY or day + DAY > int(datetime.now(UTC).timestamp() * 1000):
         raise ValueError("Only closed UTC days may be archived")
-    normalized = [full_row(row, period, day) for row in rows]
+    normalized = [full_row(row, day) for row in rows]
     if not normalized:
         raise ValueError("No source candles")
     opens = [row[0] for row in normalized]
@@ -204,7 +203,7 @@ def download_zip(session, url):
     return response.content, expected
 
 
-def import_zip(session, symbol, period, label, *, monthly, wanted):
+def import_zip(session, symbol, period, label, *, monthly, wanted, rejects=None):
     """Store one verified day at a time; interrupted imports can resume at the next day."""
     filename = f"{symbol}-{period}-{label}.zip"
     mode = "monthly" if monthly else "daily"
@@ -214,6 +213,18 @@ def import_zip(session, symbol, period, label, *, monthly, wanted):
         return set()
     content, checksum = result
     rows, saved, current = [], set(), None
+
+    def store():
+        if not rows:
+            return
+        try:
+            save_day(symbol, period, current, rows, url, checksum)
+            saved.add(current)
+        except (ValueError, ArithmeticError) as exc:
+            if rejects is None:
+                raise
+            rejects[current] = f"{url}: {exc}"
+
     with zipfile.ZipFile(io.BytesIO(content)) as archive:
         member = filename.removesuffix(".zip") + ".csv"
         if archive.namelist() != [member]:
@@ -229,17 +240,13 @@ def import_zip(session, symbol, period, label, *, monthly, wanted):
                 if not datetime.fromtimestamp(day / 1000, UTC).strftime("%Y-%m-%d").startswith(label):
                     raise ValueError("Kline outside archive date")
                 if current != day:
-                    if rows:
-                        save_day(symbol, period, current, rows, url, checksum)
-                        saved.add(current)
+                    store()
                     if current is not None and day <= current:
                         raise ValueError("Unordered archive days")
                     current, rows = day, []
                 if day in wanted:
                     rows.append(row)
-            if rows:
-                save_day(symbol, period, current, rows, url, checksum)
-                saved.add(current)
+            store()
     return saved
 
 
@@ -272,21 +279,22 @@ def rest_page(symbol, period, start, before, limit=1000):
     raise RuntimeError("Binance REST rate-limited")
 
 
-def import_rest_day(symbol, period, day):
-    width = duration(period)
+def import_rest_day(symbol, period, day, *, allow_absence=True):
     rows, cursor = [], day
     while cursor < day + DAY:
         page = rest_page(symbol, period, cursor, day + DAY)
         if not page:
             break
-        normalized = [full_row(row, period, day) for row in page]
+        normalized = [full_row(row, day) for row in page]
         if normalized[0][0] < cursor or len(page) > 1000:
             raise ValueError("Unexpected REST Kline pagination")
         rows.extend(normalized)
-        cursor = normalized[-1][0] + width
+        cursor = normalized[-1][0] + 1
         if len(page) < 1000:
             break
     if not rows:
+        if not allow_absence:
+            raise ValueError("REST returned no rows after a source archive error")
         with closing(connection()) as db, db:
             if db.execute("SELECT 1 FROM candle_days WHERE symbol=? AND period=? AND day=?", (symbol, period, day)).fetchone():
                 raise ValueError("Source returned no rows for a previously archived day")
@@ -310,7 +318,7 @@ def archive_range(symbol, period, start, end, *, refresh=False):
     if not refresh:
         wanted -= existing_days(symbol, period, stamp(start), stamp(end))
         wanted -= absent
-    saved = set()
+    saved, rejects, errors = set(), {}, {}
     current_month = datetime.now(UTC).date().replace(day=1)
     month_labels = sorted({day.strftime("%Y-%m") for day in dates(start, end)
                            if day < current_month and stamp(day) in wanted})
@@ -323,14 +331,29 @@ def archive_range(symbol, period, start, end, *, refresh=False):
                 raise RuntimeError("Free disk space below 20 GiB; resume after freeing space")
             selected = {day for day in wanted - saved if datetime.fromtimestamp(day / 1000, UTC).strftime("%Y-%m") == label}
             if selected:
-                saved |= import_zip(session, symbol, period, label, monthly=True, wanted=selected)
+                try:
+                    saved |= import_zip(session, symbol, period, label, monthly=True, wanted=selected, rejects=rejects)
+                except (ValueError, ArithmeticError, requests.RequestException, zipfile.BadZipFile) as exc:
+                    if not refresh:
+                        saved |= existing_days(symbol, period, min(selected), max(selected) + DAY) & selected
+                    rejects.update((day, f"{label} monthly archive: {exc}") for day in selected - saved)
         for day in sorted(wanted - saved):
             if shutil.disk_usage(settings.DATA_ROOT).free < 20 * 1024**3:
                 raise RuntimeError("Free disk space below 20 GiB; resume after freeing space")
             label = datetime.fromtimestamp(day / 1000, UTC).strftime("%Y-%m-%d")
-            saved |= import_zip(session, symbol, period, label, monthly=False, wanted={day})
-            if day not in saved and import_rest_day(symbol, period, day):
-                saved.add(day)
-    missing = wanted - saved | absent
+            try:
+                saved |= import_zip(session, symbol, period, label, monthly=False, wanted={day}, rejects=rejects)
+            except (ValueError, ArithmeticError, requests.RequestException, zipfile.BadZipFile) as exc:
+                rejects[day] = f"{label} daily archive: {exc}"
+            if day not in saved:
+                try:
+                    if import_rest_day(symbol, period, day, allow_absence=day not in rejects):
+                        saved.add(day)
+                except (ValueError, ArithmeticError, requests.RequestException, RuntimeError) as exc:
+                    errors[label] = f"{rejects.get(day, 'REST fallback')}; REST: {exc}"
+    missing = ((wanted - saved) & absent_days(symbol, period, stamp(start), stamp(end))) | absent
+    for day in wanted - saved - missing:
+        label = datetime.fromtimestamp(day / 1000, UTC).date().isoformat()
+        errors.setdefault(label, "No verified archive coverage")
     return {"symbol": symbol, "period": period, "saved": len(saved), "reused": (end - start).days - len(wanted) - len(absent),
-            "missing": [datetime.fromtimestamp(day / 1000, UTC).date().isoformat() for day in sorted(missing)]}
+            "missing": [datetime.fromtimestamp(day / 1000, UTC).date().isoformat() for day in sorted(missing)], "errors": errors}
