@@ -4,6 +4,7 @@ import csv
 import hashlib
 import io
 import json
+import shutil
 import sqlite3
 import zipfile
 import zlib
@@ -18,7 +19,7 @@ from django.conf import settings
 from requests.adapters import HTTPAdapter
 from urllib3.util import Retry
 
-from .finance_history import DAY, candle_rows, duration
+from .finance_history import DAY, duration
 
 ARCHIVE = "binance-spot-candles.sqlite3"
 BASE = "https://data.binance.vision/data/spot"
@@ -29,6 +30,12 @@ DDL = """CREATE TABLE IF NOT EXISTS candle_days (
     body BLOB NOT NULL, digest TEXT NOT NULL, source TEXT NOT NULL, source_digest TEXT NOT NULL,
     checked TEXT NOT NULL, PRIMARY KEY (symbol, period, day)
 ) WITHOUT ROWID"""
+QUALITY_DDL = """CREATE TABLE IF NOT EXISTS candle_quality (
+    symbol TEXT NOT NULL, period TEXT NOT NULL, day INTEGER NOT NULL, timing_anomalies INTEGER NOT NULL,
+    PRIMARY KEY(symbol, period, day)) WITHOUT ROWID"""
+ABSENCE_DDL = """CREATE TABLE IF NOT EXISTS candle_absence (
+    symbol TEXT NOT NULL, period TEXT NOT NULL, day INTEGER NOT NULL, checked TEXT NOT NULL,
+    PRIMARY KEY(symbol, period, day)) WITHOUT ROWID"""
 
 
 def stamp(day):
@@ -42,6 +49,8 @@ def connection(*, readonly=False):
     db = sqlite3.connect(path, timeout=30)
     db.execute("PRAGMA journal_mode=WAL")
     db.execute(DDL)
+    db.execute(QUALITY_DDL)
+    db.execute(ABSENCE_DDL)
     return db
 
 
@@ -54,14 +63,19 @@ def full_row(row, period, day):
     if opened >= 10**15:
         opened, closed = opened // 1000, closed // 1000
     width = duration(period)
-    if not day <= opened < day + DAY or opened % width or closed != opened + width - 1:
+    # Early official records sometimes have shortened/unaligned candles during venue interruptions.
+    # Preserve their actual opening and closing times and count those anomalies separately.
+    if not day <= opened < day + DAY or not opened <= closed < day + DAY + width:
         raise ValueError("Unexpected Kline boundary")
     values = [str(value) for value in row[1:6]]
-    candle_rows([[opened, *values]], day, day + DAY)
+    opening, high, low, close, volume = map(Decimal, values)
+    if (any(not value.is_finite() for value in (opening, high, low, close, volume))
+            or low < 0 or volume < 0 or not (low <= opening <= high and low <= close <= high)):
+        raise ValueError("Inconsistent Binance OHLCV")
     quote, trades, taker_base, taker_quote = str(row[7]), int(row[8]), str(row[9]), str(row[10])
     volumes = list(map(Decimal, (quote, taker_base, taker_quote)))
     if (trades < 0 or any(not value.is_finite() or value < 0 for value in volumes)
-            or volumes[1] > Decimal(values[4]) or volumes[2] > volumes[0]):
+            or volumes[1] > volume or volumes[2] > volumes[0]):
         raise ValueError("Invalid Kline turnover or taker volume")
     return [opened, *values, closed, quote, trades, taker_base, taker_quote, str(row[11])]
 
@@ -89,6 +103,9 @@ def save_day(symbol, period, day, rows, source, checksum):
             checked=excluded.checked"""
     with closing(connection()) as db, db:
         db.execute(query, record)
+        timing = sum(row[0] % width != 0 or row[6] != row[0] + width - 1 for row in normalized)
+        db.execute("INSERT OR REPLACE INTO candle_quality VALUES(?,?,?,?)", (symbol, period, day, timing))
+        db.execute("DELETE FROM candle_absence WHERE symbol=? AND period=? AND day=?", (symbol, period, day))
     return len(normalized)
 
 
@@ -120,6 +137,25 @@ def existing_days(symbol, period, start, before):
         return set()
 
 
+def absent_days(symbol, period, start, before):
+    try:
+        with closing(connection(readonly=True)) as db:
+            return {day for day, in db.execute("""SELECT day FROM candle_absence
+                WHERE symbol=? AND period=? AND day>=? AND day<?""", (symbol, period, start, before))}
+    except sqlite3.Error:
+        return set()
+
+
+def coverage_count(symbol, period, start, before):
+    try:
+        with closing(connection(readonly=True)) as db:
+            return db.execute("""SELECT count(*) FROM (SELECT day FROM candle_days
+                WHERE symbol=? AND period=? AND day>=? AND day<? UNION SELECT day FROM candle_absence
+                WHERE symbol=? AND period=? AND day>=? AND day<?)""", (symbol, period, start, before) * 2).fetchone()[0]
+    except sqlite3.Error:
+        return 0
+
+
 def window(symbol, period, start, before):
     """Serve a verified fully covered history window without requiring Binance online."""
     if period not in PERIODS or before <= start:
@@ -131,12 +167,13 @@ def window(symbol, period, start, before):
             records = db.execute("""SELECT day, count, first_open, last_open, body, digest, checked
                 FROM candle_days WHERE symbol=? AND period=? AND day>=? AND day<? ORDER BY day""",
                                  (symbol, period, first_day, before)).fetchall()
-        if [record[0] for record in records] != expected:
+        missing = absent_days(symbol, period, first_day, before)
+        if sorted({record[0] for record in records} | missing) != expected:
             return None
         rows = [row[:6] for _, *record, checked in records for row in decode_day(record)
                 if start <= row[0] < before]
         return {"source": "Binance", "state": "ok", "data": rows, "cache": "archive",
-                "time": min(record[-1] for record in records)}
+                "time": min((record[-1] for record in records), default=datetime.now(UTC).isoformat())}
     except (sqlite3.Error, ValueError, TypeError, IndexError, zlib.error):
         return None
 
@@ -250,6 +287,11 @@ def import_rest_day(symbol, period, day):
         if len(page) < 1000:
             break
     if not rows:
+        with closing(connection()) as db, db:
+            if db.execute("SELECT 1 FROM candle_days WHERE symbol=? AND period=? AND day=?", (symbol, period, day)).fetchone():
+                raise ValueError("Source returned no rows for a previously archived day")
+            db.execute("INSERT OR REPLACE INTO candle_absence VALUES(?,?,?,?)",
+                       (symbol, period, day, datetime.now(UTC).isoformat(timespec="seconds")))
         return False
     digest = hashlib.sha256(json.dumps(rows, separators=(",", ":")).encode()).hexdigest()
     save_day(symbol, period, day, rows, "https://data-api.binance.vision/api/v3/klines", digest)
@@ -264,8 +306,10 @@ def dates(start, end):
 def archive_range(symbol, period, start, end, *, refresh=False):
     """Prefer official monthly archives for completed months, then daily archives for gaps."""
     wanted = {stamp(day) for day in dates(start, end)}
+    absent = set() if refresh else absent_days(symbol, period, stamp(start), stamp(end))
     if not refresh:
         wanted -= existing_days(symbol, period, stamp(start), stamp(end))
+        wanted -= absent
     saved = set()
     current_month = datetime.now(UTC).date().replace(day=1)
     month_labels = sorted({day.strftime("%Y-%m") for day in dates(start, end)
@@ -275,13 +319,18 @@ def archive_range(symbol, period, start, end, *, refresh=False):
             total=3, backoff_factor=1, status_forcelist=(429, 500, 502, 503, 504),
             allowed_methods={"GET"}, respect_retry_after_header=True)))
         for label in month_labels:
+            if shutil.disk_usage(settings.DATA_ROOT).free < 20 * 1024**3:
+                raise RuntimeError("Free disk space below 20 GiB; resume after freeing space")
             selected = {day for day in wanted - saved if datetime.fromtimestamp(day / 1000, UTC).strftime("%Y-%m") == label}
             if selected:
                 saved |= import_zip(session, symbol, period, label, monthly=True, wanted=selected)
         for day in sorted(wanted - saved):
+            if shutil.disk_usage(settings.DATA_ROOT).free < 20 * 1024**3:
+                raise RuntimeError("Free disk space below 20 GiB; resume after freeing space")
             label = datetime.fromtimestamp(day / 1000, UTC).strftime("%Y-%m-%d")
             saved |= import_zip(session, symbol, period, label, monthly=False, wanted={day})
             if day not in saved and import_rest_day(symbol, period, day):
                 saved.add(day)
-    return {"symbol": symbol, "period": period, "saved": len(saved), "reused": (end - start).days - len(wanted),
-            "missing": [datetime.fromtimestamp(day / 1000, UTC).date().isoformat() for day in sorted(wanted - saved)]}
+    missing = wanted - saved | absent
+    return {"symbol": symbol, "period": period, "saved": len(saved), "reused": (end - start).days - len(wanted) - len(absent),
+            "missing": [datetime.fromtimestamp(day / 1000, UTC).date().isoformat() for day in sorted(missing)]}

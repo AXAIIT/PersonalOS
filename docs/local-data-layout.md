@@ -31,6 +31,7 @@ API 凭据继续留在 Windows 凭据管理器，不会复制到项目文件。�
 ## 历史数据与缓存
 
 - 币安 K 线保存在每个 profile 的 `binance-candles.sqlite3`。页面优先读取本地归档，缺少区间时再从来源读取并保存，所以迁移数据根目录不会清空本机 K 线档案。
+- 币安现货完整 K 线归档 `binance-spot-candles.sqlite3` 和原始成交、盘口归档 `binance-spot-market.sqlite3` 也位于各 profile，均属于本地行情数据。可独立配置后台持续采集，归档、日志和配置不进入代码发布与资料同步。
 - 原市场股票/ETF 历史保存在各 profile 的 `tradfi-original.sqlite3`；可选共享档案放在 `data/PersonalOS/data/tradfi-original.sqlite3`。来源、交易所时段或复权口径无法核实时，不会跨源拼接。
 - 行情列表、报价、目录、图表接口使用有 TTL 和容量限制的进程内缓存。它们重启后重建；实时报价不写成历史档案，避免把过期报价当成当前行情。
 - 证券目录快照和本机批准的图片保存在共享目录或对应 profile 下，不在页面请求时反复下载源文件。

@@ -7,7 +7,9 @@ from datetime import date
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock
+from unittest.mock import patch
 
+from django.core.management import call_command
 from django.test import SimpleTestCase
 
 from . import finance_spot_candles as archive
@@ -61,3 +63,36 @@ class SpotCandleArchiveTest(SimpleTestCase):
         with self.assertRaises(ValueError):
             archive.save_day("BTCUSDT", "1m", self.day, [row, row], "official", "digest")
         self.assertEqual(archive.window("BTCUSDT", "1m", self.day, self.day + 60_000)["data"], [row[:6]])
+
+    def test_preserves_early_irregular_exchange_kline_timestamps(self):
+        row = self.row(self.day + 21_820)
+        row[6] = self.day + 59_999
+        archive.save_day("BTCUSDT", "1m", self.day, [row], "official", "digest")
+        with closing(archive.connection(readonly=True)) as db:
+            self.assertEqual(db.execute("SELECT timing_anomalies FROM candle_quality").fetchone(), (1,))
+        self.assertEqual(archive.window("BTCUSDT", "1m", self.day, self.day + 60_000)["data"], [row[:6]])
+
+    def test_resumable_all_command_reuses_completed_symbol(self):
+        start = date(2025, 1, 2)
+        end = date(2025, 1, 3)
+        archive.save_day("BTCUSDT", "1m", self.day, [self.row(self.day)], "official", "digest")
+        report = archive.settings.DATA_ROOT / "report.json"
+        saved = {"symbol": "BTCUSDT", "state": "saved", "start": start.isoformat(), "end": end.isoformat()}
+        report.write_text(json.dumps({"profile": archive.settings.PROFILE, "period": "1m", "start": None,
+                                     "end": end.isoformat(), "results": [saved]}), encoding="utf-8")
+        with patch("portal.finance.catalog", return_value={"state": "ok", "data": {"BTCUSDT": {}}}), \
+                patch.object(archive, "rest_page") as fetch:
+            call_command("backfill_spot_klines", all=True, period="1m", end=end, resume=True, report=report,
+                         stdout=io.StringIO())
+        fetch.assert_not_called()
+        self.assertEqual(json.loads(report.read_text(encoding="utf-8"))["results"], [saved])
+
+    def test_empty_rest_day_explicitly_records_source_absence(self):
+        with patch.object(archive, "rest_page", return_value=[]):
+            self.assertFalse(archive.import_rest_day("BTCUSDT", "1m", self.day))
+            self.assertEqual(archive.absent_days("BTCUSDT", "1m", self.day, self.day + 86_400_000), {self.day})
+            self.assertEqual(archive.window("BTCUSDT", "1m", self.day, self.day + 60_000)["data"], [])
+            archive.save_day("BTCUSDT", "1m", self.day, [self.row(self.day)], "official", "digest")
+            with self.assertRaisesRegex(ValueError, "previously archived"):
+                archive.import_rest_day("BTCUSDT", "1m", self.day)
+        self.assertFalse(archive.absent_days("BTCUSDT", "1m", self.day, self.day + 86_400_000))

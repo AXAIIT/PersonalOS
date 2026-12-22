@@ -17,6 +17,8 @@ from waitress.server import create_server
 
 from personalos.wsgi import application
 from portal import finance_alpaca, finance_credential_store as vault, finance_logo_store
+from portal.finance_spot_collector import configured_worker as spot_capture_worker
+from portal.finance_spot_kline_worker import configured_worker as spot_kline_worker
 from portal.finance_us_labels import initialize_owner_labels
 from portal.seed import seed_demo
 from portal.paper_seed import seed_papers
@@ -123,7 +125,7 @@ class Command(BaseCommand):
         except OSError as exc:
             raise CommandError(f"端口 {port} 已被占用：{exc}") from exc
         stop = threading.Event()
-        restart_handle = restart_watcher = sync_worker = None
+        restart_handle = restart_watcher = sync_worker = spot_worker = kline_worker = None
         try:
             finance_alpaca.set_console_credentials(self.alpaca_credentials(prompt, save))
             call_command("check")
@@ -144,6 +146,12 @@ class Command(BaseCommand):
             if not settings.PROFILE.startswith("peer-"):
                 sync_worker = threading.Thread(target=worker, args=(stop,), daemon=True)
                 sync_worker.start()
+                spot_worker = threading.Thread(target=spot_capture_worker, args=(stop,), daemon=True,
+                                               name="spot-archive")
+                spot_worker.start()
+                kline_worker = threading.Thread(target=spot_kline_worker, args=(stop,), daemon=True,
+                                                name="spot-kline-maintenance")
+                kline_worker.start()
             if os.name == "nt":
                 restart_handle = _winapi.CreateEventW(0, True, False, fr"Local\PersonalOS.RunLocal.{os.getpid()}")
                 restart_watcher = threading.Thread(target=wait_for_restart, args=(restart_handle, stop, server), daemon=True)
@@ -174,3 +182,7 @@ class Command(BaseCommand):
                 _winapi.CloseHandle(restart_handle)
             if sync_worker is not None:
                 sync_worker.join(timeout=5)
+            if spot_worker is not None:
+                spot_worker.join(timeout=5)
+            if kline_worker is not None:
+                kline_worker.join(timeout=8)
