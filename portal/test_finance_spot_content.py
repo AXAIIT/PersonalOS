@@ -60,17 +60,21 @@ class SpotContentTests(SimpleTestCase):
         self.assertEqual(profile["circulating"], "20")
         self.assertEqual(profile["introduction"], "比特币是一种数字货币。")
 
-    @patch.object(content, "_products", return_value=([], None, False))
     @patch.object(content, "_square_page")
-    def test_square_filters_real_coin_mentions_and_deduplicates(self, page, products):
+    def test_square_preserves_shared_upstream_order_and_deduplicates(self, page):
         page.return_value = ({"vos": [
-            {"id": "11", "title": "Market update", "subTitle": "Analysis", "coinPairList": ["$BTC "], "date": 100},
-            {"id": "12", "title": "BNB update", "tradingPairs": [{"code": "BNB", "symbol": "BNBUSDT"}], "date": 200},
-            {"id": "13", "title": "BTC discussion", "hashtagList": ["#BTC "], "date": 300},
+            {"id": "11", "title": "BTC update", "subTitle": "Analysis", "date": 100},
+            {"id": "12", "title": "BNB update", "date": 200},
+            {"id": "11", "title": "Duplicate", "date": 300},
+            {"id": "13", "title": "General news", "date": 400},
         ]}, "time", False)
-        result = content.square_posts(self.pair, "latest")
-        self.assertEqual([post["id"] for post in result["posts"]], ["13", "11"])
-        self.assertEqual(result["posts"][1]["text"], "Analysis")
+        result = content.square_posts("latest", 2)
+        page.assert_called_once_with("latest", 3)
+        self.assertEqual([post["id"] for post in result["posts"]], ["11", "12", "13"])
+        self.assertEqual(result["posts"][0]["text"], "Analysis")
+        self.assertEqual(result["nextPage"], 3)
+        page.return_value = ({"vos": []}, "time", False)
+        self.assertIsNone(content.square_posts("latest", 3)["nextPage"])
 
     @patch.object(content, "_cached")
     def test_post_detail_reads_actual_plain_text_and_filters_image_hosts(self, cached):

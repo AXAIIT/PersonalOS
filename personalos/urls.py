@@ -29,6 +29,7 @@ urlpatterns = [
     path("finance/market/<slug:market>/<str:symbol>/", finance.detail, name="finance-market"),
     path("finance/assets/tradfi/<str:symbol>/", finance.tradfi_logo, name="finance-tradfi-logo"),
     path("finance/api/v1/markets/", finance.markets_api, name="finance-api-markets"),
+    path("finance/api/v1/square/", finance.square_api, name="finance-api-square"),
     path("finance/api/v1/depth/<str:symbol>/", finance.depth_api, name="finance-api-depth"),
     path("finance/api/v1/market/<slug:market>/<str:symbol>/", finance.detail_api, name="finance-api-market"),
     path("finance/api/v1/history/<slug:market>/<str:symbol>/", finance.history_api, name="finance-api-history"),

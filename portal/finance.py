@@ -771,22 +771,10 @@ def detail_api(request, market, symbol):
         return JsonResponse({"pair": pair, "statistics": spot_statistics(symbol)})
     if part == "info":
         return JsonResponse({"pair": pair, "profile": finance_spot_content.asset_profile(pair)})
-    if part == "square":
-        kind = request.GET.get("kind", "latest")
-        if kind not in {"latest", "hot", "news"}:
-            return JsonResponse({"error": "不支持的广场分类"}, status=400)
-        page = request.GET.get("page", "0")
-        if page not in {str(value) for value in range(8)}:
-            return JsonResponse({"error": "无效帖子页码"}, status=400)
-        return JsonResponse(finance_spot_content.square_posts(pair, kind, int(page)))
-    if part == "square-post":
-        identifier = request.GET.get("post", "")
-        if not identifier.isascii() or not identifier.isdigit() or len(identifier) > 20:
+    if part in {"square", "square-post"}:
+        if part == "square-post" and "post" not in request.GET:
             return JsonResponse({"error": "无效帖子编号"}, status=400)
-        post = finance_spot_content.square_post(identifier)
-        if post is None:
-            return JsonResponse({"error": "帖子暂不可读取"}, status=503)
-        return JsonResponse({"post": post})
+        return square_api(request)
     if part == "flow":
         period = request.GET.get("period", "DAY_1")
         if period not in finance_spot_content.CAPITAL_FLOW_INTERVALS:
@@ -805,6 +793,27 @@ def detail_api(request, market, symbol):
         return JsonResponse({"flow": flow, "capitalFlow": finance_spot_content.capital_flow(symbol, period)})
     result = detail_snapshot(symbol, interval, market, part)
     return JsonResponse({"pair": pair, "interval": interval, **result})
+
+
+@require_safe
+@gzip_page
+def square_api(request):
+    check_enabled()
+    if "post" in request.GET:
+        identifier = request.GET["post"]
+        if not identifier.isascii() or not identifier.isdigit() or len(identifier) > 20:
+            return JsonResponse({"error": "无效帖子编号"}, status=400)
+        post = finance_spot_content.square_post(identifier)
+        if post is None:
+            return JsonResponse({"error": "帖子暂不可读取"}, status=503)
+        return JsonResponse({"post": post})
+    kind = request.GET.get("kind", "latest")
+    if kind not in {"latest", "hot", "news"}:
+        return JsonResponse({"error": "不支持的广场分类"}, status=400)
+    page = request.GET.get("page", "0")
+    if page not in {str(value) for value in range(48)}:
+        return JsonResponse({"error": "无效帖子页码"}, status=400)
+    return JsonResponse(finance_spot_content.square_posts(kind, int(page)))
 
 
 @require_safe

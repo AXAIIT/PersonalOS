@@ -867,7 +867,7 @@
     const spotTabs = [...root.querySelectorAll("[data-instrument-tab]")];
     const spotPanes = [...root.querySelectorAll("[data-instrument-pane]")];
     let spotStats, statsRequest, statsReadAt = 0, statsAttemptAt = 0, selectedTab = "quote";
-    let profileRequest, profileReadAt = 0, squareRequest, squareKind = "latest", squareData = [], squareShown = 0, squareNext = null;
+    let profileRequest, profileReadAt = 0;
     let flowRequest, flowReadAt = 0, flowPeriod = "DAY_1";
     const watchStatus = find("[data-watch-status]");
     const fallback = find("[data-market-fallback]");
@@ -942,11 +942,9 @@
       statsRequest?.abort();
       statsRequest = spotStats = undefined;
       statsReadAt = statsAttemptAt = 0;
-      profileRequest?.abort(); squareRequest?.abort(); flowRequest?.abort();
-      profileRequest = squareRequest = flowRequest = undefined;
-      profileReadAt = flowReadAt = squareShown = 0;
-      squareData = [];
-      squareNext = null;
+      profileRequest?.abort(); flowRequest?.abort();
+      profileRequest = flowRequest = undefined;
+      profileReadAt = flowReadAt = 0;
       historyState = undefined;
       connected = centeredBook = false;
       store.trades = [];
@@ -1091,7 +1089,6 @@
         el.textContent = value == null || value === "" ? empty : (typeof value === "string" && /^\d+\.\d+$/.test(value) ? decimalDisplay(value) : value);
       }
       find("[data-base-unit]").textContent = "(" + pair.base + ")";
-      find("[data-square-topic]").textContent = "#" + pair.base;
     }
     function profileValue(key, value, unit) {
       if (value == null || value === "") return empty;
@@ -1162,122 +1159,186 @@
       const date = new Date(Number(value) < 1e12 ? Number(value) * 1000 : Number(value));
       return Number.isFinite(date.valueOf()) ? date.toLocaleString("zh-CN", {hour12: false}) : "";
     }
-    function appendSquarePosts() {
-      const target = find("[data-square-feed]");
-      const end = Math.min(squareShown + 10, squareData.length);
-      for (const post of squareData.slice(squareShown, end)) {
-        const card = document.createElement("article"), author = document.createElement("div");
-        card.className = "finance-panel finance-square-post";
-        author.className = "finance-square-author";
-        const name = document.createElement("strong"), date = document.createElement("time");
-        name.textContent = post.author || "广场用户";
-        date.textContent = squareDate(post.date);
-        author.append(name);
-        if (post.verified) {
-          const verified = document.createElement("span");
-          verified.textContent = "已认证";
-          author.append(verified);
+    function squareCard(post) {
+      const card = document.createElement("article"), author = document.createElement("div");
+      card.className = "finance-panel finance-square-post";
+      author.className = "finance-square-author";
+      const name = document.createElement("strong"), date = document.createElement("time");
+      name.textContent = post.author || "广场用户";
+      date.textContent = squareDate(post.date);
+      author.append(name);
+      if (post.verified) {
+        const verified = document.createElement("span");
+        verified.textContent = "已认证";
+        author.append(verified);
+      }
+      author.append(date);
+      card.append(author);
+      if (post.title) {
+        const title = document.createElement("h3");
+        title.textContent = post.title;
+        card.append(title);
+      }
+      const body = document.createElement("div"), pictures = document.createElement("div");
+      body.className = "finance-square-text";
+      const preview = post.text?.length > 300 ? post.text.slice(0, 300) + "…" : post.text || "";
+      body.textContent = preview;
+      pictures.className = "finance-square-image-row";
+      appendSquareImages(pictures, post.images?.slice(0, 3));
+      card.append(body, pictures);
+      const more = document.createElement("button");
+      more.type = "button";
+      more.className = "button finance-square-expand";
+      more.textContent = "查看全文";
+      let fullPost, expanded = false;
+      more.addEventListener("click", async () => {
+        if (expanded) {
+          body.textContent = preview;
+          appendSquareImages(pictures, post.images?.slice(0, 3));
+          more.textContent = "查看全文";
+          expanded = false;
+          return;
         }
-        author.append(date);
-        card.append(author);
-        if (post.title) {
-          const title = document.createElement("h3");
-          title.textContent = post.title;
-          card.append(title);
-        }
-        const body = document.createElement("div"), pictures = document.createElement("div");
-        body.className = "finance-square-text";
-        const preview = post.text?.length > 300 ? post.text.slice(0, 300) + "…" : post.text || "";
-        body.textContent = preview;
-        pictures.className = "finance-square-image-row";
-        appendSquareImages(pictures, post.images?.slice(0, 3));
-        card.append(body, pictures);
-        const more = document.createElement("button");
-        more.type = "button";
-        more.className = "button finance-square-expand";
-        more.textContent = "查看全文";
-        let fullPost, expanded = false;
-        more.addEventListener("click", async () => {
-          if (expanded) {
-            body.textContent = preview;
-            appendSquareImages(pictures, post.images?.slice(0, 3));
-            more.textContent = "查看全文";
-            expanded = false;
-            return;
+        more.disabled = true;
+        more.textContent = "加载中…";
+        try {
+          if (!fullPost) {
+            const result = await read("square/?post=" + encodeURIComponent(post.id));
+            fullPost = result.post;
           }
-          more.disabled = true;
-          more.textContent = "加载中…";
-          try {
-            if (!fullPost) {
-              const result = await read("market/spot/" + encodeURIComponent(symbol) + "/?part=square-post&post=" + encodeURIComponent(post.id));
-              fullPost = result.post;
-            }
-            body.textContent = fullPost.text || post.text || "暂无正文";
-            appendSquareImages(pictures, fullPost.images?.length ? fullPost.images : post.images);
-            more.textContent = "收起";
-            more.disabled = false;
-            expanded = true;
-          } catch {
-            more.textContent = "重新读取全文";
-            more.disabled = false;
-          }
-        });
-        card.append(more);
-        const metrics = document.createElement("div");
-        metrics.className = "finance-square-metrics";
-        for (const [label, key] of [["浏览", "views"], ["点赞", "likes"], ["评论", "comments"], ["分享", "shares"]]) {
-          if (post[key] == null) continue;
-          const item = document.createElement("span");
-          item.textContent = label + " " + compactVolume.format(post[key]);
-          metrics.append(item);
+          body.textContent = fullPost.text || post.text || "暂无正文";
+          appendSquareImages(pictures, fullPost.images?.length ? fullPost.images : post.images);
+          more.textContent = "收起";
+          more.disabled = false;
+          expanded = true;
+        } catch {
+          more.textContent = "重新读取全文";
+          more.disabled = false;
         }
-        card.append(metrics);
-        target.append(card);
-      }
-      squareShown = end;
-      find("[data-square-more]").hidden = squareShown >= squareData.length && squareNext == null;
-    }
-    async function refreshSquare(page = 0) {
-      if (!symbol || squareRequest) return;
-      const controller = new AbortController();
-      squareRequest = controller;
-      const code = symbol, kind = squareKind, status = find("[data-square-status]");
-      status.textContent = "正在读取相关帖子…";
-      if (!page) {
-        find("[data-square-feed]").replaceChildren();
-        squareData = [];
-        squareShown = 0;
-        squareNext = null;
-      }
-      find("[data-square-more]").hidden = true;
-      try {
-        const data = await read("market/spot/" + encodeURIComponent(code) + "/?part=square&kind=" + kind + "&page=" + page, controller.signal);
-        if (code !== symbol || kind !== squareKind || controller.signal.aborted) return;
-        const seen = new Set(squareData.map(post => post.id));
-        squareData.push(...(data.posts || []).filter(post => !seen.has(post.id)));
-        squareNext = data.nextPage ?? null;
-        appendSquarePosts();
-        status.textContent = data.state !== "ok" ? "广场暂不可用" : squareData.length ?
-          (data.stale ? "上次可用帖子" : "") : "近期公开内容中暂无匹配的帖子。";
-      } catch {
-        if (!controller.signal.aborted) status.textContent = "广场暂不可用，切换分类后可重试。";
-      } finally {
-        if (squareRequest === controller) squareRequest = undefined;
-      }
-    }
-    for (const button of root.querySelectorAll("[data-square-kind]")) {
-      button.addEventListener("click", () => {
-        squareKind = button.dataset.squareKind;
-        for (const item of root.querySelectorAll("[data-square-kind]")) item.setAttribute("aria-pressed", String(item === button));
-        squareRequest?.abort();
-        squareRequest = undefined;
-        refreshSquare();
       });
+      card.append(more);
+      const metrics = document.createElement("div");
+      metrics.className = "finance-square-metrics";
+      for (const [label, key] of [["浏览", "views"], ["点赞", "likes"], ["评论", "comments"], ["分享", "shares"]]) {
+        if (post[key] == null) continue;
+        const item = document.createElement("span");
+        item.textContent = label + " " + compactVolume.format(post[key]);
+        metrics.append(item);
+      }
+      card.append(metrics);
+      return card;
     }
-    find("[data-square-more]")?.addEventListener("click", () => {
-      if (squareShown < squareData.length) appendSquarePosts();
-      else if (squareNext != null) refreshSquare(squareNext);
-    });
+
+    function initSquare() {
+      const feed = find("[data-square-feed]");
+      if (!feed) return;
+      const status = find("[data-square-status]"), footer = find("[data-square-pagination]");
+      const more = find("[data-square-more]");
+      const streams = new Map(), cacheKey = "personalos.finance.square.v1.";
+      const buttons = [...root.querySelectorAll("[data-square-kind]")];
+      const lifetime = 180000;
+      let selected = "latest";
+      function addPosts(stream, posts, prepend = false) {
+        const cards = document.createDocumentFragment();
+        for (const post of posts) {
+          if (!post || typeof post.id !== "string" || stream.seen.has(post.id)) continue;
+          cards.append(squareCard(post));
+          stream.seen.add(post.id);
+        }
+        if (prepend) stream.grid.prepend(cards);
+        else stream.grid.append(cards);
+      }
+      function streamFor(kind) {
+        if (streams.has(kind)) return streams.get(kind);
+        const grid = document.createElement("div");
+        grid.className = "finance-square-grid";
+        const stream = {grid, seen: new Set(), next: 0, refreshed: 0, attempted: 0, error: false};
+        streams.set(kind, stream);
+        try {
+          const cached = JSON.parse(sessionStorage.getItem(cacheKey + kind));
+          if (Array.isArray(cached?.posts) && Date.now() - cached.saved < 86400000) {
+            addPosts(stream, cached.posts);
+            stream.next = cached.nextPage ?? null;
+            stream.refreshed = cached.saved;
+          }
+        } catch { /* Storage is optional. */ }
+        return stream;
+      }
+      function update(stream) {
+        status.textContent = stream.error
+          ? stream.seen.size ? "暂未取得新帖子，已保留现有内容。" : "广场暂不可用。"
+          : stream.seen.size ? "" : stream.loading ? "正在读取帖子…" : "暂无帖子";
+        footer.hidden = !stream.error && (stream.next == null || !stream.seen.size);
+        more.textContent = stream.error ? "重试" : "加载更多";
+        more.disabled = Boolean(stream.loading);
+        observer?.disconnect();
+        if (!footer.hidden && !stream.loading && !stream.error) observer?.observe(footer);
+      }
+      async function load(kind, page) {
+        const stream = streamFor(kind);
+        if (stream.loading) return;
+        stream.loading = true;
+        stream.error = false;
+        if (page === 0) stream.attempted = Date.now();
+        if (kind === selected && selectedTab === "square") update(stream);
+        try {
+          const data = await read("square/?kind=" + kind + "&page=" + page);
+          if (data.state !== "ok" || !Array.isArray(data.posts)) throw new Error("Public feed unavailable");
+          if (page === 0) {
+            addPosts(stream, data.posts, true);
+            if (stream.next === 0 || stream.next === 1) stream.next = data.nextPage ?? null;
+            stream.refreshed = Date.now();
+            if (!data.stale) {
+              try {
+                sessionStorage.setItem(cacheKey + kind, JSON.stringify({
+                  posts: data.posts, nextPage: data.nextPage, saved: stream.refreshed,
+                }));
+              } catch { /* Storage is optional. */ }
+            }
+          } else {
+            addPosts(stream, data.posts);
+            stream.next = data.nextPage ?? null;
+          }
+        } catch {
+          stream.error = true;
+          stream.retryPage = page;
+        } finally {
+          stream.loading = false;
+          if (kind === selected && selectedTab === "square") update(stream);
+        }
+      }
+      function morePosts() {
+        const stream = streamFor(selected);
+        const page = stream.error ? stream.retryPage : stream.next;
+        if (page != null) load(selected, page);
+      }
+      const observer = typeof IntersectionObserver === "function" ? new IntersectionObserver(entries => {
+        if (selectedTab === "square" && entries.some(entry => entry.isIntersecting) && !streamFor(selected).error) morePosts();
+      }, {rootMargin: "0px 0px 600px 0px"}) : null;
+      function show() {
+        const stream = streamFor(selected);
+        if (feed.firstChild !== stream.grid) feed.replaceChildren(stream.grid);
+        if (!stream.loading && Date.now() - stream.refreshed >= lifetime && Date.now() - stream.attempted >= 20000) {
+          load(selected, 0);
+        } else {
+          update(stream);
+        }
+      }
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          selected = button.dataset.squareKind;
+          for (const item of buttons) item.setAttribute("aria-pressed", String(item === button));
+          show();
+        });
+      }
+      more.addEventListener("click", morePosts);
+      setTimeout(() => {
+        const latest = streamFor("latest");
+        if (!document.hidden && !latest.attempted && Date.now() - latest.refreshed >= lifetime) load("latest", 0);
+      }, 1500);
+      return show;
+    }
+    const showSquare = initSquare();
     const flowPeriods = {MINUTE_15: "15 分钟", HOUR_1: "1 小时", HOUR_4: "4 小时", DAY_1: "日线"};
     const flowSizes = {big: "大单", medium: "中单", small: "小单", total: "合计"};
     function drawFlowBuckets(flow) {
@@ -1425,7 +1486,7 @@
       } else if (selectedTab === "info") {
         if (!find('[data-coin-content="profile"]').hidden) refreshAssetProfile();
       } else if (selectedTab === "square") {
-        refreshSquare();
+        showSquare?.();
       }
     }
     for (const [index, tab] of spotTabs.entries()) {

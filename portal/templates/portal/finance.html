@@ -321,7 +321,7 @@
       </article>
     </section>
     <section class="finance-instrument-pane" id="spot-pane-square" role="tabpanel" aria-labelledby="spot-tab-square" data-instrument-pane="square" hidden>
-      <div class="finance-info-wide finance-square-heading"><h2><span data-square-topic></span> 广场</h2>
+      <div class="finance-info-wide finance-square-heading"><h2>币安广场</h2>
         <div class="finance-content-subnav" aria-label="广场排序">
           <button type="button" data-square-kind="latest" aria-pressed="true">最新</button>
           <button type="button" data-square-kind="hot" aria-pressed="false">热门</button>
@@ -330,7 +330,9 @@
       </div>
       <div class="finance-info-wide finance-square-feed" data-square-feed></div>
       <p class="finance-info-wide finance-panel-state" data-square-status role="status"></p>
-      <button class="button finance-square-more" type="button" data-square-more hidden>加载更多</button>
+      <div class="finance-square-pagination" data-square-pagination hidden>
+        <button class="button" type="button" data-square-more>加载更多</button>
+      </div>
     </section>
     {% endif %}
   {% elif finance_page == 'market-home' %}

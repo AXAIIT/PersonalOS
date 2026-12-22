@@ -230,32 +230,6 @@ def asset_profile(pair):
     return profile
 
 
-def _asset_mentions(row):
-    mentions = set()
-    for key in ("tradingPairs", "tradingPairsV2", "userInputTradingPairs"):
-        for pair in row.get(key) or []:
-            if isinstance(pair, dict):
-                for field in ("code", "symbol", "assetCode"):
-                    if isinstance(pair.get(field), str):
-                        mentions.add(pair[field].strip().casefold())
-    for key in ("coinPairList", "hashtagList"):
-        for value in row.get(key) or []:
-            if isinstance(value, str):
-                mentions.add(value.strip().lstrip("#$").casefold())
-    return mentions
-
-
-def _related(row, pair, name=""):
-    keys = {pair["base"].casefold(), pair["symbol"].casefold()}
-    if _asset_mentions(row) & keys:
-        return True
-    title = " ".join(str(row.get(key) or "") for key in ("title", "subTitle"))
-    tags = {value.casefold() for value in re.findall(r"[#$]([\w]+)", title)}
-    if keys & tags:
-        return True
-    return bool(len(name) >= 4 and re.search(r"(?<!\w)" + re.escape(name) + r"(?!\w)", title, re.I))
-
-
 def _image_url(value):
     if isinstance(value, dict):
         value = value.get("url")
@@ -287,27 +261,19 @@ def _square_page(kind, page):
     return _cached(f"square:{kind}:{page}", BINANCE_WEB + path, params, 180)
 
 
-def square_posts(pair, kind, batch=0):
-    products, _, _ = _products()
-    name = next((row.get("an", "") for row in (products if isinstance(products, list) else []) if row.get("b") == pair["base"]), "")
-    posts, seen, available, outdated, last_page_exists = [], set(), False, False, False
-    start = batch * 6 + 1
-    for page, _, stale in _workers.map(lambda index: _square_page(kind, index), range(start, start + 6)):
-        if not isinstance(page, dict):
-            outdated = True
+def square_posts(kind, page=0):
+    data, _, stale = _square_page(kind, page + 1)
+    if not isinstance(data, dict) or not isinstance(data.get("vos"), list):
+        return {"posts": [], "state": "unavailable", "stale": False, "nextPage": None}
+    posts = {}
+    for row in data["vos"]:
+        if not isinstance(row, dict):
             continue
-        available = True
-        outdated |= stale
-        last_page_exists = bool(page.get("vos"))
-        for row in page.get("vos") or []:
-            identifier = str(row.get("id", ""))
-            if identifier.isdigit() and identifier not in seen and _related(row, pair, name):
-                posts.append(_post(row))
-                seen.add(identifier)
-    if kind != "hot":
-        posts.sort(key=lambda post: post.get("date") or 0, reverse=True)
-    return {"posts": posts, "state": "ok" if available else "unavailable", "stale": outdated,
-            "nextPage": batch + 1 if last_page_exists and batch < 7 else None}
+        identifier = str(row.get("id", ""))
+        if identifier.isascii() and identifier.isdigit() and identifier not in posts:
+            posts[identifier] = _post(row)
+    return {"posts": list(posts.values()), "state": "ok", "stale": stale,
+            "nextPage": page + 1 if data["vos"] and page < 47 else None}
 
 
 def square_post(identifier):

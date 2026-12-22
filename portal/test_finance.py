@@ -279,6 +279,19 @@ class FinanceTest(SimpleTestCase):
             capital.assert_called_with("BTCUSDT", period)
         self.assertEqual(self.client.get(url + "&period=bad").status_code, 400)
 
+    @patch("portal.finance.finance_spot_content.square_posts")
+    @patch("portal.finance.market_context")
+    def test_shared_square_no_longer_needs_a_market_lookup(self, market_context, square_posts):
+        square_posts.return_value = {"posts": [{"id": "100"}], "state": "ok", "nextPage": 3}
+        url = "/finance/api/v1/square/"
+        result = self.client.get(url, {"kind": "hot", "page": "2"})
+        self.assertEqual(result.json()["posts"], [{"id": "100"}])
+        square_posts.assert_called_once_with("hot", 2)
+        self.assertEqual(self.client.get(url, {"kind": "unsupported"}).status_code, 400)
+        self.assertEqual(self.client.get(url, {"page": "48"}).status_code, 400)
+        self.assertEqual(self.client.get(url, {"post": "bad"}).status_code, 400)
+        market_context.assert_not_called()
+
     def test_retired_finance_routes_are_unavailable(self):
         for path in ("/finance/services/", "/finance/account/", "/finance/api/v1/account/balances/"):
             self.assertEqual(self.client.get(path).status_code, 404)
