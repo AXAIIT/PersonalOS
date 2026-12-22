@@ -832,7 +832,7 @@
     const historyStatus = find("[data-history-status]");
     const store = {trades: [], depth: null, ticker: null, candles: new Map()};
     let chart, candleSeries, lineSeries, volumeSeries, pair, connected = false, last, loading = false, revision = 0, request;
-    let historyState, historySeries;
+    let historyState, historySeries, dailyCandle, dailyLiveTime = 0;
     let olderRequest, historyCursor, earliest, historyEnded = false, historyError = "", fromCache = "";
     let historyTimer, historyFailures = 0, latestTime = 0, liveCandle;
     let quoteTimer, quoteRequest;
@@ -861,8 +861,8 @@
       lastFundingRate: "资金费率", nextFundingTime: "下次结算"};
     const nativePeriod = () => interval.selectedOptions[0].dataset.native;
     const periodicSnapshot = () => interval.value !== "line" && nativePeriod() !== interval.value;
-    const streams = () => [lower + "@ticker", lower + "@depth20@100ms", lower + "@trade",
-      ...(periodicSnapshot() ? [] : [lower + "@kline_" + nativePeriod()]),
+    const streams = () => [lower + "@ticker", lower + "@depth20@100ms", lower + "@trade", lower + "@kline_1d",
+      ...(periodicSnapshot() || nativePeriod() === "1d" ? [] : [lower + "@kline_" + nativePeriod()]),
       ...(depthCanvas.parentElement.open ? [lower + "@depth@100ms"] : [])];
     function watchNote(text) { watchStatus.textContent = text; }
     function showWatchStatus() {
@@ -872,6 +872,7 @@
     function onState(value) {
       if (value) return;
       connected = false;
+      dailyLiveTime = 0;
       previousPrice = null;
       resetDepthBook();
       showWatchStatus();
@@ -889,7 +890,8 @@
       revision++;
       request?.abort();
       setStreams("watch", []);
-      pair = last = store.depth = store.ticker = archiveTicker = null;
+      pair = last = store.depth = store.ticker = archiveTicker = dailyCandle = null;
+      dailyLiveTime = 0;
       historyState = undefined;
       connected = centeredBook = false;
       store.trades = [];
@@ -968,6 +970,10 @@
       return [{time: time / 1000, open, high, low, close}, {time: time / 1000, value: volume,
         color: close >= open ? "#16805b80" : "#c3475180"}];
     }
+    function currentDailyCandle() {
+      const today = Math.floor(Date.now() / 86400000) * 86400000;
+      return dailyCandle?.[0] === today ? dailyCandle : null;
+    }
     function drawTicker() {
       const trade = latestPrint(symbol, store.ticker);
       if (original) {
@@ -989,14 +995,22 @@
       }
       for (const field of ["price", "high", "low", "value", "change"]) {
         const el = find('[data-stat="' + field + '"]');
-        const value = field === "price" && trade ? trade.price : store.ticker?.[field];
+        let value = field === "price" && trade ? trade.price : store.ticker?.[field];
+        if (field === "change" && !original) {
+          const row = currentDailyCandle();
+          value = row && Number(row[1]) > 0 ? (Number(row[4]) - Number(row[1])) / Number(row[1]) * 100 : null;
+        }
         const price = original && !(field === "price" && trade) && pair.coverage?.source === "Yahoo Finance" && value != null
           ? quotedPrice.format(value) : decimalDisplay(value);
         el.textContent = field === "change" ? changeText(value) : field === "value" && value != null
           ? compactVolume.format(value) + (original ? "" : " " + (pair?.quote || ""))
           : price + (original && field === "price" && value != null ? " " + (pair.coverage?.unit || pair.currency) : "");
         el.title = field === "value" && value != null ? decimalDisplay(value) + (original ? "" : " " + (pair?.quote || "")) : value ?? "";
-        el.className = field === "change" ? up(value) : "";
+        if (field === "change" && !original) {
+          el.title = "UTC 00:00 开盘至最新日 K 线收盘" +
+            (store.ticker?.change != null ? " · 滚动24小时涨跌 " + changeText(store.ticker.change) : "");
+        }
+        el.className = field === "change" && value != null ? up(value) : "";
       }
     }
     function drawExtra(data) {
@@ -1172,9 +1186,15 @@
           store.ticker = marketTicker(event);
           drawTicker();
         }
-      } else if (event.e === "kline" && !periodicSnapshot() && event.k.i === nativePeriod() && chart) {
+      } else if (event.e === "kline") {
         const k = event.k;
         const row = [k.t, k.o, k.h, k.l, k.c, k.v];
+        if (k.i === "1d" && event.E >= dailyLiveTime) {
+          dailyCandle = row;
+          dailyLiveTime = event.E;
+          drawTicker();
+        }
+        if (periodicSnapshot() || k.i !== nativePeriod() || !chart) return;
         if (k.t < latestTime) return;
         const advanced = k.t > latestTime;
         latestTime = k.t;
@@ -1736,6 +1756,7 @@
           showWatchStatus();
           if (data.ticker.data && (!store.ticker || store.ticker.time < data.ticker.data.time ||
               (!store.ticker.source && store.ticker.time === data.ticker.data.time))) store.ticker = data.ticker.data;
+          if (!original && (!dailyLiveTime || !currentDailyCandle())) dailyCandle = data.dailyCandle;
           drawTicker();
         }
         showPanelState("candles", data.candles);
@@ -1760,6 +1781,9 @@
           const combined = new Map(store.candles);
           data.candles.data.forEach(row => combined.set(row[0], row));
           if (connected && liveCandle) combined.set(liveCandle[0], liveCandle);
+          if (!original && interval.value === "1d" && currentDailyCandle()) {
+            combined.set(dailyCandle[0], dailyCandle);
+          }
           store.candles = new Map([...combined].sort(([a], [b]) => a - b));
           drawCandles(fit);
           if (fit || interval.value === "1d") queueHistory();
@@ -1893,7 +1917,7 @@
     }
     return {refresh, onEvent: onMarketEvent, onState, setSymbol, syncFavorite, showMarketStatus,
       redrawPrice() { if (pair) drawTicker(); },
-      missingSnapshot: () => Boolean(symbol && (!historyState || historyState === "unavailable")), periodicSnapshot};
+      missingSnapshot: () => Boolean(symbol && (!historyState || historyState === "unavailable" || (!original && !currentDailyCandle()))), periodicSnapshot};
   }
 
   let selectedSymbol = "";

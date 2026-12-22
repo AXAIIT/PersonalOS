@@ -164,13 +164,40 @@ class FinanceTest(SimpleTestCase):
         snapshot.reset_mock()
         explicit = self.client.get(url, {"part": "chart", "interval": "15m"}).json()
         self.assertEqual(explicit["interval"], "15m")
-        self.assertEqual(next(call.args[1]["interval"] for call in snapshot.call_args_list
-                              if call.args[0] == "klines"), "15m")
+        self.assertEqual({call.args[1]["interval"] for call in snapshot.call_args_list
+                          if call.args[0] == "klines"}, {"15m", "1d"})
         snapshot.reset_mock()
         activity = self.client.get(url, {"part": "activity"}).json()
         self.assertEqual(set(activity), {"pair", "interval", "depth", "trades"})
         self.assertEqual({call.args[0] for call in snapshot.call_args_list}, {"depth", "trades"})
         self.assertEqual(self.client.get(url, {"part": "bad"}).status_code, 400)
+
+    @patch("portal.finance.snapshot")
+    @patch("portal.finance.archived_daily", return_value=None)
+    @patch("portal.finance.time", return_value=172800 + 60)
+    def test_daily_candle_is_independent_of_rolling_ticker_and_selected_period(self, clock, archive, snapshot):
+        today = 2 * finance.DAY
+        daily = [today, "100", "105", "99", "103", "7"]
+        previous = [today - finance.DAY, "104", "110", "97", "100", "8"]
+
+        def get(path, params, *args, **kwargs):
+            if path == "ticker/24hr":
+                data = {"price": "103", "change": "-2.00"}
+            elif params["interval"] == "1d":
+                data = [daily] if params["limit"] == 1 else [previous, daily]
+            else:
+                data = [[today, "102", "105", "102", "103", "1"]]
+            return {"state": "ok", "data": data}
+
+        snapshot.side_effect = get
+        for symbol in ("BTCUSDT", "ETHUSDC", "BNBUSDT"):
+            for interval in ("1d", "15m", "2d", "1w"):
+                with self.subTest(symbol=symbol, interval=interval):
+                    result = finance.detail_snapshot(symbol, interval, part="chart")
+                    self.assertEqual(result["dailyCandle"], daily)
+                    self.assertEqual(result["ticker"]["data"]["change"], "-2.00")
+        clock.return_value += 86400
+        self.assertIsNone(finance.detail_snapshot("BTCUSDT", "1d", part="chart")["dailyCandle"])
 
     def test_retired_finance_routes_are_unavailable(self):
         for path in ("/finance/services/", "/finance/account/", "/finance/api/v1/account/balances/"):

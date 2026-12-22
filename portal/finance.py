@@ -301,11 +301,18 @@ def detail_snapshot(symbol, interval, market="spot", part=""):
         if market == "tradfi":
             jobs["extra"] = ("premiumIndex", query, 5, premium)
             jobs["interest"] = ("openInterest", query, 15, lambda row: decimal_text(row["openInterest"]))
+    if market == "spot" and part != "activity" and base_period != "1d":
+        jobs["daily"] = ("klines", {**query, "interval": "1d", "limit": 1}, 5, candle_rows)
     pending = {name: _market_workers.submit(snapshot, *args, market=market) for name, args in jobs.items()}
     if part != "activity" and base_period == "1d":
         pending["candles"] = _market_workers.submit(daily_chart_snapshot, market, symbol, limit)
     result = {name: task.result() for name, task in pending.items()}
     candles = result.get("candles")
+    if market == "spot" and part != "activity":
+        daily = candles if base_period == "1d" else result.pop("daily")
+        today = int(time() * 1000) // DAY * DAY
+        rows = daily.get("data") or []
+        result["dailyCandle"] = rows[-1] if rows and rows[-1][0] == today else None
     if candles and candles["data"]:
         rows = candles["data"]
         result["candles"] = {**candles, "data": display_rows(rows, interval, trim_first=len(rows) == limit)}

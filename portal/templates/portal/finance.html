@@ -77,7 +77,7 @@
           <button type="button" data-sort-key="turnover">成交额</button>
         </div></th>
         <th scope="col"><button type="button" data-sort-key="price">最新价格</button></th>
-        <th scope="col"><button type="button" data-sort-key="change">涨跌幅 (%)</button></th>
+        <th scope="col"><button type="button" data-sort-key="change">{% if market == 'spot' %}近24h涨跌 (%){% else %}涨跌幅 (%){% endif %}</button></th>
       </tr></thead>
       <tbody data-markets></tbody>
     </table></div>
@@ -91,7 +91,7 @@
         <button type="button" class="button finance-favorite" data-favorite aria-pressed="false" hidden>{% icon "bookmark" %}<span>自选</span></button>
       </div>
     <dl class="finance-stats finance-stats-primary" data-watch-stats hidden>
-      <div><dt data-price-kind>{% if market == 'tradfi' %}最新/参考价{% else %}最新价{% endif %}</dt><dd data-stat="price">—</dd></div><div><dt>{% if market == 'tradfi' %}日涨跌{% else %}24h 涨跌{% endif %}</dt><dd data-stat="change">—</dd></div>
+      <div><dt data-price-kind>{% if market == 'tradfi' %}最新/参考价{% else %}最新价{% endif %}</dt><dd data-stat="price">—</dd></div><div><dt>{% if market == 'tradfi' %}日涨跌{% else %}当日涨跌（UTC）{% endif %}</dt><dd data-stat="change">—</dd></div>
       <div><dt>{% if market == 'tradfi' %}当日最高{% else %}24h 最高{% endif %}</dt><dd data-stat="high">—</dd></div><div><dt>{% if market == 'tradfi' %}当日最低{% else %}24h 最低{% endif %}</dt><dd data-stat="low">—</dd></div>
       <div><dt>{% if market == 'tradfi' %}当日成交量{% else %}24h 成交额{% endif %}</dt><dd data-stat="value">—</dd></div>
     </dl>
