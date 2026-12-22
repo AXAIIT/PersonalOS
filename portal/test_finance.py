@@ -25,11 +25,16 @@ class FinanceTest(SimpleTestCase):
     def test_catalog_and_detail_use_only_public_data_and_keep_decimal_precision(self, get):
         exchange = {"symbols": [
             {"symbol": "BTCUSDT", "baseAsset": "BTC", "quoteAsset": "USDT",
-             "status": "TRADING", "isSpotTradingAllowed": True},
+             "status": "TRADING", "isSpotTradingAllowed": True,
+             "baseAssetPrecision": 8, "quoteAssetPrecision": 8, "orderTypes": ["LIMIT", "MARKET"],
+             "filters": [{"filterType": "PRICE_FILTER", "tickSize": "0.00000001"},
+                         {"filterType": "LOT_SIZE", "stepSize": "0.001", "minQty": "0.001"},
+                         {"filterType": "NOTIONAL", "minNotional": "5"}]},
             {"symbol": "PAUSEDUSDT", "status": "HALT", "isSpotTradingAllowed": True},
         ]}
         ticker = {"lastPrice": "0.00000010", "priceChangePercent": "-0.01", "quoteVolume": "2.5",
-                  "highPrice": "0.00000012", "lowPrice": "0.00000009", "closeTime": 25}
+                  "highPrice": "0.00000012", "lowPrice": "0.00000009", "closeTime": 25,
+                  "volume": "12.5", "count": 15}
         payloads = {
             "exchangeInfo": exchange, "ticker/24hr": ticker, "klines": [[0, *["0.1"] * 5]],
             "depth": {"lastUpdateId": 23, "bids": [["1", "2"]], "asks": [["3", "4"]]},
@@ -43,6 +48,10 @@ class FinanceTest(SimpleTestCase):
         self.assertEqual(response.json()["pair"]["name"], "比特币")
         self.assertEqual(response.json()["pair"]["quote_name"], "泰达币")
         self.assertEqual(response.json()["ticker"]["data"]["price"], "0.00000010")
+        self.assertEqual(response.json()["ticker"]["data"]["volume"], "12.5")
+        self.assertEqual(response.json()["ticker"]["data"]["trades"], 15)
+        self.assertEqual(response.json()["pair"]["rules"]["minNotional"], "5")
+        self.assertEqual(response.json()["pair"]["rules"]["tickSize"], "0.00000001")
         self.assertEqual(response.json()["depth"]["data"]["sequence"], 23)
         self.assertTrue(response.json()["trades"]["data"][0]["sell"])
         self.assertIn("exchangeInfo?symbol=BTCUSDT&", get.call_args_list[0].args[0])
@@ -238,6 +247,22 @@ class FinanceTest(SimpleTestCase):
         self.assertEqual(Decimal(result["COIN3USDT"]["change"]), 3)
         self.assertEqual(result["COIN3USDT"]["value"], "15")
         self.assertEqual(result["COIN3USDT"]["dailyDate"], today)
+
+    @patch("portal.finance.market_context")
+    @patch("portal.finance.daily_chart_snapshot")
+    @patch("portal.finance.time", return_value=400 * finance.DAY / 1000 + 60)
+    def test_spot_statistics_selects_exact_utc_reference_days(self, clock, daily, context):
+        today = 400 * finance.DAY
+        records = [[today - days * finance.DAY, "100", "105", "90", str(days + 100), "7"]
+                   for days in (365, 180, 90, 31, 7, 1, 0)]
+        daily.return_value = {"state": "ok", "time": "snapshot", "data": records}
+        context.return_value = ({"symbol": "BTCUSDT"}, {"state": "ok"})
+        response = self.client.get("/finance/api/v1/market/spot/BTCUSDT/?part=statistics").json()
+        result = response["statistics"]
+        self.assertEqual(result["date"], today)
+        self.assertEqual(result["references"], {"7": "107", "90": "190", "180": "280", "365": "465"})
+        self.assertEqual(result["days"], records[-3:])
+        daily.assert_called_once_with("spot", "BTCUSDT", 367)
 
     def test_retired_finance_routes_are_unavailable(self):
         for path in ("/finance/services/", "/finance/account/", "/finance/api/v1/account/balances/"):

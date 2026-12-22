@@ -180,6 +180,17 @@ def catalog(market="spot", symbol=None):
                 continue
             symbol, base, quote = row["symbol"], row["baseAsset"], row["quoteAsset"]
             pair = {"symbol": symbol, "base": base, "quote": quote}
+            if market == "spot" and row.get("filters"):
+                filters = {item["filterType"]: item for item in row["filters"]}
+                price_filter = filters.get("PRICE_FILTER", {})
+                lot_filter = filters.get("LOT_SIZE", {})
+                notional = filters.get("NOTIONAL", filters.get("MIN_NOTIONAL", {}))
+                pair["rules"] = {
+                    "tickSize": price_filter.get("tickSize"), "stepSize": lot_filter.get("stepSize"),
+                    "minQty": lot_filter.get("minQty"), "minNotional": notional.get("minNotional"),
+                    "orderTypes": row.get("orderTypes", []),
+                    "basePrecision": row.get("baseAssetPrecision"), "quotePrecision": row.get("quoteAssetPrecision"),
+                }
             if market == "tradfi":
                 pair["group"] = "ETF" if base in TRADFI_ETFS else TRADFI_GROUPS.get(row.get("underlyingType"), "其他传统资产")
                 if symbol == "ANTUSDT":
@@ -213,8 +224,13 @@ def ticker(row, summary=False):
               "high": "highPrice", "low": "lowPrice"}
     if summary:
         del fields["high"], fields["low"]
-    return {**{key: decimal_text(row[source]) for key, source in fields.items() if row.get(source) is not None},
-            "time": row.get("closeTime")}
+    else:
+        fields["volume"] = "volume"
+    result = {**{key: decimal_text(row[source]) for key, source in fields.items() if row.get(source) is not None},
+              "time": row.get("closeTime")}
+    if not summary and type(row.get("count")) is int:
+        result["trades"] = row["count"]
+    return result
 
 
 def depth_payload(row):
@@ -316,6 +332,21 @@ def daily_chart_snapshot(market, symbol, limit):
         joined.update((row[0], row) for row in tail["data"])
         return {**tail, "data": [joined[opened] for opened in sorted(joined)[-limit:]], "cache": "local"}
     return {**tail, "data": saved, "time": local_rows["time"], "cache": "local", "stale": True}
+
+
+SPOT_RETURN_DAYS = (7, 30, 90, 180, 365)
+
+
+def spot_statistics(symbol):
+    """Read exact UTC daily reference closes and recent daily OHLCV."""
+    chart = daily_chart_snapshot("spot", symbol, max(SPOT_RETURN_DAYS) + 2)
+    today = int(time() * 1000) // DAY * DAY
+    rows = {row[0]: row for row in chart["data"] or [] if row[0] <= today}
+    references = {days: rows[today - days * DAY][4]
+                  for days in SPOT_RETURN_DAYS if today - days * DAY in rows}
+    return {"state": chart["state"], "time": chart["time"], "stale": chart.get("stale", False),
+            "date": today, "references": references,
+            "days": [rows[opened] for opened in sorted(rows) if opened >= today - 29 * DAY]}
 
 
 def detail_snapshot(symbol, interval, market="spot", part=""):
@@ -492,7 +523,7 @@ def market_template(request, market, symbol="", *, instrument_page=False):
     response = render(request, "portal/finance.html", {
         "active": "finance", "finance_page": "market", "market": market, "symbol": symbol,
         "display_symbol": display_symbol,
-        "instrument_page": instrument_page,
+        "instrument_page": instrument_page, "spot_detail": instrument_page and not original,
         "instrument_names": instrument_names,
         "quote_access": quote_access, "alpaca_only": quote_access == "ready" and not is_owner(request.user),
         "asset_logos": logos,
@@ -715,7 +746,7 @@ def detail_api(request, market, symbol):
     if not supported(market, interval):
         return JsonResponse({"error": "不支持的 K 线周期"}, status=400)
     part = request.GET.get("part", "")
-    if part not in {"", "chart", "activity"}:
+    if part not in {"", "chart", "activity", "statistics"}:
         return JsonResponse({"error": "不支持的行情分组"}, status=400)
     if request.GET.get("closed") == "1":
         if part != "chart" or DERIVED.get(interval, interval) != "1d" or not valid_symbol(symbol):
@@ -738,6 +769,8 @@ def detail_api(request, market, symbol):
     if pair is None:
         error = {"restricted": "数据源限制当前网络访问", "limited": "数据源暂时限流"}
         return JsonResponse({"catalog": info, "error": error.get(info["state"], "暂时无法核对交易对")}, status=503)
+    if part == "statistics":
+        return JsonResponse({"pair": pair, "statistics": spot_statistics(symbol)})
     result = detail_snapshot(symbol, interval, market, part)
     return JsonResponse({"pair": pair, "interval": interval, **result})
 

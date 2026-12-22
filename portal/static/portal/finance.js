@@ -116,7 +116,8 @@
   }
 
   function marketTicker(message) {
-    return {price: message.c, change: message.P, value: message.q, high: message.h, low: message.l, time: message.E};
+    return {price: message.c, change: message.P, value: message.q, high: message.h, low: message.l,
+      volume: message.v, trades: message.n, time: message.E};
   }
 
   function cell(row, value, className = "") {
@@ -863,6 +864,9 @@
     const watchLogo = find("[data-pair-logo]");
     const watchBody = find("[data-watch-body]");
     const watchStats = find("[data-watch-stats]");
+    const spotTabs = [...root.querySelectorAll("[data-instrument-tab]")];
+    const spotPanes = [...root.querySelectorAll("[data-instrument-pane]")];
+    let spotStats, statsRequest, statsReadAt = 0, statsAttemptAt = 0, selectedTab = "quote";
     const watchStatus = find("[data-watch-status]");
     const fallback = find("[data-market-fallback]");
     const chartRoot = find("[data-chart]");
@@ -933,6 +937,9 @@
       setStreams("watch", []);
       pair = last = store.depth = store.ticker = archiveTicker = dailyCandle = null;
       dailyLiveTime = 0;
+      statsRequest?.abort();
+      statsRequest = spotStats = undefined;
+      statsReadAt = statsAttemptAt = 0;
       historyState = undefined;
       connected = centeredBook = false;
       store.trades = [];
@@ -1033,25 +1040,134 @@
         liveNote.textContent = info.filter(Boolean).join(" · ");
         liveNote.hidden = !liveNote.textContent;
       }
-      for (const field of ["price", "high", "low", "value", "change"]) {
-        const el = find('[data-stat="' + field + '"]');
+      for (const el of root.querySelectorAll("[data-stat]")) {
+        const field = el.dataset.stat;
         let value = field === "price" && trade ? trade.price : store.ticker?.[field];
         if (field === "change" && !original) {
           const row = currentDailyCandle();
           value = row ? dailyChange(row[0], row[1], row[4]) : null;
         }
-        const price = original && !(field === "price" && trade) && pair.coverage?.source === "Yahoo Finance" && value != null
+        let price = original && !(field === "price" && trade) && pair.coverage?.source === "Yahoo Finance" && value != null
           ? quotedPrice.format(value) : decimalDisplay(value);
-        el.textContent = field === "change" ? changeText(value) : field === "value" && value != null
-          ? compactVolume.format(value) + (original ? "" : " " + (pair?.quote || ""))
+        if (field === "price" && spotTabs.length) price = price.replace(/^\d+/, integer => integer.replace(/\B(?=(\d{3})+(?!\d))/g, ","));
+        el.textContent = field === "change" ? changeText(value) : (field === "value" || field === "volume") && value != null
+          ? compactVolume.format(value) + (original ? "" : " " + (field === "volume" ? pair?.base || "" : pair?.quote || ""))
           : price + (original && field === "price" && value != null ? " " + (pair.coverage?.unit || pair.currency) : "");
-        el.title = field === "value" && value != null ? decimalDisplay(value) + (original ? "" : " " + (pair?.quote || "")) : value ?? "";
+        el.title = (field === "value" || field === "volume") && value != null ? decimalDisplay(value) +
+          (original ? "" : " " + (field === "volume" ? pair?.base || "" : pair?.quote || "")) : value ?? "";
         if (field === "change" && !original) {
           el.title = "UTC 00:00 开盘至最新日 K 线收盘" +
             (store.ticker?.change != null ? " · 滚动24小时涨跌 " + changeText(store.ticker.change) : "");
         }
         el.className = field === "change" && value != null ? up(value) : "";
       }
+      if (spotTabs.length) drawSpotData();
+    }
+    function setSpotStatus(message) {
+      for (const el of root.querySelectorAll("[data-statistics-status]")) el.textContent = message;
+    }
+    function showSpotIdentity() {
+      if (!spotTabs.length || !pair) return;
+      const rules = pair.rules || {};
+      const values = {
+        base: pair.base, name: pair.name, pair: pair.base + "/" + pair.quote,
+        baseAsset: assetLabel(pair.base, pair.name), quoteAsset: assetLabel(pair.quote, pair.quote_name),
+        status: "币安目录在列", ...rules,
+        orderTypes: rules.orderTypes?.join("、"),
+      };
+      for (const el of root.querySelectorAll("[data-info]")) {
+        const value = values[el.dataset.info];
+        el.textContent = value == null || value === "" ? empty : (typeof value === "string" && /^\d+\.\d+$/.test(value) ? decimalDisplay(value) : value);
+      }
+      find("[data-base-unit]").textContent = "(" + pair.base + ")";
+      const tradeUrl = "https://www.binance.com/zh-CN/trade/" + encodeURIComponent(pair.base + "_" + pair.quote);
+      for (const link of root.querySelectorAll("[data-spot-resource]")) link.href = tradeUrl;
+      find("[data-square-topic]").textContent = "#" + pair.base;
+      find("[data-square-link]").href = "https://www.binance.com/zh-CN/square/hashtag/" + encodeURIComponent(pair.base.toLowerCase());
+    }
+    function drawSpotData() {
+      const row = currentDailyCandle();
+      const reference = spotStats?.date === utcDay() ? spotStats.references : {};
+      for (const el of root.querySelectorAll("[data-return]")) {
+        const open = el.dataset.return === "0" ? row?.[1] : reference?.[el.dataset.return];
+        const value = row ? dailyChange(row[0], open, row[4]) : null;
+        el.textContent = changeText(value);
+        el.className = value == null ? "" : up(value);
+      }
+      const daily = {open: row?.[1], high: row?.[2], low: row?.[3], close: row?.[4], volume: row?.[5]};
+      for (const el of root.querySelectorAll("[data-daily]")) {
+        const field = el.dataset.daily, value = daily[field];
+        el.textContent = value == null ? empty : decimalDisplay(value) + (field === "volume" ? " " + (pair?.base || "") : "");
+      }
+      for (const el of root.querySelectorAll("[data-ticker-data]")) {
+        const field = el.dataset.tickerData, value = store.ticker?.[field];
+        el.textContent = field === "change" ? changeText(value) : value == null ? empty : decimalDisplay(value) +
+          (field === "volume" ? " " + (pair?.base || "") : field === "value" ? " " + (pair?.quote || "") : "");
+        el.className = field === "change" && value != null ? up(value) : "";
+      }
+    }
+    function drawSpotHistory() {
+      const target = find("[data-daily-rows]");
+      if (!target) return;
+      const data = new Map((spotStats?.days || []).map(row => [row[0], row]));
+      const current = currentDailyCandle();
+      if (current) data.set(current[0], current);
+      target.replaceChildren();
+      for (const [opened, open, high, low, close, volume] of [...data.values()].sort((a, b) => b[0] - a[0])) {
+        const row = target.insertRow();
+        cell(row, new Date(opened).toISOString().slice(0, 10));
+        for (const value of [open, high, low, close, volume]) cell(row, decimalDisplay(value));
+        const change = Number(open) > 0 ? (Number(close) - Number(open)) / Number(open) * 100 : null;
+        cell(row, changeText(change), change == null ? "" : up(change));
+      }
+    }
+    async function refreshSpotStats() {
+      const now = Date.now();
+      if (!spotTabs.length || !pair || statsRequest || now - statsAttemptAt < 30000 ||
+          (spotStats?.date === utcDay() && now - statsReadAt < 60000)) return;
+      statsAttemptAt = now;
+      const controller = new AbortController();
+      statsRequest = controller;
+      const code = symbol;
+      setSpotStatus("正在读取历史表现…");
+      try {
+        const data = await read("market/spot/" + encodeURIComponent(code) + "/?part=statistics", controller.signal);
+        if (code !== symbol || controller.signal.aborted) return;
+        spotStats = data.statistics;
+        statsReadAt = Date.now();
+        const known = Object.keys(spotStats.references || {}).length;
+        setSpotStatus(known === 5 && !spotStats.stale ? "" : "仅显示有可靠日线依据的周期数据。");
+        drawSpotData();
+        drawSpotHistory();
+      } catch {
+        if (!controller.signal.aborted && code === symbol) setSpotStatus("历史表现暂不可用，稍后重试。");
+      } finally {
+        if (statsRequest === controller) statsRequest = undefined;
+      }
+    }
+    function selectSpotTab(target) {
+      selectedTab = target.dataset.instrumentTab;
+      for (const tab of spotTabs) {
+        const selected = tab === target;
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+      }
+      for (const pane of spotPanes) pane.hidden = pane.dataset.instrumentPane !== selectedTab;
+      if (selectedTab === "quote" || selectedTab === "data") {
+        refreshSpotStats();
+        if (selectedTab === "data") drawSpotHistory();
+      }
+    }
+    for (const [index, tab] of spotTabs.entries()) {
+      tab.addEventListener("click", () => selectSpotTab(tab));
+      tab.addEventListener("keydown", event => {
+        const next = {ArrowLeft: (index + spotTabs.length - 1) % spotTabs.length,
+          ArrowRight: (index + 1) % spotTabs.length, Home: 0, End: spotTabs.length - 1}[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        selectSpotTab(spotTabs[next]);
+        spotTabs[next].focus();
+      });
     }
     function drawExtra(data) {
       const target = find("[data-extra]");
@@ -1233,6 +1349,10 @@
           dailyCandle = row;
           dailyLiveTime = event.E;
           drawTicker();
+          if (spotTabs.length) {
+            if (selectedTab === "data") drawSpotHistory();
+            if (spotStats?.date !== utcDay()) refreshSpotStats();
+          }
         }
         if (periodicSnapshot() || k.i !== nativePeriod() || !chart) return;
         if (k.t < latestTime) return;
@@ -1495,6 +1615,9 @@
       if (original) chart?.applyOptions({timeScale: {timeVisible: nativePeriod() !== "1d"}});
       for (const button of periodMenu.querySelectorAll("[data-period]")) {
         button.setAttribute("aria-pressed", button.dataset.period === interval.value);
+      }
+      for (const button of root.querySelectorAll("[data-quick-period]")) {
+        button.setAttribute("aria-pressed", button.dataset.quickPeriod === interval.value);
       }
     }
     function setAvailablePeriods(periods) {
@@ -1780,6 +1903,7 @@
         const data = await read(url + "&part=chart" + (closed ? "&closed=1" : ""), signal);
         if (requested !== revision) return;
         pair = data.pair;
+        showSpotIdentity();
         watchTitle.textContent = pairLabel(pair);
         if (watchLogo.dataset.asset !== pair.symbol || !watchLogo.firstChild) {
           watchLogo.replaceChildren(assetLogo(pair));
@@ -1798,6 +1922,8 @@
               (!store.ticker.source && store.ticker.time === data.ticker.data.time))) store.ticker = data.ticker.data;
           if (!original && (!dailyLiveTime || !currentDailyCandle())) dailyCandle = data.dailyCandle;
           drawTicker();
+          refreshSpotStats();
+          if (spotTabs.length && selectedTab === "data") drawSpotHistory();
         }
         showPanelState("candles", data.candles);
         if (original) {
@@ -1896,6 +2022,13 @@
         periodMenu.querySelector("summary").focus();
         if (interval.value === button.dataset.period) return;
         interval.value = button.dataset.period;
+        interval.dispatchEvent(new Event("change"));
+      });
+    }
+    for (const button of root.querySelectorAll("[data-quick-period]")) {
+      button.addEventListener("click", () => {
+        if (interval.value === button.dataset.quickPeriod) return;
+        interval.value = button.dataset.quickPeriod;
         interval.dispatchEvent(new Event("change"));
       });
     }

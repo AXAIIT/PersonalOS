@@ -11,6 +11,21 @@
 {% endblock %}
 {% block content %}
 <section class="finance theme-finance" data-finance="{{ finance_page }}" data-market="{{ market }}" data-symbol="{{ symbol }}"{% if display_symbol %} data-display-symbol="{{ display_symbol }}"{% endif %}{% if directory_region %} data-directory-region="{{ directory_region }}" data-directory-type="{{ directory_type }}"{% endif %}{% if instrument_page %} data-instrument-page{% endif %} aria-labelledby="finance-title">
+  {% if spot_detail %}
+  <header class="finance-instrument-heading">
+    <div class="finance-pair">
+      <h1 id="finance-title"><span data-pair-logo></span><span id="finance-pair-title" data-pair-title>{{ symbol }}</span></h1>
+      <button type="button" class="button finance-favorite" data-favorite aria-pressed="false" hidden>{% icon "bookmark" %}<span>自选</span></button>
+    </div>
+    <a class="button finance-instrument-source" data-original href="{{ official_market }}" target="_blank" rel="noopener noreferrer">币安 {% icon "external-link" %}</a>
+  </header>
+  <nav class="finance-instrument-tabs" role="tablist" aria-label="交易对详情">
+    <button id="spot-tab-quote" data-instrument-tab="quote" type="button" role="tab" aria-selected="true" aria-controls="spot-pane-quote">报价</button>
+    <button id="spot-tab-info" data-instrument-tab="info" type="button" role="tab" aria-selected="false" aria-controls="spot-pane-info" tabindex="-1">信息</button>
+    <button id="spot-tab-data" data-instrument-tab="data" type="button" role="tab" aria-selected="false" aria-controls="spot-pane-data" tabindex="-1">数据</button>
+    <button id="spot-tab-square" data-instrument-tab="square" type="button" role="tab" aria-selected="false" aria-controls="spot-pane-square" tabindex="-1">广场</button>
+  </nav>
+  {% else %}
   <header class="finance-heading">
     <div><span class="heading-icon">{% module_icon "finance" %}</span><h1 id="finance-title">金融</h1></div>
     {% if market != 'tradfi' and finance_page != 'paper-trading' and finance_page != 'market-home' %}<div class="finance-heading-links" role="group" aria-label="交易所官网">
@@ -24,13 +39,14 @@
     <a href="{% url 'finance-strategy' %}"{% if finance_page == 'strategy' %} aria-current="{% if strategy_entry %}true{% else %}page{% endif %}"{% endif %}>投资策略</a>
     <a href="{% url 'finance-paper-trading' %}"{% if finance_page == 'paper-trading' %} aria-current="page"{% endif %}>模拟交易</a>
   </nav>
+  {% endif %}
   {% if finance_page == 'market' %}
     {{ asset_logos|json_script:"finance-asset-logos" }}
     <template data-asset-logo-root data-url="{% static 'portal/asset-logos/' %}"></template>
     <template data-check-icon>{% icon "check" "finance-check-mark" %}</template>
     {% if market == 'tradfi' %}{{ original_aliases|json_script:"finance-original-aliases" }}{% endif %}
     {% if instrument_page %}
-    <div class="finance-market-bar"><a class="finance-back" href="{{ directory_back }}"><span aria-hidden="true">←</span> 返回{{ market_title }}</a></div>
+    {% if not spot_detail %}<div class="finance-market-bar"><a class="finance-back" href="{{ directory_back }}"><span aria-hidden="true">←</span> 返回{{ market_title }}</a></div>{% endif %}
     {% else %}
     <div class="finance-market-bar">
       <nav class="finance-markets" aria-label="市场类别">
@@ -54,7 +70,7 @@
     {% endif %}
     {% endif %}
     <noscript><p>站内行情需启用 JavaScript。</p></noscript>
-    <div class="finance-workspace">
+    <div class="finance-workspace"{% if spot_detail %} id="spot-pane-quote" role="tabpanel" aria-labelledby="spot-tab-quote" data-instrument-pane="quote"{% endif %}>
     {% if not instrument_page %}
     <section class="finance-market-list finance-panel" aria-labelledby="finance-market-title">
     <header class="finance-card-head">
@@ -86,13 +102,14 @@
     </section>
     {% endif %}
     <section class="finance-summary finance-panel" aria-labelledby="finance-pair-title">
-      <div class="finance-pair">
+      {% if not spot_detail %}<div class="finance-pair">
         <h2 id="finance-pair-title"><span data-pair-logo></span><span data-pair-title>{% firstof display_symbol symbol "看盘" %}</span></h2>
         <button type="button" class="button finance-favorite" data-favorite aria-pressed="false" hidden>{% icon "bookmark" %}<span>自选</span></button>
-      </div>
+      </div>{% endif %}
     <dl class="finance-stats finance-stats-primary" data-watch-stats hidden>
       <div><dt data-price-kind>{% if market == 'tradfi' %}最新/参考价{% else %}最新价{% endif %}</dt><dd data-stat="price">—</dd></div><div><dt>{% if market == 'tradfi' %}日涨跌{% else %}当日涨跌（UTC）{% endif %}</dt><dd data-stat="change">—</dd></div>
       <div><dt>{% if market == 'tradfi' %}当日最高{% else %}24h 最高{% endif %}</dt><dd data-stat="high">—</dd></div><div><dt>{% if market == 'tradfi' %}当日最低{% else %}24h 最低{% endif %}</dt><dd data-stat="low">—</dd></div>
+      {% if spot_detail %}<div><dt>24h 成交量 <span data-base-unit></span></dt><dd data-stat="volume">—</dd></div>{% endif %}
       <div><dt>{% if market == 'tradfi' %}当日成交量{% else %}24h 成交额{% endif %}</dt><dd data-stat="value">—</dd></div>
     </dl>
       <div class="finance-watch-message">
@@ -149,6 +166,13 @@
       <article class="finance-panel finance-chart-panel" id="finance-chart-panel" data-panel="chart">
         <header class="finance-card-head">
           <h3 data-chart-heading>K 线</h3>
+          {% if spot_detail %}<div class="finance-quick-periods" aria-label="常用图表周期">
+            <button type="button" data-quick-period="1h" aria-pressed="false">1 小时</button>
+            <button type="button" data-quick-period="4h" aria-pressed="false">4 小时</button>
+            <button type="button" data-quick-period="1d" aria-pressed="true">日线</button>
+            <button type="button" data-quick-period="1w" aria-pressed="false">周线</button>
+            <button type="button" data-quick-period="1M" aria-pressed="false">月线</button>
+          </div>{% endif %}
           <div class="finance-chart-controls">
             <details class="finance-menu">
               <summary>主图指标 {% icon "chevron-down" %}</summary>
@@ -173,6 +197,10 @@
         <p class="finance-panel-state" data-state="candles"></p>
         <div data-chart class="finance-chart" aria-label="价格 K 线与成交量"></div>
         <p class="finance-panel-state" role="status" data-history-status></p>
+        {% if spot_detail %}<div class="finance-performance" aria-label="历史涨跌">
+          <dl><div><dt>今日</dt><dd data-return="0">—</dd></div><div><dt>7 天</dt><dd data-return="7">—</dd></div><div><dt>30 天</dt><dd data-return="30">—</dd></div><div><dt>90 天</dt><dd data-return="90">—</dd></div><div><dt>180 天</dt><dd data-return="180">—</dd></div><div><dt>1 年</dt><dd data-return="365">—</dd></div></dl>
+          <p class="finance-panel-state" data-statistics-status role="status"></p>
+        </div>{% endif %}
         <div class="finance-chart-footer">
         {% if market == 'spot' %}
           <details class="finance-alert-controls"><summary>价格提醒</summary>
@@ -200,6 +228,80 @@
     </div>
     </section>
     </div>
+    {% if spot_detail %}
+    <section class="finance-instrument-pane" id="spot-pane-info" role="tabpanel" aria-labelledby="spot-tab-info" data-instrument-pane="info" hidden>
+      <article class="finance-panel finance-information-card">
+        <header class="finance-card-head"><h2>币种及交易对信息</h2></header>
+        <p class="finance-info-identity"><strong data-info="base">—</strong><span data-info="name">—</span></p>
+        <dl class="finance-info-grid">
+          <div><dt>交易对</dt><dd data-info="pair">—</dd></div>
+          <div><dt>基础资产</dt><dd data-info="baseAsset">—</dd></div>
+          <div><dt>计价资产</dt><dd data-info="quoteAsset">—</dd></div>
+          <div><dt>市场</dt><dd>币安现货</dd></div>
+          <div><dt>交易状态</dt><dd data-info="status">—</dd></div>
+        </dl>
+        <a class="finance-source-link" data-spot-resource href="{{ official_market }}" target="_blank" rel="noopener noreferrer">币安币种与交易对资料 {% icon "external-link" %}</a>
+      </article>
+      <article class="finance-panel finance-information-card">
+        <header class="finance-card-head"><h2>现货交易规则</h2></header>
+        <dl class="finance-info-grid">
+          <div><dt>最小价格变动</dt><dd data-info="tickSize">—</dd></div>
+          <div><dt>最小数量变动</dt><dd data-info="stepSize">—</dd></div>
+          <div><dt>最小下单数量</dt><dd data-info="minQty">—</dd></div>
+          <div><dt>最小名义金额</dt><dd data-info="minNotional">—</dd></div>
+          <div><dt>基础资产精度</dt><dd data-info="basePrecision">—</dd></div>
+          <div><dt>计价资产精度</dt><dd data-info="quotePrecision">—</dd></div>
+          <div class="finance-info-wide"><dt>支持的订单类型</dt><dd data-info="orderTypes">—</dd></div>
+        </dl>
+        <p class="finance-panel-state">来源：币安公开现货交易规则。</p>
+      </article>
+      <article class="finance-panel finance-information-card finance-info-wide">
+        <header class="finance-card-head"><h2>项目资料</h2></header>
+        <p class="finance-panel-state">市值、流通量、项目简介及官方资源可在币安项目资料查看。站内暂未接入适用于全部币种的统一项目资料接口。</p>
+        <a class="finance-source-link" data-spot-resource href="{{ official_market }}" target="_blank" rel="noopener noreferrer">打开币安资料 {% icon "external-link" %}</a>
+      </article>
+    </section>
+    <section class="finance-instrument-pane" id="spot-pane-data" role="tabpanel" aria-labelledby="spot-tab-data" data-instrument-pane="data" hidden>
+      <article class="finance-panel finance-information-card">
+        <header class="finance-card-head"><h2>当日交易数据（UTC）</h2></header>
+        <dl class="finance-info-grid">
+          <div><dt>开盘价</dt><dd data-daily="open">—</dd></div><div><dt>最新日线价</dt><dd data-daily="close">—</dd></div>
+          <div><dt>当日最高</dt><dd data-daily="high">—</dd></div><div><dt>当日最低</dt><dd data-daily="low">—</dd></div>
+          <div><dt>当日涨跌</dt><dd data-return="0">—</dd></div><div><dt>当日成交量</dt><dd data-daily="volume">—</dd></div>
+        </dl>
+      </article>
+      <article class="finance-panel finance-information-card">
+        <header class="finance-card-head"><h2>近 24 小时交易数据</h2></header>
+        <dl class="finance-info-grid">
+          <div><dt>最高价</dt><dd data-ticker-data="high">—</dd></div><div><dt>最低价</dt><dd data-ticker-data="low">—</dd></div>
+          <div><dt>涨跌幅</dt><dd data-ticker-data="change">—</dd></div><div><dt>成交笔数</dt><dd data-ticker-data="trades">—</dd></div>
+          <div><dt>成交量</dt><dd data-ticker-data="volume">—</dd></div><div><dt>成交额</dt><dd data-ticker-data="value">—</dd></div>
+        </dl>
+      </article>
+      <article class="finance-panel finance-information-card finance-info-wide">
+        <header class="finance-card-head"><h2>价格表现</h2></header>
+        <div class="finance-performance"><dl><div><dt>今日</dt><dd data-return="0">—</dd></div><div><dt>7 天</dt><dd data-return="7">—</dd></div><div><dt>30 天</dt><dd data-return="30">—</dd></div><div><dt>90 天</dt><dd data-return="90">—</dd></div><div><dt>180 天</dt><dd data-return="180">—</dd></div><div><dt>1 年</dt><dd data-return="365">—</dd></div></dl></div>
+        <p class="finance-panel-state" data-statistics-status role="status"></p>
+        <p class="finance-panel-state">以 UTC 当日开盘价或对应日期收盘价为基准，计算至最新日线价格的涨跌。</p>
+      </article>
+      <article class="finance-panel finance-information-card finance-info-wide">
+        <header class="finance-card-head"><h2>最近 30 日行情</h2></header>
+        <div class="finance-data-scroll" tabindex="0" role="region" aria-label="历史日线数据"><table class="finance-table finance-daily-table"><thead><tr><th>日期（UTC）</th><th>开盘</th><th>最高</th><th>最低</th><th>收盘</th><th>成交量</th><th>涨跌</th></tr></thead><tbody data-daily-rows></tbody></table></div>
+      </article>
+    </section>
+    <section class="finance-instrument-pane" id="spot-pane-square" role="tabpanel" aria-labelledby="spot-tab-square" data-instrument-pane="square" hidden>
+      <article class="finance-panel finance-information-card finance-info-wide">
+        <header class="finance-card-head"><h2>币安广场 <span data-square-topic></span></h2></header>
+        <p>浏览该币种的话题讨论、最新帖子和社区资讯。</p>
+        <div class="finance-community-links">
+          <a class="button primary" data-square-link href="https://www.binance.com/zh-CN/square" target="_blank" rel="noopener noreferrer">查看币种话题 {% icon "external-link" %}</a>
+          <a class="button" href="https://www.binance.com/zh-CN/square" target="_blank" rel="noopener noreferrer">币安广场首页 {% icon "external-link" %}</a>
+          <a class="button" href="https://www.binance.com/zh-CN/support/announcement" target="_blank" rel="noopener noreferrer">币安官方公告 {% icon "external-link" %}</a>
+        </div>
+        <p class="finance-panel-state">广场公开读取接口暂未确认，社区内容通过官方页面浏览。</p>
+      </article>
+    </section>
+    {% endif %}
   {% elif finance_page == 'market-home' %}
     {% block finance_market_home %}{% endblock %}
   {% elif finance_page == 'paper-trading' %}

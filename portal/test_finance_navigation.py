@@ -23,6 +23,16 @@ class FinanceSubmoduleTests(TestCase):
         self.assertContains(bookmark, 'data-symbol="0700"')
         self.assertContains(bookmark, 'aria-current="page">币安</a>')
 
+    def test_spot_detail_uses_instrument_navigation_only(self):
+        page = self.client.get("/finance/market/spot/BTCUSDT/")
+        self.assertEqual(page.status_code, 200)
+        for tab in ("quote", "info", "data", "square"):
+            self.assertContains(page, f'data-instrument-tab="{tab}"')
+            self.assertContains(page, f'data-instrument-pane="{tab}"')
+        self.assertNotContains(page, 'class="finance-back"')
+        self.assertNotContains(page, 'class="finance-nav"')
+        self.assertContains(self.client.get("/finance/?market=spot"), 'class="finance-nav"')
+
     def test_market_placeholder_does_not_read_catalog_or_load_market_scripts(self):
         with patch.object(finance.tradfi, "visible_catalog") as tradfi, patch.object(finance, "catalog") as spot:
             response = self.client.get(reverse("finance-market-home"))
