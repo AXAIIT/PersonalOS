@@ -357,6 +357,8 @@
 }
 @media (max-width: 36rem) {
   .finance { --finance-gap: .65rem; --finance-pad: .65rem; }
+  .crumbs:has(.finance-crumb-current) > :not(.finance-crumb-current) { display: none; }
+  .crumbs:has(.finance-crumb-current) .finance-crumb-current { flex: none; }
   .crumbs:has(.strategy-crumb-current) { gap: .35rem; }
   .crumbs:has(.strategy-crumb-current) > :is(a[href="/"], a[href="/"] + span, .strategy-crumb-finance) { display: none; }
   .crumbs:has(.strategy-crumb-current) .strategy-crumb-parent { flex: none; }

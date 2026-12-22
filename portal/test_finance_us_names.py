@@ -207,6 +207,18 @@ class USSecurityNameIntegrationTests(TestCase):
         self.assertContains(hong_kong, "data-instrument-names")
         self.assertContains(hong_kong, "原始全名")
 
+    def test_hong_kong_detail_renders_verified_full_issuer_names_separately_from_security_name(self):
+        names = {
+            "fullName": "Tencent Holdings Limited", "shortName": "TENCENT",
+            "chineseName": "腾讯控股有限公司", "displayName": "腾讯控股",
+            "fullNameLabel": "上市公司英文全称", "chineseNameLabel": "公司中文全称",
+        }
+        with patch.object(tradfi, "instrument_names", return_value=names):
+            response = self.client.get("/finance/market/tradfi/0700/")
+        for text in ("上市公司英文全称", "Tencent Holdings Limited", "简称", "TENCENT", "公司中文全称", "腾讯控股有限公司"):
+            self.assertContains(response, text)
+        self.assertNotContains(response, "腾讯控股（腾讯控股）")
+
     def test_optional_labels_are_loopback_owner_only_in_list_chart_and_details(self):
         root = Path(self.enterContext(TemporaryDirectory()))
         self.enterContext(self.settings(PROFILE="test", HTTPS_HOST="", TRADFI_PROJECT_DATA=root, DATA_ROOT=root))
@@ -246,4 +258,4 @@ class USSecurityNameIntegrationTests(TestCase):
         self.assertEqual(pair["name"], tradfi.BASE_INSTRUMENTS["0700"]["name"])
         self.assertEqual(pair["displayName"], "")
         self.assertEqual(pair["chineseName"], "")
-        self.assertEqual(pair["fullName"], pair["name"])
+        self.assertEqual(pair["fullName"], "")

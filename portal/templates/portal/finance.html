@@ -1,7 +1,7 @@
 {% extends "portal/base.html" %}
 {% load static ui_icons %}
 {% block title %}{% if symbol %}{% firstof display_symbol symbol %} · {% endif %}{% if market == "tradfi" %}传统金融{% else %}币安{% endif %} · 金融{% endblock %}
-{% block crumbs %}<a href="{% url 'finance' %}">金融</a><span aria-hidden="true">/</span><span aria-current="page">{% if market == "tradfi" %}传统金融{% else %}币安{% endif %}</span>{% endblock %}
+{% block crumbs %}<a href="{% url 'finance' %}">金融</a><span aria-hidden="true">/</span><span class="crumb-current finance-crumb-current" aria-current="page">{% if market == "tradfi" %}传统金融{% else %}币安{% endif %}</span>{% endblock %}
 {% block page_assets %}
 <link rel="stylesheet" href="{% static 'portal/finance.css' %}">
 {% if finance_page == 'market' %}
@@ -317,10 +317,10 @@
         </dl>
     {% if instrument_names %}
     <dl class="finance-stats finance-instrument-names" aria-label="证券名称" data-instrument-names>
-      <div><dt>原始全名</dt><dd>{{ instrument_names.fullName|default:"暂无可靠来源" }}</dd></div>
+      <div><dt>{{ instrument_names.fullNameLabel|default:"原始全名" }}</dt><dd>{{ instrument_names.fullName|default:"暂无可靠来源" }}</dd></div>
       <div><dt>简称</dt><dd>{{ instrument_names.shortName|default:"暂无可靠来源" }}</dd></div>
       <div>
-        <dt>{% if instrument_names.chineseNameType == "译名" %}中文参考译名{% else %}中文名{% endif %}</dt>
+        <dt>{% if instrument_names.chineseNameType == "译名" %}中文参考译名{% else %}{{ instrument_names.chineseNameLabel|default:"中文名" }}{% endif %}</dt>
         <dd>{{ instrument_names.chineseName|default:"暂无可靠来源" }}</dd>
       </div>
     </dl>

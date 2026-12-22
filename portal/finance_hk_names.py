@@ -20,10 +20,34 @@ SHA256 = re.compile(r"[0-9a-f]{64}")
 SOURCE_URLS = {
     "en": "https://www.hkex.com.hk/eng/services/trading/securities/securitieslists/ListOfSecurities.xlsx",
     "zh": "https://www.hkex.com.hk/chi/services/trading/securities/securitieslists/ListOfSecurities_c.xlsx",
+    "issuers": "https://www3.hkexnews.hk/reports/dirsearch/dirlist/Documents/Director_List.xlsx",
 }
 SOURCE_FILES = {
     "en": "market-reference/hkex/ListOfSecurities_en-2026-12-22.xlsx",
     "zh": "market-reference/hkex/ListOfSecurities_zh-HK_2026-12-22.xlsx",
+    "issuers": "market-reference/hkex/Director_List-2026-12-22.xlsx",
+}
+MANUAL_ISSUER_SOURCES = {
+    "01821": {
+        "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1030/2026103000207.pdf",
+        "file": "market-reference/hkex/issuer-name-evidence/01821-ctg-hkm-listing-document.pdf",
+    },
+    "02953": {
+        "url": "https://www.hkex.com.hk/chi/market/sec_tradinfo/tradarng/tradarng_news/premonth/c2953i_261112.htm",
+        "file": "market-reference/hkex/issuer-name-evidence/02953-bright-future-rights-zh-HK.htm",
+    },
+    "02956": {
+        "url": "https://www.hkex.com.hk/chi/market/sec_tradinfo/tradarng/tradarng_news/currentmonth/c2956p_261202.htm",
+        "file": "market-reference/hkex/issuer-name-evidence/02956-bright-future-old-shares-zh-HK.htm",
+    },
+    "02963": {
+        "url": "https://www.hkex.com.hk/chi/market/sec_tradinfo/tradarng/tradarng_news/currentmonth/c2963i_261203.htm",
+        "file": "market-reference/hkex/issuer-name-evidence/02963-star-shine-old-shares-zh-HK.htm",
+    },
+    "06880": {
+        "url": "https://www.csrc.gov.cn/csrc/c105984/c7487642/content.shtml",
+        "file": "market-reference/hkex/issuer-name-evidence/06880-momenta-issuer-zh.html",
+    },
 }
 
 
@@ -53,9 +77,9 @@ def _parse(content):
             or payload.get("displayConversion") != "Traditional to Simplified using OpenCC t2s; exact HKEX Traditional source name retained."):
         return None
     sources = payload.get("sources")
-    if not isinstance(sources, dict) or sources.keys() != {"en", "zh"}:
+    if not isinstance(sources, dict) or sources.keys() != {"en", "zh", "issuers"}:
         return None
-    for language in ("en", "zh"):
+    for language in ("en", "zh", "issuers"):
         source = sources[language]
         if (not isinstance(source, dict) or source.keys() != {"url", "file", "sha256"}
                 or source["url"] != SOURCE_URLS[language] or source["file"] != SOURCE_FILES[language]
@@ -65,7 +89,9 @@ def _parse(content):
     if not isinstance(entries, dict) or not 1 <= len(entries) <= 20000:
         return None
     for code, row in entries.items():
-        fields = {"fullName", "chineseName", "sourceChineseName", "group", "isin"}
+        fields = {"fullName", "chineseName", "sourceChineseName", "group", "isin",
+                  "issuerFullName", "issuerChineseName", "sourceIssuerChineseName",
+                  "issuerCode", "issuerSourceUrl", "issuerSourceFile", "issuerSourceSha256"}
         if (not CODE.fullmatch(code) or not isinstance(row, dict) or row.keys() != fields
                 or not all(isinstance(value, str) for value in row.values())
                 or not row["fullName"] or len(row["fullName"]) > 255
@@ -74,6 +100,26 @@ def _parse(content):
                 or (row["chineseName"] and not HAN.search(row["chineseName"]))
                 or not all(value.isprintable() for value in row.values())):
             return None
+        issuer_fields = (row["issuerFullName"], row["issuerChineseName"], row["sourceIssuerChineseName"],
+                         row["issuerCode"], row["issuerSourceUrl"], row["issuerSourceFile"],
+                         row["issuerSourceSha256"])
+        if any(issuer_fields):
+            source = MANUAL_ISSUER_SOURCES.get(code)
+            direct_source = (row["issuerSourceUrl"] == SOURCE_URLS["issuers"]
+                             and row["issuerSourceFile"] == SOURCE_FILES["issuers"]
+                             and row["issuerSourceSha256"] == sources["issuers"]["sha256"]
+                             and row["issuerCode"] == code)
+            manual_source = (source is not None and row["issuerSourceUrl"] == source["url"]
+                             and row["issuerSourceFile"] == source["file"])
+            if (not row["issuerFullName"] or not CODE.fullmatch(row["issuerCode"])
+                    or len(row["issuerFullName"]) > 255 or len(row["issuerChineseName"]) > 128
+                    or len(row["sourceIssuerChineseName"]) > 128
+                    or (row["issuerChineseName"] and not row["sourceIssuerChineseName"])
+                    or (row["sourceIssuerChineseName"] and not HAN.search(row["sourceIssuerChineseName"]))
+                    or not all(value.isprintable() for value in issuer_fields[:5])
+                    or not SHA256.fullmatch(row["issuerSourceSha256"])
+                    or not (direct_source or manual_source)):
+                return None
     unmatched = payload.get("unmatched")
     if (not isinstance(unmatched, list) or not all(
             isinstance(row, dict) and row.keys() == {"symbol", "exchangeCode", "group", "binanceName", "reason"}
@@ -139,6 +185,7 @@ def load_labels():
     if payload is None:
         return {}
     project_root = directory.parent
+    verified = {}
     for source in payload["sources"].values():
         path = project_root / Path(source["file"])
         try:
@@ -147,6 +194,19 @@ def load_labels():
             return {}
         if not _source_hash(str(path), info.st_size, info.st_mtime_ns, source["sha256"]):
             return {}
+        verified[source["file"]] = source["sha256"]
+    for row in payload["entries"].values():
+        relative = row["issuerSourceFile"]
+        if not relative or relative in verified:
+            continue
+        path = project_root / Path(relative)
+        try:
+            info = path.lstat()
+        except OSError:
+            return {}
+        if not _source_hash(str(path), info.st_size, info.st_mtime_ns, row["issuerSourceSha256"]):
+            return {}
+        verified[relative] = row["issuerSourceSha256"]
     return payload["entries"]
 
 
@@ -155,18 +215,29 @@ def metadata(symbol, entry, *, roster, labels=None):
             "HKEX", "HKD", "Asia/Hong_Kong"):
         return {}
     source = (labels or {}).get(entry.get("exchangeCode"))
-    result = {"fullName": entry.get("name", ""), "shortName": "", "chineseName": "", "displayName": ""}
+    result = {"fullName": "", "shortName": "", "chineseName": "", "displayName": ""}
     listed = roster.get(symbol) if isinstance(roster, dict) else None
     if (not source or not listed
             or any(listed.get(field) != entry.get(field) for field in ("venue", "group", "currency", "timezone", "exchangeCode"))
             or source["group"] != entry.get("group")):
         return result
+    has_issuer_name = bool(source["issuerFullName"])
+    has_issuer_chinese_name = bool(source["issuerChineseName"])
+    has_display_chinese_name = bool(source["chineseName"])
     return result | {
-        "fullName": source["fullName"],
-        "shortName": entry.get("name", ""),
-        "chineseName": source["chineseName"],
-        "displayName": source["chineseName"],
+        "fullName": source["issuerFullName"] or source["fullName"],
+        "shortName": source["fullName"],
+        "chineseName": source["issuerChineseName"] or source["chineseName"],
+        "displayName": source["chineseName"] or source["issuerChineseName"] or source["fullName"],
+        "displayNameType": "中文名" if source["chineseName"] or source["issuerChineseName"] else "港交所英文证券名",
         "sourceChineseName": source["sourceChineseName"],
-        **({"chineseNameType": "中文名", "chineseNameSource": "香港交易所官方中英文证券名单（繁体名称转简体）",
-            "chineseNameSourceUrl": SOURCE_URLS["zh"]} if source["chineseName"] else {}),
+        "fullNameLabel": (("上市公司英文全称" if entry.get("group") != "ETF" else "ETF英文全称")
+                          if has_issuer_name else "港交所英文证券名"),
+        "chineseNameLabel": (("公司中文全称" if entry.get("group") != "ETF" else "ETF中文全称")
+                             if has_issuer_chinese_name else
+                             "港交所中文证券名" if has_display_chinese_name else "中文全称"),
+        **({"chineseNameType": "中文名", "chineseNameSource": "香港交易所或监管机构披露的上市公司中文全名"
+            if has_issuer_chinese_name else "香港交易所官方中英文证券名单（繁体名称转简体）",
+            "chineseNameSourceUrl": source["issuerSourceUrl"] if has_issuer_chinese_name else SOURCE_URLS["zh"]}
+           if has_issuer_chinese_name or has_display_chinese_name else {}),
     }
