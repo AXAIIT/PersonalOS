@@ -77,7 +77,7 @@
           <button type="button" data-sort-key="turnover">成交额</button>
         </div></th>
         <th scope="col"><button type="button" data-sort-key="price">最新价格</button></th>
-        <th scope="col"><button type="button" data-sort-key="change">{% if market == 'spot' %}近24h涨跌 (%){% else %}涨跌幅 (%){% endif %}</button></th>
+        <th scope="col"><button type="button" data-sort-key="change">{% if market == 'spot' %}当日涨跌（UTC）{% else %}涨跌幅 (%){% endif %}</button></th>
       </tr></thead>
       <tbody data-markets></tbody>
     </table></div>

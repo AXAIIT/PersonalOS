@@ -228,6 +228,57 @@ def market_snapshots(market="spot"):
     return snapshot("ticker/24hr", {}, 5, normalize, market=market)
 
 
+def daily_open_prices(symbols):
+    """Load UTC opens in batches, including genuine zero-volume daily candles."""
+    today = int(time() * 1000) // DAY * DAY
+    codes = sorted(symbols)
+
+    def normalize(rows):
+        return {row["symbol"]: (row["openTime"], decimal_text(row["openPrice"]) if row["count"] > 0 else None)
+                for row in rows}
+
+    pending = [_market_workers.submit(snapshot, "ticker/tradingDay", {
+        "symbols": json.dumps(codes[start:start + 100], ensure_ascii=False, separators=(",", ":")),
+        "timeZone": "0", "symbolStatus": "TRADING",
+    }, 180, normalize) for start in range(0, len(codes), 100)]
+    opens, empty = {}, []
+    for task in pending:
+        for code, (opened, price) in (task.result()["data"] or {}).items():
+            if opened != today:
+                continue
+            if price is None:
+                empty.append(code)
+            elif Decimal(price) > 0:
+                opens[code] = (price, None)
+    # The trading-day ticker reports zero prices when no trades occurred. The
+    # actual daily candle can still carry the previous close with zero volume.
+    pending = {code: _market_workers.submit(snapshot, "klines", {
+        "symbol": code, "interval": "1d", "limit": 1,
+    }, 30, candle_rows) for code in empty}
+    for code, task in pending.items():
+        rows = task.result()["data"] or []
+        if rows and rows[-1][0] == today and Decimal(rows[-1][1]) > 0:
+            row = rows[-1]
+            opens[code] = (row[1], row[4])
+    return today, opens
+
+
+def spot_market_changes(prices, symbols):
+    today, opens = daily_open_prices(symbols)
+    result = {}
+    for code, row in prices.items():
+        if code not in symbols:
+            continue
+        opening, candle_close = opens.get(code, (None, None))
+        price = row.get("price")
+        close = candle_close or (price if (row.get("time") or 0) >= today else None)
+        change = None
+        if opening is not None and close is not None and Decimal(close) > 0:
+            change = format((Decimal(close) - Decimal(opening)) / Decimal(opening) * 100, "f")
+        result[code] = {**row, "change": change, "dailyOpen": opening, "dailyDate": today, "dailyClose": candle_close}
+    return result
+
+
 def keep_closed_tail(market, symbol, tail, today, floor):
     closed = [row for row in tail if row[0] < today]
     if not closed:
@@ -582,8 +633,7 @@ def markets_api(request):
     if not info["data"]:
         prices = None
     elif prices and prices["data"] is not None:
-        prices = {**prices, "data": {symbol: price for symbol, price in prices["data"].items()
-                                     if symbol in info["data"]}}
+        prices = {**prices, "data": spot_market_changes(prices["data"], info["data"])}
     return JsonResponse({"catalog": info, "ticker": prices, "favorites": FAVORITES if market == "spot" else []})
 
 

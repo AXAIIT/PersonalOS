@@ -1,8 +1,10 @@
 import gzip
+import json
 import sqlite3
 from collections import OrderedDict
 from contextlib import closing
 from datetime import UTC, datetime
+from decimal import Decimal
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
@@ -198,6 +200,44 @@ class FinanceTest(SimpleTestCase):
                     self.assertEqual(result["ticker"]["data"]["change"], "-2.00")
         clock.return_value += 86400
         self.assertIsNone(finance.detail_snapshot("BTCUSDT", "1d", part="chart")["dailyCandle"])
+
+    @patch("portal.finance.snapshot")
+    @patch("portal.finance.time", return_value=172800 + 60)
+    def test_spot_list_daily_opens_are_batched_and_rolling_change_is_replaced(self, clock, snapshot):
+        today = 2 * finance.DAY
+        symbols = {f"COIN{i}USDT" for i in range(103)} | {"\u5e01\u5b89USDT"}
+        stale = "COIN0USDT"
+        missing = "COIN1USDT"
+
+        def fetch(path, params, ttl, normalize, **kwargs):
+            if path == "klines":
+                self.assertEqual(params["symbol"], missing)
+                return {"data": normalize([[today, "22", "22", "22", "22", "0"]])}
+            self.assertEqual(path, "ticker/tradingDay")
+            self.assertEqual(params["timeZone"], "0")
+            self.assertNotIn("\\u", params["symbols"])
+            batch = json.loads(params["symbols"])
+            self.assertLessEqual(len(batch), 100)
+            return {"data": normalize([
+                {"symbol": code, "openTime": today - finance.DAY if code == stale else today,
+                 "openPrice": "100", "count": 0 if code == missing else 3} for code in batch
+            ])}
+
+        snapshot.side_effect = fetch
+        quotes = {code: {"price": "103", "change": "-2", "time": today + 60000,
+                         "value": "15"} for code in symbols}
+        quotes["OUTSIDE"] = quotes[stale]
+        quotes["COIN2USDT"] = {**quotes["COIN2USDT"], "price": "95", "change": "4"}
+        result = finance.spot_market_changes(quotes, symbols)
+        self.assertEqual(set(result), symbols)
+        self.assertEqual(snapshot.call_count, 3)
+        self.assertIsNone(result[stale]["change"])
+        self.assertEqual(Decimal(result[missing]["change"]), 0)
+        self.assertEqual(result[missing]["dailyClose"], "22")
+        self.assertEqual(Decimal(result["COIN2USDT"]["change"]), -5)
+        self.assertEqual(Decimal(result["COIN3USDT"]["change"]), 3)
+        self.assertEqual(result["COIN3USDT"]["value"], "15")
+        self.assertEqual(result["COIN3USDT"]["dailyDate"], today)
 
     def test_retired_finance_routes_are_unavailable(self):
         for path in ("/finance/services/", "/finance/account/", "/finance/api/v1/account/balances/"):

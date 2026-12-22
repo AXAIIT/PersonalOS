@@ -18,6 +18,9 @@
   const stateText = {
     unavailable: "数据暂不可用", restricted: "数据源限制访问", limited: "数据源暂时限流"
   };
+  const utcDay = () => Math.floor(Date.now() / 86400000) * 86400000;
+  const dailyChange = (day, open, close) => day === utcDay() && Number(open) > 0 && Number(close) > 0
+    ? (Number(close) - Number(open)) / Number(open) * 100 : null;
   const changeText = value => value == null ? empty : (Number(value) > 0 ? "+" : "") + Number(value).toFixed(2) + "%";
   const decimalDisplay = value => value == null ? empty : String(value).replace(/(\.\d*?[1-9])0+$|\.0+$/, "$1");
   const compactVolume = new Intl.NumberFormat("zh-CN", {notation: "compact", maximumFractionDigits: 1});
@@ -406,13 +409,35 @@
       return {link, axis, value};
     });
     const rows = new Map();
+    const liveDaily = new Map();
     function onEvent(stream, data) {
-      if (data.e !== "24hrTicker") return;
-      prices[data.s] = marketTicker(data);
+      if (data.e === "24hrTicker") {
+        const old = prices[data.s];
+        if (!old || old.time <= data.E) prices[data.s] = {...old, ...marketTicker(data)};
+      } else if (data.e === "kline" && data.k.i === "1d") {
+        const k = data.k;
+        const previous = liveDaily.get(data.s);
+        if (!previous || previous.time <= data.E) {
+          liveDaily.set(data.s, {day: k.t, open: k.o, close: k.c, time: data.E});
+          if (prices[data.s] && k.t === utcDay()) Object.assign(prices[data.s], {dailyOpen: k.o, dailyDate: k.t, dailyClose: k.c});
+        }
+      } else return;
       const item = rows.get(data.s);
       if (item) updateRow(item);
     }
-    function onState(value) { connected = value; report(priceState, connected); }
+    function onState(value) {
+      connected = value;
+      if (!value) liveDaily.clear();
+      report(priceState, connected);
+    }
+    function listChange(symbol) {
+      const value = prices[symbol];
+      if (original) return value?.change;
+      const live = liveDaily.get(symbol);
+      if (live?.day === utcDay() && Date.now() - live.time < 10000) return dailyChange(live.day, live.open, live.close);
+      const close = value?.dailyClose ?? (value?.time >= utcDay() ? value.price : null);
+      return dailyChange(value?.dailyDate, value?.dailyOpen, close);
+    }
     function syncSelection() {
       for (const item of rows.values()) {
         if (item.symbol === selectedSymbol) item.link.setAttribute("aria-current", "true");
@@ -437,7 +462,8 @@
       }
       const key = sortKey || "turnover";
       const value = code => key === "price" ? latestPrint(code, prices[code]) || prices[code] : prices[code];
-      const left = metric(value(a.symbol), key), right = metric(value(b.symbol), key);
+      const left = key === "change" ? numeric(listChange(a.symbol)) : metric(value(a.symbol), key);
+      const right = key === "change" ? numeric(listChange(b.symbol)) : metric(value(b.symbol), key);
       // Spot prices and turnover are comparable only within a quote currency.
       if (!original && key !== "change" && a.quote !== b.quote) return a.quote.localeCompare(b.quote);
       if (left == null || right == null) return Number(left == null) - Number(right == null);
@@ -470,7 +496,8 @@
         let context = "";
         if (original && key === "price") context = liveNote ?
           "已授权时更新可见行和所选标的，其他为上次成交、收盘价或参考价。" : "当前显示本地收盘价或参考价，非实时。";
-        if (key === "change" || key === "turnover") context = (original ? "当日" : "24 小时") + label + "。";
+        if (key === "change") context = original ? "当日涨跌。" : "UTC 00:00 开盘以来的涨跌。";
+        if (key === "turnover") context = (original ? "当日" : "24 小时") + label + "。";
         if (!original && (key === "price" || key === "turnover")) context += "同一计价币内排序。";
         button.title = disabled ? noTurnover + "，成交量不等于成交额" : context + action;
         button.setAttribute("aria-label", label + "，" + button.title);
@@ -512,8 +539,9 @@
           item.price.append(date);
         }
       }
-      item.change.textContent = changeText(value?.change);
-      item.change.className = value?.change != null ? up(value.change) : "";
+      const change = listChange(item.symbol);
+      item.change.textContent = changeText(change);
+      item.change.className = change != null ? up(change) : "";
       const amount = metric(value, "turnover");
       const volumeOnly = original && amount == null;
       const quantity = volumeOnly ? numeric(value?.value) : amount;
@@ -521,7 +549,7 @@
       item.value.textContent = quantity == null ? "" :
         (volumeOnly ? "量 " : "") + compactVolume.format(quantity) + " " + unit;
       item.price.title = value?.price ?? "";
-      item.change.title = value?.change != null ? value.change + "%" : "";
+      item.change.title = change != null ? change + "%" : "";
       item.value.title = quantity == null ? "" :
         (volumeOnly ? "成交量 " : "成交额 ") + decimalDisplay(quantity) + " " + unit;
       if (original) item.price.title = [value?.price, item.coverage?.unit || item.currency, item.venue,
@@ -647,8 +675,10 @@
       if (market !== "spot") return;
       const rowHeight = body.rows[0]?.offsetHeight || 30;
       const start = Math.max(0, Math.floor(scroller.scrollTop / rowHeight) - 2);
-      setStreams("list", matches.slice(start, Math.min(start + size, rows.size))
-        .map(pair => pair.symbol.toLowerCase() + "@ticker"));
+      const visible = matches.slice(start, Math.min(start + size, rows.size));
+      const codes = new Set(visible.map(pair => pair.symbol));
+      for (const code of liveDaily.keys()) if (!codes.has(code) && code !== selectedSymbol) liveDaily.delete(code);
+      setStreams("list", visible.flatMap(pair => [pair.symbol.toLowerCase() + "@ticker", pair.symbol.toLowerCase() + "@kline_1d"]));
     }
     function refreshFavorites() {
       if (only.checked) draw();
@@ -691,7 +721,18 @@
         priceState = result.ticker || result.catalog;
         if (result.ticker?.data) {
           for (const [symbol, value] of Object.entries(result.ticker.data)) {
-            if (!prices[symbol] || prices[symbol].time < value.time || (!original && prices[symbol].time === value.time)) prices[symbol] = value;
+            const previous = prices[symbol];
+            if (!original && value.dailyOpen == null && previous?.dailyDate === utcDay()) {
+              value.dailyOpen = previous.dailyOpen;
+              value.dailyDate = previous.dailyDate;
+              value.dailyClose = previous.dailyClose;
+            }
+            if (!previous || previous.time < value.time || (!original && previous.time === value.time)) prices[symbol] = value;
+            else if (!original && value.dailyOpen != null) {
+              prices[symbol].dailyOpen = value.dailyOpen;
+              prices[symbol].dailyDate = value.dailyDate;
+              prices[symbol].dailyClose = value.dailyClose;
+            }
           }
         }
         if (result.catalog.data) {
@@ -971,8 +1012,7 @@
         color: close >= open ? "#16805b80" : "#c3475180"}];
     }
     function currentDailyCandle() {
-      const today = Math.floor(Date.now() / 86400000) * 86400000;
-      return dailyCandle?.[0] === today ? dailyCandle : null;
+      return dailyCandle?.[0] === utcDay() ? dailyCandle : null;
     }
     function drawTicker() {
       const trade = latestPrint(symbol, store.ticker);
@@ -998,7 +1038,7 @@
         let value = field === "price" && trade ? trade.price : store.ticker?.[field];
         if (field === "change" && !original) {
           const row = currentDailyCandle();
-          value = row && Number(row[1]) > 0 ? (Number(row[4]) - Number(row[1])) / Number(row[1]) * 100 : null;
+          value = row ? dailyChange(row[0], row[1], row[4]) : null;
         }
         const price = original && !(field === "price" && trade) && pair.coverage?.source === "Yahoo Finance" && value != null
           ? quotedPrice.format(value) : decimalDisplay(value);
@@ -1931,7 +1971,7 @@
     marketList?.onState(value);
     watch.onState(value);
   }, () => Promise.all([marketList?.refresh(), watch.refresh()]),
-  () => marketList?.missingSnapshot() || watch.missingSnapshot(), watch.periodicSnapshot);
+  () => marketList?.missingSnapshot() || watch.missingSnapshot(), () => !!marketList || watch.periodicSnapshot());
 
   function setStreams(group, streams) {
     if (!subscribe) return;
