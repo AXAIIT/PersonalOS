@@ -1063,6 +1063,12 @@
         el.textContent = field === "change" ? changeText(value) : (field === "value" || field === "volume") && value != null
           ? compactVolume.format(value) + (original ? "" : " " + (field === "volume" ? pair?.base || "" : pair?.quote || ""))
           : price + (original && field === "price" && value != null ? " " + (pair.coverage?.unit || pair.currency) : "");
+        if (original && spotTabs.length && field === "price" && value != null) {
+          const unit = document.createElement("span");
+          unit.className = "finance-price-unit";
+          unit.textContent = pair.coverage?.unit || pair.currency;
+          el.replaceChildren(price, " ", unit);
+        }
         el.title = (field === "value" || field === "volume") && value != null ? decimalDisplay(value) +
           (original ? "" : " " + (field === "volume" ? pair?.base || "" : pair?.quote || "")) : value ?? "";
         if (field === "change" && !original) {
