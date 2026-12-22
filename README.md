@@ -121,6 +121,8 @@ PersonalOS 的用户数据、缓存、历史行情、附件、数据库、发布
 
 本地 K 线保存在各环境的 `binance-candles.sqlite3`，传统金融原市场档案保存在 `tradfi-original.sqlite3`。页面请求优先使用本地历史数据，在线请求仅补缺口或获取最新报价。币安行情、在线报价和目录接口已有带有效期和容量限制的内存缓存；实时报价不作为历史数据落盘，以免重启后误用旧价格。详见[本地数据与缓存布局](./docs/local-data-layout.md)。
 
+币安现货完整历史 K 线按 UTC 日独立归档到 `binance-spot-candles.sqlite3`，包括成交额、成交笔数和主动买入量。可以通过 `manage.py backfill_spot_klines --all --period 1m --workers 2` 从当前全部现货交易对的最早可查询日期开始下载，已校验日档可复用。完整历史规模很大，推荐在指定数据环境中低并行后台补录。详见[币安现货历史 K 线归档](./docs/finance-spot-archive.md)。
+
 GitHub 克隆版以稳定标签确定日常部署版本，更新用 `git fetch --tags` 后再运行一键启动脚本。开发者可在 PowerShell 中为日常版指定一个已有提交或标签：
 
 ```powershell

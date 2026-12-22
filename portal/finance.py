@@ -25,7 +25,7 @@ from urllib3.util import Retry
 from .access import is_owner
 from .catalog import enabled
 from .finance_tradfi_issuer import issuer_profile
-from . import finance_alpaca, finance_intraday, finance_latest, finance_live, finance_logo_store, finance_spot_content, finance_tradfi as tradfi
+from . import finance_alpaca, finance_intraday, finance_latest, finance_live, finance_logo_store, finance_spot_candles, finance_spot_content, finance_tradfi as tradfi
 from .finance_history import (DAY, DERIVED, PERIODS, WINDOW_BARS, archived_daily, bucket_start, candle_rows,
                               daily_boundary, display_rows, history_window, load_daily_catalog, save_daily_archive,
                               supported, window_start)
@@ -883,8 +883,12 @@ def history_api(request, market, symbol):
             return JsonResponse({"error": "暂时无法核对交易对", "state": info["state"]}, status=503)
         first = snapshot("klines", {**query, "startTime": floor, "limit": 1}, 3600, candle_rows, market=market)
         if first["state"] != "ok":
-            return JsonResponse(first, status=503)
-        earliest = first["data"][0][0] if first["data"] else None
+            local_bounds = finance_spot_candles.bounds(symbol, base) if market == "spot" else None
+            if not local_bounds:
+                return JsonResponse(first, status=503)
+            earliest = max(local_bounds[0], floor)
+        else:
+            earliest = first["data"][0][0] if first["data"] else None
     derived = interval not in (base, "line")
     earliest_bucket = bucket_start(earliest, interval) if earliest is not None and derived else earliest
     if earliest_bucket is None or before <= earliest_bucket:
@@ -898,8 +902,10 @@ def history_api(request, market, symbol):
         return snapshot("klines", {**query, "startTime": start_at, "endTime": before_at - 1, "limit": 1000},
                         60, lambda rows: candle_rows(rows, start_at, before_at), market=market)
 
-    result = history_window(market, symbol, base, start, before, fetch,
-                            prefer_local=bool(archived and archived[2] >= before))
+    result = finance_spot_candles.window(symbol, base, start, before) if market == "spot" else None
+    if result is None:
+        result = history_window(market, symbol, base, start, before, fetch,
+                                prefer_local=bool(archived and archived[2] >= before))
     if result["state"] != "ok":
         return JsonResponse(result, status=503)
     return JsonResponse({**result, "data": display_rows(result["data"], interval),
