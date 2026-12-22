@@ -13,7 +13,7 @@
 只在你实际持有相应许可时创建 `approved-logos.json`，按子脚本的审核字段填写，并记录单独的 `rightsUrl`。只要许可证仍待核，就不要把候选复制到审核清单。测试配置可在同一 PowerShell 7 窗口运行：
 
 ```powershell
-$logoDir = Join-Path $env:LOCALAPPDATA 'PersonalOS\data\test\tradfi-official-logos'
+$logoDir = Join-Path (Get-Location) 'data\PersonalOS\data\test\tradfi-official-logos'
 conda run -n PersonalOS --no-capture-output python -s scripts/import_tradfi_logos.py --manifest .\approved-logos.json --stage $logoDir
 if ($LASTEXITCODE -eq 0) { Copy-Item .\approved-logos.json (Join-Path $logoDir 'approved.json') }
 ```

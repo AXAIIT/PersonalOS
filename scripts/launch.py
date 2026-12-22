@@ -5,13 +5,43 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-APP = Path(os.getenv("LOCALAPPDATA", Path.home())) / "PersonalOS"
+APP = ROOT / "data" / "PersonalOS"
+
+
+def migrate_legacy_profile(profile):
+    """Finish a profile's one-time move after its old process has stopped."""
+    legacy = Path(os.getenv("LOCALAPPDATA", Path.home())) / "PersonalOS" / "data" / profile
+    target = APP / "data" / profile
+    marker = APP / "migration" / ("legacy-data-" + profile + ".json")
+    if marker.is_file() or not legacy.is_dir() or legacy.resolve() == target.resolve():
+        return False
+    target.mkdir(parents=True, exist_ok=True)
+    for source in legacy.rglob("*.sqlite3"):
+        relative = source.relative_to(legacy)
+        for suffix in ("-wal", "-shm", "-journal"):
+            old_sidecar = source.with_name(source.name + suffix)
+            new_sidecar = target / relative.parent / old_sidecar.name
+            if not old_sidecar.exists() and new_sidecar.exists():
+                new_sidecar.unlink()
+    if os.name == "nt":
+        result = subprocess.run(["robocopy", str(legacy), str(target), "/E", "/COPY:DAT", "/DCOPY:DAT",
+                                 "/XJ", "/R:1", "/W:1", "/NFL", "/NDL", "/NJH", "/NJS", "/NP"],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if result.returncode >= 8:
+            raise SystemExit(f"{profile} 本机数据迁移失败（Robocopy {result.returncode}）；旧数据仍保留。")
+    else:
+        shutil.copytree(legacy, target, dirs_exist_ok=True, copy_function=shutil.copy2)
+    marker.parent.mkdir(parents=True, exist_ok=True)
+    marker.write_text(json.dumps({"profile": profile, "source": str(legacy), "target": str(target)},
+                                 ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return True
 
 
 def local_code():
@@ -106,6 +136,7 @@ def main():
                                   "-RuntimePython", python, "-RuntimeDirectory", str(APP / "runtimes")])
         if restart.returncode:
             raise SystemExit("无法安全地停止旧实例，已取消启动。")
+    migrate_legacy_profile(args.profile)
     if args.profile.startswith("peer-"):
         manage("pairlocal")
     if args.profile == "test" and not env.get("PERSONALOS_DATA_ROOT") and not (

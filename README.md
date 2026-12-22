@@ -41,7 +41,7 @@ conda run -n PersonalOS --no-capture-output python -s manage.py import_papernote
 
 若 PaperNotes 现行网页版比固定源码快照更新，可运行 `python manage.py backfill_papernotes_guides --year 2026 --report <核查结果.json>`，核对仍缺解读的已发布书目。在目标实例加 `--apply` 后，命令按源站抓取间隔获取正文，并核验规范地址、标题和章节。遇到暂时断线或服务不可用时按退避间隔和源站 `Retry-After` 重试，未取到的临时故障条目最多再排两轮。写入逐篇生效，重跑跳过已入库正文，逐篇结果保存在报告同名的 `.jsonl` 文件。
 
-可在 PersonalOS 环境中运行 `./scripts/watch_papernotes.ps1`。脚本每 3 分钟从数据库核对有效、缺失及结构异常的解读数，补录进程退出且仍有缺项时会尝试恢复。状态和日志位于 `%LOCALAPPDATA%\PersonalOS\papernotes-audit\watch-local-2026`。使用 `-CheckOnly` 可单独检查覆盖率和 SQLite 完整性。全部入库后脚本再次检查数据库并写入完成状态，连续多次恢复无进展则记录待复核。
+可在 PersonalOS 环境中运行 `./scripts/watch_papernotes.ps1`。脚本每 3 分钟从数据库核对有效、缺失及结构异常的解读数，补录进程退出且仍有缺项时会尝试恢复。状态和日志位于 `data/PersonalOS/papernotes-audit/watch-local-2026`。使用 `-CheckOnly` 可单独检查覆盖率和 SQLite 完整性。全部入库后脚本再次检查数据库并写入完成状态，连续多次恢复无进展则记录待复核。
 
 ### 知识
 
@@ -89,7 +89,7 @@ $env:APCA_API_SECRET_KEY = Read-Host 'Alpaca API secret key' -MaskInput
 
 ### 本机正式版和开发副本：传统金融目录文件
 
-解压目录中的两份 JSON 到项目根目录下的 `PersonalOS\data`，或 Windows 的 `%LOCALAPPDATA%\PersonalOS\data` 根目录。正式本机版和本地开发副本启动时都会读取，项目内目录优先；不必移到 `test`，不需要额外环境变量或 API Key。数据库与已核验图标仍按实例隔离。目录文件不随 Git 或 Release，也不进入同步。保存到 Windows 凭据管理器的 Alpaca 密钥可由同一用户的两个本机实例独立读取。开发副本：http://127.0.0.1:8781/finance/?market=tradfi，正式实例：http://127.0.0.1:8780/finance/?market=tradfi。
+解压目录中的两份 JSON 到项目内的 `data/PersonalOS/data`。正式本机版和本地开发副本启动时都会读取，不必移到 `test`，不需要额外环境变量或 API Key。数据库与已核验图标仍按实例隔离。目录文件不随 Git 或 Release，也不进入同步。保存到 Windows 凭据管理器的 Alpaca 密钥可由同一用户的两个本机实例独立读取。开发副本：http://127.0.0.1:8781/finance/?market=tradfi，正式实例：http://127.0.0.1:8780/finance/?market=tradfi。
 
 从已有快照升级时，只替换新版本单独提供的同名市场文件，不需要重装其他市场或清空数据库。
 
@@ -113,11 +113,13 @@ $env:APCA_API_SECRET_KEY = Read-Host 'Alpaca API secret key' -MaskInput
 
 | 入口 | 地址 | 使用方式 |
 |---|---|---|
-| [启动PersonalOS.cmd](./启动PersonalOS.cmd) | http://127.0.0.1:8780/ | 日常部署版。从最新的本地稳定标签启动，安装副本置于 `%LOCALAPPDATA%\PersonalOS\releases`，首次使用为空库。 |
+| [启动PersonalOS.cmd](./启动PersonalOS.cmd) | http://127.0.0.1:8780/ | 日常部署版。从最新的本地稳定标签启动，安装副本置于 `data/PersonalOS/releases`。 |
 | [启动测试版.cmd](./启动测试版.cmd) | http://127.0.0.1:8781/ | 运行当前工作目录中的代码，首次启动复制正式版资料。依赖一致时使用与正式版相同的 `PersonalOS` 解释器。 |
 | [启动测试同步站.cmd](./启动测试同步站.cmd) | http://127.0.0.1:8783/ | 为开发副本开启独立的回环同步站，并自动配对。可用它验证两端同步。 |
 
-各环境的数据库、附件和本地配置分别保存在 `%LOCALAPPDATA%\PersonalOS\data\<环境>`。管理员为 `admin`，随机生成的初始密码见对应目录的 `首次登录.txt`。进入对应站点的 `/admin/` 登录。再次运行同一个一键启动脚本时，脚本会停止对应环境的旧服务，再启动新实例。关闭启动窗口或在窗口中按 Ctrl+C 也可停止服务。
+PersonalOS 的用户数据、缓存、历史行情、附件、数据库、发布副本、备份和维护日志统一保存在项目内的 `data/PersonalOS/`，并已加入 Git 忽略规则。各环境的数据库、附件和本地配置分别位于 `data/PersonalOS/data/<环境>`；管理员为 `admin`，随机生成的初始密码见对应目录的 `首次登录.txt`。每个旧环境第一次通过项目启动器启动时，会先安全停掉该环境的旧服务、同步最后变更，再从项目目录启动；旧目录保留为回退副本。
+
+本地 K 线保存在各环境的 `binance-candles.sqlite3`，传统金融原市场档案保存在 `tradfi-original.sqlite3`。页面请求优先使用本地历史数据，在线请求仅补缺口或获取最新报价。币安行情、在线报价和目录接口已有带有效期和容量限制的内存缓存；实时报价不作为历史数据落盘，以免重启后误用旧价格。详见[本地数据与缓存布局](./docs/local-data-layout.md)。
 
 GitHub 克隆版以稳定标签确定日常部署版本，更新用 `git fetch --tags` 后再运行一键启动脚本。开发者可在 PowerShell 中为日常版指定一个已有提交或标签：
 
@@ -134,7 +136,7 @@ conda run -n PersonalOS python scripts/refresh_test_data.py
 .\启动测试版.cmd
 ```
 
-脚本以只读方式打开正式库，通过 SQLite 备份接口制作一致快照，复制附件并核对摘要。旧副本的数据、静态缓存和配置备份到 `%LOCALAPPDATA%\PersonalOS\backups\test-before-refresh-*`。开发副本沿用正式版账号密码，启动时生成独立的会话密钥与静态资源。同步配置留在对应环境。
+脚本以只读方式打开正式库，通过 SQLite 备份接口制作一致快照，复制附件并核对摘要。旧副本的数据、静态缓存和配置备份到 `data/PersonalOS/backups/test-before-refresh-*`。开发副本沿用正式版账号密码，启动时生成独立的会话密钥与静态资源。同步配置留在对应环境。
 
 每项小功能先在 8781 开发和验收，再提交并发布稳定标签，最后从该标签重启 8780 正式版并复核入口。日常升级直接使用各自的启动脚本和原数据库。发现开发副本有独立修改时，重建脚本会停止。确需备份后重建时，可显式传入 `--replace-test-edits`。
 

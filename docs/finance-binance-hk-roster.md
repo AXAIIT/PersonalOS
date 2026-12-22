@@ -4,13 +4,13 @@
 
 直接按币安 [Stocks](https://www.binance.com/en/markets/tradfi-HK-Stocks) 和 [ETFs](https://www.binance.com/en/markets/tradfi-HK-ETFs) 两个市场标签导入，保留屏幕所示代码、名称和分组。2026-12-15 UTC 的捕获为 915 条 Stocks、100 条 ETFs，共 1,015 个代码。ETF 栏采用币安显示分类；不能将目录理解成实时、个别地区或账户可下单的标的。
 
-从 v0.2.12 起，本机正式版和开发副本都可以直接读取项目根目录的 `PersonalOS\data`，或 `%LOCALAPPDATA%\PersonalOS\data` 根目录；不用挪进 `test`，不需要 API Key 或目录环境开关。历史源的凭据独立配置；报价缺失是正常的空态。旧格式 1、2 仍可读，但未分类的旧快照条目不会混进「股票 / ETF」。
+从 v0.2.12 起，本机正式版和开发副本可以读取 `data/PersonalOS/data` 共享目录；无需挪进 `test`、API Key 或目录环境开关。历史源的凭据独立配置；报价缺失是正常的空态。旧格式 1、2 仍可读，但未分类的旧快照条目不会混进「股票 / ETF」。
 
 ## 直接使用币安快照（格式 2）
 
 港股目录可以直接读取[币安交易参数 → Stocks → HK Stocks](https://www.binance.com/en/trade-parameters?biz=hkstocks)的本机快照，不请求 API、不要求 Key，不拿港交所名单删减或补充。每个有名称和 HKD 标记的原始五位代码都保留；仅当代码与本地另一个市场的既有标的发生实际身份冲突，才不会覆盖旧标的。参数表不是实时交易状态，不表示某账户、地区或时段可以买卖。美国目录和行情规则不变。
 
-把已准备好的 `finance_binance_hk_roster.json` 放到测试版的 `%LOCALAPPDATA%\PersonalOS\data\test`（正式本机实例为 `data\local`）。有自定义数据根目录时，使用该目录下的 `test` 或 `local`。在仓库目录运行：
+把已准备好的 `finance_binance_hk_roster.json` 放到 `data/PersonalOS/data` 共享目录；如需实例专属快照，可放在该共享目录下的 `test` 或 `local` 子目录。在仓库目录运行：
 
 ```powershell
 $env:PERSONALOS_TRADFI_AUTHORIZED_SNAPSHOTS = '1'
@@ -65,7 +65,7 @@ $env:PERSONALOS_TRADFI_AUTHORIZED_SNAPSHOTS = '1'
 用有权处理的同一版本 HKEX XLSX（可带上同次补充 `isino.xls`）和币安 HK Stocks 表格的逐页 TSV，列名依次为 `page`、`row`、`code`、`name`、`Min. Order Size`、`Lot Size`、`Min. Price Movement`、`Max. Number of Open Orders`。前四列为从 1 开始的页码、页内行号、表中原始代码和简称；其余列按原文保留。当前应用不在用户浏览时抓官网；以下是维护者可选的离线核对，需 `openpyxl`，解析可选的 `isino.xls` 需 `xlrd`：
 
 ```powershell
-python -m scripts.reconcile_binance_hk --binance .\binance-hk-parameters.tsv --captured-at-utc 2026-12-15T12:11:31.230Z --hkex .\ListOfSecurities.xlsx --hkex-supplement .\isino.xls --expected-rows 1013 --output "$env:LOCALAPPDATA\PersonalOS\data\test\finance_binance_hk_roster.json"
+python -m scripts.reconcile_binance_hk --binance .\binance-hk-parameters.tsv --captured-at-utc 2026-12-15T12:11:31.230Z --hkex .\ListOfSecurities.xlsx --hkex-supplement .\isino.xls --expected-rows 1013 --output .\data\PersonalOS\data\finance_binance_hk_roster.json
 ```
 
 更新快照前审查程序报告的缺漏、板手和分类差异，不把其他币种、待核临时柜台或未来生效记录直接发布进目录。

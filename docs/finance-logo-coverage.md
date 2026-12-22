@@ -16,7 +16,7 @@ git fetch --tags
 ```powershell
 $env:PERSONALOS_PROFILE = 'local'
 $commit = git rev-parse 'v0.2.11^{commit}'
-Set-Location (Join-Path "$env:LOCALAPPDATA\PersonalOS\releases" $commit)
+Set-Location (Join-Path (Get-Location) "data\PersonalOS\releases\$commit")
 conda run --no-capture-output -n PersonalOS python manage.py import_tradfi_logos --reviewed
 conda run --no-capture-output -n PersonalOS python manage.py audit_tradfi_logos
 ```

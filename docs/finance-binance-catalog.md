@@ -65,7 +65,7 @@ v0.2.0 起，股票与 ETF 只有在币安直接股票产品的公告或其他�
 3. 从同一个 PowerShell 窗口启用并重启。仅限 `test` / `local` 本机配置，不在同步站加载。两份可独立启用，未加载一侧保留旧目录。
 
 ```powershell
-$target = Join-Path $env:LOCALAPPDATA 'PersonalOS\data\test'
+$target = Join-Path (Get-Location) 'data\PersonalOS\data'
 New-Item -ItemType Directory -Force $target | Out-Null
 conda run -n PersonalOS --no-capture-output python -m scripts.reconcile_binance_us_parameters --binance-codes .\us-codes.txt --nasdaq .\nasdaqlisted.txt --other .\otherlisted.txt --archive .\portal\finance_tradfi_instruments.json --prior-evidence .\portal\finance_binance_direct_evidence.json --captured-at 2026-12-15T12:19:00Z --expected-rows 7964 --output (Join-Path $target 'finance_binance_us_roster.json')
 $env:PERSONALOS_TRADFI_AUTHORIZED_SNAPSHOTS = '1'

@@ -10,11 +10,12 @@ PROFILES = {"test": ("本地开发副本", 8781), "local": ("本地部署版", 8
             "peer-test": ("测试同步站", 8783), "peer-local": ("本地同步演练站", 8782)}
 PROFILE_LABEL, PORT = PROFILES[PROFILE]
 RELEASE = __version__
-DATA_ROOT = Path(os.getenv("PERSONALOS_DATA_ROOT") or
-                 (Path(os.getenv("LOCALAPPDATA", Path.home())) / "PersonalOS" / "data")) / PROFILE
+CHECKOUT_ROOT = Path(os.getenv("PERSONALOS_CHECKOUT_ROOT") or BASE_DIR)
+PROJECT_DATA_ROOT = CHECKOUT_ROOT / "data" / "PersonalOS" / "data"
+DATA_ROOT = Path(os.getenv("PERSONALOS_DATA_ROOT") or PROJECT_DATA_ROOT) / PROFILE
 DATA_ROOT.mkdir(parents=True, exist_ok=True)
 # launch.py records the original checkout even if the formal code is an archived tag.
-TRADFI_PROJECT_DATA = (Path(source) if (source := os.getenv("PERSONALOS_CHECKOUT_ROOT")) else BASE_DIR) / "data"
+TRADFI_PROJECT_DATA = PROJECT_DATA_ROOT
 
 
 def private_value(name):

@@ -146,7 +146,7 @@ def initialize_owner_labels():
     try:
         if directory.is_symlink() or directory.is_junction() or os.path.lexists(target):
             return
-        directory.mkdir(exist_ok=True)
+        directory.mkdir(parents=True, exist_ok=True)
         with NamedTemporaryFile(dir=directory, prefix=".labels-", delete_on_close=False) as temp:
             temp.write(content)
             temp.close()

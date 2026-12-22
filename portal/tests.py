@@ -177,7 +177,7 @@ class LocalWebsiteTest(TestCase):
             else:
                 self.assertNotContains(page, "data-markets")
                 self.assertContains(page, "data-instrument-page")
-                self.assertContains(page, 'href="/finance/?market=spot"')
+                self.assertNotContains(page, 'href="/finance/?market=spot"')
                 self.assertIn("ETH", page.context["asset_logos"])
             self.assertContains(page, "data-chart")
             self.assertNotContains(page, "只读账户")

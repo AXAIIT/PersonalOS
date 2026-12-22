@@ -16,7 +16,7 @@ $env:PYTHONUTF8 = '1'
 $env:PYTHONNOUSERSITE = '1'
 $env:PERSONALOS_PROFILE = $ProfileName
 if (-not $AuditDirectory) {
-    $AuditDirectory = Join-Path $env:LOCALAPPDATA "PersonalOS\papernotes-audit\watch-$ProfileName-$Year"
+    $AuditDirectory = Join-Path $repo "data\PersonalOS\papernotes-audit\watch-$ProfileName-$Year"
 }
 New-Item -ItemType Directory -Path $AuditDirectory -Force | Out-Null
 $auditDir = (Resolve-Path -LiteralPath $AuditDirectory).Path

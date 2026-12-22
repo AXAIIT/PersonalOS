@@ -55,7 +55,8 @@ def main():
     parser = argparse.ArgumentParser(description="从正式版重建本地开发副本。")
     parser.add_argument("--replace-test-edits", action="store_true", help="备份并替换现有开发副本里的独立修改。")
     args = parser.parse_args()
-    data = (Path(os.environ["LOCALAPPDATA"]) / "PersonalOS" / "data").resolve()
+    checkout = Path(__file__).resolve().parents[1]
+    data = (Path(os.getenv("PERSONALOS_DATA_ROOT") or checkout / "data" / "PersonalOS" / "data")).resolve()
     source, target = data / "local", data / "test"
     if source.resolve() != source or target.resolve() != target:
         raise SystemExit("正式版和测试版必须使用各自的默认数据目录。")
