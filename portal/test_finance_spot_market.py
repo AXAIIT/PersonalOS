@@ -7,6 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+import requests
 from django.test import SimpleTestCase
 
 from . import finance_spot_market as archive, finance_spot_collector as collector
@@ -76,3 +77,34 @@ class SpotMarketArchiveTest(SimpleTestCase):
         content.seek(0)
         archive.import_trade_zip(self.db, self.symbol, stamp, content, filename, "checked-source", "digest")
         self.assertEqual(self.db.execute("SELECT count(*) FROM trades").fetchone()[0], 2)
+
+    def test_depth_snapshot_uses_general_public_api_when_data_only_host_has_tls_failure(self):
+        snapshot = {"lastUpdateId": 100, "bids": [["99", "2"]], "asks": [["101", "1"]]}
+        with patch.object(collector.finance, "upstream_get",
+                          side_effect=[requests.exceptions.SSLError("dedicated host unavailable"),
+                                       MockResponse(snapshot)]) as request:
+            result = collector.snapshot(self.symbol, 1000, threading.Event())
+        self.assertEqual(result, snapshot)
+        self.assertIn("data-api.binance.vision", request.call_args_list[0].args[0])
+        self.assertIn("api.binance.com", request.call_args_list[1].args[0])
+
+    def test_depth_snapshot_does_not_retry_binance_rate_limit_on_other_host(self):
+        response = MockResponse({}, status=429)
+        with patch.object(collector.finance, "upstream_get", return_value=response) as request:
+            with self.assertRaisesRegex(requests.HTTPError, "upstream failure"):
+                collector.snapshot(self.symbol, 1000, threading.Event())
+        self.assertEqual(request.call_count, 1)
+
+
+class MockResponse:
+    def __init__(self, value, status=200):
+        self.status_code = status
+        self.headers = {"Retry-After": "2"}
+        self._value = value
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise requests.HTTPError("upstream failure", response=self)
+
+    def json(self):
+        return self._value

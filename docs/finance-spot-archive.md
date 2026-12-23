@@ -58,6 +58,8 @@ conda run -n PersonalOS python manage.py audit_spot_archive --symbols BTCUSDT ET
 
 `book_segments` 记录每条连续订单簿序列的起始快照、更新 ID、时间和关闭原因。`book_updates` 保存每条 100ms 增量事件的真实更新 ID、交易所时间、接收时间与压缩的买卖价量变化。增量跳号时结束当前连续区间、重新获取快照。`finance_spot_market.replay_book(segment, before_us)` 可按顺序重建归档区间内的盘口。初始快照之外且从未更新过的更远价位没有数据。
 
+初始盘口快照优先从币安 `data-api.binance.vision` 获取。该专用主机连接异常或返回服务端错误时，自动尝试币安 `api.binance.com` 的同一公开现货深度端点。收到 418/429 时按 Retry-After 等待，不改用其他主机。
+
 数据只在各实例独立目录内归档。连续采集与填补日档时检查剩余磁盘空间，默认下限 20 GiB；已存数据不自动删除。可修改配置中的交易对、设置 `enabled=false` 并重启对应实例暂停持续采集。数据量随市场活跃度、档位变化及运行时长而变化。
 
 官方文档 [币安现货公共数据](https://github.com/binance/binance-public-data) 与 [现货 REST 行情](https://developers.binance.com/docs/binance-spot-api-docs/rest-api/market-data-endpoints)。

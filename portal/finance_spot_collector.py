@@ -42,12 +42,30 @@ def snapshot(symbol, depth_limit, stop):
         if stop.wait(max(0, _snapshot_after - monotonic())):
             raise RuntimeError("Capture stopped")
         _snapshot_after = monotonic() + 1
-    response = finance.upstream_get(finance.upstream_url("depth", {"symbol": symbol, "limit": depth_limit}, "spot"),
-                                    timeout=(5, 10), allow_redirects=False)
+    params = {"symbol": symbol, "limit": depth_limit}
+    url = finance.upstream_url("depth", params, "spot")
+    try:
+        response = finance.upstream_get(url, timeout=(5, 10), allow_redirects=False)
+        if response.status_code in (418, 429):
+            with _snapshot_lock:
+                _snapshot_after = max(_snapshot_after, monotonic() + finance.delay_from(response))
+        response.raise_for_status()
+        return response.json()
+    except requests.RequestException as primary_error:
+        failed_response = getattr(primary_error, "response", None)
+        status = failed_response.status_code if failed_response is not None else None
+        if status not in (403, 451, 500, 502, 503, 504) and status is not None:
+            raise
+        LOG.warning("Binance data-only depth endpoint failed for %s; trying the public API endpoint: %s",
+                    symbol, primary_error)
+
+    fallback_url = url.replace(finance.SPOT, "https://api.binance.com", 1)
+    response = finance.upstream_get(fallback_url, timeout=(5, 10), allow_redirects=False)
     if response.status_code in (418, 429):
         with _snapshot_lock:
             _snapshot_after = max(_snapshot_after, monotonic() + finance.delay_from(response))
     response.raise_for_status()
+    LOG.info("Loaded Binance depth snapshot from public API endpoint for %s", symbol)
     return response.json()
 
 
