@@ -86,7 +86,7 @@
   gap: var(--finance-gap); align-items: start;
 }
 .finance-workspace-splitter {
-  grid-area: splitter; display: none; position: relative; width: 1rem; min-height: 1.5rem; align-self: stretch;
+  grid-area: splitter; display: none; position: relative; width: .75rem; min-height: 1.5rem; align-self: stretch;
   justify-self: center; border-radius: .4rem; color: var(--muted); cursor: col-resize; touch-action: none; user-select: none;
 }
 .finance-workspace-splitter::before {
@@ -352,8 +352,9 @@
 @media (min-width: 78rem) {
   .finance-workspace {
     --finance-board-height: clamp(30rem, calc(100vh - 26rem), 42rem);
-    grid-template-columns: minmax(var(--finance-list-min, 19rem), var(--finance-list-width, 25%)) 1rem minmax(0, 1fr);
+    grid-template-columns: minmax(var(--finance-list-min, 19rem), var(--finance-list-width, 25%)) .75rem minmax(0, 1fr);
     grid-template-areas: "summary summary summary" "markets splitter watch";
+    column-gap: .25rem;
   }
   .finance-workspace-splitter { display: block; }
   .finance[data-market="tradfi"] { --finance-list-min: 20.5rem; }
