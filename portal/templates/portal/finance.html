@@ -31,6 +31,7 @@
       <a class="button primary finance-external" data-original href="https://www.binance.com/zh-CN" target="_blank" rel="noopener noreferrer">打开币安官网 {% icon "external-link" %}<span class="sr-only">（新标签页打开）</span></a>
       <a class="button primary finance-external" href="https://www.okx.com/zh-hans" target="_blank" rel="noopener noreferrer">打开欧易官网 {% icon "external-link" %}<span class="sr-only">（新标签页打开）</span></a>
     </div>{% endif %}
+    {% block finance_heading_actions %}{% endblock %}
   </header>
   <nav class="finance-nav" aria-label="金融导航">
     <a href="{% url 'finance' %}"{% if finance_page == 'market' %} aria-current="page"{% endif %}>币安</a>

@@ -583,15 +583,33 @@ def my_account(request):
     check_enabled()
     if _finance_access(request) != "ready":
         raise Http404
+    if "wallet" in request.GET:
+        return redirect(reverse("finance-my-binance") + "?" + urlencode({"wallet": request.GET["wallet"]}))
+    return render(request, "portal/finance_my.html", {
+        "active": "finance", "finance_page": "my-account",
+    })
+
+
+@never_cache
+@require_safe
+@owner_required
+def binance_account(request):
+    check_enabled()
+    if _finance_access(request) != "ready":
+        raise Http404
     from . import finance_binance_account
 
     account = finance_binance_account.snapshot()
     wallets = account.get("wallets", [])
     selected = next((wallet for wallet in wallets if wallet["id"] == request.GET.get("wallet")), None)
+    rows = [
+        {**asset, "wallet": wallet["name"], "logo": ASSET_LOGOS["spot"].get(asset["asset"], "")}
+        for wallet in ([selected] if selected else wallets) for asset in wallet["assets"]
+    ]
+    rows.sort(key=lambda row: (row["valuation"] is not None, row["valuation"] or Decimal(0)), reverse=True)
     return render(request, "portal/finance_my_account.html", {
         "active": "finance", "finance_page": "my-account", "account": account,
-        "wallets": wallets, "selected": selected,
-        "has_assets": any(wallet["assets"] for wallet in wallets),
+        "wallets": wallets, "selected": selected, "asset_rows": rows,
     })
 
 

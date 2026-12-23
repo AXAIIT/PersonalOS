@@ -1,0 +1,20 @@
+{% extends "portal/finance.html" %}
+{% load static ui_icons %}
+{% block title %}我的 · 金融{% endblock %}
+{% block crumbs %}
+  <a href="{% url 'finance' %}">金融</a><span aria-hidden="true">/</span>
+  <span aria-current="page">我的</span>
+{% endblock %}
+{% block page_assets %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'portal/finance_my_account.css' %}">
+{% endblock %}
+{% block finance_my_account %}
+<section class="account-directory" aria-label="我的账户">
+  <a class="finance-panel account-entry" href="{% url 'finance-my-binance' %}">
+    <span class="heading-icon">{% module_icon "finance" %}</span>
+    <span><strong>币安</strong><small>Binance · 资产与钱包</small></span>
+    <span class="account-entry-arrow" aria-hidden="true">→</span>
+  </a>
+</section>
+{% endblock %}

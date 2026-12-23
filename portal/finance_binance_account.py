@@ -51,10 +51,11 @@ def asset_rows(entries, valuations=None):
         if total or any(amounts.values()):
             asset = entry["asset"]
             details = valuations.get(asset, {})
-            btc = entry.get("btcValuation", details.get("btc"))
+            # For this request Binance returns the chosen quoteAsset (USDT) in btcValuation.
+            valuation = entry.get("btcValuation", details.get("valuation"))
             rows.append({"asset": asset, "name": entry.get("assetName", details.get("name", "")),
                          **amounts, "total": total,
-                         "btc": number(btc) if btc is not None else None})
+                         "valuation": number(valuation) if valuation is not None else None})
     return sorted(rows, key=lambda row: row["asset"])
 
 
@@ -81,6 +82,16 @@ def fetch():
     except (requests.RequestException, ValueError, KeyError, TypeError, InvalidOperation):
         return {"error": "币安钱包暂时无法连接或返回了无法解析的数据。"}
     try:
+        btc_wallets = signed_get("/sapi/v1/asset/wallet/balance", pair, quoteAsset="BTC")
+        if isinstance(btc_wallets, list):
+            btc_by_name = {item["walletName"]: number(item["balance"]) for item in btc_wallets}
+            if all(wallet["walletName"] in btc_by_name for wallet in raw):
+                result["total_btc"] = sum((btc_by_name[wallet["walletName"]] for wallet in raw), Decimal("0"))
+                for wallet, raw_wallet in zip(wallets, raw):
+                    wallet["btc_amount"] = btc_by_name[raw_wallet["walletName"]]
+    except (requests.RequestException, ValueError, KeyError, TypeError, InvalidOperation):
+        pass
+    try:
         account = signed_get("/api/v3/account", pair, omitZeroBalances="true")
         if isinstance(account, dict) and "balances" in account:
             result["account_type"] = account.get("accountType")
@@ -93,6 +104,9 @@ def fetch():
                     break
     except (requests.RequestException, ValueError, KeyError, TypeError, InvalidOperation):
         pass
+    if result["total"] > 0 and all(wallet["amount"] >= 0 for wallet in wallets):
+        for wallet in wallets:
+            wallet["share"] = wallet["amount"] / result["total"] * 100
     return result
 
 
