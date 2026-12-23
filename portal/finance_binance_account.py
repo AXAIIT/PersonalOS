@@ -95,6 +95,8 @@ def fetch():
         account = signed_get("/api/v3/account", pair, omitZeroBalances="true")
         if isinstance(account, dict) and "balances" in account:
             result["account_type"] = account.get("accountType")
+            if account.get("uid") is not None:
+                result["uid"] = str(account["uid"])
             for wallet, raw_wallet in zip(wallets, raw):
                 if raw_wallet["walletName"] == "Spot":
                     # Spot account is authoritative for available and locked balances.
@@ -103,6 +105,12 @@ def fetch():
                     wallet["detail"] = True
                     break
     except (requests.RequestException, ValueError, KeyError, TypeError, InvalidOperation):
+        pass
+    try:
+        info = signed_get("/sapi/v1/account/info", pair)
+        if isinstance(info, dict) and type(info.get("vipLevel")) is int:
+            result["vip_level"] = info["vipLevel"]
+    except (requests.RequestException, ValueError, KeyError, TypeError):
         pass
     if result["total"] > 0 and all(wallet["amount"] >= 0 for wallet in wallets):
         for wallet in wallets:

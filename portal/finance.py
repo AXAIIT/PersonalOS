@@ -16,6 +16,7 @@ from uuid import UUID
 import requests
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.templatetags.static import static
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.gzip import gzip_page
@@ -602,14 +603,48 @@ def binance_account(request):
     account = finance_binance_account.snapshot()
     wallets = account.get("wallets", [])
     selected = next((wallet for wallet in wallets if wallet["id"] == request.GET.get("wallet")), None)
-    rows = [
-        {**asset, "wallet": wallet["name"], "logo": ASSET_LOGOS["spot"].get(asset["asset"], "")}
-        for wallet in ([selected] if selected else wallets) for asset in wallet["assets"]
-    ]
+    rows = []
+    stock_logos = tradfi_asset_logos(request)
+    logo_root = static("portal/asset-logos/")
+    for wallet in ([selected] if selected else wallets):
+        for asset in wallet["assets"]:
+            code = asset["asset"]
+            display, market, symbol = code, "spot", code + "USDT"
+            logo = ASSET_LOGOS["spot"].get(code)
+            name = asset["name"]
+            if code.startswith("EQ_"):
+                original = code.removeprefix("EQ_")
+                identity = tradfi.INSTRUMENTS.get(original)
+                if identity and tradfi.asset_type(identity) in {"stock", "etf"} and tradfi_directory_region(identity) == "us":
+                    display, market, symbol = original, "tradfi", original
+                    logo = stock_logos.get(original)
+                    name = identity.get("name", name)
+                else:
+                    market = ""
+            if code == "USDT" or not valid_symbol(symbol):
+                market = ""
+            logo = logo if isinstance(logo, dict) else {"file": logo}
+            row = {**asset, "wallet": wallet["name"], "display": display, "name": name,
+                   "logo_url": logo.get("url") or (logo_root + logo["file"] if logo.get("file") else ""),
+                   "market": market, "symbol": symbol}
+            rows.append(row)
     rows.sort(key=lambda row: (row["valuation"] is not None, row["valuation"] or Decimal(0)), reverse=True)
+    grouped = {}
+    for row in rows:
+        holding = grouped.get(row["asset"])
+        if holding is None:
+            grouped[row["asset"]] = dict(row)
+        else:
+            holding["total"] += row["total"]
+            if holding["valuation"] is None or row["valuation"] is None:
+                holding["valuation"] = None
+            else:
+                holding["valuation"] += row["valuation"]
+    holdings = sorted(grouped.values(), key=lambda row: (row["valuation"] is not None, row["valuation"] or Decimal(0)), reverse=True)
+
     return render(request, "portal/finance_my_account.html", {
         "active": "finance", "finance_page": "my-account", "account": account,
-        "wallets": wallets, "selected": selected, "asset_rows": rows,
+        "wallets": wallets, "selected": selected, "asset_rows": rows, "holdings": holdings,
     })
 
 
@@ -801,7 +836,7 @@ def detail_api(request, market, symbol):
     if not supported(market, interval):
         return JsonResponse({"error": "不支持的 K 线周期"}, status=400)
     part = request.GET.get("part", "")
-    if part not in {"", "chart", "activity", "statistics", "info", "square", "square-post", "flow"}:
+    if part not in {"", "chart", "activity", "statistics", "info", "square", "square-post", "flow", "latest"}:
         return JsonResponse({"error": "不支持的行情分组"}, status=400)
     if request.GET.get("closed") == "1":
         if part != "chart" or DERIVED.get(interval, interval) != "1d" or not valid_symbol(symbol):
@@ -824,6 +859,12 @@ def detail_api(request, market, symbol):
     if pair is None:
         error = {"restricted": "数据源限制当前网络访问", "limited": "数据源暂时限流"}
         return JsonResponse({"catalog": info, "error": error.get(info["state"], "暂时无法核对交易对")}, status=503)
+    if part == "latest":
+        def selected_ticker(row):
+            if row.get("symbol") != symbol:
+                raise ValueError("Binance returned a different symbol")
+            return ticker(row)
+        return JsonResponse({"pair": pair, "ticker": snapshot("ticker/24hr", {"symbol": symbol}, 5, selected_ticker)})
     if part == "statistics":
         return JsonResponse({"pair": pair, "statistics": spot_statistics(symbol)})
     if part == "info":

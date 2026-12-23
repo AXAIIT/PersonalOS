@@ -25,12 +25,25 @@ class BinanceAccountTests(TestCase):
                              "/finance/my/binance/?wallet=0", fetch_redirect_response=False)
         snapshot.assert_not_called()
         snapshot.return_value = {
-            "updated": timezone.now(), "total": Decimal("20"),
+            "updated": timezone.now(), "total": Decimal("20"), "uid": "12345", "vip_level": 0,
             "wallets": [{"id": "0", "name": "资金", "amount": Decimal("20"),
-                         "detail": True, "assets": []}],
+                         "detail": True, "assets": [
+                             {"asset": "EQ_SPY", "name": "EQ_SPY", "total": Decimal("0.01"),
+                              "valuation": Decimal("7"), "free": Decimal("0.01"), "locked": Decimal(0),
+                              "freeze": Decimal(0), "withdrawing": Decimal(0)},
+                             {"asset": "USDC", "name": "USDC", "total": Decimal("1"),
+                              "valuation": Decimal("1"), "free": Decimal(1), "locked": Decimal(0),
+                              "freeze": Decimal(0), "withdrawing": Decimal(0)},
+                         ]}],
         }
         response = self.client.get(url, HTTP_HOST="127.0.0.1")
-        self.assertContains(response, "总资产估值")
+        self.assertContains(response, "预估总资产")
+        self.assertContains(response, "12345")
+        self.assertContains(response, "普通用户")
+        self.assertContains(response, "tradfi-spy.svg")
+        self.assertContains(response, "spot-usdc")
+        self.assertContains(response, "持仓币种")
+        self.assertNotContains(landing, "account-entry-arrow")
         self.assertNotContains(response, "更新于")
         self.assertIn("no-store", response.headers["Cache-Control"])
         self.assertContains(self.client.get(url + "?wallet=0", HTTP_HOST="127.0.0.1"), "资金钱包")
@@ -44,10 +57,13 @@ class BinanceAccountTests(TestCase):
              {"walletName": "Spot", "balance": "0.05", "activate": True, "assetBalances": []}],
             [{"walletName": "Funding", "balance": "0.0012345"},
              {"walletName": "Spot", "balance": "0.0000005"}],
-            {"accountType": "SPOT", "balances": [{"asset": "BTC", "free": "0.00000050", "locked": "0"}]},
+            {"accountType": "SPOT", "uid": 12345, "balances": [{"asset": "BTC", "free": "0.00000050", "locked": "0"}]},
+            {"vipLevel": 0},
         ]
         result = binance.fetch()
         self.assertEqual(result["total"], Decimal("123.50"))
+        self.assertEqual(result["uid"], "12345")
+        self.assertEqual(result["vip_level"], 0)
         self.assertEqual(result["total_btc"], Decimal("0.0012350"))
         self.assertEqual(result["wallets"][0]["assets"][0]["valuation"], Decimal("101.25"))
         self.assertEqual(result["wallets"][0]["assets"][0]["total"], Decimal("101.25"))

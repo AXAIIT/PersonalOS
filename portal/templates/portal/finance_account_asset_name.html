@@ -1,0 +1,6 @@
+{% if asset.logo_url %}
+  <span class="finance-asset-logo account-shared-logo"><img src="{{ asset.logo_url }}" alt="" width="32" height="32"></span>
+{% else %}
+  <span class="account-asset-fallback">{{ asset.display|slice:":1" }}</span>
+{% endif %}
+<span>{{ asset.display }}{% if asset.name and asset.name != asset.display and asset.name != asset.asset %}<small>{{ asset.name }}</small>{% elif asset.display != asset.asset %}<small>{{ asset.asset }}</small>{% endif %}</span>

@@ -31,49 +31,90 @@
     {% if account.error %}
     <section class="finance-panel" role="status"><p>{{ account.error }}</p></section>
     {% else %}
+    {% if not selected %}
+    <section class="finance-panel account-profile" aria-label="币安账户资料">
+      <div class="account-profile-name"><span class="heading-icon">{% module_icon "finance" %}</span><strong>币安账户</strong></div>
+      <dl>
+        <div><dt>UID</dt><dd>{{ account.uid|default:"—" }}</dd></div>
+        <div><dt>VIP 等级</dt><dd>{% if account.vip_level == 0 %}普通用户{% elif account.vip_level != None and account.vip_level != "" %}VIP {{ account.vip_level }}{% else %}—{% endif %}</dd></div>
+        <div><dt>账户类型</dt><dd>{{ account.account_type|default:"—" }}</dd></div>
+      </dl>
+    </section>
+    {% endif %}
     <section class="finance-panel account-balance">
       <div>
         <div class="account-balance-label">
-          <p>{% if selected %}{{ selected.name }}钱包估值{% else %}总资产估值{% endif %}</p>
+          <p>{% if selected %}{{ selected.name }}钱包估值{% else %}预估总资产{% endif %}</p>
           <button class="button account-visibility" type="button" data-account-visibility aria-pressed="false">隐藏金额</button>
         </div>
         <div class="account-balance-amount">
-          <strong data-account-amount>{% if selected %}{{ selected.amount|floatformat:2 }}{% else %}{{ account.total|floatformat:2 }}{% endif %}</strong> <span>USDT</span>
+          <strong data-account-amount>{% if selected %}{{ selected.amount|floatformat:2 }}{% else %}{{ account.total|floatformat:8 }}{% endif %}</strong> <span>USDT</span>
         </div>
         {% if selected %}
           {% if selected.btc_amount != None and selected.btc_amount != "" %}<p>≈ <span data-account-amount>{{ selected.btc_amount|floatformat:8 }}</span> BTC</p>{% endif %}
         {% elif account.total_btc != None and account.total_btc != "" %}
           <p>≈ <span data-account-amount>{{ account.total_btc|floatformat:8 }}</span> BTC</p>
         {% endif %}
+        {% if not selected %}<p class="account-pnl">今日盈亏 <span title="币安当前只读接口未返回完整账户今日盈亏">—</span></p>{% endif %}
       </div>
       <div class="account-status">
         <a class="button" href="https://www.binance.com/zh-CN/my/wallet/account/overview" target="_blank" rel="noopener noreferrer">打开币安资产页面 {% icon "external-link" %}</a>
+        {% if not selected %}
+        <div class="account-allocation">
+          <h3>钱包分布</h3>
+          {% for wallet in wallets %}
+            {% if wallet.share > 0 %}
+              <div class="account-allocation-row"><span>{{ wallet.name }}</span><span data-account-amount>{{ wallet.share|floatformat:2 }}%</span><progress value="{{ wallet.share|floatformat:'-8u' }}" max="100" aria-label="{{ wallet.name }}资产占比"></progress></div>
+            {% endif %}
+          {% empty %}<p>暂无钱包分布</p>{% endfor %}
+        </div>
+        {% endif %}
       </div>
     </section>
     <section class="finance-panel account-assets">
       <header class="finance-card-head account-assets-head">
         {% if selected %}<h2>资产明细</h2>{% else %}
+        <h2>行情</h2><a class="account-market-more" href="{% url 'finance-market-home' %}">更多行情</a>
+        {% endif %}
+        {% if not selected %}</header><div class="account-assets-toolbar">
         <div class="account-view-tabs" role="group" aria-label="资产查看方式">
-          <button type="button" data-account-tab="assets" aria-pressed="true">币种</button>
+          <button type="button" data-account-tab="holdings" aria-pressed="true">持仓币种</button>
+          <button type="button" data-account-tab="assets" aria-pressed="false">资产明细</button>
           <button type="button" data-account-tab="wallets" aria-pressed="false">钱包</button>
         </div>
         {% endif %}
-        <div class="account-filter" data-account-filters>
+        <div class="account-filter" data-account-filters{% if not selected %} hidden{% endif %}>
           <label class="account-search">{% icon "search" %}<input type="search" data-account-search placeholder="搜索币种" aria-label="搜索币种"></label>
           <label class="account-sort"><span class="sr-only">排序方式</span>
             <select data-account-sort aria-label="排序方式"><option value="value">估值从高到低</option><option value="name">币种名称</option><option value="total">数量从高到低</option></select>
           </label>
         </div>
-      </header>
-      <div data-account-pane="assets" class="account-table-scroll">
+      {% if selected %}</header>{% else %}</div>
+      <div data-account-pane="holdings" class="account-table-scroll">
+        <table class="account-table account-holdings-table">
+          <thead><tr><th scope="col">币种</th><th scope="col">数量 / 估值 (USDT)</th><th scope="col">资产价格 / 成本价</th><th scope="col">涨跌</th><th scope="col">行情</th></tr></thead>
+          <tbody>
+            {% for asset in holdings %}
+            <tr{% if asset.market %} data-holding-quote="{% url 'finance-api-market' market=asset.market symbol=asset.symbol %}?part=latest"{% endif %}>
+              <th scope="row"><span class="account-asset-name">{% include "portal/finance_account_asset_name.html" %}</span></th>
+              <td><span data-account-amount>{{ asset.total|floatformat:"-8" }}</span><small>{% if asset.valuation != None %}<span data-account-amount>{{ asset.valuation|floatformat:2 }}</span> USDT{% else %}—{% endif %}</small></td>
+              <td><span data-holding-price>—</span><small title="币安当前只读接口未返回可核验的平均成本">—</small></td>
+              <td data-holding-change>—</td>
+              <td>{% if asset.market %}<a class="account-wallet-link" data-holding-link href="{% url 'finance-market' market=asset.market symbol=asset.symbol %}">查看</a>{% else %}—{% endif %}</td>
+            </tr>
+            {% empty %}<tr><td colspan="5">暂无持仓</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+      <div data-account-pane="assets" class="account-table-scroll"{% if not selected %} hidden{% endif %}>
         <table class="account-table">
           <thead><tr><th scope="col">币种</th>{% if not selected %}<th scope="col">钱包</th>{% endif %}<th scope="col">总数量</th><th scope="col">估值 (USDT)</th><th scope="col">可用</th><th scope="col">锁定</th><th scope="col">冻结</th><th scope="col">提现中</th></tr></thead>
           <tbody data-account-rows>
             {% for asset in asset_rows %}
-            <tr data-account-row data-asset="{{ asset.asset }} {{ asset.name }}" data-valuation="{{ asset.valuation|default_if_none:''|floatformat:'-12u' }}" data-total="{{ asset.total|floatformat:'-12u' }}">
+            <tr data-account-row data-asset="{{ asset.asset }} {{ asset.display }} {{ asset.name }}" data-valuation="{{ asset.valuation|default_if_none:''|floatformat:'-12u' }}" data-total="{{ asset.total|floatformat:'-12u' }}">
               <th scope="row"><span class="account-asset-name">
-                {% if asset.logo %}<img src="{% static 'portal/asset-logos/' %}{{ asset.logo }}" alt="" width="32" height="32">{% else %}<span class="account-asset-fallback">{{ asset.asset|slice:":1" }}</span>{% endif %}
-                <span>{{ asset.asset }}{% if asset.name and asset.name != asset.asset %}<small>{{ asset.name }}</small>{% endif %}</span>
+                {% include "portal/finance_account_asset_name.html" %}
               </span></th>
               {% if not selected %}<td>{{ asset.wallet }}</td>{% endif %}
               <td data-account-amount>{{ asset.total|floatformat:"-8" }}</td>

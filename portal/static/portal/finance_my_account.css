@@ -4,7 +4,6 @@
 .account-entry:hover { background: var(--hover); border-color: var(--control); }
 .account-entry strong { display: block; font-size: 1.16rem; }
 .account-entry small { display: block; margin-top: .2rem; color: var(--muted); }
-.account-entry-arrow { margin-left: auto; font-size: 1.3rem; color: var(--muted); }
 .account-layout { display: grid; grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr); gap: 1rem; align-items: start; }
 .account-sidebar { padding: .85rem; }
 .account-exchange { display: block; font-size: 1.1rem; font-weight: 700; padding: .5rem .65rem 1rem; color: var(--ink); }
@@ -49,3 +48,31 @@
   .account-filter { width: 100%; }
   .account-status { font-size: .8rem; }
 }
+.account-profile { display: flex; align-items: center; flex-wrap: wrap; gap: 1.2rem 2.2rem; padding: 1.1rem 1.5rem; }
+.account-profile-name { display: flex; align-items: center; gap: .75rem; font-size: 1.25rem; }
+.account-profile dl { display: flex; flex: 1; justify-content: space-around; align-items: center; flex-wrap: wrap; gap: .8rem 1.5rem; margin: 0; min-width: 12rem; }
+.account-profile dt { color: var(--muted); font-size: .85rem; margin-bottom: .25rem; }
+.account-profile dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; }
+.account-balance { min-height: 10rem; align-items: flex-start; }
+.account-balance-label > p { font-size: 1.2rem; color: var(--ink); font-weight: 650; }
+.account-pnl { padding-top: .25rem; }
+.account-market-more { color: var(--muted); }
+.account-assets-toolbar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .75rem; margin-bottom: .8rem; }
+.account-holdings-table td small { display: block; color: var(--muted); font-size: .82rem; margin-top: .25rem; }
+.account-holdings-table tbody td, .account-holdings-table tbody th { padding-block: 1rem; }
+.account-assets .account-asset-name .finance-asset-logo { flex: none; width: 2rem; height: 2rem; }
+.account-asset-name .finance-asset-logo img { object-fit: contain; }
+.account-holdings-table .account-price-positive { color: #20a77a; }
+.account-holdings-table .account-price-negative { color: #df6265; }
+@media (max-width: 760px) {
+  .account-profile { padding: 1rem; }
+  .account-profile dl { justify-content: flex-start; width: 100%; }
+  .account-assets-toolbar { align-items: flex-start; }
+  .account-view-tabs { flex-wrap: wrap; }
+}
+.account-balance .account-status { display: grid; justify-items: end; gap: 1.05rem; min-width: min(100%, 14rem); }
+.account-allocation { width: 100%; min-width: 0; text-align: left; }
+.account-allocation h3 { font-size: .8rem; color: var(--muted); font-weight: 500; margin: 0 0 .5rem; }
+.account-allocation-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .25rem .75rem; font-size: .82rem; margin-bottom: .55rem; }
+.account-allocation-row progress { grid-column: 1 / -1; width: 100%; height: .42rem; accent-color: var(--control); }
+[data-binance-account]:has([data-account-visibility][aria-pressed="true"]) .account-allocation-row progress { visibility: hidden; }

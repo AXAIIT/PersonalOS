@@ -29,6 +29,34 @@
     });
   }
 
+  const quoteRows = [...account.querySelectorAll('[data-holding-quote]')];
+  const formatPrice = new Intl.NumberFormat('zh-CN', {maximumFractionDigits: 8});
+  async function updateQuotes() {
+    await Promise.allSettled(quoteRows.map(async row => {
+      try {
+        const response = await fetch(row.dataset.holdingQuote, {headers: {'X-Requested-With': 'XMLHttpRequest'}});
+        if (!response.ok) return;
+        const result = await response.json();
+        const quote = result.ticker?.data || result.ticker;
+        if (!quote || quote.price == null || !Number.isFinite(Number(quote.price))) return;
+        const price = row.querySelector('[data-holding-price]');
+        const currency = result.pair?.currency || result.pair?.quote || (row.dataset.holdingQuote.includes('/tradfi/') ? 'USD' : 'USDT');
+        price.textContent = formatPrice.format(Number(quote.price)) + ' ' + currency;
+        if (quote.change != null && Number.isFinite(Number(quote.change))) {
+          const change = row.querySelector('[data-holding-change]');
+          const value = Number(quote.change);
+          change.textContent = (value > 0 ? '+' : '') + value.toFixed(2) + '%';
+          change.title = row.dataset.holdingQuote.includes('/tradfi/') ? '原市场交易日涨跌' : '滚动 24 小时涨跌';
+          change.classList.toggle('account-price-positive', value > 0);
+          change.classList.toggle('account-price-negative', value < 0);
+        }
+      } catch {
+        // The portfolio remains usable if a public quote is unavailable.
+      }
+    }));
+  }
+  if (quoteRows.length) updateQuotes();
+
   const filters = account.querySelector('[data-account-filters]');
   const tabs = account.querySelectorAll('[data-account-tab]');
   const panes = account.querySelectorAll('[data-account-pane]');
