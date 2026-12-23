@@ -17,12 +17,13 @@ import requests
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.views.decorators.cache import never_cache
 from django.views.decorators.gzip import gzip_page
 from django.views.decorators.http import require_safe
 from requests.adapters import HTTPAdapter
 from urllib3.util import Retry
 
-from .access import is_owner
+from .access import is_owner, owner_required
 from .catalog import enabled
 from .finance_tradfi_issuer import issuer_profile
 from . import finance_alpaca, finance_intraday, finance_latest, finance_live, finance_logo_store, finance_spot_candles, finance_spot_content, finance_tradfi as tradfi
@@ -573,6 +574,25 @@ def detail(request, market, symbol):
     if market not in MARKETS or not valid_symbol(symbol):
         raise Http404
     return market_template(request, market, symbol, instrument_page=True)
+
+
+@never_cache
+@require_safe
+@owner_required
+def my_account(request):
+    check_enabled()
+    if _finance_access(request) != "ready":
+        raise Http404
+    from . import finance_binance_account
+
+    account = finance_binance_account.snapshot()
+    wallets = account.get("wallets", [])
+    selected = next((wallet for wallet in wallets if wallet["id"] == request.GET.get("wallet")), None)
+    return render(request, "portal/finance_my_account.html", {
+        "active": "finance", "finance_page": "my-account", "account": account,
+        "wallets": wallets, "selected": selected,
+        "has_assets": any(wallet["assets"] for wallet in wallets),
+    })
 
 
 @require_safe

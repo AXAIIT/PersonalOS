@@ -1,0 +1,77 @@
+{% extends "portal/finance.html" %}
+{% load static ui_icons %}
+{% block title %}我的 · 金融{% endblock %}
+{% block crumbs %}
+  <a href="{% url 'finance' %}">金融</a><span aria-hidden="true">/</span>
+  <span aria-current="page">我的</span>
+{% endblock %}
+{% block page_assets %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'portal/finance_my_account.css' %}">
+{% endblock %}
+{% block finance_my_account %}
+<div class="account-layout">
+  <aside class="finance-panel account-sidebar" aria-label="账户导航">
+    <div class="account-exchange">币安 <small>Binance</small></div>
+    <nav aria-label="资产钱包">
+      <a href="{% url 'finance-my-account' %}"{% if not selected %} aria-current="page"{% endif %}>资产总览</a>
+      {% for wallet in wallets %}
+      <a href="?wallet={{ wallet.id }}"{% if selected.id == wallet.id %} aria-current="page"{% endif %}>{{ wallet.name }}</a>
+      {% endfor %}
+    </nav>
+  </aside>
+  <div class="account-main">
+    <header class="account-heading">
+      <div><h2>{% if selected %}{{ selected.name }}钱包{% else %}资产总览{% endif %}</h2>
+      {% if account.updated %}<p>币安{% if account.account_type %} · {{ account.account_type }}{% endif %} · 更新于 {{ account.updated|date:"Y-m-d H:i:s" }}</p>{% endif %}</div>
+      <a class="button" href="{% url 'finance-my-account' %}{% if selected %}?wallet={{ selected.id }}{% endif %}">刷新数据 {% icon "refresh-cw" %}</a>
+    </header>
+    {% if account.error %}
+    <section class="finance-panel" role="status"><p>{{ account.error }}</p></section>
+    {% else %}
+    <section class="finance-panel account-balance">
+      <div><p>{% if selected %}钱包估值{% else %}总资产估值{% endif %}</p>
+        <strong>{% if selected %}{{ selected.amount|floatformat:2 }}{% else %}{{ account.total|floatformat:2 }}{% endif %}</strong> <span>USDT</span>
+      </div>
+      <div class="account-status"><span class="account-connected">已连接</span><p>币安钱包估值 · USDT</p></div>
+    </section>
+    {% if not selected %}
+    <section class="finance-panel">
+      <header class="finance-card-head"><h2>钱包分布</h2></header>
+      <div class="account-wallet-grid">
+        {% for wallet in wallets %}
+        <a href="?wallet={{ wallet.id }}" class="account-wallet">
+          <span>{{ wallet.name }}</span>
+          <strong>{{ wallet.amount|floatformat:2 }} <small>USDT</small></strong>
+        </a>
+        {% empty %}<p>币安未返回钱包。</p>{% endfor %}
+      </div>
+    </section>
+    {% endif %}
+    <section class="finance-panel account-assets">
+      <header class="finance-card-head"><h2>{% if selected %}资产明细{% else %}我的资产{% endif %}</h2></header>
+      <div class="account-table-scroll">
+        <table class="account-table">
+          <thead><tr><th scope="col">币种</th>{% if not selected %}<th scope="col">钱包</th>{% endif %}<th scope="col">总数量</th><th scope="col">可用</th><th scope="col">锁定</th><th scope="col">冻结</th><th scope="col">提现中</th><th scope="col">BTC 估值</th></tr></thead>
+          <tbody>
+            {% if selected %}
+              {% for asset in selected.assets %}
+              <tr><th scope="row">{{ asset.asset }} <small>{{ asset.name }}</small></th><td>{{ asset.total|floatformat:"-8" }}</td><td>{{ asset.free|floatformat:"-8" }}</td><td>{{ asset.locked|floatformat:"-8" }}</td><td>{{ asset.freeze|floatformat:"-8" }}</td><td>{{ asset.withdrawing|floatformat:"-8" }}</td><td>{% if asset.btc != None %}{{ asset.btc|floatformat:"-8" }}{% else %}—{% endif %}</td></tr>
+              {% empty %}<tr><td colspan="7">{% if selected.detail %}暂无非零资产{% else %}币安未提供该钱包资产明细{% endif %}</td></tr>{% endfor %}
+            {% else %}
+              {% if not has_assets %}<tr><td colspan="8">币安未返回非零资产明细。</td></tr>{% endif %}
+              {% for wallet in wallets %}
+                {% for asset in wallet.assets %}
+                <tr><th scope="row">{{ asset.asset }} <small>{{ asset.name }}</small></th><td>{{ wallet.name }}</td><td>{{ asset.total|floatformat:"-8" }}</td><td>{{ asset.free|floatformat:"-8" }}</td><td>{{ asset.locked|floatformat:"-8" }}</td><td>{{ asset.freeze|floatformat:"-8" }}</td><td>{{ asset.withdrawing|floatformat:"-8" }}</td><td>{% if asset.btc != None %}{{ asset.btc|floatformat:"-8" }}{% else %}—{% endif %}</td></tr>
+                {% endfor %}
+              {% endfor %}
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+      {% if not selected %}<p class="account-note">按钱包展示币安实际返回的非零资产。钱包总估值以币安接口为准。</p>{% endif %}
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+.account-layout { display: grid; grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.account-sidebar { padding: .85rem; }
+.account-exchange { font-size: 1.1rem; font-weight: 700; padding: .5rem .65rem 1rem; }
+.account-exchange small { margin-left: .3rem; color: var(--muted); font-weight: 400; }
+.account-sidebar nav { display: grid; gap: .25rem; }
+.account-sidebar nav a { display: flex; align-items: center; gap: .5rem; border-radius: .5rem; padding: .6rem .8rem; color: var(--ink); text-decoration: none; }
+.account-sidebar nav a:hover { background: var(--hover); }
+.account-sidebar nav a[aria-current] { background: var(--primary); font-weight: 650; }
+.account-main { display: grid; gap: 1rem; min-width: 0; }
+.account-heading, .account-balance { display: flex; justify-content: space-between; gap: 1rem; align-items: center; }
+.account-heading h2 { margin: 0; font-size: 1.4rem; }
+.account-heading p, .account-balance p, .account-note { color: var(--muted); margin: .3rem 0; font-size: .85rem; }
+.account-balance { padding: 1.5rem; }
+.account-balance strong { font-size: clamp(1.6rem, 3vw, 2.7rem); font-weight: 650; font-variant-numeric: tabular-nums; }
+.account-status { text-align: right; }
+.account-connected { background: var(--hover); padding: .3rem .65rem; border-radius: .5rem; font-weight: 600; }
+.account-wallet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .65rem; margin-top: .65rem; }
+.account-wallet { display: grid; gap: .5rem; padding: .85rem; border: 1px solid var(--line); border-radius: .65rem; color: var(--ink); text-decoration: none; }
+.account-wallet:hover { background: var(--hover); }
+.account-wallet span, .account-wallet small, .account-table small { color: var(--muted); font-size: .82rem; }
+.account-wallet strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.account-table-scroll { overflow-x: auto; }
+.account-table { width: 100%; border-collapse: collapse; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.account-table th, .account-table td { padding: .8rem .6rem; border-bottom: 1px solid var(--line); text-align: right; }
+.account-table th:first-child { text-align: left; }
+.account-table thead th { color: var(--muted); font-size: .82rem; font-weight: 500; }
+.account-table tbody th small { display: block; font-weight: 400; }
+@media (max-width: 760px) {
+  .account-layout { grid-template-columns: minmax(0, 1fr); }
+  .account-sidebar nav { display: flex; overflow-x: auto; }
+  .account-sidebar nav a { white-space: nowrap; }
+  .account-balance { padding: 1rem; }
+  .account-wallet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .account-status { font-size: .8rem; }
+}

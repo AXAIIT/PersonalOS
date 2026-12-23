@@ -1,6 +1,6 @@
-"""One generic Windows credential for the current user, independent of release/profile.
+"""Generic Windows credentials for the current user, independent of release/profile.
 
-Only runlocal calls this module. Never export either value to a child process.
+Never export credentials to a child process.
 """
 import ctypes as ct
 import os
@@ -49,41 +49,41 @@ def valid(pair):
     )
 
 
-def save(pair):
+def save(pair, target=TARGET):
     if not valid(pair):
-        raise ValueError("Invalid Alpaca credential")
+        raise ValueError("Invalid credential")
     payload = "\n".join(pair).encode("ascii")
     if len(payload) > _MAX_BLOB:
-        raise ValueError("Alpaca credential too long")
+        raise ValueError("Credential too long")
     api = _api()
     buffer = ct.create_string_buffer(payload)
     try:
         # Save ID and secret atomically. Neither belongs in visible credential metadata.
-        entry = _Credential(Type=_GENERIC, TargetName=TARGET, UserName="PersonalOS",
+        entry = _Credential(Type=_GENERIC, TargetName=target, UserName="PersonalOS",
                             CredentialBlobSize=len(payload), CredentialBlob=ct.addressof(buffer),
                             Persist=_LOCAL_MACHINE)
         if not api.CredWriteW(ct.byref(entry), 0):
-            raise OSError("Alpaca credential write failed")
+            raise OSError("Credential write failed")
     finally:
         ct.memset(buffer, 0, ct.sizeof(buffer))
 
 
-def load():
+def load(target=TARGET):
     api = _api()
     result = ct.POINTER(_Credential)()
-    if not api.CredReadW(TARGET, _GENERIC, 0, ct.byref(result)):
+    if not api.CredReadW(target, _GENERIC, 0, ct.byref(result)):
         if ct.get_last_error() == _NOT_FOUND:
             return None
-        raise OSError("Alpaca credential read failed")
+        raise OSError("Credential read failed")
     try:
         entry = result.contents
         if (entry.Type != _GENERIC or entry.Persist != _LOCAL_MACHINE or not entry.CredentialBlob
                 or not 0 < entry.CredentialBlobSize <= _MAX_BLOB):
-            raise ValueError("Unexpected Alpaca credential format")
+            raise ValueError("Unexpected credential format")
         raw = ct.string_at(entry.CredentialBlob, entry.CredentialBlobSize)
         pair = tuple(raw.decode("ascii").split("\n"))
         if not valid(pair):
-            raise ValueError("Invalid saved Alpaca credential")
+            raise ValueError("Invalid saved credential")
         return pair
     finally:
         api.CredFree(result)
