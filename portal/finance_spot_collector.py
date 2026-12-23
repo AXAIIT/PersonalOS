@@ -76,8 +76,16 @@ class Capture:
         self.depth_limit = depth_limit
         self.last_trade = store.last_trade(db, symbol)
         self.segment = self.sequence = None
+        self.segment_day = None
         self.trades, self.gaps, self.updates = [], [], []
         self.last_flush = monotonic()
+
+    def start_segment(self, stop, started):
+        seed = snapshot(self.symbol, self.depth_limit, stop)
+        captured = store.now_us()
+        self.segment, self.sequence = store.start_book(self.db, self.symbol, seed, self.depth_limit,
+                                                       started, captured)
+        self.segment_day = captured // store.DAY_US
 
     def trade(self, event):
         row = store.websocket_trade(self.symbol, event)
@@ -92,9 +100,10 @@ class Capture:
         first, final, event_us, body = store.book_update(self.symbol, event)
         received = store.now_us()
         if self.segment is None:
-            seed = snapshot(self.symbol, self.depth_limit, stop)
-            self.segment, self.sequence = store.start_book(self.db, self.symbol, seed, self.depth_limit,
-                                                            started, store.now_us())
+            self.start_segment(stop, started)
+        elif event_us // store.DAY_US > self.segment_day:
+            self.flush()
+            self.start_segment(stop, store.now_us())
         if final <= self.sequence:
             return
         if first > self.sequence + 1:
@@ -214,16 +223,23 @@ def repair_small_trade_gaps(symbols):
 
 
 def maintenance(stop, symbols, history_days):
-    last_attempt = None
+    last_attempt = last_prune_day = None
     while not stop.wait(5):
         try:
             repair_small_trade_gaps(symbols)
             now = datetime.now(UTC)
+            if history_days:
+                if now.date() != last_prune_day:
+                    cutoff = now.date() - timedelta(days=history_days - 1)
+                    result = store.prune_before(cutoff)
+                    LOG.info("Spot archive retention through UTC dates from %s: %s", cutoff, result)
+                    if not result["deferred_active_segments"]:
+                        last_prune_day = now.date()
             hour = (now.date(), now.hour)
             if history_days and hour != last_attempt and shutil.disk_usage(settings.DATA_ROOT).free >= MINIMUM_FREE:
                 last_attempt = hour
                 for symbol in symbols:
-                    day = store.next_trade_day(symbol, now.date() - timedelta(days=history_days))
+                    day = store.next_trade_day(symbol, now.date() - timedelta(days=history_days - 1))
                     while day < now.date():
                         if stop.is_set():
                             return

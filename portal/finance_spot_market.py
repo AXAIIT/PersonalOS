@@ -9,7 +9,7 @@ import tempfile
 import zipfile
 import zlib
 from contextlib import closing
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from time import time_ns
 
@@ -172,6 +172,45 @@ def advance_trade_day(symbol, day):
     with closing(connection()) as db, db:
         db.execute("UPDATE trade_maintenance SET next_day=? WHERE symbol=? AND next_day<?",
                    (day.isoformat(), symbol, day.isoformat()))
+
+
+def utc_day_us(day):
+    return int(datetime.combine(day, datetime.min.time(), UTC).timestamp()) * 1_000_000
+
+
+def prune_before(cutoff: date):
+    """Keep market records on or after a UTC date, preserving active book segments."""
+    cutoff_us = utc_day_us(cutoff)
+    result = {"cutoff": cutoff.isoformat(), "trades": 0, "trade_days": 0,
+              "trade_gaps": 0, "book_updates": 0, "book_segments": 0}
+    with closing(connection()) as db:
+        symbols = [row[0] for row in db.execute("""SELECT symbol FROM trade_maintenance
+            UNION SELECT symbol FROM trade_days UNION SELECT symbol FROM book_segments""")]
+        for symbol in symbols:
+            with db:
+                before = db.total_changes
+                db.execute("DELETE FROM trades WHERE symbol=? AND traded_us<?", (symbol, cutoff_us))
+                result["trades"] += db.total_changes - before
+                before = db.total_changes
+                db.execute("DELETE FROM trade_days WHERE symbol=? AND day<?", (symbol, cutoff_us))
+                result["trade_days"] += db.total_changes - before
+                before = db.total_changes
+                db.execute("DELETE FROM trade_gaps WHERE symbol=? AND detected_us<?", (symbol, cutoff_us))
+                result["trade_gaps"] += db.total_changes - before
+
+        expired = [row[0] for row in db.execute("""SELECT id FROM book_segments
+            WHERE ended_us IS NOT NULL AND ended_us<? ORDER BY id""", (cutoff_us,))]
+        for segment in expired:
+            with db:
+                before = db.total_changes
+                db.execute("DELETE FROM book_updates WHERE segment_id=?", (segment,))
+                result["book_updates"] += db.total_changes - before
+                before = db.total_changes
+                db.execute("DELETE FROM book_segments WHERE id=?", (segment,))
+                result["book_segments"] += db.total_changes - before
+        result["deferred_active_segments"] = db.execute("""SELECT count(*) FROM book_segments
+            WHERE ended_us IS NULL AND started_us<?""", (cutoff_us,)).fetchone()[0]
+    return result
 
 
 def start_book(db, symbol, snapshot, depth_limit, started, captured):
