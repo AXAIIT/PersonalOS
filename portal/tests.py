@@ -206,6 +206,18 @@ class LocalWebsiteTest(TestCase):
                 if "tradfi" not in path:
                     self.assertContains(page, 'data-period="15m" aria-pressed="false">15分</button>')
 
+    def test_spot_detail_uses_rolling_24h_change_and_market_keeps_daily_change_label(self):
+        market = self.visitor.get("/finance/?market=spot")
+        self.assertContains(market, '<button type="button" data-sort-key="change">当日涨跌（UTC）</button>', html=True)
+        self.assertContains(market, 'class="finance-workspace-splitter" data-workspace-splitter role="separator"', html=False)
+
+        spot = self.visitor.get("/finance/market/spot/BTCUSDT/")
+        self.assertContains(spot, "24h 涨跌幅")
+        self.assertNotContains(spot, "当日涨跌（UTC）")
+
+        tradfi = self.visitor.get("/finance/market/tradfi/SPCX/")
+        self.assertContains(tradfi, "交易日涨跌")
+
     def test_strategy_directory_and_standalone_article(self):
         directory = "/finance/strategy/"
         article = directory + "dollar-cost-averaging/"

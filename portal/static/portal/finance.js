@@ -407,6 +407,86 @@
     let selectionTimer, directoryRequest, settledDirectory;
     const summary = find(".finance-summary");
     const workspace = find(".finance-workspace");
+    const splitter = find("[data-workspace-splitter]");
+    if (splitter && workspace) {
+      const preferenceKey = "personalos-finance-list-width:" + market;
+      let preferredRatio = .25;
+      try {
+        const saved = Number(localStorage.getItem(preferenceKey));
+        if (Number.isFinite(saved) && saved > 0 && saved < .8) preferredRatio = saved;
+      } catch { /* The default split remains available when storage is disabled. */ }
+      function splitBounds() {
+        const rect = workspace.getBoundingClientRect();
+        const style = getComputedStyle(workspace);
+        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+        const minRem = parseFloat(style.getPropertyValue("--finance-list-min")) || 19;
+        const min = Math.ceil(minRem * rem);
+        const gap = parseFloat(style.columnGap) || 0;
+        const handle = splitter.getBoundingClientRect().width || rem;
+        const rightMin = Math.max(rem * 20, rect.width * .32);
+        const max = Math.max(min, Math.min(rect.width * .55, rect.width - rightMin - gap * 2 - handle));
+        return {rect, min, max};
+      }
+      function setSplitWidth(width, persist = false) {
+        const {rect, min, max} = splitBounds();
+        const actual = Math.round(Math.min(max, Math.max(min, width)));
+        workspace.style.setProperty("--finance-list-width", actual + "px");
+        preferredRatio = rect.width ? actual / rect.width : .25;
+        splitter.setAttribute("aria-valuemin", String(min));
+        splitter.setAttribute("aria-valuemax", String(Math.round(max)));
+        splitter.setAttribute("aria-valuenow", String(actual));
+        splitter.setAttribute("aria-valuetext", "左侧列表约占 " + Math.round(preferredRatio * 100) + "%");
+        if (persist) {
+          try { localStorage.setItem(preferenceKey, String(preferredRatio)); }
+          catch { /* Resizing works for this visit without persistent storage. */ }
+        }
+        return actual;
+      }
+      function restoreSplit() {
+        if (!window.matchMedia("(min-width: 78rem)").matches) return;
+        const {rect} = splitBounds();
+        setSplitWidth(rect.width * preferredRatio);
+      }
+      restoreSplit();
+      let dragging = false, dragOffset = 0;
+      splitter.addEventListener("pointerdown", event => {
+        if (event.button !== 0 || !window.matchMedia("(min-width: 78rem)").matches) return;
+        event.preventDefault();
+        dragging = true;
+        dragOffset = event.clientX - find(".finance-market-list").getBoundingClientRect().right;
+        splitter.setPointerCapture(event.pointerId);
+        workspace.dataset.resizing = "";
+      });
+      splitter.addEventListener("pointermove", event => {
+        if (dragging && splitter.hasPointerCapture(event.pointerId)) {
+          setSplitWidth(event.clientX - workspace.getBoundingClientRect().left - dragOffset);
+        }
+      });
+      function finishResize() {
+        if (!dragging) return;
+        dragging = false;
+        delete workspace.dataset.resizing;
+        setSplitWidth(workspace.getBoundingClientRect().width * preferredRatio, true);
+      }
+      splitter.addEventListener("pointerup", finishResize);
+      splitter.addEventListener("pointercancel", finishResize);
+      splitter.addEventListener("keydown", event => {
+        const {rect, min, max} = splitBounds();
+        const step = event.shiftKey ? 64 : 16;
+        const rtl = getComputedStyle(workspace).direction === "rtl";
+        const current = rect.width * preferredRatio;
+        let next;
+        if (event.key === "ArrowLeft") next = current + (rtl ? step : -step);
+        else if (event.key === "ArrowRight") next = current + (rtl ? -step : step);
+        else if (event.key === "Home") next = min;
+        else if (event.key === "End") next = max;
+        else return;
+        event.preventDefault();
+        setSplitWidth(next, true);
+      });
+      splitter.addEventListener("dblclick", () => setSplitWidth(workspace.getBoundingClientRect().width * .25, true));
+      window.addEventListener("resize", restoreSplit);
+    }
     const scopeControls = [...root.querySelectorAll("[data-directory-axis] a")].map(link => {
       const axis = link.closest("[data-directory-axis]").dataset.directoryAxis;
       const value = new URL(link.href).searchParams.get(axis);
@@ -1053,10 +1133,6 @@
         const field = el.dataset.stat;
         let value = field === "price" && trade ? trade.price : store.ticker?.[field];
         if (field === "change" && original) value = sessionChange(store.ticker);
-        if (field === "change" && !original) {
-          const row = currentDailyCandle();
-          value = row ? dailyChange(row[0], row[1], row[4]) : null;
-        }
         let price = original && !(field === "price" && trade) && pair.coverage?.source === "Yahoo Finance" && value != null
           ? quotedPrice.format(value) : decimalDisplay(value);
         if (field === "price" && spotTabs.length) price = price.replace(/^\d+/, integer => integer.replace(/\B(?=(\d{3})+(?!\d))/g, ","));
@@ -1072,8 +1148,7 @@
         el.title = (field === "value" || field === "volume") && value != null ? decimalDisplay(value) +
           (original ? "" : " " + (field === "volume" ? pair?.base || "" : pair?.quote || "")) : value ?? "";
         if (field === "change" && !original) {
-          el.title = "UTC 00:00 开盘至最新日 K 线收盘" +
-            (store.ticker?.change != null ? " · 滚动24小时涨跌 " + changeText(store.ticker.change) : "");
+          el.title = "币安 ticker/24hr 滚动24小时涨跌幅";
         }
         if (field === "change" && original && value != null) {
           el.title = new Date(store.ticker.time).toISOString().slice(0, 10) + " · 日 K 开盘至收盘";

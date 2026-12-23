@@ -69,7 +69,7 @@
     <noscript><p>站内行情需启用 JavaScript。</p></noscript>
     <div class="finance-workspace"{% if instrument_page %} id="spot-pane-quote" role="tabpanel" aria-labelledby="spot-tab-quote" data-instrument-pane="quote"{% endif %}>
     {% if not instrument_page %}
-    <section class="finance-market-list finance-panel" aria-labelledby="finance-market-title">
+    <section class="finance-market-list finance-panel" id="finance-market-list" aria-labelledby="finance-market-title">
     <header class="finance-card-head">
       <h2 id="finance-market-title">{% if market == 'tradfi' %}标的{% else %}交易对{% endif %}</h2>
       <label class="finance-check"><input data-only-favorites type="checkbox">{% icon "check" "finance-check-mark" %}<span>仅自选</span></label>
@@ -97,6 +97,8 @@
     <template data-sort-arrows><span class="finance-sort-arrows" aria-hidden="true">{% icon "chevron-down" %}{% icon "chevron-down" %}</span></template>
     <p class="finance-list-count"><span class="sr-only" role="status" data-sort-status>默认排序</span><span data-list-count></span></p>
     </section>
+    <div class="finance-workspace-splitter" data-workspace-splitter role="separator" aria-orientation="vertical"
+         aria-label="调整左侧列表与右侧看盘区宽度" aria-controls="finance-market-list finance-chart-panel" tabindex="0"></div>
     {% endif %}
     <section class="finance-summary finance-panel" aria-labelledby="finance-pair-title">
       {% if not instrument_page %}<div class="finance-pair">
@@ -104,7 +106,7 @@
         <button type="button" class="button finance-favorite" data-favorite aria-pressed="false" hidden>{% icon "bookmark" %}<span>自选</span></button>
       </div>{% endif %}
     <dl class="finance-stats finance-stats-primary" data-watch-stats hidden>
-      <div><dt data-price-kind>{% if market == 'tradfi' %}最新/参考价{% else %}最新价{% endif %}</dt><dd data-stat="price">—</dd></div><div><dt>{% if market == 'tradfi' %}交易日涨跌{% else %}当日涨跌（UTC）{% endif %}</dt><dd data-stat="change">—</dd></div>
+      <div><dt data-price-kind>{% if market == 'tradfi' %}最新/参考价{% else %}最新价{% endif %}</dt><dd data-stat="price">—</dd></div><div><dt>{% if market == 'tradfi' %}交易日涨跌{% else %}24h 涨跌幅{% endif %}</dt><dd data-stat="change">—</dd></div>
       <div><dt>{% if market == 'tradfi' %}当日最高{% else %}24h 最高{% endif %}</dt><dd data-stat="high">—</dd></div><div><dt>{% if market == 'tradfi' %}当日最低{% else %}24h 最低{% endif %}</dt><dd data-stat="low">—</dd></div>
       {% if spot_detail %}<div><dt>24h 成交量 <span data-base-unit></span></dt><dd data-stat="volume">—</dd></div>{% endif %}
       <div><dt>{% if market == 'tradfi' %}当日成交量{% else %}24h 成交额{% endif %}</dt><dd data-stat="value">—</dd></div>
