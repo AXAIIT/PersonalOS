@@ -22,7 +22,7 @@ PERIODS = (
 INTERVALS = dict(PERIODS)
 DERIVED = {
     "line": "1m", "5s": "1s", "15s": "1s", "30s": "1s", "2m": "1m",
-    "2d": "1d", "5d": "1d", "3M": "1M",
+    "2d": "1d", "5d": "1d", "1M": "1d", "3M": "1d",
 }
 UNITS = {"s": 1000, "m": 60_000, "h": 3_600_000, "d": DAY, "w": 7 * DAY}
 WINDOW_BARS = 900
@@ -36,6 +36,11 @@ WINDOW_UPSERT = """INSERT INTO windows VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT (market, symbol, period, started) DO UPDATE SET
     ends=excluded.ends, body=excluded.body, digest=excluded.digest, checked=excluded.checked
     WHERE excluded.ends >= windows.ends OR windows.digest=?"""
+WINDOW_USAGE_DDL = """CREATE TABLE IF NOT EXISTS window_usage (
+    market TEXT NOT NULL, symbol TEXT NOT NULL, period TEXT NOT NULL, started INTEGER NOT NULL,
+    last_access TEXT NOT NULL, PRIMARY KEY (market, symbol, period, started)
+)"""
+SECONDS_CACHE_WINDOWS = 256
 DAILY_DDL = """CREATE TABLE IF NOT EXISTS daily_archive (
     market TEXT NOT NULL, symbol TEXT NOT NULL, first_open INTEGER NOT NULL, last_open INTEGER NOT NULL,
     ends INTEGER NOT NULL, count INTEGER NOT NULL, gaps TEXT NOT NULL, checked TEXT NOT NULL,
@@ -108,6 +113,26 @@ def window_start(before, interval):
 
 def cache_connection():
     return sqlite3.connect(settings.DATA_ROOT / "binance-candles.sqlite3", timeout=3)
+
+
+def touch_seconds_window(key):
+    """Keep only a bounded LRU of on-demand one-second windows."""
+    if key[2] != "1s":
+        return
+    now = datetime.now(UTC).isoformat(timespec="seconds")
+    try:
+        with closing(cache_connection()) as db, db:
+            db.execute(WINDOW_USAGE_DDL)
+            db.execute("INSERT OR REPLACE INTO window_usage VALUES (?,?,?,?,?)", (*key, now))
+            expired = db.execute("""SELECT w.market,w.symbol,w.period,w.started FROM windows w
+                LEFT JOIN window_usage u ON u.market=w.market AND u.symbol=w.symbol
+                    AND u.period=w.period AND u.started=w.started
+                WHERE w.period='1s' ORDER BY coalesce(u.last_access,w.checked) DESC
+                LIMIT -1 OFFSET ?""", (SECONDS_CACHE_WINDOWS,)).fetchall()
+            db.executemany("DELETE FROM windows WHERE market=? AND symbol=? AND period=? AND started=?", expired)
+            db.executemany("DELETE FROM window_usage WHERE market=? AND symbol=? AND period=? AND started=?", expired)
+    except sqlite3.Error:
+        return
 
 
 def window_values(key, end, rows, checked, replace_digest=""):
@@ -230,6 +255,7 @@ def history_window(market, symbol, interval, start, before, fetch, *, prefer_loc
                 rows = candle_rows(json.loads(body), start, end)
                 due = datetime.now(UTC) - datetime.fromisoformat(checked) >= RECHECK_AFTER
                 covered = end
+                touch_seconds_window(key)
             except (ValueError, TypeError, IndexError, ArithmeticError):
                 rows = []
     if covered >= before and (prefer_local or not due):
@@ -251,6 +277,7 @@ def history_window(market, symbol, interval, start, before, fetch, *, prefer_loc
             db.execute(WINDOWS_DDL)
             db.execute(WINDOW_UPSERT, window_values(key, ending, rows, result["time"],
                                                     saved[2] if saved and covered == start else ""))
+        touch_seconds_window(key)
         return {**result, "data": [row for row in rows if row[0] < before], "cache": "saved"}
     except sqlite3.Error:
         return {**result, "data": [row for row in rows if row[0] < before], "cache": "unavailable"}

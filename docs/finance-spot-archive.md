@@ -4,14 +4,14 @@
 
 `binance-spot-candles.sqlite3` 位于每个实例的 `DATA_ROOT`。归档过程只使用币安官方公开现货数据，无需密钥。原有 `binance-candles.sqlite3` 及日线归档仍可使用。看盘历史分页在完整覆盖查询窗口时优先复用新增档案，缺少区间则使用原有在线查询。
 
-默认周期为 1 分钟，其余受支持原生周期通过 `--period` 选择。结束日期不包含当天，日期全部按 UTC 解释。省略起始日期时，从币安查询出每个交易对最早的该周期 K 线，并遵循复用代码的已知换标时间。当前 `--all` 使用币安交易中现货目录，历史已退市代码不在本次目录范围内。
+结束日期不包含当天，日期全部按 UTC 解释。省略起始日期时，从币安查询出每个交易对最早的该周期 K 线，并遵循复用代码的已知换标时间。当前 `--all` 使用币安交易中现货目录，历史已退市代码不在本次目录范围内。手动补录时应明确周期和日期范围，避免意外下载全市场全历史分钟线。
 
 ```powershell
 $env:PERSONALOS_PROFILE = 'test'
 conda run -n PersonalOS python manage.py backfill_spot_klines --symbols BTCUSDT ETHUSDT BNBUSDT --start 2026-12-20 --end 2026-12-22 --workers 2
 ```
 
-在正式版稳定标签代码中，可用同一命令选择 `PERSONALOS_PROFILE=local`、`--all --period 1m --workers 2` 开展全量补录。成功写入的日档会在下一次运行时校验并复用。`--refresh` 可重新下载日期范围。`binance-spot-klines-audit.json` 记录目标、已处理状态及缺失日期。进程可停止后继续运行，已写入日档不会丢失。
+成功写入的日档会在下一次运行时校验并复用。`--refresh` 可重新下载指定日期范围。报告记录目标、已处理状态及缺失日期。进程可停止后继续运行，已写入日档不会丢失。
 
 ### 数据字段与核验
 
@@ -22,17 +22,29 @@ conda run -n PersonalOS python manage.py backfill_spot_klines --symbols BTCUSDT 
 - 已关闭 UTC 日才写入档案。默认两个并行下载任务，REST 访问间隔有上限并按币安 429/418 退避。下载、解析和压缩会增加网络、CPU 和磁盘负载，逐交易对补录耗时可能很长。
 - 2017 年等早期官方档案出现过 K 线开收盘时间不对齐的记录，2020-12-21 官方档案也存在收盘时间早于开盘时间的记录。保留官方时间，在 `candle_quality` 中逐日统计时间异常。月档个别日期失败时继续补录其余日期，再用日档、REST 核对。REST 确认整日无源数据时记录 `candle_absence`，报告单列来源缺口；档案校验失败且 REST 未能补齐时单列错误。下一次 `--refresh` 可重新核对。
 
-### 全量分钟线持续维护
+### 长期日线与滚动分钟线
 
-在对应环境目录中创建 `binance-spot-kline-maintenance.json`，用首次补录截止日期配置全量任务。例如：
+正式版的维护配置保存在实例自己的 `DATA_ROOT` 中：
 
 ```json
-{"enabled": true, "initialEnd": "2026-12-22", "workers": 2}
+{"enabled": true, "minuteRetentionDays": 30, "workers": 8}
 ```
 
-启动本地实例后，维护进程从当前现货目录的各交易对最早 1 分钟 K 线开始补录，Windows 上采用较低进程优先级。`binance-spot-klines-audit.json` 记录初始全量范围与进度；`--resume` 可依据归档覆盖与同一范围报告继续处理尚未完成的交易对。首次补录结束后按 UTC 日续补，包括服务停机期间已闭合的日期。新增交易对也会重新检查初始历史。增量报告是 `binance-spot-klines-incremental-audit.json`，维护进度为 `binance-spot-minute-maintenance-state.json`，日志为 `binance-spot-klines-maintenance.log`。
+维护器分别保存两种数据：
 
-配置的 `enabled` 改为 `false` 并重启相应实例即可暂停；重新启用可接着写入已有归档。剩余空间低于 20 GiB 库会停止新增归档。全量任务的完成情况以实际归档、报告中的源缺口及错误为准。
+- 当前交易中的全部现货交易对从首根日 K 起归档完整 12 列日线，并在每个 UTC 日后续补闭合日线。月线、年线按需从完整字段日线汇总，不另存重复周期数据。完整行可通过 `finance_spot_candles.full_window()` 读取；`derived_window()` 从日线生成完整字段月线或年线。
+- 1 分钟线只保留最近 30 个已闭合 UTC 日期分区 `[UTC 今天 - 30 天, UTC 今天)`，每日自动补入新闭合日期并清理边界外的 `1m` 档案及其质量、来源缺口记录。当日未闭合分钟由实时行情读取，不进入闭合日归档。
+- 秒级数据不做全市场预存。用户查看时按需读取 1 秒线；5、15、30 秒显示从 1 秒数据派生。`binance-candles.sqlite3` 的一秒窗口缓存采用 LRU，最多保留 256 个窗口，每个请求窗口不超过 900 根。
+- 逐笔成交和盘口仍由独立 `binance-spot-market.sqlite3` 保存，现有 7 日滚动策略不变。
+
+升级后旧版本遗留的全历史 1 分钟档案需要手动清一次。先暂停维护并停止使用该数据库的实例，再运行：
+
+```powershell
+$env:PERSONALOS_PROFILE = 'local'
+conda run -n PersonalOS python manage.py prune_spot_klines --period 1m --keep-days 30 --compact
+```
+
+该命令只删除 cutoff 日期以前的 `1m` 分区、`1m` 质量记录和来源缺口，再截断 WAL 并执行 `VACUUM`。它不会删日线、逐笔成交或盘口。重启正式版后，配置的后台维护会补齐最近 30 天分钟线并继续日线全历史任务。K 线与成交归档在剩余空间低于 20 GiB 时停止新增数据。维护状态、两类报告和日志分别写入实例数据目录；所有补录可按已验证日档断点续跑。
 
 ## 逐笔成交和连续盘口
 

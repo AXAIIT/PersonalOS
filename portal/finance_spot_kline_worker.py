@@ -20,7 +20,8 @@ def configured_worker(stop):
         config = json.loads(config_path.read_text(encoding="utf-8-sig"))
         if config.get("enabled") is not True:
             return
-        args = [sys.executable, "manage.py", "maintain_spot_klines", "--initial-end", config["initialEnd"],
+        args = [sys.executable, "manage.py", "maintain_spot_klines",
+                "--minute-retention-days", str(config.get("minuteRetentionDays", 30)),
                 "--workers", str(config.get("workers", 2)), "--no-color"]
         flags = (subprocess.BELOW_NORMAL_PRIORITY_CLASS | subprocess.CREATE_NO_WINDOW) if os.name == "nt" else 0
         log_path = settings.DATA_ROOT / "binance-spot-klines-maintenance.log"

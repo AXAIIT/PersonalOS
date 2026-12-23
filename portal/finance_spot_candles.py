@@ -8,8 +8,9 @@ import shutil
 import sqlite3
 import zipfile
 import zlib
+from collections import defaultdict
 from contextlib import closing
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from threading import Lock
 from time import monotonic, sleep
@@ -155,7 +156,7 @@ def coverage_count(symbol, period, start, before):
         return 0
 
 
-def window(symbol, period, start, before):
+def window(symbol, period, start, before, *, full=False):
     """Serve a verified fully covered history window without requiring Binance online."""
     if period not in PERIODS or before <= start:
         return None
@@ -169,12 +170,71 @@ def window(symbol, period, start, before):
         missing = absent_days(symbol, period, first_day, before)
         if sorted({record[0] for record in records} | missing) != expected:
             return None
-        rows = [row[:6] for _, *record, checked in records for row in decode_day(record)
+        rows = [row if full else row[:6] for _, *record, checked in records for row in decode_day(record)
                 if start <= row[0] < before]
         return {"source": "Binance", "state": "ok", "data": rows, "cache": "archive",
                 "time": min((record[-1] for record in records), default=datetime.now(UTC).isoformat())}
     except (sqlite3.Error, ValueError, TypeError, IndexError, zlib.error):
         return None
+
+
+def full_window(symbol, period, start, before):
+    """Return the verified twelve-column Binance Kline rows for a native period."""
+    return window(symbol, period, start, before, full=True)
+
+
+def aggregate_full_rows(rows, period):
+    """Aggregate complete daily Klines into calendar month or year rows, retaining all fields."""
+    if period not in {"1M", "1y"}:
+        raise ValueError("Only calendar months and years can be derived from daily Klines")
+    groups = defaultdict(list)
+    for row in rows:
+        opened = datetime.fromtimestamp(row[0] / 1000, UTC)
+        key = (opened.year, opened.month) if period == "1M" else opened.year
+        groups[key].append(row)
+
+    result = []
+    for key, group in sorted(groups.items()):
+        first, last = group[0], group[-1]
+        opening = stamp(date(key[0], key[1], 1)) if period == "1M" else stamp(date(key, 1, 1))
+        result.append([
+            opening, first[1],
+            format(max(Decimal(row[2]) for row in group), "f"),
+            format(min(Decimal(row[3]) for row in group), "f"),
+            last[4],
+            format(sum((Decimal(row[5]) for row in group), Decimal(0)), "f"),
+            last[6],
+            format(sum((Decimal(row[7]) for row in group), Decimal(0)), "f"),
+            sum(row[8] for row in group),
+            format(sum((Decimal(row[9]) for row in group), Decimal(0)), "f"),
+            format(sum((Decimal(row[10]) for row in group), Decimal(0)), "f"),
+            last[11],
+        ])
+    return result
+
+
+def derived_window(symbol, period, start, before):
+    """Return full-field month/year rows derived only from the complete daily archive."""
+    if period not in {"1M", "1y"} or before <= start:
+        return None
+    daily = full_window(symbol, "1d", start, before)
+    if daily is None:
+        return None
+    return {**daily, "data": aggregate_full_rows(daily["data"], period),
+            "period": period, "derivedFrom": "1d"}
+
+
+def prune_before(period, cutoff):
+    """Delete only the selected candle period and its matching quality/absence metadata."""
+    if period not in PERIODS or not isinstance(cutoff, date):
+        raise ValueError("Invalid candle period or UTC cutoff date")
+    boundary = stamp(cutoff)
+    removed = {"period": period, "cutoff": cutoff.isoformat()}
+    with closing(connection()) as db, db:
+        for table in ("candle_days", "candle_absence", "candle_quality"):
+            cursor = db.execute(f"DELETE FROM {table} WHERE period=? AND day<?", (period, boundary))
+            removed[table] = cursor.rowcount
+    return removed
 
 
 def bounds(symbol, period):
