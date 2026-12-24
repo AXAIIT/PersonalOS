@@ -79,8 +79,13 @@
     <div class="finance-controls">
       <label class="search-field">{% icon "search" %}<span class="sr-only">{% if market == 'tradfi' %}搜索代码或资产名称{% else %}搜索交易对{% endif %}</span><input data-search type="search" placeholder="{% if market == 'tradfi' %}搜索代码或资产名称{% else %}搜索交易对{% endif %}" autocomplete="off"></label>
       {% if market != 'tradfi' %}
-      <label>计价币 <span class="finance-select"><select data-quote><option value="">全部</option></select>{% icon "chevron-down" %}</span></label>
+      <label>计价币 <span class="finance-select"><select data-quote><option value="">全部</option><option value="USDT" selected>USDT</option></select>{% icon "chevron-down" %}</span></label>
       {% endif %}
+    </div>
+    <div class="finance-market-loading" data-market-loading role="status" aria-live="polite">
+      <span class="finance-market-spinner" aria-hidden="true"></span>
+      <span data-market-loading-text>正在加载交易对和行情…</span>
+      <span class="finance-market-skeleton" aria-hidden="true"><i></i><i></i><i></i></span>
     </div>
     <template data-bookmark-icon>{% icon "bookmark" %}</template>
     <div class="finance-table-scroll" role="region" aria-label="{% if market == 'tradfi' %}标的列表{% else %}交易对列表{% endif %}" tabindex="0"><table class="finance-table">
@@ -149,7 +154,7 @@
       <button class="button primary" data-panel-target="trades" aria-pressed="false" aria-controls="finance-trades-panel">成交</button>
     </div>{% endif %}
     <div class="finance-detail-grid" data-visible-panel="chart">
-      <article class="finance-panel finance-chart-panel" id="finance-chart-panel" data-panel="chart">
+      <article class="finance-panel finance-chart-panel" id="finance-chart-panel" data-panel="chart" data-chart-mode="basic">
         <header class="finance-card-head">
           <h3 data-chart-heading>K 线</h3>
           <div class="finance-chart-controls">
@@ -172,9 +177,32 @@
             </details>
           </div>
         </header>
+        {% if market == 'spot' and instrument_page %}
+        <div class="finance-chart-viewbar">
+          <div class="finance-chart-modes" role="group" aria-label="图表视图">
+            <button type="button" data-chart-mode="basic" aria-pressed="true">基本版</button>
+            <button type="button" data-chart-mode="tradingview" aria-pressed="false">Trading View</button>
+            <button type="button" data-chart-mode="depth" aria-pressed="false">深度图</button>
+          </div>
+          <button type="button" class="finance-chart-expand" data-chart-expand aria-pressed="false">放大视图</button>
+        </div>
+        <div class="finance-tradingview-tools" data-tradingview-tools hidden aria-label="Trading View 绘图工具">
+          <button type="button" data-chart-tool="cursor" aria-pressed="true">光标</button>
+          <button type="button" data-chart-tool="horizontal" aria-pressed="false">水平线</button>
+          <button type="button" data-chart-tool="trend" aria-pressed="false">趋势线</button>
+          <button type="button" data-chart-clear>清除绘图</button>
+          <span class="finance-chart-tool-status" data-drawing-status role="status"></span>
+        </div>
+        {% endif %}
         <p class="finance-chart-legend" data-chart-legend hidden></p>
         <p class="finance-panel-state" data-state="candles"></p>
         <div data-chart class="finance-chart" aria-label="价格 K 线与成交量"></div>
+        {% if market == 'spot' and instrument_page %}<div class="finance-depth-view" data-depth-view hidden>
+          <div class="finance-depth-caption"><p class="finance-panel-state" data-depth-view-state role="status">正在读取盘口深度…</p>
+            <span><i class="finance-depth-buy"></i>买盘累计量</span><span><i class="finance-depth-sell"></i>卖盘累计量</span>
+          </div>
+          <canvas data-depth-chart-main aria-label="价格与累计买卖深度"></canvas>
+        </div>{% endif %}
         <p class="finance-panel-state" role="status" data-history-status></p>
         {% if instrument_page %}<div class="finance-performance" aria-label="历史涨跌">
           <dl><div><dt>{% if market == "tradfi" %}交易日{% else %}今日{% endif %}</dt><dd data-return="0">—</dd></div><div><dt>7 天</dt><dd data-return="7">—</dd></div><div><dt>30 天</dt><dd data-return="30">—</dd></div><div><dt>90 天</dt><dd data-return="90">—</dd></div><div><dt>180 天</dt><dd data-return="180">—</dd></div><div><dt>1 年</dt><dd data-return="365">—</dd></div></dl>

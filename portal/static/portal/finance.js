@@ -401,6 +401,10 @@
     const scroller = body.closest(".finance-table-scroll");
     const count = find("[data-list-count]");
     const bookmarkIcon = find("[data-bookmark-icon]");
+    const marketLoading = find("[data-market-loading]");
+    const marketLoadingText = find("[data-market-loading-text]");
+    const marketCacheKey = "personalos.finance.market-snapshot.v1:" + market;
+    let marketCacheWriteAt = 0;
     let pairs = [], matches = [], prices = {}, priceState, connected = false, loading = false;
     let emptyDirectory = "暂未取得" + entity + "目录";
     const size = 30;
@@ -486,6 +490,54 @@
       });
       splitter.addEventListener("dblclick", () => setSplitWidth(workspace.getBoundingClientRect().width * .25, true));
       window.addEventListener("resize", restoreSplit);
+    }
+    function setMarketLoading(active, cached = false, message = "正在加载交易对和行情…") {
+      if (!marketLoading) return;
+      marketLoading.hidden = !active;
+      if (cached) marketLoading.dataset.cached = "";
+      else delete marketLoading.dataset.cached;
+      if (marketLoadingText) marketLoadingText.textContent = message;
+      body.setAttribute("aria-busy", String(active));
+    }
+    function readMarketCache() {
+      if (market !== "spot") return null;
+      try {
+        const value = JSON.parse(localStorage.getItem(marketCacheKey));
+        const age = Date.now() - Number(value?.savedAt);
+        if (value?.schema !== 1 || !Number.isFinite(age) || age < -300000 || age > 7 * 86400000 ||
+            !Array.isArray(value.pairs) || value.pairs.length > 10000 || !Array.isArray(value.quoteCurrencies) ||
+            !value.prices || typeof value.prices !== "object") return null;
+        return value;
+      } catch { return null; }
+    }
+    function setQuoteOptions(values) {
+      if (!quote) return;
+      const current = quote.value;
+      const choices = [...new Set(values)].filter(value => typeof value === "string" && value).sort();
+      const existing = Array.from(quote.options).slice(1).map(option => option.value);
+      if (choices.length !== existing.length || choices.some((value, index) => value !== existing[index])) {
+        quote.replaceChildren(new Option("全部", ""), ...choices.map(value => new Option(value, value)));
+      }
+      quote.value = current === "" || choices.includes(current) ? current : choices.includes("USDT") ? "USDT" : "";
+    }
+    function applyMarketCache(cache) {
+      pairs = cache.pairs;
+      prices = Date.now() - Number(cache.savedAt) <= 5 * 60000 ? cache.prices : {};
+      setQuoteOptions(cache.quoteCurrencies);
+      draw(true);
+      setMarketLoading(true, true, Object.keys(prices).length
+        ? "正在刷新本机缓存行情…" : "目录已从本机缓存载入，行情刷新中…");
+    }
+    function saveMarketCache(result) {
+      if (market !== "spot" || result.catalog?.state !== "ok" || result.ticker?.state !== "ok" ||
+          !result.catalog.data || !result.ticker.data || Date.now() - marketCacheWriteAt < 60000) return;
+      const quoteCurrencies = [...new Set(pairs.map(pair => pair.quote))].sort();
+      const payload = JSON.stringify({schema: 1, savedAt: Date.now(), quoteCurrencies, pairs, prices});
+      if (payload.length > 2500000) return;
+      try {
+        localStorage.setItem(marketCacheKey, payload);
+        marketCacheWriteAt = Date.now();
+      } catch { /* Keep rendering when browser storage is full or disabled. */ }
     }
     const scopeControls = [...root.querySelectorAll("[data-directory-axis] a")].map(link => {
       const axis = link.closest("[data-directory-axis]").dataset.directoryAxis;
@@ -774,6 +826,10 @@
       const key = marketsUrl();
       if (!scoped && loading) return;
       if (scoped && directoryRequest?.key === key) return;
+      if (!scoped && market === "spot" && !pairs.length) {
+        const cached = readMarketCache();
+        if (cached) applyMarketCache(cached);
+      }
       directoryRequest?.controller.abort();
       const controller = new AbortController();
       if (scoped) {
@@ -783,6 +839,8 @@
         note("正在读取当前目录…");
       }
       loading = true;
+      setMarketLoading(true, pairs.length > 0, pairs.length
+        ? "正在更新币安交易对和行情…" : "正在读取币安目录和行情，首次载入可能需要几秒…");
       try {
         const result = await read(key, controller.signal);
         if (controller.signal.aborted) return;
@@ -827,15 +885,7 @@
               ? pair.defaultRank : Number.MAX_SAFE_INTEGER;
             pairs.sort((a, b) => rank(a) - rank(b));
           }
-          if (quote) {
-            const currentQuote = quote.value;
-            const quotes = [...new Set(pairs.map(pair => pair.quote))].sort();
-            const options = Array.from(quote.options).slice(1).map(option => option.value);
-            if (quotes.length !== options.length || quotes.some((value, i) => value !== options[i])) {
-              quote.replaceChildren(new Option("全部", ""), ...quotes.map(value => new Option(value, value)));
-              quote.value = quotes.includes(currentQuote) ? currentQuote : "";
-            }
-          }
+          if (quote) setQuoteOptions(pairs.map(pair => pair.quote));
           if (!selectedSymbol || (scoped && !Object.hasOwn(result.catalog.data, selectedSymbol))) {
             const first = result.directory?.symbol || pairs[0]?.symbol || "";
             chooseSymbol(first, result.catalog.data[first]?.base);
@@ -857,10 +907,12 @@
         } else report(priceState, connected);
         if (!selectedSymbol) watch.showMarketStatus(result.catalog.state);
         draw(scoped && settledDirectory !== key);
+        saveMarketCache(result);
         settledDirectory = key;
       } catch {
         if (controller.signal.aborted) return;
-        note(scoped ? "目录暂不可用，再点当前分类重试。" : "暂时无法取得行情");
+        note(scoped ? "目录暂不可用，再点当前分类重试。" :
+          pairs.length ? "保留本机缓存，当前网络行情暂不可用。" : "暂时无法取得行情");
         if (!selectedSymbol) watch.showMarketStatus("unavailable");
         if (scoped) {
           settledDirectory = undefined;
@@ -877,6 +929,7 @@
           workspace.removeAttribute("aria-busy");
         }
         loading = false;
+        setMarketLoading(false);
       }
     }
 
@@ -947,6 +1000,13 @@
     const watchLogo = find("[data-pair-logo]");
     const watchBody = find("[data-watch-body]");
     const watchStats = find("[data-watch-stats]");
+    const chartPanel = find("#finance-chart-panel");
+    const chartModeButtons = [...root.querySelectorAll("button[data-chart-mode]")];
+    const tradingTools = find("[data-tradingview-tools]");
+    const chartExpand = find("[data-chart-expand]");
+    const depthView = find("[data-depth-view]");
+    const depthCanvasMain = find("[data-depth-chart-main]");
+    const depthViewState = find("[data-depth-view-state]");
     const spotTabs = [...root.querySelectorAll("[data-instrument-tab]")];
     const spotPanes = [...root.querySelectorAll("[data-instrument-pane]")];
     let spotStats, statsRequest, statsReadAt = 0, statsAttemptAt = 0, selectedTab = "quote";
@@ -979,6 +1039,8 @@
     const selectedIndicators = new Set();
     const depthCanvas = find("[data-depth-chart]");
     const depthInfo = find("[data-depth-info]");
+    let chartMode = "basic", drawingTool = "cursor", pendingTrendPoint = null;
+    const drawingPriceLines = [], drawingSeries = [];
     const sourceLink = find("[data-original-source]");
     const onlineSource = find("[data-online-source]");
     let onlineRows = [], archiveTicker, intradaySeries, hasOnlineDaily = false;
@@ -994,7 +1056,7 @@
     const periodicSnapshot = () => interval.value !== "line" && nativePeriod() !== interval.value;
     const streams = () => [lower + "@ticker", lower + "@depth20@100ms", lower + "@trade", lower + "@kline_1d",
       ...(periodicSnapshot() || nativePeriod() === "1d" ? [] : [lower + "@kline_" + nativePeriod()]),
-      ...(depthCanvas.parentElement.open ? [lower + "@depth@100ms"] : [])];
+      ...(depthCanvas.parentElement.open || chartMode === "depth" ? [lower + "@depth@100ms"] : [])];
     function watchNote(text) { watchStatus.textContent = text; }
     function showWatchStatus() {
       if (last?.state === "ok") watchNote("");
@@ -1042,7 +1104,10 @@
         dailyAudit.open = false;
       }
       resetHistory();
-      if (chart) drawCandles(false);
+      if (chart) {
+        clearTradingDrawings();
+        drawCandles(false);
+      }
       threshold = previousPrice = null;
       if (alertMessage) {
         find("[data-threshold]").value = "";
@@ -1053,6 +1118,8 @@
         find("[data-trades]").replaceChildren();
         depthCanvas.width = depthCanvas.width;
         depthInfo.textContent = "";
+        if (depthCanvasMain) depthCanvasMain.width = depthCanvasMain.width;
+        if (depthViewState) depthViewState.textContent = next && chartMode === "depth" ? "正在读取盘口深度…" : "";
       }
       find("[data-extra]").hidden = true;
       for (const stat of root.querySelectorAll("[data-stat]")) {
@@ -1686,7 +1753,10 @@
       }));
     }
     function drawDepth() {
-      if (!store.depth) return;
+      if (!store.depth) {
+        if (chartMode === "depth" && depthViewState) depthViewState.textContent = "正在读取实时盘口深度…";
+        return;
+      }
       const target = find("[data-depth]");
       const scroller = target.closest(".finance-scroll");
       const position = scroller.scrollTop;
@@ -1710,13 +1780,22 @@
       drawDepthPlot();
     }
     function drawDepthPlot() {
-      const width = depthCanvas.clientWidth;
-      if (!width || !depthCanvas.parentElement.open || !store.depth) return;
-      const height = depthCanvas.clientHeight;
+      drawDepthCanvas(depthCanvas, depthInfo, depthCanvas.parentElement.open);
+      drawDepthCanvas(depthCanvasMain, depthViewState, chartMode === "depth" && !depthView?.hidden);
+    }
+    function drawDepthCanvas(canvas, info, visible) {
+      if (!canvas || !visible) return;
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      if (!width || !height) return;
+      if (!store.depth) {
+        if (info) info.textContent = "正在读取实时盘口…";
+        return;
+      }
       const ratio = window.devicePixelRatio || 1;
-      depthCanvas.width = Math.round(width * ratio);
-      depthCanvas.height = Math.round(height * ratio);
-      const ctx = depthCanvas.getContext("2d");
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      const ctx = canvas.getContext("2d");
       ctx.scale(ratio, ratio);
       const levelsForPlot = fullBook ? [
         [...fullBook.bids].sort(([a], [b]) => Number(b) - Number(a)).slice(0, 1000),
@@ -1728,7 +1807,7 @@
       });
       const points = levels.flat();
       if (!points.length) return;
-      depthInfo.textContent = fullBook ? "实时累计深度 · 每侧最多 1,000 档" : "当前盘口档位";
+      if (info) info.textContent = fullBook ? "实时累计深度 · 每侧最多 1,000 档" : "当前盘口档位";
       const min = Math.min(...points.map(([price]) => price));
       const max = Math.max(...points.map(([price]) => price));
       const volume = Math.max(...points.map(([, amount]) => amount));
@@ -1754,6 +1833,112 @@
       ctx.textAlign = "right";
       ctx.fillText(String(max), width - 4, height - 5);
     }
+    function clearTradingDrawings() {
+      for (const line of drawingPriceLines.splice(0)) candleSeries?.removePriceLine(line);
+      for (const series of drawingSeries.splice(0)) chart?.removeSeries(series);
+      pendingTrendPoint = null;
+      if (chartRoot) chartRoot.dataset.drawingCount = "0";
+      const status = find("[data-drawing-status]");
+      if (status) status.textContent = "";
+    }
+    function setDrawingTool(tool) {
+      drawingTool = tool;
+      pendingTrendPoint = null;
+      for (const button of root.querySelectorAll("[data-chart-tool]")) {
+        button.setAttribute("aria-pressed", String(button.dataset.chartTool === tool));
+      }
+      if (chartRoot) chartRoot.dataset.chartTool = tool;
+      const status = find("[data-drawing-status]");
+      if (status) status.textContent = tool === "horizontal" ? "点击图表放置水平价位线。" :
+        tool === "trend" ? "依次点击两个位置绘制趋势线。" : "拖动查看行情，滚轮缩放。";
+    }
+    function setChartMode(mode) {
+      if (!chartModeButtons.length || !["basic", "tradingview", "depth"].includes(mode)) return;
+      chartMode = mode;
+      chartPanel.dataset.chartMode = mode;
+      chartRoot.setAttribute("aria-label", mode === "depth" ? "买卖盘口累计深度" :
+        mode === "tradingview" ? "Trading View 行情图表" : "价格 K 线与成交量");
+      updatePeriod();
+      chartRoot.hidden = mode === "depth";
+      depthView.hidden = mode !== "depth";
+      tradingTools.hidden = mode !== "tradingview";
+      for (const button of chartModeButtons) {
+        button.setAttribute("aria-pressed", String(button.dataset.chartMode === mode));
+      }
+      if (mode === "depth") {
+        depthViewState.textContent = store.depth ? "" : "正在读取实时盘口深度…";
+        drawDepth();
+      } else {
+        if (mode === "tradingview") chartRoot.dataset.chartStyle = "tradingview";
+        else delete chartRoot.dataset.chartStyle;
+        chartRoot.dataset.chartTool = drawingTool;
+        requestAnimationFrame(() => {
+          if (chart && chartRoot.clientWidth && chartRoot.clientHeight) {
+            chart.applyOptions({width: chartRoot.clientWidth, height: chartRoot.clientHeight});
+          }
+          if (selectedIndicators.size) drawIndicators(candleRows());
+        });
+      }
+      setStreams("watch", streams());
+    }
+    function setChartExpanded(expanded) {
+      chartPanel.dataset.expanded = String(expanded);
+      chartExpand.setAttribute("aria-pressed", String(expanded));
+      chartExpand.textContent = expanded ? "还原视图" : "放大视图";
+      chartExpand.setAttribute("aria-label", expanded ? "还原图表尺寸" : "放大图表视图");
+      requestAnimationFrame(() => {
+        if (chart && chartRoot.clientWidth && chartRoot.clientHeight) {
+          chart.applyOptions({width: chartRoot.clientWidth, height: chartRoot.clientHeight});
+        }
+        drawDepthPlot();
+      });
+    }
+    for (const button of chartModeButtons) {
+      button.addEventListener("click", () => setChartMode(button.dataset.chartMode));
+    }
+    for (const button of root.querySelectorAll("button[data-chart-tool]")) {
+      button.addEventListener("click", () => setDrawingTool(button.dataset.chartTool));
+    }
+    root.querySelector("[data-chart-clear]")?.addEventListener("click", clearTradingDrawings);
+    chartExpand?.addEventListener("click", () => setChartExpanded(chartPanel.dataset.expanded !== "true"));
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && chartPanel?.dataset.expanded === "true") setChartExpanded(false);
+    });
+    chartRoot?.addEventListener("click", event => {
+      if (chartMode !== "tradingview" || drawingTool === "cursor" || !chart || !candleSeries) return;
+      const rect = chartRoot.getBoundingClientRect();
+      const x = event.clientX - rect.left, y = event.clientY - rect.top;
+      if (y < 0 || y > rect.height * .78) return;
+      const price = candleSeries.coordinateToPrice(y);
+      const time = chart.timeScale().coordinateToTime(x);
+      if (price == null || time == null) return;
+      if (drawingTool === "horizontal") {
+        drawingPriceLines.push(candleSeries.createPriceLine({price, color: "#e4b44c", lineWidth: 1,
+          lineStyle: window.LightweightCharts.LineStyle.Dashed, title: decimalDisplay(price)}));
+      } else if (drawingTool === "trend") {
+        if (!pendingTrendPoint) {
+          pendingTrendPoint = {time, price};
+          const status = find("[data-drawing-status]");
+          if (status) status.textContent = "已标记起点，再点一次确定终点。";
+          return;
+        }
+        if (pendingTrendPoint.time === time) return;
+        const timeValue = value => typeof value === "number" ? value : typeof value === "string"
+          ? Date.parse(value) : Date.UTC(value.year, value.month - 1, value.day);
+        const points = [{time: pendingTrendPoint.time, value: pendingTrendPoint.price}, {time, value: price}]
+          .sort((a, b) => timeValue(a.time) - timeValue(b.time));
+        const series = chart.addSeries(window.LightweightCharts.LineSeries, {
+          color: "#e4b44c", lineWidth: 2, priceLineVisible: false, lastValueVisible: false,
+          crosshairMarkerVisible: false,
+        });
+        series.setData(points);
+        drawingSeries.push(series);
+        pendingTrendPoint = null;
+        const status = find("[data-drawing-status]");
+        if (status) status.textContent = "趋势线已添加。";
+      }
+      chartRoot.dataset.drawingCount = String(drawingPriceLines.length + drawingSeries.length);
+    });
     function drawTrades() {
       const target = find("[data-trades]");
       target.replaceChildren();
@@ -1873,7 +2058,7 @@
           depthPending = true;
           requestAnimationFrame(() => { depthPending = false; drawDepth(); });
         }
-      } else if (event.e === "depthUpdate" && depthCanvas.parentElement.open) {
+      } else if (event.e === "depthUpdate" && (depthCanvas.parentElement.open || chartMode === "depth")) {
         depthEvent(event);
       } else if (event.e === "trade") {
         checkAlert(event.p);
@@ -2109,7 +2294,7 @@
     }
     function updatePeriod() {
       find("[data-period-label]").textContent = interval.selectedOptions[0].text;
-      find("[data-chart-heading]").textContent = interval.value === "line" ? "分时" :
+      find("[data-chart-heading]").textContent = chartMode === "depth" ? "深度图" : interval.value === "line" ? "分时" :
         original && pair?.coverage?.kind === "reference" ? "参考价" : "K 线";
       if (original) chart?.applyOptions({timeScale: {timeVisible: nativePeriod() !== "1d"}});
       for (const button of periodMenu.querySelectorAll("[data-period]")) {
