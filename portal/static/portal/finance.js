@@ -1880,6 +1880,10 @@
         });
       }
       setStreams("watch", streams());
+      if (mode === "depth") {
+        resetDepthBook();
+        syncDepthBook();
+      }
     }
     function setChartExpanded(expanded) {
       chartPanel.dataset.expanded = String(expanded);
